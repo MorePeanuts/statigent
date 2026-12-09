@@ -1,5 +1,12 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { registerDataset } from "../datasets.js";
 import manifest from "./manifest.json" with { type: "json" };
@@ -20,12 +27,15 @@ async function isCached(path: string, expected: string): Promise<boolean> {
 }
 
 /** cacheDir 是各 benchmark 共用的缓存根目录。返回经过校验的 DABench 版本目录。 */
-export async function prepareInfiAgentDABench(cacheDir: string): Promise<string> {
+export async function prepareInfiAgentDABench(
+  cacheDir: string,
+): Promise<string> {
   const parent = resolve(cacheDir, "infiagent-dabench");
   const destination = join(parent, manifest.revision);
   const missing = [];
   for (const [name, expected] of Object.entries(manifest.sha256)) {
-    if (!await isCached(join(destination, name), expected)) missing.push({ name, expected });
+    if (!(await isCached(join(destination, name), expected)))
+      missing.push({ name, expected });
   }
   if (!missing.length) return destination;
 
@@ -34,9 +44,13 @@ export async function prepareInfiAgentDABench(cacheDir: string): Promise<string>
   try {
     for (const { name, expected } of missing) {
       const response = await fetch(new URL(name, source));
-      if (!response.ok) throw new Error(`DABench download failed for ${name}: HTTP ${response.status}`);
+      if (!response.ok)
+        throw new Error(
+          `DABench download failed for ${name}: HTTP ${response.status}`,
+        );
       const bytes = new Uint8Array(await response.arrayBuffer());
-      if (sha256(bytes) !== expected) throw new Error(`DABench checksum mismatch for ${name}`);
+      if (sha256(bytes) !== expected)
+        throw new Error(`DABench checksum mismatch for ${name}`);
       const path = join(staging, name);
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, bytes);

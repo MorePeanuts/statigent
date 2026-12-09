@@ -17,8 +17,11 @@ interface AnalysisOptions {
   environment?: TaskEnvironment;
 }
 
-export async function runAnalysis(task: string, options: AnalysisOptions = {}): Promise<string> {
-  const environment = options.environment ?? await createLocalEnvironment();
+export async function runAnalysis(
+  task: string,
+  options: AnalysisOptions = {},
+): Promise<string> {
+  const environment = options.environment ?? (await createLocalEnvironment());
   try {
     return await runInEnvironment(task, options, environment);
   } finally {
@@ -26,7 +29,11 @@ export async function runAnalysis(task: string, options: AnalysisOptions = {}): 
   }
 }
 
-async function runInEnvironment(task: string, options: AnalysisOptions, environment: TaskEnvironment) {
+async function runInEnvironment(
+  task: string,
+  options: AnalysisOptions,
+  environment: TaskEnvironment,
+) {
   const cwd = environment.cwd;
   const resourceLoader = new DefaultResourceLoader({
     cwd,
@@ -48,7 +55,10 @@ async function runInEnvironment(task: string, options: AnalysisOptions, environm
   try {
     await session.prompt(task);
     const last = session.messages.at(-1);
-    if (last?.role === "assistant" && (last.stopReason === "error" || last.stopReason === "aborted")) {
+    if (
+      last?.role === "assistant" &&
+      (last.stopReason === "error" || last.stopReason === "aborted")
+    ) {
       throw new Error(last.errorMessage || last.stopReason);
     }
     const reply = session.getLastAssistantText();
