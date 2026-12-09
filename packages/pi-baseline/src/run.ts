@@ -6,25 +6,44 @@ import {
   SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import { defaultSystemPrompt } from "./prompt.js";
+import { createLocalEnvironment, type TaskEnvironment } from "environment";
+import { createEnvironmentTools } from "./tools.js";
 
 const agentDir = fileURLToPath(new URL("../../../config/", import.meta.url));
 
-export async function runAnalysis(
-  task: string,
-  options: { model?: CreateAgentSessionOptions["model"]; systemPrompt?: string } = {},
-): Promise<string> {
+interface AnalysisOptions {
+  model?: CreateAgentSessionOptions["model"];
+  systemPrompt?: string;
+  environment?: TaskEnvironment;
+}
+
+export async function runAnalysis(task: string, options: AnalysisOptions = {}): Promise<string> {
+  const environment = options.environment ?? await createLocalEnvironment();
+  try {
+    return await runInEnvironment(task, options, environment);
+  } finally {
+    if (!options.environment) await environment.dispose();
+  }
+}
+
+async function runInEnvironment(task: string, options: AnalysisOptions, environment: TaskEnvironment) {
+  const cwd = environment.cwd;
   const resourceLoader = new DefaultResourceLoader({
-    cwd: process.cwd(),
+    cwd,
     agentDir,
     systemPromptOverride: () => options.systemPrompt ?? defaultSystemPrompt,
   });
   await resourceLoader.reload();
 
+  const tools = createEnvironmentTools(environment);
   const { session } = await createAgentSession({
+    cwd,
+    tools: tools.map((tool) => tool.name),
+    customTools: tools,
     agentDir,
     model: options.model,
     resourceLoader,
-    sessionManager: SessionManager.inMemory(),
+    sessionManager: SessionManager.inMemory(cwd),
   });
   try {
     await session.prompt(task);
