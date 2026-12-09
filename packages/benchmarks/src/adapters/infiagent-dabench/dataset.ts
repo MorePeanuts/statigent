@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { registerDataset } from "../datasets.js";
 import manifest from "./manifest.json" with { type: "json" };
 
 const source = `https://raw.githubusercontent.com/InfiAgent/InfiAgent/${manifest.revision}/examples/DA-Agent/data/`;
@@ -61,3 +62,5 @@ export async function prepareInfiAgentDABench(cacheDir: string): Promise<string>
     await rm(staging, { recursive: true, force: true });
   }
 }
+
+registerDataset("infiagent-dabench", prepareInfiAgentDABench);
