@@ -1,3 +1,4 @@
+import type { Benchmark } from "../types.js";
 import type { createDownloadPool } from "./downloads.js";
 
 export interface DatasetStatus {
@@ -18,6 +19,7 @@ export interface PrepareOptions {
 }
 
 interface Dataset {
+  open(cacheDir: string): Promise<Benchmark<unknown, unknown, unknown>>;
   inspect(cacheDir: string): Promise<DatasetStatus>;
   prepare(cacheDir: string, options?: PrepareOptions): Promise<string>;
 }

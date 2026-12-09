@@ -2,22 +2,26 @@ import { spawn } from "node:child_process";
 import { constants, createReadStream } from "node:fs";
 import {
   access,
+  copyFile,
   lstat,
   mkdir,
   mkdtemp,
   readFile,
   realpath,
   rm,
-  stat,
   writeFile,
 } from "node:fs/promises";
 import { constants as osConstants, tmpdir } from "node:os";
-import { isAbsolute, join, normalize, sep } from "node:path";
+import { dirname, isAbsolute, join, normalize, sep } from "node:path";
 import type { Command, CommandResult, TaskEnvironment } from "./index.js";
 
 interface LocalOptions {
-  /** 使用已有目录时保留文件；省略时创建任务专用的临时目录。 */
+  /** 指定持久工作区路径，缺失时创建；省略时创建临时工作区。 */
   directory?: string;
+  /** 指定目录必须由本次创建，已存在时报错。 */
+  exclusive?: boolean;
+  files?: readonly { sourcePath: string; workspacePath: string }[];
+  cleanupInputsOnDispose?: boolean;
   beforeExec?: (command: Command) => void | Promise<void>;
 }
 
@@ -25,10 +29,17 @@ export async function createLocalEnvironment(
   options: LocalOptions = {},
 ): Promise<TaskEnvironment> {
   const temporary = options.directory === undefined;
+  if (options.directory !== undefined) {
+    if (options.exclusive) {
+      await mkdir(dirname(options.directory), { recursive: true });
+      await mkdir(options.directory);
+    } else {
+      await mkdir(options.directory, { recursive: true });
+    }
+  }
   const cwd = await realpath(
     options.directory ?? (await mkdtemp(join(tmpdir(), "statigent-"))),
   );
-  if (!(await stat(cwd)).isDirectory()) throw new Error("任务工作区必须是目录");
 
   const lifetime = new AbortController();
   const pending = new Set<Promise<unknown>>();
@@ -52,6 +63,32 @@ export async function createLocalEnvironment(
         throw new Error("工作区文件操作不支持符号链接");
     }
     return current;
+  }
+
+  const copied: string[] = [];
+  async function removeCopiedInputs() {
+    for (const path of copied) {
+      try {
+        // 工具可能已删除输入，或把父目录换成了指向工作区外的链接。
+        if ((await realpath(dirname(path))) !== dirname(path)) continue;
+        if (!(await lstat(path)).isDirectory()) await rm(path, { force: true });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
+    }
+  }
+
+  try {
+    for (const file of options.files ?? []) {
+      const path = await workspacePath(file.workspacePath);
+      await mkdir(dirname(path), { recursive: true });
+      await copyFile(file.sourcePath, path, constants.COPYFILE_EXCL);
+      copied.push(path);
+    }
+  } catch (error) {
+    if (temporary) await rm(cwd, { recursive: true, force: true });
+    else await removeCopiedInputs();
+    throw error;
   }
 
   return {
@@ -123,6 +160,7 @@ export async function createLocalEnvironment(
       lifetime.abort();
       return (disposal ??= Promise.allSettled(pending).then(async () => {
         if (temporary) await rm(cwd, { recursive: true, force: true });
+        else if (options.cleanupInputsOnDispose) await removeCopiedInputs();
       }));
     },
   };

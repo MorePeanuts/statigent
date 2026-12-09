@@ -1,8 +1,10 @@
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   createAgentSession,
   type CreateAgentSessionOptions,
   DefaultResourceLoader,
+  ModelRuntime,
   SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import { defaultSystemPrompt } from "./prompt.js";
@@ -12,7 +14,8 @@ import { createEnvironmentTools } from "./tools.js";
 const agentDir = fileURLToPath(new URL("../../../config/", import.meta.url));
 
 interface AnalysisOptions {
-  model?: CreateAgentSessionOptions["model"];
+  model?: CreateAgentSessionOptions["model"] | string;
+  onModelSelected?: (model: string) => void;
   systemPrompt?: string;
   environment?: TaskEnvironment;
 }
@@ -38,21 +41,43 @@ async function runInEnvironment(
   const resourceLoader = new DefaultResourceLoader({
     cwd,
     agentDir,
+    // 评测工作区可能位于仓库内，避免将上层目录的开发约定注入任务。
+    noContextFiles: true,
     systemPromptOverride: () => options.systemPrompt ?? defaultSystemPrompt,
   });
   await resourceLoader.reload();
 
   const tools = createEnvironmentTools(environment);
+  let model = options.model;
+  let modelRuntime: ModelRuntime | undefined;
+  if (typeof model === "string") {
+    modelRuntime = await ModelRuntime.create({
+      authPath: join(agentDir, "auth.json"),
+      modelsPath: join(agentDir, "models.json"),
+    });
+    const separator = model.indexOf("/");
+    const resolved = modelRuntime.getModel(
+      model.slice(0, separator),
+      model.slice(separator + 1),
+    );
+    if (!resolved) throw new Error(`未找到模型：${model}`);
+    model = resolved;
+  }
   const { session } = await createAgentSession({
     cwd,
     tools: tools.map((tool) => tool.name),
     customTools: tools,
     agentDir,
-    model: options.model,
+    model,
+    modelRuntime,
     resourceLoader,
-    sessionManager: SessionManager.inMemory(cwd),
+    sessionManager: SessionManager.open(join(cwd, "session.jsonl"), cwd, cwd),
   });
   try {
+    if (session.model)
+      options.onModelSelected?.(
+        `${session.model.provider}/${session.model.id}`,
+      );
     await session.prompt(task);
     const last = session.messages.at(-1);
     if (

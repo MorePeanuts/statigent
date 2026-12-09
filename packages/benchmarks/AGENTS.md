@@ -6,10 +6,10 @@
 
 ## 任务数据
 
-新增内置数据集时，在 adapter 自己的 `dataset.ts` 中调用 `registerDataset(名称, { inspect, prepare })`，然后在 `src/adapters/index.ts` 中导入该模块。`inspect` 只读检查当前版本的本地缓存，与 `prepare` 共用校验逻辑。`prepare` 通过共享下载池调度文件下载，通过可选回调报告进度。准备函数接收缓存根目录并返回校验后的本地数据目录。CLI 从注册表生成可选项，`all` 是 CLI 保留名称。
+新增内置数据集时，在 adapter 自己的 `dataset.ts` 中调用 `registerDataset(名称, { inspect, prepare, open })`，然后在 `src/adapters/index.ts` 中导入该模块。`inspect` 只读检查当前版本的本地缓存，与 `prepare` 共用校验逻辑。`prepare` 通过共享下载池调度文件下载，通过可选回调报告进度。准备函数接收缓存根目录并返回校验后的本地数据目录。`open` 校验本地缓存并打开评测适配器。CLI 从注册表生成可选项，`all` 是 CLI 保留名称。
 
 - 适配器在 `TaskInput.files` 中声明输入文件。`sourcePath` 指向会话外的原始数据，`workspacePath` 是智能体在工作区内使用的相对路径。题目中引用文件时使用后者。
-- 所有输入数据文件一律通过只读挂载提供给智能体。运行器通过执行环境将文件挂载到指定位置，让多个会话共用原始数据。中间结果和任务产物写入工作区的可写位置。
+- 本地环境按题复制输入文件到指定位置，保留缓存原件。后续 Docker 后端可使用只读挂载。中间结果和任务产物写入工作区的可写位置。
 - 标准答案等评分参考数据放在 `BenchmarkTask.reference` 中，仅供评分端使用。运行器向智能体提供题目和输入文件时，应将参考数据留在会话外。
 
 ## 评分与汇总

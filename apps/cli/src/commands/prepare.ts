@@ -1,31 +1,27 @@
 import { fileURLToPath } from "node:url";
 import { createDownloadPool, datasets } from "benchmarks";
 import cliProgress, { type SingleBar } from "cli-progress";
-import { defineCommand } from "citty";
+import { Command, Option } from "commander";
 
-export const cacheDirArg = {
-  type: "string",
-  default: fileURLToPath(
-    new URL("../../../../.cache/benchmarks/", import.meta.url),
-  ),
-  description: "评测数据缓存根目录",
-} as const;
+export const defaultCacheDir = fileURLToPath(
+  new URL("../../../../.cache/benchmarks/", import.meta.url),
+);
+
+export function cacheDirOption() {
+  return new Option(
+    "--cacheDir, --cache-dir <dir>",
+    "评测数据缓存根目录",
+  ).default(defaultCacheDir);
+}
 
 const choices = [...datasets.keys(), "all"].join(", ");
 
-export const prepare = defineCommand({
-  meta: { name: "prepare", description: "下载并校验评测数据" },
-  args: {
-    benchmark: {
-      type: "positional",
-      required: true,
-      description: `数据集名称（${choices}）。all 准备全部数据集`,
-    },
-    "cache-dir": cacheDirArg,
-  },
-  async run({ args }) {
-    const selected =
-      args.benchmark === "all" ? [...datasets.keys()] : [args.benchmark];
+export const prepare = new Command("prepare")
+  .description("下载并校验评测数据")
+  .argument("<benchmark>", `数据集名称（${choices}）。all 准备全部数据集`)
+  .addOption(cacheDirOption())
+  .action(async (benchmark: string, { cacheDir }: { cacheDir: string }) => {
+    const selected = benchmark === "all" ? [...datasets.keys()] : [benchmark];
     const downloads = createDownloadPool();
     const bars = process.stderr.isTTY
       ? new cliProgress.MultiBar({
@@ -45,7 +41,7 @@ export const prepare = defineCommand({
         let cached = 0;
         let downloaded = 0;
         try {
-          const path = await dataset.prepare(args["cache-dir"], {
+          const path = await dataset.prepare(cacheDir, {
             downloads,
             onProgress(progress) {
               cached = progress.cached;
@@ -83,5 +79,4 @@ export const prepare = defineCommand({
         console.log(path);
       }
     }
-  },
-});
+  });

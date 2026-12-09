@@ -1,1 +1,1 @@
-console.log("pi-baseline ready");
+export { runAnalysis } from "./run.js";

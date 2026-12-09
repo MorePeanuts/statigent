@@ -7,6 +7,7 @@
 ## 工程约定
 
 - 使用 TypeScript 编写项目代码，使用 pnpm 管理依赖和运行项目脚本。
+- 使用 Prettier 统一格式。完成改动后，用 `pnpm exec prettier --write <文件路径...>` 格式化本次修改的文件，再运行 `pnpm format:check` 检查全仓格式。需要全仓格式化时使用 `pnpm format`。
 - 使用 Git 进行版本管理，提交说明遵循 Conventional Commits。
 - 如需运行 Python 命令，默认使用 `python`。项目明确指定其他解释器或命令时，以项目约定为准。
 

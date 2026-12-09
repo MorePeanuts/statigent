@@ -15,6 +15,7 @@ import {
   type DatasetStatus,
   type PrepareOptions,
 } from "../datasets.js";
+import { createInfiAgentDABench } from "./index.js";
 import manifest from "./manifest.json" with { type: "json" };
 
 const source = `https://raw.githubusercontent.com/InfiAgent/InfiAgent/${manifest.revision}/examples/DA-Agent/data/`;
@@ -110,6 +111,14 @@ export async function prepareInfiAgentDABench(
 }
 
 registerDataset("infiagent-dabench", {
+  async open(cacheDir) {
+    const { destination, status } = await inspectCache(cacheDir);
+    if (status.state !== "ready")
+      throw new Error(
+        "数据集尚未就绪，请使用相同的 --cache-dir 运行 statigent eval prepare infiagent-dabench",
+      );
+    return createInfiAgentDABench(destination);
+  },
   inspect: async (cacheDir) => (await inspectCache(cacheDir)).status,
   prepare: prepareInfiAgentDABench,
 });
