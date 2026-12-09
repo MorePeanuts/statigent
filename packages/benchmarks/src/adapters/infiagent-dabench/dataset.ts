@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  stat,
   mkdir,
   mkdtemp,
   readFile,
@@ -8,7 +9,12 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { registerDataset } from "../datasets.js";
+import { createDownloadPool } from "../downloads.js";
+import {
+  registerDataset,
+  type DatasetStatus,
+  type PrepareOptions,
+} from "../datasets.js";
 import manifest from "./manifest.json" with { type: "json" };
 
 const source = `https://raw.githubusercontent.com/InfiAgent/InfiAgent/${manifest.revision}/examples/DA-Agent/data/`;
@@ -26,23 +32,47 @@ async function isCached(path: string, expected: string): Promise<boolean> {
   }
 }
 
-/** cacheDir 是各 benchmark 共用的缓存根目录。返回经过校验的 DABench 版本目录。 */
-export async function prepareInfiAgentDABench(
-  cacheDir: string,
-): Promise<string> {
-  const parent = resolve(cacheDir, "infiagent-dabench");
-  const destination = join(parent, manifest.revision);
+async function inspectCache(cacheDir: string) {
+  const destination = resolve(cacheDir, "infiagent-dabench", manifest.revision);
+  const entries = Object.entries(manifest.sha256);
+  const directory = await stat(destination).catch(
+    (error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return undefined;
+      throw error;
+    },
+  );
   const missing = [];
-  for (const [name, expected] of Object.entries(manifest.sha256)) {
-    if (!(await isCached(join(destination, name), expected)))
+  for (const [name, expected] of entries) {
+    if (!directory || !(await isCached(join(destination, name), expected)))
       missing.push({ name, expected });
   }
+  const status: DatasetStatus = {
+    state: !directory ? "missing" : missing.length ? "incomplete" : "ready",
+    cached: entries.length - missing.length,
+    total: entries.length,
+  };
+  return { destination, missing, status };
+}
+
+export async function prepareInfiAgentDABench(
+  cacheDir: string,
+  options: PrepareOptions = {},
+): Promise<string> {
+  const { destination, missing, status } = await inspectCache(cacheDir);
+  const progress = {
+    cached: status.cached,
+    pending: missing.length,
+    completed: 0,
+  };
+  options.onProgress?.({ ...progress });
   if (!missing.length) return destination;
 
+  const parent = dirname(destination);
   await mkdir(parent, { recursive: true });
   const staging = await mkdtemp(join(parent, ".prepare-"));
   try {
-    for (const { name, expected } of missing) {
+    const downloads = options.downloads ?? createDownloadPool();
+    await downloads.run(missing, async ({ name, expected }) => {
       const response = await fetch(new URL(name, source));
       if (!response.ok)
         throw new Error(
@@ -54,9 +84,11 @@ export async function prepareInfiAgentDABench(
       const path = join(staging, name);
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, bytes);
-    }
+      progress.completed++;
+      options.onProgress?.({ ...progress });
+    });
 
-    if (missing.length === Object.keys(manifest.sha256).length) {
+    if (missing.length === status.total) {
       try {
         await rename(staging, destination);
         return destination;
@@ -77,4 +109,7 @@ export async function prepareInfiAgentDABench(
   }
 }
 
-registerDataset("infiagent-dabench", prepareInfiAgentDABench);
+registerDataset("infiagent-dabench", {
+  inspect: async (cacheDir) => (await inspectCache(cacheDir)).status,
+  prepare: prepareInfiAgentDABench,
+});

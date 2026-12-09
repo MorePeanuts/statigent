@@ -1,0 +1,14 @@
+# CLI 协作指南
+
+## 定位与命令规划
+
+`apps/cli` 提供统一的 `statigent` 终端入口，评测相关命令归入 `statigent eval`。使用 Citty 定义命令，在 `src/index.ts` 组装命令树，具体命令放在 `src/commands/`。在仓库根目录运行 `pnpm build` 后，可用 `pnpm statigent eval prepare --help` 查看参数和可选数据集。
+
+当前已实现数据准备和缓存状态查询。后续设想包括用裸 `statigent` 启动默认智能体的 TUI，用裸 `statigent eval` 启动评测实验，用 `statigent run` 以无头模式执行分析任务并输出报告，以及提供 `config`、`help` 等入口。具体交互和参数待讨论。CLI 执行智能体任务时计划使用本地任务环境。
+
+## 评测数据命令
+
+- `eval prepare <benchmark>` 准备指定数据集，`eval prepare all` 准备全部已注册数据集。可选名称和帮助文本从 `benchmarks` 包的注册表生成。新增 benchmark 时在其 adapter 中显式注册。
+- `eval status` 只读检查各数据集当前版本的缓存，显示有效文件数和就绪状态。它与 `prepare` 共用 `--cache-dir`，默认指向仓库根目录的 `.cache/benchmarks/`，与启动命令时的工作目录无关。
+- CLI 负责选择数据集、调度任务和展示结果。文件清单、下载和完整性校验由各 benchmark adapter 负责。每次 `prepare` 创建一个下载池，所有选中的 adapter 共享 5 个文件下载名额。
+- `prepare` 在交互终端为每个需要下载的数据集显示一条进度条，按本次待下载的文件数计数。进度、摘要和错误写入 stderr，成功准备的数据目录逐行写入 stdout，方便脚本读取。非交互环境使用静态摘要。有数据集失败时，等待其余数据集结束后以非零状态退出。

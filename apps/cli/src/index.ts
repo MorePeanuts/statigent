@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import { defineCommand, runMain } from "citty";
 import { prepare } from "./commands/prepare.js";
+import { status } from "./commands/status.js";
 
 const evaluation = defineCommand({
   meta: { name: "eval", description: "数据分析智能体评测" },
-  subCommands: { prepare },
+  subCommands: { prepare, status },
 });
 
 const main = defineCommand({

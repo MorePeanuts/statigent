@@ -1,3 +1,9 @@
+export { createDownloadPool } from "./adapters/downloads.js";
+export type {
+  DatasetStatus,
+  DownloadProgress,
+  PrepareOptions,
+} from "./adapters/datasets.js";
 export { datasets } from "./adapters/index.js";
 export { prepareInfiAgentDABench } from "./adapters/infiagent-dabench/dataset.js";
 export { createInfiAgentDABench } from "./adapters/infiagent-dabench/index.js";
