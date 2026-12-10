@@ -40,23 +40,25 @@ CLI 启动评测时会打印本次运行的目录，结束时输出 JSON 汇总�
 
 ## 选择题目和运行配置
 
-`eval` 默认执行 `run`，也可以显式写成 `eval run`。例如，使用 Notebook 工具集按顺序运行第 0 和第 5 题，并指定一个新目录保存结果：
+`eval` 默认执行 `run`，也可以显式写成 `eval run`。例如，使用 Notebook 工具集并行运行第 0 和第 5 题，并指定一个新目录保存结果：
 
 ```sh
 pnpm statigent eval run --benchmark infiagent-dabench --task-id 0 5 \
-  --toolset notebook --output-dir .cache/runs/dabench-notebook
+  --toolset notebook -j 2 --output-dir .cache/runs/dabench-notebook
 ```
 
-| 参数                    | 用法与默认值                                                                                        |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `--benchmark <名称>`    | 必填，目前支持 `infiagent-dabench`。                                                                |
-| `--task-id <ID...>`     | **省略时运行整个评测集**。支持 `--task-id 0 5` 或 `--task-id 0 --task-id 5`，按首次出现的顺序去重。 |
-| `--agent <名称>`        | 当前可选值和默认值均为 `pi-baseline`。                                                              |
-| `--model <提供商/模型>` | 例如 `deepseek/deepseek-flash`。省略时使用项目默认模型。                                            |
-| `--toolset <工具集>`    | `general`（默认）使用文件与 Bash 工具；`notebook` 使用 Jupyter 单元格。                             |
-| `--environment <后端>`  | `docker`（默认）或 `local`。两种后端均支持上述工具集。                                              |
-| `--output-dir <目录>`   | 默认在 `.cache/runs/eval-<UUID>/` 新建运行目录。已有评测使用 `resume` 继续。                        |
-| `--cache-dir <目录>`    | 指向准备数据时使用的缓存根目录。                                                                    |
+| 参数                      | 用法与默认值                                                                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--benchmark <名称>`      | 必填，目前支持 `infiagent-dabench`。                                                                                                                                                     |
+| `--task-id <ID...>`       | **省略时运行整个评测集**。支持 `--task-id 0 5` 或 `--task-id 0 --task-id 5`，按首次出现的顺序去重。                                                                                      |
+| `-j, --concurrency <n>`   | 同时执行的最大题数，默认为 1。每道运行中的题目独占一个执行环境。                                                                                                                         |
+| `--agent <名称>`          | 当前可选值和默认值均为 `pi-baseline`。                                                                                                                                                   |
+| `--model <提供商/模型>`   | 例如 `deepseek/deepseek-flash`。省略时使用项目默认模型。                                                                                                                                 |
+| `--thinking-level <等级>` | 使用 pi 的统一推理等级。当前 `deepseek/deepseek-flash` 支持 `off`、`low`、`high`、`max`。省略时按模型配置和 pi 默认值解析。新评测将等级保存到 `run.json` 和 `summary.json`，恢复时沿用。 |
+| `--toolset <工具集>`      | `general`（默认）使用文件与 Bash 工具；`notebook` 使用 Jupyter 单元格。                                                                                                                  |
+| `--environment <后端>`    | `docker`（默认）或 `local`。两种后端均支持上述工具集。                                                                                                                                   |
+| `--output-dir <目录>`     | 默认在 `.cache/runs/eval-<UUID>/` 新建运行目录。已有评测使用 `resume` 继续。                                                                                                             |
+| `--cache-dir <目录>`      | 指向准备数据时使用的缓存根目录。                                                                                                                                                         |
 
 ## 查看结果
 
@@ -72,6 +74,8 @@ pnpm statigent eval run --benchmark infiagent-dabench --task-id 0 5 \
 pnpm statigent eval resume .cache/runs/dabench-notebook
 pnpm statigent eval resume .cache/runs/dabench-notebook --task-id 5
 ```
+
+恢复时可以重新指定并发数，例如追加 `-j 2`。省略时默认串行。
 
 已评分的题目（包括零分）会跳过。已有完整回答的题目只补评分；缺少回答的题目重新启动会话，重跑记录保存在 `retries/task-N/attempt-M/` 下。单次会话内的模型请求重试由 `config/settings.json` 的 `retry` 控制。
 

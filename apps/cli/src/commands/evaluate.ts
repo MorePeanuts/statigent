@@ -3,8 +3,12 @@ import { mkdir, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { datasets } from "benchmarks";
-import { Command, Option } from "commander";
-import { getDefaultAnalysisModel, toolsets } from "pi-baseline";
+import { Command, InvalidArgumentError, Option } from "commander";
+import {
+  getDefaultAnalysisModel,
+  resolveThinkingLevel,
+  toolsets,
+} from "pi-baseline";
 import {
   executeRun,
   withRunLock,
@@ -17,6 +21,8 @@ type EvaluationOptions = Pick<
   RunPlan,
   "benchmark" | "agent" | "toolset" | "environment" | "cacheDir"
 > & {
+  thinkingLevel?: string;
+  concurrency: number;
   model?: string;
   outputDir?: string;
   taskId?: string[];
@@ -28,6 +34,16 @@ export const taskIds = () =>
     "任务 ID，可重复传入或一次指定多个，省略时选择全部任务",
   );
 
+export const concurrencyOption = () =>
+  new Option("-j, --concurrency <n>", "同时执行的最大题数")
+    .argParser((value) => {
+      const n = Number(value);
+      if (!/^\d+$/.test(value) || !Number.isSafeInteger(n) || n < 1)
+        throw new InvalidArgumentError("并发数必须为正整数");
+      return n;
+    })
+    .default(1);
+
 export const evaluate = new Command("run")
   .description("运行智能体，保存逐题结果并汇总评测得分")
   .requiredOption(
@@ -35,6 +51,7 @@ export const evaluate = new Command("run")
     `评测集（${[...datasets.keys()].join(", ")}）`,
   )
   .addOption(taskIds())
+  .addOption(concurrencyOption())
   .addOption(
     new Option("--agent <name>", "智能体实现")
       .choices(["pi-baseline"])
@@ -53,6 +70,10 @@ export const evaluate = new Command("run")
       .choices(toolsets)
       .default("general"),
   )
+  .option(
+    "--thinking-level <level>",
+    "设置模型的推理强度（off/minimal/low/medium/high/xhigh/max），各模型支持的档位不同",
+  )
   .option("--model <provider/model>", "模型名称，省略时使用项目默认模型")
   .option(
     "--outputDir, --output-dir <dir>",
@@ -67,6 +88,7 @@ export const evaluate = new Command("run")
       throw new Error(
         "请在项目配置中指定默认模型，或传入 --model provider/model",
       );
+    const thinkingLevel = await resolveThinkingLevel(model, args.thinkingLevel);
     const cacheDir = resolve(args.cacheDir);
     const benchmark = await dataset.open(cacheDir);
     const tasks = await benchmark.loadTasks();
@@ -104,11 +126,19 @@ export const evaluate = new Command("run")
         toolset: args.toolset,
         requestedModel: args.model ?? null,
         model,
+        thinkingLevel,
         singleTask: !!args.taskId && ids.length === 1,
         tasks: ids.map((id) => ({ id, attempt: 0 })),
       };
       await writeJson(join(dir, "run.json"), plan);
       console.error(`评测目录：${dir}`);
-      await executeRun(dir, plan, benchmark, tasks, new Set(ids));
+      await executeRun(
+        dir,
+        plan,
+        benchmark,
+        tasks,
+        new Set(ids),
+        args.concurrency,
+      );
     });
   });

@@ -7,12 +7,13 @@ import {
   withRunLock,
   type RunPlan,
 } from "../evaluation.js";
-import { taskIds } from "./evaluate.js";
+import { concurrencyOption, taskIds } from "./evaluate.js";
 
 export const resume = new Command("resume")
   .description("恢复未完成或失败的题目，并重新汇总整场评测")
   .argument("<run-dir>", "含 run.json 的评测目录")
   .addOption(taskIds())
+  .addOption(concurrencyOption())
   .action(async (runDir, args) => {
     const dir = resolve(runDir);
     await withRunLock(dir, async () => {
@@ -29,6 +30,13 @@ export const resume = new Command("resume")
       for (const id of ids)
         if (!known.has(id)) throw new Error(`原评测未选择题号 ${id}`);
       const benchmark = await dataset.open(plan.cacheDir);
-      await executeRun(dir, plan, benchmark, await benchmark.loadTasks(), ids);
+      await executeRun(
+        dir,
+        plan,
+        benchmark,
+        await benchmark.loadTasks(),
+        ids,
+        args.concurrency,
+      );
     });
   });

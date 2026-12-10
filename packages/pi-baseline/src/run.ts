@@ -1,3 +1,7 @@
+import {
+  clampThinkingLevel,
+  getSupportedThinkingLevels,
+} from "@earendil-works/pi-ai/compat";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -23,6 +27,51 @@ export function getDefaultAnalysisModel() {
   return provider && model ? `${provider}/${model}` : undefined;
 }
 
+export type ThinkingLevel = NonNullable<
+  CreateAgentSessionOptions["thinkingLevel"]
+>;
+
+async function loadModel(name: string) {
+  const runtime = await ModelRuntime.create({
+    authPath: join(agentDir, "auth.json"),
+    modelsPath: join(agentDir, "models.json"),
+  });
+  const separator = name.indexOf("/");
+  const model = runtime.getModel(
+    name.slice(0, separator),
+    name.slice(separator + 1),
+  );
+  if (!model) throw new Error(`未找到模型：${name}`);
+  return { model, runtime };
+}
+
+function checkThinkingLevel(
+  model: NonNullable<CreateAgentSessionOptions["model"]>,
+  level: string,
+): ThinkingLevel {
+  const levels = getSupportedThinkingLevels(model);
+  const supported = levels.find((candidate) => candidate === level);
+  if (!supported)
+    throw new Error(
+      `${model.provider}/${model.id} 不支持推理等级 ${level}，可选等级：${levels.join(", ")}`,
+    );
+  return supported;
+}
+
+export async function resolveThinkingLevel(
+  name: string,
+  requested?: string,
+): Promise<ThinkingLevel> {
+  const { model } = await loadModel(name);
+  if (requested !== undefined) return checkThinkingLevel(model, requested);
+  const settings = SettingsManager.create(agentDir, agentDir);
+  const level =
+    settings.getModelThinkingLevel(model.provider, model.id) ??
+    settings.getDefaultThinkingLevel() ??
+    "medium";
+  return clampThinkingLevel(model, level);
+}
+
 export const toolsets = ["general", "notebook"] as const;
 export type Toolset = (typeof toolsets)[number];
 
@@ -34,6 +83,7 @@ export interface SessionUsage {
 
 interface AnalysisOptions {
   toolset?: Toolset;
+  thinkingLevel?: ThinkingLevel;
   model?: CreateAgentSessionOptions["model"] | string;
   onModelSelected?: (model: string) => void;
   onSessionUsage?: (usage: SessionUsage) => void;
@@ -81,18 +131,12 @@ async function runInEnvironment(
   let model = options.model;
   let modelRuntime: ModelRuntime | undefined;
   if (typeof model === "string") {
-    modelRuntime = await ModelRuntime.create({
-      authPath: join(agentDir, "auth.json"),
-      modelsPath: join(agentDir, "models.json"),
-    });
-    const separator = model.indexOf("/");
-    const resolved = modelRuntime.getModel(
-      model.slice(0, separator),
-      model.slice(separator + 1),
-    );
-    if (!resolved) throw new Error(`未找到模型：${model}`);
-    model = resolved;
+    const resolved = await loadModel(model);
+    model = resolved.model;
+    modelRuntime = resolved.runtime;
   }
+  if (model && options.thinkingLevel !== undefined)
+    checkThinkingLevel(model, options.thinkingLevel);
   const { session } = await createAgentSession({
     cwd,
     tools: tools.map((tool) => tool.name),
@@ -100,6 +144,7 @@ async function runInEnvironment(
     agentDir,
     model,
     modelRuntime,
+    thinkingLevel: options.thinkingLevel,
     resourceLoader,
     sessionManager: SessionManager.open(
       join(hostWorkspaceDir, "session.jsonl"),
@@ -108,6 +153,8 @@ async function runInEnvironment(
     ),
   });
   try {
+    if (!model && session.model && options.thinkingLevel !== undefined)
+      checkThinkingLevel(session.model, options.thinkingLevel);
     if (session.model)
       options.onModelSelected?.(
         `${session.model.provider}/${session.model.id}`,

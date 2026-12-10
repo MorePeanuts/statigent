@@ -4,7 +4,12 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Benchmark, BenchmarkTask, TaskResult } from "benchmarks";
 import { createDockerEnvironment, createLocalEnvironment } from "environment";
-import { runAnalysis, type SessionUsage, type Toolset } from "pi-baseline";
+import {
+  runAnalysis,
+  type SessionUsage,
+  type ThinkingLevel,
+  type Toolset,
+} from "pi-baseline";
 
 export interface RunPlan {
   version: 1;
@@ -12,6 +17,7 @@ export interface RunPlan {
   revision: string;
   cacheDir: string;
   requestedModel: string | null;
+  thinkingLevel?: ThinkingLevel;
   model: string;
   agent: string;
   toolset: Toolset;
@@ -96,6 +102,7 @@ async function runAttempt(
     session.answer = await runAnalysis(task.input.prompt, {
       environment,
       model: plan.model,
+      thinkingLevel: plan.thinkingLevel,
       toolset: plan.toolset,
       onModelSelected(model) {
         session.model = model;
@@ -193,50 +200,90 @@ function attemptDirectory(
   return join(root, "retries", taskDir, `attempt-${attempt}`);
 }
 
+interface QueuedTask {
+  index: number;
+  task: BenchmarkTask<unknown>;
+  record?: RecordOnDisk;
+}
+
+async function evaluateTask(
+  dir: string,
+  plan: RunPlan,
+  benchmark: Adapter,
+  { task, record }: QueuedTask,
+): Promise<Terminal> {
+  if (record?.answer == null) {
+    await mkdir(dir, { recursive: true });
+    record = await runAttempt(dir, plan, task);
+  }
+  if (record.answer !== null)
+    return gradeAnswer(join(dir, "result.json"), benchmark, task, record);
+  if (record.status === "failed") return record;
+  throw new Error(`题号 ${task.id} 缺少会话回答`);
+}
+
 export async function executeRun(
   root: string,
   plan: RunPlan,
   benchmark: Adapter,
   tasks: readonly BenchmarkTask<unknown>[],
   selected: ReadonlySet<string>,
+  concurrency: number,
 ) {
   const byId = new Map(tasks.map((task) => [task.id, task]));
-  const results: Terminal[] = [];
-  let invalidatedSummary = false;
+  const byIndex: (Terminal | undefined)[] = [];
+  const queue: QueuedTask[] = [];
   for (const [index, entry] of plan.tasks.entries()) {
     const task = byId.get(entry.id);
     if (!task) throw new Error(`当前数据集中没有题号 ${entry.id}`);
-    let dir = attemptDirectory(root, plan, index, entry.attempt);
-    let record = entry.attempt
+    const dir = attemptDirectory(root, plan, index, entry.attempt);
+    const record = entry.attempt
       ? await readJson<RecordOnDisk>(join(dir, "result.json"))
       : undefined;
     if (record && record.taskId !== entry.id)
       throw new Error(`结果与题号不匹配：${dir}`);
-    if (selected.has(entry.id) && record?.status !== "graded") {
-      if (!invalidatedSummary) {
-        await rm(join(root, "summary.json"), { force: true });
-        invalidatedSummary = true;
-      }
-      if (record?.answer == null) {
+    if (selected.has(entry.id) && record?.status !== "graded")
+      queue.push({ index, task, record });
+    else if (record && record.status !== "answered") byIndex[index] = record;
+  }
+
+  if (queue.length) await rm(join(root, "summary.json"), { force: true });
+  const active = new Set<Promise<void>>();
+  const errors: unknown[] = [];
+  let completed = 0;
+  try {
+    for (const job of queue) {
+      if (active.size >= concurrency) await Promise.race(active);
+      if (errors.length) break;
+      const entry = plan.tasks[job.index];
+      // 只有调度器写入计划，尝试编号落盘后才启动对应会话。
+      if (job.record?.answer == null) {
         entry.attempt++;
         await writeJson(join(root, "run.json"), plan);
-        dir = attemptDirectory(root, plan, index, entry.attempt);
-        await mkdir(dir, { recursive: true });
-        record = await runAttempt(dir, plan, task);
+        if (errors.length) break;
       }
-      if (record.answer !== null)
-        record = await gradeAnswer(
-          join(dir, "result.json"),
-          benchmark,
-          task,
-          record,
-        );
-      console.error(
-        `[${index + 1}/${plan.tasks.length}] ${benchmark.id} #${entry.id}  ${record.status}  ${dir}`,
-      );
+      const dir = attemptDirectory(root, plan, job.index, entry.attempt);
+      const running = evaluateTask(dir, plan, benchmark, job)
+        .then((result) => {
+          byIndex[job.index] = result;
+          console.error(
+            `[${++completed}/${queue.length}] ${benchmark.id} #${entry.id}  ${result.status}  ${dir}`,
+          );
+        })
+        .catch((error: unknown) => {
+          errors.push(error);
+        })
+        .finally(() => {
+          active.delete(running);
+        });
+      active.add(running);
     }
-    if (record && record.status !== "answered") results.push(record);
+  } finally {
+    // 等待已启动的题目保存结果并清理环境，再释放整场评测的锁。
+    await Promise.all(active);
   }
+  if (errors.length) throw errors[0];
+  const results = byIndex.filter((result): result is Terminal => !!result);
   const pending = plan.tasks.length - results.length;
   const summary = {
     benchmark: plan.benchmark,
@@ -245,6 +292,7 @@ export async function executeRun(
     environment: plan.environment,
     requestedModel: plan.requestedModel,
     model: plan.model,
+    thinkingLevel: plan.thinkingLevel,
     planned: plan.tasks.length,
     pending,
     scores: pending ? null : benchmark.summarize(results),
