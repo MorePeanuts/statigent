@@ -2,9 +2,7 @@
 
 Statigent explores how to build a capable AI agent for end-to-end data science. We use data analysis benchmarks to study how prompts, tools, and agent design affect the quality of its answers.
 
-The `benchmarks` package currently provides one benchmark adapter:
-
-- **InfiAgent-DABench** evaluates how accurately an agent answers questions about data in CSV files. See the [InfiAgent-DABench Overview](packages/benchmarks/README_zh.md#infiagent-dabench).
+The `benchmarks` package supports two benchmarks. See the [package documentation](packages/benchmarks/README_zh.md) for details.
 
 ## Quick Start
 
