@@ -30,6 +30,8 @@ export const resume = new Command("resume")
       for (const id of ids)
         if (!known.has(id)) throw new Error(`原评测未选择题号 ${id}`);
       const benchmark = await dataset.open(plan.cacheDir);
+      if (!("grade" in benchmark))
+        throw new Error(benchmark.id + " 尚未实现评分，仅支持准备和加载任务");
       await executeRun(
         dir,
         plan,

@@ -91,6 +91,8 @@ export const evaluate = new Command("run")
     const thinkingLevel = await resolveThinkingLevel(model, args.thinkingLevel);
     const cacheDir = resolve(args.cacheDir);
     const benchmark = await dataset.open(cacheDir);
+    if (!("grade" in benchmark))
+      throw new Error(benchmark.id + " 尚未实现评分，仅支持准备和加载任务");
     const tasks = await benchmark.loadTasks();
     const ids = [
       ...new Set<string>(args.taskId ?? tasks.map((task) => task.id)),

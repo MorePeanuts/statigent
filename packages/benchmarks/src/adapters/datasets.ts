@@ -18,9 +18,12 @@ export interface PrepareOptions {
   onProgress?: (progress: DownloadProgress) => void;
 }
 
+type ScoredBenchmark = Benchmark<unknown, unknown, unknown>;
+type TaskLoader = Pick<ScoredBenchmark, "id" | "loadTasks">;
+
 interface Dataset {
   revision: string;
-  open(cacheDir: string): Promise<Benchmark<unknown, unknown, unknown>>;
+  open(cacheDir: string): Promise<ScoredBenchmark | TaskLoader>;
   inspect(cacheDir: string): Promise<DatasetStatus>;
   prepare(cacheDir: string, options?: PrepareOptions): Promise<string>;
 }

@@ -22,3 +22,9 @@ InfiAgent-DABench 评估智能体根据真实 CSV 数据回答分析问题的能
 | `successRate` | 所有字段均正确的题数除以本次选中的总题数。执行失败或评分失败的题也计入分母。 |
 
 部分建模题未指定随机种子或数据划分方式，即使分析方法合理，结果也可能与公开参考值不同。Statigent 对这些题沿用相同的数值容差。
+
+## DSBench Analysis
+
+使用 `statigent eval prepare dsbench-analysis` 准备数据，通过 `datasets.get("dsbench-analysis").open(cacheDir)` 打开适配器，再调用 `loadTasks()`。本轮支持数据准备和任务加载，评分尚待接入。[固定版本数据](https://huggingface.co/datasets/liqiang888/DSBench/tree/1196d6553ec200e1262841efc89cda5954ffe89f/data_analysis)
+
+清单中的 38 个案例展开为 466 道题。任务 ID 保留案例编号和原始小题名，例如 `00000001/question6`。题面包含原始案例背景、小题和当前案例的公开附件路径。案例 36 和 37 的背景文件为空。附件清单包含 28 个 Excel 工作簿和 5 张 JPG 配图，保留 XLSB 原格式。参考答案按上游顺序逐题配对，并保留数字、字符串或对象类型。原始发布包中的额外案例、解题笔记本、派生数据和解答工作簿不进入任务工作区。
