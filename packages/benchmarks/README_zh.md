@@ -8,6 +8,8 @@ InfiAgent-DABench 评估智能体根据真实 CSV 数据回答分析问题的能
 
 论文中的完整 DAEval 数据集包含 **603 道题，涉及 124 个 CSV 文件**。Statigent 使用固定版本的公开开发集，包含 **257 道题，涉及 52 个 CSV 文件**。一道题可能要求给出多个答案；按每题的字段名去重后，开发集共有 **456 个评分字段**。[论文数据说明](https://proceedings.mlr.press/v235/hu24s.html) · [当前采用的开发集版本](https://github.com/InfiAgent/InfiAgent/tree/3d6c4a70198e0a41fadf539f5b43c88b8c1a2d9c/examples/DA-Agent/data)
 
+开发集的 7 类分析方法可以组合在同一道题中，参见[五道典型题目及参考回答](examples/infiagent-dabench.md)。
+
 ### 评分方式
 
 上游评测流程使用模型整理答案格式。Statigent 要求智能体按题面指定的格式作答，直接从最终回复中提取 `@mean_fare[34.65]` 这样的字段，字段之外的说明文字不参与评分。文本与参考值完全一致，或数值的绝对误差严格小于 `1e-6`，该字段即判为正确；缺失字段按错误计。[评分实现](src/adapters/infiagent-dabench/score.ts)

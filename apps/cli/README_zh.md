@@ -1,0 +1,78 @@
+# Statigent CLI
+
+`pnpm statigent eval` 用于准备评测数据、在指定题目上运行数据分析智能体，并保存会话、回答和评分。以下命令均在仓库根目录执行。
+
+## 首次运行
+
+先安装依赖并构建 CLI 及其依赖的工作区包：
+
+```sh
+pnpm install
+pnpm build
+```
+
+评测默认使用 Docker。启动 Docker 后，构建任务使用的 Python 镜像：
+
+```sh
+docker build -t statigent-python:local runtime/python
+```
+
+如果选择本地执行，使用 `uv sync --locked --project runtime/python` 准备 Python 环境，并在启动评测时传入 `--environment local`。
+
+运行智能体前，为所选模型配置凭据。项目从 `config/settings.json` 读取默认提供商和模型，可以在本机的 `config/auth.json` 中填写对应提供商的 API key。使用默认配置跑 DABench 第 0 题：
+
+```sh
+pnpm statigent eval prepare infiagent-dabench
+pnpm statigent eval --benchmark infiagent-dabench --task-id 0
+```
+
+CLI 启动评测时会打印本次运行的目录，结束时输出 JSON 汇总。各子命令均可追加 `--help` 查看参数，例如 `pnpm statigent eval resume --help`。
+
+## 准备与检查数据
+
+| 命令                                            | 用途                                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm statigent eval status`                    | 检查所有已注册数据集，显示有效文件数和状态（已就绪、未准备或需修复）。 |
+| `pnpm statigent eval prepare infiagent-dabench` | 校验指定数据集，只下载缺失或校验失败的文件，可重复执行。               |
+| `pnpm statigent eval prepare all`               | 准备所有已注册的数据集，复用已有缓存。                                 |
+
+默认缓存位置是仓库根目录下的 `.cache/benchmarks/`。如需更换，在 `prepare`、`status` 和启动评测的命令中传入相同的 `--cache-dir <目录>`。[已收录的评测集及评分方式](../../packages/benchmarks/README_zh.md)
+
+## 选择题目和运行配置
+
+`eval` 默认执行 `run`，也可以显式写成 `eval run`。例如，使用 Notebook 工具集按顺序运行第 0 和第 5 题，并指定一个新目录保存结果：
+
+```sh
+pnpm statigent eval run --benchmark infiagent-dabench --task-id 0 5 \
+  --toolset notebook --output-dir .cache/runs/dabench-notebook
+```
+
+| 参数                    | 用法与默认值                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `--benchmark <名称>`    | 必填，目前支持 `infiagent-dabench`。                                                                |
+| `--task-id <ID...>`     | **省略时运行整个评测集**。支持 `--task-id 0 5` 或 `--task-id 0 --task-id 5`，按首次出现的顺序去重。 |
+| `--agent <名称>`        | 当前可选值和默认值均为 `pi-baseline`。                                                              |
+| `--model <提供商/模型>` | 例如 `deepseek/deepseek-flash`。省略时使用项目默认模型。                                            |
+| `--toolset <工具集>`    | `general`（默认）使用文件与 Bash 工具；`notebook` 使用 Jupyter 单元格。                             |
+| `--environment <后端>`  | `docker`（默认）或 `local`。两种后端均支持上述工具集。                                              |
+| `--output-dir <目录>`   | 默认在 `.cache/runs/eval-<UUID>/` 新建运行目录。已有评测使用 `resume` 继续。                        |
+| `--cache-dir <目录>`    | 指向准备数据时使用的缓存根目录。                                                                    |
+
+## 查看结果
+
+先看运行目录下的 `summary.json`，了解整场评测的得分、待完成题数和用量。查看单道题时，打开 `result.json` 获取最终回答、评分或失败原因，打开 `session.jsonl` 查看模型如何调用工具并得出回答。
+
+显式指定一题时，单题文件直接保存在运行目录。批量运行时，它们分别位于 `task-1/`、`task-2/` 等子目录。目录编号从 1 开始，按选题顺序排列。上例中的 `task-2/result.json` 对应第 5 题；完整映射和运行配置保存在根目录的 `run.json` 中。
+
+## 恢复中断或失败的评测
+
+将包含 `run.json` 的原运行目录传给 `resume`。它会沿用原配置、题目顺序和数据版本。以下两种调用分别恢复整场评测和只处理原计划中的第 5 题：
+
+```sh
+pnpm statigent eval resume .cache/runs/dabench-notebook
+pnpm statigent eval resume .cache/runs/dabench-notebook --task-id 5
+```
+
+已评分的题目（包括零分）会跳过。已有完整回答的题目只补评分；缺少回答的题目重新启动会话，重跑记录保存在 `retries/task-N/attempt-M/` 下。单次会话内的模型请求重试由 `config/settings.json` 的 `retry` 控制。
+
+即使只恢复部分题目，`summary.json` 也按整场原计划重新汇总。仍有题目没有最终状态时，`pending` 给出数量，`scores` 暂为 `null`。用量只累计每道已评分题最终采用的会话。存在失败或待完成题目时，命令以非零状态退出。
