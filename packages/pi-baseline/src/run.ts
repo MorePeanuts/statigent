@@ -6,6 +6,7 @@ import {
   DefaultResourceLoader,
   ModelRuntime,
   SessionManager,
+  type SessionStats,
 } from "@earendil-works/pi-coding-agent";
 import { defaultSystemPrompt } from "./prompt.js";
 import { createLocalEnvironment, type TaskEnvironment } from "environment";
@@ -17,10 +18,17 @@ const agentDir = fileURLToPath(new URL("../../../config/", import.meta.url));
 export const toolsets = ["general", "notebook"] as const;
 export type Toolset = (typeof toolsets)[number];
 
+export interface SessionUsage {
+  modelCalls: number;
+  toolCalls: number;
+  tokens: SessionStats["tokens"];
+}
+
 interface AnalysisOptions {
   toolset?: Toolset;
   model?: CreateAgentSessionOptions["model"] | string;
   onModelSelected?: (model: string) => void;
+  onSessionUsage?: (usage: SessionUsage) => void;
   systemPrompt?: string;
   environment?: TaskEnvironment;
 }
@@ -108,6 +116,18 @@ async function runInEnvironment(
     if (!reply) throw new Error("模型没有返回文本回复");
     return reply;
   } finally {
-    session.dispose();
+    try {
+      if (options.onSessionUsage) {
+        const { assistantMessages, toolCalls, tokens } =
+          session.getSessionStats();
+        options.onSessionUsage({
+          modelCalls: assistantMessages,
+          toolCalls,
+          tokens,
+        });
+      }
+    } finally {
+      session.dispose();
+    }
   }
 }

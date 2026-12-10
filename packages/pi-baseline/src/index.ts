@@ -1,1 +1,6 @@
-export { runAnalysis, toolsets, type Toolset } from "./run.js";
+export {
+  runAnalysis,
+  toolsets,
+  type SessionUsage,
+  type Toolset,
+} from "./run.js";

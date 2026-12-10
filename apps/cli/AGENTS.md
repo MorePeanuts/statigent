@@ -8,8 +8,9 @@
 
 ## 评测数据命令
 
-- `eval --benchmark <名称> [--task-id <任务 ID>]` 默认选择全部任务，在输出目录下按顺序为每题创建独立子目录；可重复传入 `--task-id`，也可一次提供多个 ID，按首次出现顺序选题并去重。显式选择一题时直接使用输出目录作为本题工作区。本地后端按题复制输入，结束时清理副本；Docker 后端只读挂载输入，将脚本和报告保存在本题的 `workspace/` 子目录。工作区中的 `session.jsonl` 记录会话，`result.json` 保存回答、模型和评分或失败原因。输出目录中的 `summary.json` 汇总全部选中任务。运行或评分失败时继续下一题，结束后返回非零退出码。
-- `eval --toolset general|notebook` 选择工具集，默认 `general`。选择 `notebook` 时为任务环境启用 notebook；逐题结果和汇总都记录 `toolset`。
+- `eval --benchmark <名称> [--task-id <任务 ID>]` 默认选择全部任务，在输出目录下按顺序为每题创建独立子目录；可重复传入 `--task-id`，也可一次提供多个 ID，按首次出现顺序选题并去重。显式选择一题时直接使用输出目录作为本题工作区。本地后端按题复制输入，结束时清理副本；Docker 后端只读挂载输入，将脚本和报告保存在本题的 `workspace/` 子目录。工作区中的 `session.jsonl` 记录会话，`result.json` 保存回答、实际模型、评分或失败原因，以及从开始调用智能体到评分结束或失败的耗时。会话用量按 SDK 记录的助手消息数统计模型调用，另计工具调用和 token 用量；未建立会话时用量为 null。输出目录中的 `summary.json` 汇总全部选中任务。运行或评分失败时继续下一题，结束后返回非零退出码。
+- `summary.json` 的 `usage` 累加所有已记录的会话用量，包括失败任务产生的用量。`tasksWithUsage` 统计用量非空的任务数。
+- `eval --toolset general|notebook` 选择工具集，默认 `general`。选择 `notebook` 时为任务环境启用 notebook；汇总记录 `benchmark`、`agent`、`toolset`、`environment` 和请求的模型。
 - `eval prepare <benchmark>` 准备指定数据集，`eval prepare all` 准备全部已注册数据集。可选名称和帮助文本从 `benchmarks` 包的注册表生成。新增 benchmark 时在其 adapter 中显式注册。
 - `eval status` 只读检查各数据集当前版本的缓存，显示有效文件数和就绪状态。它与 `prepare` 共用 `--cache-dir`，默认指向仓库根目录的 `.cache/benchmarks/`，与启动命令时的工作目录无关。
 - CLI 负责选择数据集、调度任务和展示结果。文件清单、下载和完整性校验由各 benchmark adapter 负责。每次 `prepare` 创建一个下载池，所有选中的 adapter 共享 5 个文件下载名额。

@@ -14,7 +14,12 @@ import {
   createLocalEnvironment,
   type TaskEnvironment,
 } from "environment";
-import { runAnalysis, toolsets, type Toolset } from "pi-baseline";
+import {
+  runAnalysis,
+  toolsets,
+  type SessionUsage,
+  type Toolset,
+} from "pi-baseline";
 import { cacheDirOption } from "./prepare.js";
 
 interface EvaluationOptions {
@@ -26,6 +31,32 @@ interface EvaluationOptions {
   model?: string;
   outputDir?: string;
   cacheDir: string;
+}
+
+type EvaluationResult = TaskResult<unknown> & {
+  model: string | null;
+  usage: SessionUsage | null;
+};
+
+function summarizeUsage(results: readonly EvaluationResult[]) {
+  const total = {
+    tasksWithUsage: 0,
+    modelCalls: 0,
+    toolCalls: 0,
+    tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+  };
+  for (const { usage } of results) {
+    if (!usage) continue;
+    total.tasksWithUsage++;
+    total.modelCalls += usage.modelCalls;
+    total.toolCalls += usage.toolCalls;
+    total.tokens.input += usage.tokens.input;
+    total.tokens.output += usage.tokens.output;
+    total.tokens.cacheRead += usage.tokens.cacheRead;
+    total.tokens.cacheWrite += usage.tokens.cacheWrite;
+    total.tokens.total += usage.tokens.total;
+  }
+  return total;
 }
 
 async function resolveOutputDirectory(outputDir?: string) {
@@ -54,8 +85,9 @@ async function evaluateTask(
   task: BenchmarkTask<unknown>,
   environment: TaskEnvironment,
   options: EvaluationOptions,
-): Promise<TaskResult<unknown> & { model: string | null }> {
-  const startedAt = new Date().toISOString();
+): Promise<EvaluationResult> {
+  const startedAt = new Date();
+  let usage: SessionUsage | null = null;
   let model: string | null = null;
   let answer: string | null = null;
   let stage: "run" | "grade" = "run";
@@ -65,6 +97,9 @@ async function evaluateTask(
       environment,
       model: options.model,
       toolset: options.toolset,
+      onSessionUsage(stats) {
+        usage = stats;
+      },
       onModelSelected(selected) {
         model = selected;
       },
@@ -81,16 +116,14 @@ async function evaluateTask(
     };
   }
 
+  const finishedAt = new Date();
   const record = {
     ...result,
-    benchmark: benchmark.id,
-    agent: options.agent,
-    toolset: options.toolset,
-    environment: options.environment,
-    requestedModel: options.model ?? null,
     model,
     startedAt,
-    finishedAt: new Date().toISOString(),
+    finishedAt,
+    durationMs: finishedAt.getTime() - startedAt.getTime(),
+    usage,
     answer,
   };
   await writeFile(
@@ -159,7 +192,7 @@ export const evaluate = new Command("run")
     const singleTask = ids.size === 1;
 
     const outputDir = await resolveOutputDirectory(args.outputDir);
-    const results: TaskResult<unknown>[] = [];
+    const results: EvaluationResult[] = [];
     const models = new Set<string>();
     const createEnvironment =
       args.environment === "docker"
@@ -192,8 +225,10 @@ export const evaluate = new Command("run")
       agent: args.agent,
       toolset: args.toolset,
       environment: args.environment,
+      requestedModel: args.model ?? null,
       model: models.size === 1 ? [...models][0] : null,
       scores: benchmark.summarize(results),
+      usage: summarizeUsage(results),
     };
     const json = JSON.stringify(summary, null, 2);
     await writeFile(join(outputDir, "summary.json"), json + "\n", {

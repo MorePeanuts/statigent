@@ -1,6 +1,7 @@
 import type { TaskResult } from "../../types.js";
 
 export interface DABenchGrade {
+  outcome: "correct" | "partial" | "incorrect";
   items: {
     name: string;
     expected: string;
@@ -50,7 +51,11 @@ export function gradeAnswer(
       correct: matches(actual, expected),
     };
   });
-  return { items };
+  if (items.every((item) => item.correct)) return { outcome: "correct", items };
+  return {
+    outcome: items.some((item) => item.correct) ? "partial" : "incorrect",
+    items,
+  };
 }
 
 export function summarize(
