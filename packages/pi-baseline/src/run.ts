@@ -37,9 +37,9 @@ async function runInEnvironment(
   options: AnalysisOptions,
   environment: TaskEnvironment,
 ) {
-  const cwd = environment.cwd;
+  const { cwd, hostWorkspaceDir } = environment;
   const resourceLoader = new DefaultResourceLoader({
-    cwd,
+    cwd: hostWorkspaceDir,
     agentDir,
     // 评测工作区可能位于仓库内，避免将上层目录的开发约定注入任务。
     noContextFiles: true,
@@ -71,7 +71,11 @@ async function runInEnvironment(
     model,
     modelRuntime,
     resourceLoader,
-    sessionManager: SessionManager.open(join(cwd, "session.jsonl"), cwd, cwd),
+    sessionManager: SessionManager.open(
+      join(hostWorkspaceDir, "session.jsonl"),
+      hostWorkspaceDir,
+      hostWorkspaceDir,
+    ),
   });
   try {
     if (session.model)

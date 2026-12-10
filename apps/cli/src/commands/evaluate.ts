@@ -9,7 +9,11 @@ import {
   type TaskResult,
 } from "benchmarks";
 import { Command, Option } from "commander";
-import { createLocalEnvironment, type TaskEnvironment } from "environment";
+import {
+  createDockerEnvironment,
+  createLocalEnvironment,
+  type TaskEnvironment,
+} from "environment";
 import { runAnalysis } from "pi-baseline";
 import { cacheDirOption } from "./prepare.js";
 
@@ -17,6 +21,7 @@ interface EvaluationOptions {
   benchmark: string;
   taskId?: string[];
   agent: string;
+  environment: "local" | "docker";
   model?: string;
   outputDir?: string;
   cacheDir: string;
@@ -48,7 +53,7 @@ async function evaluateTask(
   task: BenchmarkTask<unknown>,
   environment: TaskEnvironment,
   options: EvaluationOptions,
-): Promise<TaskResult<unknown>> {
+): Promise<TaskResult<unknown> & { model: string | null }> {
   const startedAt = new Date().toISOString();
   let model: string | null = null;
   let answer: string | null = null;
@@ -78,6 +83,7 @@ async function evaluateTask(
     ...result,
     benchmark: benchmark.id,
     agent: options.agent,
+    environment: options.environment,
     requestedModel: options.model ?? null,
     model,
     startedAt,
@@ -85,11 +91,11 @@ async function evaluateTask(
     answer,
   };
   await writeFile(
-    join(environment.cwd, "result.json"),
+    join(environment.hostWorkspaceDir, "result.json"),
     JSON.stringify(record, null, 2) + "\n",
     { flag: "wx" },
   );
-  return result;
+  return record;
 }
 
 export const evaluate = new Command("run")
@@ -106,6 +112,11 @@ export const evaluate = new Command("run")
     new Option("--agent <name>", "智能体实现")
       .choices(["pi-baseline"])
       .default("pi-baseline"),
+  )
+  .addOption(
+    new Option("--environment <backend>", "任务执行环境")
+      .choices(["local", "docker"])
+      .default("docker"),
   )
   .option("--model <provider/model>", "模型名称，省略时使用项目默认模型")
   .option(
@@ -138,8 +149,13 @@ export const evaluate = new Command("run")
 
     const outputDir = await resolveOutputDirectory(args.outputDir);
     const results: TaskResult<unknown>[] = [];
+    const models = new Set<string>();
+    const createEnvironment =
+      args.environment === "docker"
+        ? createDockerEnvironment
+        : createLocalEnvironment;
     for (const [index, task] of selected.entries()) {
-      const environment = await createLocalEnvironment({
+      const environment = await createEnvironment({
         directory: singleTask
           ? outputDir
           : join(outputDir, `task-${index + 1}`),
@@ -150,8 +166,9 @@ export const evaluate = new Command("run")
       try {
         const result = await evaluateTask(benchmark, task, environment, args);
         results.push(result);
+        if (result.model) models.add(result.model);
         console.error(
-          `[${index + 1}/${selected.length}] ${benchmark.id} #${task.id}  ${result.status}  ${environment.cwd}`,
+          `[${index + 1}/${selected.length}] ${benchmark.id} #${task.id}  ${result.status}  ${environment.hostWorkspaceDir}`,
         );
         if (result.status === "failed") process.exitCode = 1;
       } finally {
@@ -161,6 +178,8 @@ export const evaluate = new Command("run")
     const summary = {
       benchmark: benchmark.id,
       agent: args.agent,
+      environment: args.environment,
+      model: models.size === 1 ? [...models][0] : null,
       scores: benchmark.summarize(results),
     };
     const json = JSON.stringify(summary, null, 2);

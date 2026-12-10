@@ -1,5 +1,7 @@
 export { createLocalEnvironment } from "./local.js";
 
+export { createDockerEnvironment } from "./docker.js";
+
 export interface Command {
   readonly executable: string;
   readonly args: readonly string[];
@@ -16,7 +18,10 @@ export interface ExecOptions {
 
 /** 文件路径相对于任务工作区根目录。 */
 export interface TaskEnvironment {
+  /** 工具进程看到的工作目录。 */
   readonly cwd: string;
+  /** 宿主机保存会话与评分记录的任务目录。 */
+  readonly hostWorkspaceDir: string;
   access(path: string, mode: "read" | "edit"): Promise<void>;
   readFile(path: string): Promise<Uint8Array>;
   readChunks(path: string, signal?: AbortSignal): AsyncIterable<Uint8Array>;
