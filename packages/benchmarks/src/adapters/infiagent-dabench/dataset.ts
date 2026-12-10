@@ -111,6 +111,7 @@ export async function prepareInfiAgentDABench(
 }
 
 registerDataset("infiagent-dabench", {
+  revision: manifest.revision,
   async open(cacheDir) {
     const { destination, status } = await inspectCache(cacheDir);
     if (status.state !== "ready")

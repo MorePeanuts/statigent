@@ -6,6 +6,7 @@ import {
   DefaultResourceLoader,
   ModelRuntime,
   SessionManager,
+  SettingsManager,
   type SessionStats,
 } from "@earendil-works/pi-coding-agent";
 import { defaultSystemPrompt } from "./prompt.js";
@@ -14,6 +15,13 @@ import { createNotebookTools } from "./tools/notebook.js";
 import { createGeneralTools } from "./tools/general.js";
 
 const agentDir = fileURLToPath(new URL("../../../config/", import.meta.url));
+
+export function getDefaultAnalysisModel() {
+  const settings = SettingsManager.create(agentDir, agentDir);
+  const provider = settings.getDefaultProvider();
+  const model = settings.getDefaultModel();
+  return provider && model ? `${provider}/${model}` : undefined;
+}
 
 export const toolsets = ["general", "notebook"] as const;
 export type Toolset = (typeof toolsets)[number];

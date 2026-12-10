@@ -19,6 +19,7 @@ export interface PrepareOptions {
 }
 
 interface Dataset {
+  revision: string;
   open(cacheDir: string): Promise<Benchmark<unknown, unknown, unknown>>;
   inspect(cacheDir: string): Promise<DatasetStatus>;
   prepare(cacheDir: string, options?: PrepareOptions): Promise<string>;
