@@ -1,3 +1,5 @@
+import { NotebookSession } from "./notebook.js";
+import { startJupyter } from "./jupyter.js";
 import Docker from "dockerode";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
@@ -115,7 +117,7 @@ export async function createDockerEnvironment(
   }
 
   async function start(args: string[], onStderr: (chunk: Buffer) => void) {
-    if (disposal) throw new Error("任务环境已释放");
+    if (removed) throw new Error("任务环境已释放");
     const exec = await container!.exec({
       Cmd: args,
       AttachStdin: true,
@@ -221,7 +223,33 @@ export async function createDockerEnvironment(
     }
   }
 
-  return {
+  let removed = false;
+  const notebook = options.notebook
+    ? new NotebookSession(workspace, (signal) =>
+        startJupyter(
+          environment,
+          "/tmp/statigent-jupyter",
+          async (client, path) => {
+            // Forward HTTP and WebSocket bytes through Docker exec without publishing a port.
+            const { socket, stdout } = await start(
+              ["socat", "STDIO", "UNIX-CONNECT:" + path],
+              () => {},
+            );
+            if (client.destroyed) {
+              socket.destroy();
+              return;
+            }
+            client.once("close", () => socket.destroy());
+            stdout.on("error", () => client.destroy());
+            stdout.pipe(client);
+            client.pipe(socket);
+          },
+          signal,
+        ),
+      )
+    : undefined;
+  const environment: TaskEnvironment = {
+    notebook,
     cwd,
     hostWorkspaceDir,
     access(path, mode) {
@@ -268,7 +296,13 @@ export async function createDockerEnvironment(
       }
     },
     dispose() {
-      return (disposal ??= cleanup());
+      return (disposal ??= (notebook?.dispose() ?? Promise.resolve()).finally(
+        async () => {
+          removed = true;
+          await cleanup();
+        },
+      ));
     },
   };
+  return environment;
 }

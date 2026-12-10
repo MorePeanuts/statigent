@@ -14,13 +14,14 @@ import {
   createLocalEnvironment,
   type TaskEnvironment,
 } from "environment";
-import { runAnalysis } from "pi-baseline";
+import { runAnalysis, toolsets, type Toolset } from "pi-baseline";
 import { cacheDirOption } from "./prepare.js";
 
 interface EvaluationOptions {
   benchmark: string;
   taskId?: string[];
   agent: string;
+  toolset: Toolset;
   environment: "local" | "docker";
   model?: string;
   outputDir?: string;
@@ -63,6 +64,7 @@ async function evaluateTask(
     answer = await runAnalysis(task.input.prompt, {
       environment,
       model: options.model,
+      toolset: options.toolset,
       onModelSelected(selected) {
         model = selected;
       },
@@ -83,6 +85,7 @@ async function evaluateTask(
     ...result,
     benchmark: benchmark.id,
     agent: options.agent,
+    toolset: options.toolset,
     environment: options.environment,
     requestedModel: options.model ?? null,
     model,
@@ -117,6 +120,14 @@ export const evaluate = new Command("run")
     new Option("--environment <backend>", "任务执行环境")
       .choices(["local", "docker"])
       .default("docker"),
+  )
+  .addOption(
+    new Option(
+      "--toolset <name>",
+      "工具集：通用文件与 Bash 工具，或 notebook 单元格工具",
+    )
+      .choices(toolsets)
+      .default("general"),
   )
   .option("--model <provider/model>", "模型名称，省略时使用项目默认模型")
   .option(
@@ -161,6 +172,7 @@ export const evaluate = new Command("run")
           : join(outputDir, `task-${index + 1}`),
         exclusive: !singleTask || args.outputDir === undefined,
         files: task.input.files,
+        notebook: args.toolset === "notebook",
         cleanupInputsOnDispose: true,
       });
       try {
@@ -178,6 +190,7 @@ export const evaluate = new Command("run")
     const summary = {
       benchmark: benchmark.id,
       agent: args.agent,
+      toolset: args.toolset,
       environment: args.environment,
       model: models.size === 1 ? [...models][0] : null,
       scores: benchmark.summarize(results),

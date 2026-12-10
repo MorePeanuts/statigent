@@ -8,7 +8,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { TaskEnvironment } from "environment";
 
-export function createEnvironmentTools(environment: TaskEnvironment) {
+export function createGeneralTools(environment: TaskEnvironment) {
   const { cwd } = environment;
   const localPath = (absolutePath: string) => relative(cwd, absolutePath);
   const readFile = async (path: string) =>

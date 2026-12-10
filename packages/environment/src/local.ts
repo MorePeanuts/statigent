@@ -1,9 +1,13 @@
+import { createConnection } from "node:net";
+import { NotebookSession } from "./notebook.js";
+import { startJupyter } from "./jupyter.js";
 import { spawn } from "node:child_process";
 import { constants, createReadStream } from "node:fs";
 import {
   access,
   copyFile,
   mkdir,
+  mkdtemp,
   readFile,
   rm,
   writeFile,
@@ -67,7 +71,26 @@ export async function createLocalEnvironment(
     throw error;
   }
 
-  return {
+  let runtimeDir: string | undefined;
+  const notebook = options.notebook
+    ? new NotebookSession(cwd, async (signal) => {
+        runtimeDir ??= await mkdtemp("/tmp/statigent-jupyter-");
+        return startJupyter(
+          environment,
+          runtimeDir,
+          (client, path) => {
+            const upstream = createConnection(path);
+            upstream.on("error", () => client.destroy());
+            upstream.once("close", () => client.destroy());
+            client.once("close", () => upstream.destroy());
+            client.pipe(upstream).pipe(client);
+          },
+          signal,
+        );
+      })
+    : undefined;
+  const environment: TaskEnvironment = {
+    notebook,
     cwd,
     hostWorkspaceDir: cwd,
     async access(path, mode) {
@@ -135,11 +158,17 @@ export async function createLocalEnvironment(
       }
     },
     dispose() {
-      lifetime.abort();
-      return (disposal ??= Promise.allSettled(pending).then(async () => {
-        if (temporary) await rm(cwd, { recursive: true, force: true });
-        else if (options.cleanupInputsOnDispose) await removeCopiedInputs();
-      }));
+      return (disposal ??= (notebook?.dispose() ?? Promise.resolve()).finally(
+        async () => {
+          lifetime.abort();
+          await Promise.allSettled(pending);
+          if (runtimeDir)
+            await rm(runtimeDir, { recursive: true, force: true });
+          if (temporary) await rm(cwd, { recursive: true, force: true });
+          else if (options.cleanupInputsOnDispose) await removeCopiedInputs();
+        },
+      ));
     },
   };
+  return environment;
 }

@@ -1,3 +1,5 @@
+import type { NotebookOperations } from "./notebook.js";
+
 export { createLocalEnvironment } from "./local.js";
 
 export { createDockerEnvironment } from "./docker.js";
@@ -22,6 +24,8 @@ export interface TaskEnvironment {
   readonly cwd: string;
   /** 宿主机保存会话与评分记录的任务目录。 */
   readonly hostWorkspaceDir: string;
+  /** 创建环境时显式启用 notebook 后可用，资源随任务环境一起释放。 */
+  readonly notebook?: NotebookOperations;
   access(path: string, mode: "read" | "edit"): Promise<void>;
   readFile(path: string): Promise<Uint8Array>;
   readChunks(path: string, signal?: AbortSignal): AsyncIterable<Uint8Array>;
@@ -30,3 +34,10 @@ export interface TaskEnvironment {
   exec(command: Command, options: ExecOptions): Promise<CommandResult>;
   dispose(): Promise<void>;
 }
+
+export type {
+  NotebookOperations,
+  NotebookCellSummary,
+  NotebookCell,
+  NotebookOutput,
+} from "./notebook.js";

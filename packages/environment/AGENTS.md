@@ -16,6 +16,12 @@
 
 本地后端的文件接口拒绝绝对路径、越界路径和符号链接。子进程则以当前用户的系统权限运行，工作目录仅决定其起始位置。调用方可以通过 `beforeExec` 在启动进程前检查命令并拒绝执行。
 
+## Notebook 会话
+
+创建 local 或 Docker 环境时，传入 `{ notebook: true }` 启用会话。默认关闭，此时 `environment.notebook` 为 `undefined`。启用后通过 `environment.notebook` 提供单元格操作。每个任务维护一份 `analysis.ipynb`，首次执行单元格时才启动 Jupyter Server 和 Python 内核。环境负责关闭两者。Docker 通过 exec 流转发到容器内的 Unix socket，保留禁网模式。
+
+在准备好本地 Python 虚拟环境和 Docker 镜像后，运行 `pnpm build` 和 `node --test packages/environment/test/notebook.test.mjs`，可在两个后端验证同一组会话行为。
+
 ## Docker 后端
 
 - 在仓库根目录执行 `docker build -t statigent-python:local runtime/python` 准备共享镜像；Python 依赖变动后重新构建。

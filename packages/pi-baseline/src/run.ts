@@ -9,11 +9,16 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import { defaultSystemPrompt } from "./prompt.js";
 import { createLocalEnvironment, type TaskEnvironment } from "environment";
-import { createEnvironmentTools } from "./tools.js";
+import { createNotebookTools } from "./tools/notebook.js";
+import { createGeneralTools } from "./tools/general.js";
 
 const agentDir = fileURLToPath(new URL("../../../config/", import.meta.url));
 
+export const toolsets = ["general", "notebook"] as const;
+export type Toolset = (typeof toolsets)[number];
+
 interface AnalysisOptions {
+  toolset?: Toolset;
   model?: CreateAgentSessionOptions["model"] | string;
   onModelSelected?: (model: string) => void;
   systemPrompt?: string;
@@ -24,7 +29,11 @@ export async function runAnalysis(
   task: string,
   options: AnalysisOptions = {},
 ): Promise<string> {
-  const environment = options.environment ?? (await createLocalEnvironment());
+  const environment =
+    options.environment ??
+    (await createLocalEnvironment({
+      notebook: options.toolset === "notebook",
+    }));
   try {
     return await runInEnvironment(task, options, environment);
   } finally {
@@ -38,16 +47,21 @@ async function runInEnvironment(
   environment: TaskEnvironment,
 ) {
   const { cwd, hostWorkspaceDir } = environment;
+  const toolset = options.toolset ?? "general";
+  const tools =
+    toolset === "notebook"
+      ? createNotebookTools(environment)
+      : createGeneralTools(environment);
   const resourceLoader = new DefaultResourceLoader({
     cwd: hostWorkspaceDir,
     agentDir,
     // 评测工作区可能位于仓库内，避免将上层目录的开发约定注入任务。
     noContextFiles: true,
-    systemPromptOverride: () => options.systemPrompt ?? defaultSystemPrompt,
+    systemPromptOverride: () =>
+      options.systemPrompt ?? defaultSystemPrompt(toolset),
   });
   await resourceLoader.reload();
 
-  const tools = createEnvironmentTools(environment);
   let model = options.model;
   let modelRuntime: ModelRuntime | undefined;
   if (typeof model === "string") {

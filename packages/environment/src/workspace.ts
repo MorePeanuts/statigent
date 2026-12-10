@@ -12,6 +12,8 @@ export interface WorkspaceOptions {
   /** 指定目录必须由本次创建，已存在时报错。 */
   exclusive?: boolean;
   files?: readonly InputFile[];
+  /** 显式启用任务的 notebook 会话，默认关闭。 */
+  notebook?: boolean;
 }
 
 export async function createWorkspaceDirectory(options: WorkspaceOptions) {
