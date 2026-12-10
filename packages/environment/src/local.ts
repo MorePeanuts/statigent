@@ -9,10 +9,19 @@ import {
   readFile,
   realpath,
   rm,
+  rmdir,
   writeFile,
 } from "node:fs/promises";
 import { constants as osConstants, tmpdir } from "node:os";
-import { dirname, isAbsolute, join, normalize, sep } from "node:path";
+import {
+  delimiter,
+  dirname,
+  isAbsolute,
+  join,
+  normalize,
+  sep,
+} from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Command, CommandResult, TaskEnvironment } from "./index.js";
 
 interface LocalOptions {
@@ -28,6 +37,24 @@ interface LocalOptions {
 export async function createLocalEnvironment(
   options: LocalOptions = {},
 ): Promise<TaskEnvironment> {
+  const venv = fileURLToPath(
+    new URL("../../../runtime/python/.venv", import.meta.url),
+  );
+  const bin = join(venv, "bin");
+  try {
+    await access(join(bin, "python"), constants.X_OK);
+  } catch (cause) {
+    throw new Error(
+      "任务 Python 解释器不可用，请在仓库根目录运行 uv sync --locked --project runtime/python",
+      { cause },
+    );
+  }
+  const env = {
+    ...process.env,
+    PYTHONHOME: undefined,
+    VIRTUAL_ENV: venv,
+    PATH: [bin, process.env.PATH].filter(Boolean).join(delimiter),
+  };
   const temporary = options.directory === undefined;
   if (options.directory !== undefined) {
     if (options.exclusive) {
@@ -66,6 +93,7 @@ export async function createLocalEnvironment(
   }
 
   const copied: string[] = [];
+  const createdInputDirs: string[] = [];
   async function removeCopiedInputs() {
     for (const path of copied) {
       try {
@@ -76,12 +104,35 @@ export async function createLocalEnvironment(
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       }
     }
+    // 先清理子目录；rmdir 会保留含有任务产物的目录。
+    for (const dir of createdInputDirs.sort((a, b) => b.length - a.length)) {
+      try {
+        if ((await realpath(dir)) === dir) await rmdir(dir);
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (
+          code !== "ENOENT" &&
+          code !== "ENOTEMPTY" &&
+          code !== "ENOTDIR" &&
+          code !== "EEXIST"
+        )
+          throw error;
+      }
+    }
   }
 
   try {
     for (const file of options.files ?? []) {
       const path = await workspacePath(file.workspacePath);
-      await mkdir(dirname(path), { recursive: true });
+      const parent = dirname(path);
+      const firstCreated = await mkdir(parent, { recursive: true });
+      if (firstCreated) {
+        // 递归 mkdir 返回首个新建目录，其上层目录属于原工作区。
+        for (let dir = parent; ; dir = dirname(dir)) {
+          createdInputDirs.push(dir);
+          if (dir === firstCreated) break;
+        }
+      }
       await copyFile(file.sourcePath, path, constants.COPYFILE_EXCL);
       copied.push(path);
     }
@@ -120,6 +171,7 @@ export async function createLocalEnvironment(
       stop.throwIfAborted();
       const child = spawn(command.executable, command.args, {
         cwd,
+        env,
         detached: true,
         stdio: ["ignore", "pipe", "pipe"],
       });
