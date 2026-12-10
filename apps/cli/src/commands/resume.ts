@@ -1,4 +1,5 @@
 import { join, resolve } from "node:path";
+import { createModelJudge } from "../judge.js";
 import { datasets } from "benchmarks";
 import { Command } from "commander";
 import {
@@ -29,9 +30,12 @@ export const resume = new Command("resume")
       const known = new Set(plan.tasks.map((task) => task.id));
       for (const id of ids)
         if (!known.has(id)) throw new Error(`原评测未选择题号 ${id}`);
-      const benchmark = await dataset.open(plan.cacheDir);
-      if (!("grade" in benchmark))
-        throw new Error(benchmark.id + " 尚未实现评分，仅支持准备和加载任务");
+      if (dataset.requiresJudge && !plan.judgeModel)
+        throw new Error("原评测计划缺少裁判模型，无法补评");
+      const benchmark = await dataset.open(
+        plan.cacheDir,
+        plan.judgeModel ? await createModelJudge(plan.judgeModel) : undefined,
+      );
       await executeRun(
         dir,
         plan,

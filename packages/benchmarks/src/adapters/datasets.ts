@@ -1,4 +1,4 @@
-import type { Benchmark } from "../types.js";
+import type { Benchmark, ModelJudge } from "../types.js";
 import type { createDownloadPool } from "./downloads.js";
 
 export interface DatasetStatus {
@@ -19,11 +19,11 @@ export interface PrepareOptions {
 }
 
 type ScoredBenchmark = Benchmark<unknown, unknown, unknown>;
-type TaskLoader = Pick<ScoredBenchmark, "id" | "loadTasks">;
 
 interface Dataset {
   revision: string;
-  open(cacheDir: string): Promise<ScoredBenchmark | TaskLoader>;
+  requiresJudge?: boolean;
+  open(cacheDir: string, judge?: ModelJudge): Promise<ScoredBenchmark>;
   inspect(cacheDir: string): Promise<DatasetStatus>;
   prepare(cacheDir: string, options?: PrepareOptions): Promise<string>;
 }

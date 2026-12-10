@@ -12,6 +12,9 @@ export { createInfiAgentDABench } from "./adapters/infiagent-dabench/index.js";
 export type {
   Benchmark,
   BenchmarkTask,
+  JudgeInput,
+  JudgeRequest,
+  ModelJudge,
   Submission,
   TaskInput,
   TaskResult,

@@ -15,6 +15,7 @@ export interface RunPlan {
   version: 1;
   benchmark: string;
   revision: string;
+  judgeModel?: string;
   cacheDir: string;
   requestedModel: string | null;
   thinkingLevel?: ThinkingLevel;
@@ -295,6 +296,7 @@ export async function executeRun(
     thinkingLevel: plan.thinkingLevel,
     planned: plan.tasks.length,
     pending,
+    judgeModel: plan.judgeModel,
     scores: pending ? null : benchmark.summarize(results),
     usage: summarizeUsage(results),
   };

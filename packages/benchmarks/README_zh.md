@@ -25,6 +25,21 @@ InfiAgent-DABench 评估智能体根据真实 CSV 数据回答分析问题的能
 
 ## DSBench Analysis
 
-使用 `statigent eval prepare dsbench-analysis` 准备数据，通过 `datasets.get("dsbench-analysis").open(cacheDir)` 打开适配器，再调用 `loadTasks()`。本轮支持数据准备和任务加载，评分尚待接入。[固定版本数据](https://huggingface.co/datasets/liqiang888/DSBench/tree/1196d6553ec200e1262841efc89cda5954ffe89f/data_analysis)
+DSBench Analysis 评估智能体根据案例材料回答数据分析问题的能力。题目选自 ModelOff 财务建模竞赛，以选择题或填空题的形式给出，部分题目附有 Excel 工作簿或配图。任务包括现金流预测、分组统计和概率计算等。例如，第 `00000032/question2` 题要求根据工作簿中的用电记录，计算二月份平均每小时的用电量。[原仓库](https://github.com/LiqiangJing/DSBench) · [论文（Jing 等，ICLR 2025）](https://proceedings.iclr.cc/paper_files/paper/2025/hash/50e9ad960ae78b741a6b4fea533f2eaf-Abstract-Conference.html)
 
-清单中的 38 个案例展开为 466 道题。任务 ID 保留案例编号和原始小题名，例如 `00000001/question6`。题面包含原始案例背景、小题和当前案例的公开附件路径。案例 36 和 37 的背景文件为空。附件清单包含 28 个 Excel 工作簿和 5 张 JPG 配图，保留 XLSB 原格式。参考答案按上游顺序逐题配对，并保留数字、字符串或对象类型。原始发布包中的额外案例、解题笔记本、派生数据和解答工作簿不进入任务工作区。
+### 数据规模
+
+Statigent 使用固定版本的全部 **38 个案例、466 道小题**，每个案例包含 3 至 50 道题。部分案例仅提供文字，其他案例还需结合工作簿或配图作答。适配器共提供 **28 个 Excel 工作簿和 5 张配图**。[当前采用的数据版本](https://huggingface.co/datasets/liqiang888/DSBench/tree/1196d6553ec200e1262841efc89cda5954ffe89f/data_analysis) · [案例附件清单](src/adapters/dsbench-analysis/attachments.json)
+
+参见[选举计票、工厂估值和单词棋盘三个案例](examples/dsbench-analysis.md)，了解同一份材料如何用于不同小题，以及选择题、数值填空和多项填空各自要求怎样的回答。
+
+### 评分方式
+
+每道小题独立作答。裁判模型读取题面、参考答案和智能体的最终回答，判断回答是否明确给出了与参考答案语义一致的结果。对于选择题，裁判会结合题面解释选项字母及其对应的值；对于包含多项要求的题目，所有部分都答对才计为正确。[上游判题脚本](https://github.com/LiqiangJing/DSBench/blob/main/data_analysis/compute_answer.py) · [评分实现](src/adapters/dsbench-analysis/score.ts)
+
+| 指标                  | 计算方式                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `taskAccuracy`        | 答对的小题数除以本次选中的小题总数，每道小题权重相同。                             |
+| `competitionAccuracy` | 先计算每个案例中选中小题的正确率，再对本次涉及的案例取算术平均，每个案例权重相同。 |
+
+两项指标都将运行失败或评分失败的小题计入分母。汇总单独列出这两类失败的题数，补评后重新计算正确率。

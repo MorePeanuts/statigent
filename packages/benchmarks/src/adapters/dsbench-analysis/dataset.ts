@@ -118,15 +118,16 @@ export async function prepareDSBenchAnalysis(
 }
 
 registerDataset("dsbench-analysis", {
+  requiresJudge: true,
   revision,
   prepare: prepareDSBenchAnalysis,
   inspect: async (cacheDir) => (await inspectCache(cacheDir)).status,
-  async open(cacheDir) {
+  async open(cacheDir, judge) {
     const { root, status } = await inspectCache(cacheDir);
     if (status.state !== "ready")
       throw new Error(
         "请先运行 statigent eval prepare dsbench-analysis，并使用相同的 --cache-dir",
       );
-    return createDSBenchAnalysis(root);
+    return createDSBenchAnalysis(root, judge);
   },
 });

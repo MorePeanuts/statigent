@@ -15,6 +15,7 @@ import {
   writeJson,
   type RunPlan,
 } from "../evaluation.js";
+import { createModelJudge } from "../judge.js";
 import { cacheDirOption } from "./prepare.js";
 
 type EvaluationOptions = Pick<
@@ -24,9 +25,19 @@ type EvaluationOptions = Pick<
   thinkingLevel?: string;
   concurrency: number;
   model?: string;
+  judgeModel?: string;
   outputDir?: string;
   taskId?: string[];
 };
+
+function resolveModelOption(value: string | undefined, option: string): string {
+  const name = value ?? getDefaultAnalysisModel();
+  if (!name || !/^[^/\s]+\/[^/\s]+(?:\/[^/\s]+)*$/.test(name))
+    throw new Error(
+      `请在项目配置中指定默认模型，或传入 ${option} provider/model`,
+    );
+  return name;
+}
 
 export const taskIds = () =>
   new Option(
@@ -74,7 +85,11 @@ export const evaluate = new Command("run")
     "--thinking-level <level>",
     "设置模型的推理强度（off/minimal/low/medium/high/xhigh/max），各模型支持的档位不同",
   )
-  .option("--model <provider/model>", "模型名称，省略时使用项目默认模型")
+  .option("--model <provider/model>", "作答模型，省略时使用默认模型")
+  .option(
+    "--judge-model <provider/model>",
+    "需要模型裁判时使用，省略时使用默认模型",
+  )
   .option(
     "--outputDir, --output-dir <dir>",
     "输出目录，默认在 .cache/runs 下创建；批量评测时每题使用独立子目录",
@@ -83,16 +98,16 @@ export const evaluate = new Command("run")
   .action(async (args: EvaluationOptions) => {
     const dataset = datasets.get(args.benchmark);
     if (!dataset) throw new Error(`未知 benchmark：${args.benchmark}`);
-    const model = args.model ?? getDefaultAnalysisModel();
-    if (!model || !/^[^/\s]+\/[^/\s]+(?:\/[^/\s]+)*$/.test(model))
-      throw new Error(
-        "请在项目配置中指定默认模型，或传入 --model provider/model",
-      );
+    const model = resolveModelOption(args.model, "--model");
     const thinkingLevel = await resolveThinkingLevel(model, args.thinkingLevel);
     const cacheDir = resolve(args.cacheDir);
-    const benchmark = await dataset.open(cacheDir);
-    if (!("grade" in benchmark))
-      throw new Error(benchmark.id + " 尚未实现评分，仅支持准备和加载任务");
+    const judgeModel = dataset.requiresJudge
+      ? resolveModelOption(args.judgeModel, "--judge-model")
+      : undefined;
+    const benchmark = await dataset.open(
+      cacheDir,
+      judgeModel ? await createModelJudge(judgeModel) : undefined,
+    );
     const tasks = await benchmark.loadTasks();
     const ids = [
       ...new Set<string>(args.taskId ?? tasks.map((task) => task.id)),
@@ -122,6 +137,7 @@ export const evaluate = new Command("run")
         version: 1,
         benchmark: benchmark.id,
         revision: dataset.revision,
+        judgeModel,
         cacheDir,
         agent: args.agent,
         environment: args.environment,

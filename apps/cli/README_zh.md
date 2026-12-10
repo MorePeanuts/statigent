@@ -47,18 +47,19 @@ pnpm statigent eval run --benchmark infiagent-dabench --task-id 0 5 \
   --toolset notebook -j 2 --output-dir .cache/runs/dabench-notebook
 ```
 
-| 参数                      | 用法与默认值                                                                                                                                                                             |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--benchmark <名称>`      | 必填，目前支持 `infiagent-dabench`。                                                                                                                                                     |
-| `--task-id <ID...>`       | **省略时运行整个评测集**。支持 `--task-id 0 5` 或 `--task-id 0 --task-id 5`，按首次出现的顺序去重。                                                                                      |
-| `-j, --concurrency <n>`   | 同时执行的最大题数，默认为 1。每道运行中的题目独占一个执行环境。                                                                                                                         |
-| `--agent <名称>`          | 当前可选值和默认值均为 `pi-baseline`。                                                                                                                                                   |
-| `--model <提供商/模型>`   | 例如 `deepseek/deepseek-flash`。省略时使用项目默认模型。                                                                                                                                 |
-| `--thinking-level <等级>` | 使用 pi 的统一推理等级。当前 `deepseek/deepseek-flash` 支持 `off`、`low`、`high`、`max`。省略时按模型配置和 pi 默认值解析。新评测将等级保存到 `run.json` 和 `summary.json`，恢复时沿用。 |
-| `--toolset <工具集>`      | `general`（默认）使用文件与 Bash 工具；`notebook` 使用 Jupyter 单元格。                                                                                                                  |
-| `--environment <后端>`    | `docker`（默认）或 `local`。两种后端均支持上述工具集。                                                                                                                                   |
-| `--output-dir <目录>`     | 默认在 `.cache/runs/eval-<UUID>/` 新建运行目录。已有评测使用 `resume` 继续。                                                                                                             |
-| `--cache-dir <目录>`      | 指向准备数据时使用的缓存根目录。                                                                                                                                                         |
+| 参数                          | 用法与默认值                                                                                                                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--benchmark <名称>`          | 必填，目前支持 `infiagent-dabench` 和 `dsbench-analysis`。                                                                                                                               |
+| `--task-id <ID...>`           | **省略时运行整个评测集**。支持 `--task-id 0 5` 或 `--task-id 0 --task-id 5`，按首次出现的顺序去重。                                                                                      |
+| `-j, --concurrency <n>`       | 同时执行的最大题数，默认为 1。每道运行中的题目独占一个执行环境。                                                                                                                         |
+| `--agent <名称>`              | 当前可选值和默认值均为 `pi-baseline`。                                                                                                                                                   |
+| `--model <提供商/模型>`       | 例如 `deepseek/deepseek-flash`。省略时使用项目默认模型。                                                                                                                                 |
+| `--judge-model <提供商/模型>` | 需要模型裁判时使用。省略时取 pi 的默认模型，单独指定 `--model` 只改变作答模型。补评沿用运行计划里的裁判。                                                                                |
+| `--thinking-level <等级>`     | 使用 pi 的统一推理等级。当前 `deepseek/deepseek-flash` 支持 `off`、`low`、`high`、`max`。省略时按模型配置和 pi 默认值解析。新评测将等级保存到 `run.json` 和 `summary.json`，恢复时沿用。 |
+| `--toolset <工具集>`          | `general`（默认）使用文件与 Bash 工具；`notebook` 使用 Jupyter 单元格。                                                                                                                  |
+| `--environment <后端>`        | `docker`（默认）或 `local`。两种后端均支持上述工具集。                                                                                                                                   |
+| `--output-dir <目录>`         | 默认在 `.cache/runs/eval-<UUID>/` 新建运行目录。已有评测使用 `resume` 继续。                                                                                                             |
+| `--cache-dir <目录>`          | 指向准备数据时使用的缓存根目录。                                                                                                                                                         |
 
 ## 查看结果
 

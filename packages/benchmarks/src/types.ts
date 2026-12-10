@@ -1,3 +1,5 @@
+import type { Static, TObject } from "typebox";
+
 export interface TaskInput {
   prompt: string;
   files: readonly {
@@ -14,6 +16,25 @@ export interface BenchmarkTask<Reference> {
   /** 供评分端使用的参考数据。 */
   reference: Reference;
 }
+
+export type JudgeInput =
+  | string
+  | number
+  | boolean
+  | null
+  | readonly JudgeInput[]
+  | { readonly [key: string]: JudgeInput };
+
+export interface JudgeRequest<Schema extends TObject> {
+  instructions: string;
+  input: JudgeInput;
+  resultSchema: Schema;
+}
+
+/** 每次调用由 benchmark 声明结果结构；实现负责校验返回值。 */
+export type ModelJudge = <Schema extends TObject>(
+  request: JudgeRequest<Schema>,
+) => Promise<Static<Schema>>;
 
 export interface Submission {
   answer: string;
