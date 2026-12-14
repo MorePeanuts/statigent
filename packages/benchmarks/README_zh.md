@@ -48,6 +48,10 @@ Statigent 使用固定版本的全部 **38 个案例、466 道小题**，每个�
 
 DSBench Modeling 包含 **74 场 Kaggle 竞赛**，每场竞赛是一道独立任务。作者将原训练集按 8∶2 重新划分，保留测试标签用于离线评分。例如，`titanic` 提供 712 条训练记录，要求智能体预测另外 179 名乘客是否生还。[数据集](https://huggingface.co/datasets/liqiang888/DSBench/tree/1196d6553ec200e1262841efc89cda5954ffe89f/data_modeling)
 
+参见[乘客生还、单车需求和酶底物分类三个竞赛示例](examples/dsbench-modeling.md)，了解如何根据当前测试集和提交样例生成预测文件。
+
+### 评分方式
+
 智能体读取题面、训练集、测试集和原始提交样例。样例仅提供列名和列顺序。预测文件 `submission.csv` 必须覆盖当前测试集的每一行，保留原始标识符和行序。评分器使用隐藏标签，按各竞赛指定的指标计算原始分数。比如 Titanic 使用准确率，共享单车需求预测使用均方根对数误差。[逐题配置](src/adapters/dsbench-modeling/scores.json) · [官方评分脚本](https://github.com/LiqiangJing/DSBench/tree/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation)
 
 | 指标              | 计算方式                                                                                                             |
@@ -56,3 +60,30 @@ DSBench Modeling 包含 **74 场 Kaggle 竞赛**，每场竞赛是一道独立�
 | `rpg`             | 每题按 `max(0, (score - baseline) / (gt - baseline))` 归一化，再对全部选中任务取平均。基线和 GT 取自官方发布的分数。 |
 
 缺少提交文件、表头或行数错误、标识符与行序不匹配等情况计入 `invalidSubmissions`，该题得零分。有效提交即使未超过基线也算完成。常量预测导致相关系数未定义时，该题算完成，原始分数记为 `null`，RPG 记为零。运行失败和评分故障分别统计，均按零分计入汇总，可用 `resume` 恢复。[官方汇总实现](https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/show_result.py)
+
+## DAComp-DA
+
+DAComp-DA 评估智能体根据业务问题独立开展分析、撰写报告的能力。每道题提供一个 SQLite 数据库，智能体自行选择分析方法和图表，用数据解释发现并回答问题。任务涉及零售、金融、物流、人力资源、医疗健康和产品运营等领域。例如，`dacomp-006` 只问华南地区的月利润为什么不稳定，智能体需要从运单记录中找出可能的影响因素，说明哪些因素最能解释波动。[原仓库](https://github.com/ByteDance-Seed/DAComp) · [论文（Lei 等，ICLR 2026）](https://arxiv.org/abs/2512.04324)
+
+### 数据规模
+
+DAComp 的 210 道题中有 110 道数据工程题和 100 道数据分析题。Statigent 采用英文数据分析集的全部 **100 道题、100 个 SQLite 文件**，连同题目清单共约 **6.13 GB**。论文统计每题平均涉及 3.9 张表、84.7 个字段。[当前采用的数据版本](https://huggingface.co/datasets/DAComp/dacomp-da/tree/2cc22149cdfe16cec41851ccae791c2d2c873bb3) · [文件校验清单](src/adapters/dacomp-da/manifest.json)
+
+运行 `pnpm statigent eval prepare dacomp-da` 下载题目和数据库。文件按题分开存放，最大的 `dacomp-061.sqlite` 约 3.52 GB。下载中断后可重跑同一命令续传。运行 `pnpm statigent eval status` 可检查缓存，完整数据集共 101 个文件。
+
+将 `prepare` 输出的版本目录传给 `createDACompDA(datasetDir)`，调用 `loadTasks()` 即可按题目清单的顺序加载任务。适配器保留英文原题，每题只向工作区提供对应的 `data/<题号>.sqlite`。数据已经过处理，智能体应直接分析，不得再次清洗。
+
+英文报告保存为 `final_result.md`，用相对路径引用同目录的 PNG 图表。图表中的所有文字均须使用英文。每张图旁用一至两句话说明关键发现及其如何支持业务结论。参见[利润归因、灰度实验、营销预算和续约风险四道题](examples/dacomp-da.md)。
+
+### 官方评分方式
+
+**Statigent 目前支持数据准备和任务加载。** 以下是上游的评分规则，模型裁判和成绩汇总尚未接入。评分细则、参考报告和参考图表不包含在本次下载中。
+
+| 评分内容               | 评测方法                                                                         | 总分权重 |
+| ---------------------- | -------------------------------------------------------------------------------- | -------: |
+| 完整性、准确性、洞察力 | 裁判优先读取执行轨迹，按题目专属细则选择匹配的分析方法，逐项计分后除以该题满分。 | 合计 60% |
+| 可读性                 | 比较报告的结构、表述和信息组织。                                                 |      10% |
+| 分析深度               | 比较方法选择、证据和结论的说服力。                                               |      10% |
+| 可视化质量             | 结合报告和实际图表进行比较。缺图时该项为零。                                     |      20% |
+
+后三项分别与同题的五份参考报告比较。每项用胜出次数减去落败次数，再除以 5，负值按零计。各项换算为百分制后加权得到单题分数，再对具有有效总分的题目取算术平均。[官方评测说明](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/README.md) · [评分与汇总实现](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/core/rubric_scoring.py)

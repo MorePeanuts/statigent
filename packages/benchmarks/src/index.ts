@@ -5,6 +5,8 @@ export type {
   PrepareOptions,
 } from "./adapters/datasets.js";
 export { datasets } from "./adapters/index.js";
+export { prepareDACompDA } from "./adapters/dacomp-da/dataset.js";
+export { createDACompDA } from "./adapters/dacomp-da/index.js";
 export { prepareDSBenchAnalysis } from "./adapters/dsbench-analysis/dataset.js";
 export { createDSBenchAnalysis } from "./adapters/dsbench-analysis/index.js";
 export { prepareDSBenchModeling } from "./adapters/dsbench-modeling/dataset.js";
