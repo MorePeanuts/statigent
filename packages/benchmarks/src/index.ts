@@ -7,6 +7,8 @@ export type {
 export { datasets } from "./adapters/index.js";
 export { prepareDSBenchAnalysis } from "./adapters/dsbench-analysis/dataset.js";
 export { createDSBenchAnalysis } from "./adapters/dsbench-analysis/index.js";
+export { prepareDSBenchModeling } from "./adapters/dsbench-modeling/dataset.js";
+export { createDSBenchModeling } from "./adapters/dsbench-modeling/index.js";
 export { prepareInfiAgentDABench } from "./adapters/infiagent-dabench/dataset.js";
 export { createInfiAgentDABench } from "./adapters/infiagent-dabench/index.js";
 export type {

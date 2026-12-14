@@ -9,7 +9,11 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { createDownloadPool } from "../downloads.js";
+import {
+  createDownloadPool,
+  fetchDownload,
+  retryDownload,
+} from "../downloads.js";
 import {
   registerDataset,
   type DatasetStatus,
@@ -74,36 +78,23 @@ export async function prepareInfiAgentDABench(
   try {
     const downloads = options.downloads ?? createDownloadPool();
     await downloads.run(missing, async ({ name, expected }) => {
-      const response = await fetch(new URL(name, source));
-      if (!response.ok)
-        throw new Error(
-          `DABench download failed for ${name}: HTTP ${response.status}`,
-        );
-      const bytes = new Uint8Array(await response.arrayBuffer());
+      const bytes = await retryDownload(async () => {
+        const response = await fetchDownload(new URL(name, source));
+        return new Uint8Array(await response.arrayBuffer());
+      });
       if (sha256(bytes) !== expected)
         throw new Error(`DABench checksum mismatch for ${name}`);
       const path = join(staging, name);
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, bytes);
+      // 每个文件校验成功后立即发布，后续下载失败时可复用已完成的文件。
+      const target = join(destination, name);
+      await mkdir(dirname(target), { recursive: true });
+      await rename(path, target);
       progress.completed++;
       options.onProgress?.({ ...progress });
     });
 
-    if (missing.length === status.total) {
-      try {
-        await rename(staging, destination);
-        return destination;
-      } catch (error) {
-        // Another caller or an incomplete cache may already occupy this directory.
-        const code = (error as NodeJS.ErrnoException).code;
-        if (code !== "ENOTEMPTY" && code !== "EEXIST") throw error;
-      }
-    }
-    for (const { name } of missing) {
-      const path = join(destination, name);
-      await mkdir(dirname(path), { recursive: true });
-      await rename(join(staging, name), path);
-    }
     return destination;
   } finally {
     await rm(staging, { recursive: true, force: true });

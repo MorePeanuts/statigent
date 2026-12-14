@@ -49,7 +49,7 @@ pnpm statigent eval run --benchmark infiagent-dabench --task-id 0 5 \
 
 | 参数                          | 用法与默认值                                                                                                                                                                             |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--benchmark <名称>`          | 必填，目前支持 `infiagent-dabench` 和 `dsbench-analysis`。                                                                                                                               |
+| `--benchmark <名称>`          | 必填，目前支持 `infiagent-dabench`、`dsbench-analysis` 和 `dsbench-modeling`。                                                                                                           |
 | `--task-id <ID...>`           | **省略时运行整个评测集**。支持 `--task-id 0 5` 或 `--task-id 0 --task-id 5`，按首次出现的顺序去重。                                                                                      |
 | `-j, --concurrency <n>`       | 同时执行的最大题数，默认为 1。每道运行中的题目独占一个执行环境。                                                                                                                         |
 | `--agent <名称>`              | 当前可选值和默认值均为 `pi-baseline`。                                                                                                                                                   |
@@ -64,6 +64,8 @@ pnpm statigent eval run --benchmark infiagent-dabench --task-id 0 5 \
 ## 查看结果
 
 先看运行目录下的 `summary.json`，了解整场评测的得分、待完成题数和用量。查看单道题时，打开 `result.json` 获取最终回答、评分或失败原因，打开 `session.jsonl` 查看模型如何调用工具并得出回答。
+
+DSBench Modeling 以竞赛名称作为任务 ID，例如 `--benchmark dsbench-modeling --task-id titanic`。评分和补评都读取该次作答生成的预测文件。使用本地环境时，文件为任务目录下的 `submission.csv`，使用 Docker 时为 `workspace/submission.csv`。
 
 显式指定一题时，单题文件直接保存在运行目录。批量运行时，它们分别位于 `task-1/`、`task-2/` 等子目录。目录编号从 1 开始，按选题顺序排列。上例中的 `task-2/result.json` 对应第 5 题；完整映射和运行配置保存在根目录的 `run.json` 中。
 

@@ -38,6 +38,8 @@ export type ModelJudge = <Schema extends TObject>(
 
 export interface Submission {
   answer: string;
+  /** 本次作答产物所在的宿主机目录。纯文本提交可省略。 */
+  workspaceDir?: string;
 }
 
 export type TaskResult<Grade> =

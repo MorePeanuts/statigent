@@ -138,7 +138,8 @@ async function runAttempt(
 }
 
 async function gradeAnswer(
-  path: string,
+  dir: string,
+  environment: RunPlan["environment"],
   benchmark: Adapter,
   task: BenchmarkTask<unknown>,
   session: SessionRecord,
@@ -146,7 +147,10 @@ async function gradeAnswer(
   const start = Date.now();
   let outcome: TaskResult<unknown>;
   try {
-    const grade = await benchmark.grade(task, { answer: session.answer! });
+    const grade = await benchmark.grade(task, {
+      answer: session.answer!,
+      workspaceDir: environment === "docker" ? join(dir, "workspace") : dir,
+    });
     outcome = { taskId: task.id, status: "graded", grade };
   } catch (error) {
     outcome = {
@@ -166,7 +170,7 @@ async function gradeAnswer(
     durationMs: session.durationMs + (now - start),
     ...outcome,
   };
-  await writeJson(path, record);
+  await writeJson(join(dir, "result.json"), record);
   return record;
 }
 
@@ -218,7 +222,7 @@ async function evaluateTask(
     record = await runAttempt(dir, plan, task);
   }
   if (record.answer !== null)
-    return gradeAnswer(join(dir, "result.json"), benchmark, task, record);
+    return gradeAnswer(dir, plan.environment, benchmark, task, record);
   if (record.status === "failed") return record;
   throw new Error(`题号 ${task.id} 缺少会话回答`);
 }

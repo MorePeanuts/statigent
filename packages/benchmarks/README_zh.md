@@ -43,3 +43,16 @@ Statigent 使用固定版本的全部 **38 个案例、466 道小题**，每个�
 | `competitionAccuracy` | 先计算每个案例中选中小题的正确率，再对本次涉及的案例取算术平均，每个案例权重相同。 |
 
 两项指标都将运行失败或评分失败的小题计入分母。汇总单独列出这两类失败的题数，补评后重新计算正确率。
+
+## DSBench Modeling
+
+DSBench Modeling 包含 **74 场 Kaggle 竞赛**，每场竞赛是一道独立任务。作者将原训练集按 8∶2 重新划分，保留测试标签用于离线评分。例如，`titanic` 提供 712 条训练记录，要求智能体预测另外 179 名乘客是否生还。[数据集](https://huggingface.co/datasets/liqiang888/DSBench/tree/1196d6553ec200e1262841efc89cda5954ffe89f/data_modeling)
+
+智能体读取题面、训练集、测试集和原始提交样例。样例仅提供列名和列顺序。预测文件 `submission.csv` 必须覆盖当前测试集的每一行，保留原始标识符和行序。评分器使用隐藏标签，按各竞赛指定的指标计算原始分数。比如 Titanic 使用准确率，共享单车需求预测使用均方根对数误差。[逐题配置](src/adapters/dsbench-modeling/scores.json) · [官方评分脚本](https://github.com/LiqiangJing/DSBench/tree/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation)
+
+| 指标              | 计算方式                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `taskSuccessRate` | 成功生成可评分预测文件的任务数除以全部选中任务数。                                                                   |
+| `rpg`             | 每题按 `max(0, (score - baseline) / (gt - baseline))` 归一化，再对全部选中任务取平均。基线和 GT 取自官方发布的分数。 |
+
+缺少提交文件、表头或行数错误、标识符与行序不匹配等情况计入 `invalidSubmissions`，该题得零分。有效提交即使未超过基线也算完成。常量预测导致相关系数未定义时，该题算完成，原始分数记为 `null`，RPG 记为零。运行失败和评分故障分别统计，均按零分计入汇总，可用 `resume` 恢复。[官方汇总实现](https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/show_result.py)
