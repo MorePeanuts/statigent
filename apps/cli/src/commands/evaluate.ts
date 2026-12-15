@@ -104,10 +104,10 @@ export const evaluate = new Command("run")
     const judgeModel = dataset.requiresJudge
       ? resolveModelOption(args.judgeModel, "--judge-model")
       : undefined;
-    const benchmark = await dataset.open(
-      cacheDir,
-      judgeModel ? await createModelJudge(judgeModel) : undefined,
-    );
+    const judge = judgeModel
+      ? await createModelJudge(judgeModel, dataset.requiresJudge === "vision")
+      : undefined;
+    const benchmark = await dataset.open(cacheDir);
     const tasks = await benchmark.loadTasks();
     const ids = [
       ...new Set<string>(args.taskId ?? tasks.map((task) => task.id)),
@@ -157,6 +157,7 @@ export const evaluate = new Command("run")
         tasks,
         new Set(ids),
         args.concurrency,
+        judge,
       );
     });
   });

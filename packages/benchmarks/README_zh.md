@@ -69,21 +69,25 @@ DAComp-DA 评估智能体根据业务问题独立开展分析、撰写报告的�
 
 DAComp 的 210 道题中有 110 道数据工程题和 100 道数据分析题。Statigent 采用英文数据分析集的全部 **100 道题、100 个 SQLite 文件**，连同题目清单共约 **6.13 GB**。论文统计每题平均涉及 3.9 张表、84.7 个字段。[当前采用的数据版本](https://huggingface.co/datasets/DAComp/dacomp-da/tree/2cc22149cdfe16cec41851ccae791c2d2c873bb3) · [文件校验清单](src/adapters/dacomp-da/manifest.json)
 
-运行 `pnpm statigent eval prepare dacomp-da` 下载题目和数据库。文件按题分开存放，最大的 `dacomp-061.sqlite` 约 3.52 GB。下载中断后可重跑同一命令续传。运行 `pnpm statigent eval status` 可检查缓存，完整数据集共 101 个文件。
+运行 `pnpm statigent eval prepare dacomp-da` 下载题目和数据库。文件按题分开存放，最大的 `dacomp-061.sqlite` 约 3.52 GB。下载中断后可重跑同一命令续传。
+
+同一命令会把[英文评分材料](https://huggingface.co/datasets/DAComp/dacomp-da-eval/tree/30e915f58df21bd982b29814074c323f19fbe2d9)下载到版本目录下的 `evaluation/`。其中有 100 份评分细则、100 份分值配置、500 份参考报告和 1,228 张图表，约 240 MB。它们只供评分使用。已下载任务数据的用户重跑命令即可补齐。运行 `pnpm statigent eval status` 可检查缓存，完整数据集共 2,029 个文件。
 
 将 `prepare` 输出的版本目录传给 `createDACompDA(datasetDir)`，调用 `loadTasks()` 即可按题目清单的顺序加载任务。适配器保留英文原题，每题只向工作区提供对应的 `data/<题号>.sqlite`。数据已经过处理，智能体应直接分析，不得再次清洗。
 
 英文报告保存为 `final_result.md`，用相对路径引用同目录的 PNG 图表。图表中的所有文字均须使用英文。每张图旁用一至两句话说明关键发现及其如何支持业务结论。参见[利润归因、灰度实验、营销预算和续约风险四道题](examples/dacomp-da.md)。
 
-### 官方评分方式
+### 评分方式
 
-**Statigent 目前支持数据准备和任务加载。** 以下是上游的评分规则，模型裁判和成绩汇总尚未接入。评分细则、参考报告和参考图表不包含在本次下载中。
+三类判定共用一个支持图像输入的 `--judge-model`。每题按专属细则评一次，与同题的五份参考报告各做一次文本比较和一次图表比较。有图时通常调用裁判 11 次，无图时只需 6 次。裁判通过工具返回逐项分数和理由，适配器负责计算各项得分。[裁判实现](src/adapters/dacomp-da/judges) · [评分实现](src/adapters/dacomp-da/score.ts)
 
-| 评分内容               | 评测方法                                                                         | 总分权重 |
-| ---------------------- | -------------------------------------------------------------------------------- | -------: |
-| 完整性、准确性、洞察力 | 裁判优先读取执行轨迹，按题目专属细则选择匹配的分析方法，逐项计分后除以该题满分。 | 合计 60% |
-| 可读性                 | 比较报告的结构、表述和信息组织。                                                 |      10% |
-| 分析深度               | 比较方法选择、证据和结论的说服力。                                               |      10% |
-| 可视化质量             | 结合报告和实际图表进行比较。缺图时该项为零。                                     |      20% |
+| 评分内容               | 评测方法                                                                                                                     | 总分权重 |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------: |
+| 完整性、准确性、洞察力 | 裁判结合报告和可见的分析过程选择匹配的分析方法。细则总分除以 `metadata.json` 中的该题满分，上限为 100%。缺少轨迹时使用报告。 | 合计 60% |
+| 可读性                 | 比较报告的结构、表述和信息组织。                                                                                             |      10% |
+| 分析深度               | 比较方法选择、证据和结论的说服力。                                                                                           |      10% |
+| 可视化质量             | 结合报告和实际图表进行比较。缺图时该项为零。                                                                                 |      20% |
 
-后三项分别与同题的五份参考报告比较。每项用胜出次数减去落败次数，再除以 5，负值按零计。各项换算为百分制后加权得到单题分数，再对具有有效总分的题目取算术平均。[官方评测说明](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/README.md) · [评分与汇总实现](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/core/rubric_scoring.py)
+后三项分别比较，单次差值在 −10 至 10 之间。大于 3 算胜，小于 −3 算负，其余算平。每项用胜出次数减去落败次数，再除以 5，负值按零计。换算为百分制后加权得到单题 `score`。图表只读取报告中引用的同目录 PNG 普通文件，失效链接会被跳过。[官方评测说明](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/README.md) · [上游汇总实现](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/core/rubric_scoring.py)
+
+汇总时，`score` 是所有已评分题目的平均分。六个维度分别取平均，满分为零的维度在该题记为 `null` 并从该维度的均值中排除。Statigent 将缺失或空白报告计入 `invalidSubmissions`，按零分参与汇总。运行或评分失败的题分别计入 `runFailures` 和 `gradeFailures`，补评前不计入均值，并标记 `provisional`。

@@ -14,6 +14,7 @@ import {
   type SessionStats,
 } from "@earendil-works/pi-coding-agent";
 import { defaultSystemPrompt } from "./prompt.js";
+import { sessionPath } from "./trajectory.js";
 import { createLocalEnvironment, type TaskEnvironment } from "environment";
 import { createNotebookTools } from "./tools/notebook.js";
 import { createGeneralTools } from "./tools/general.js";
@@ -147,7 +148,7 @@ async function runInEnvironment(
     thinkingLevel: options.thinkingLevel,
     resourceLoader,
     sessionManager: SessionManager.open(
-      join(hostWorkspaceDir, "session.jsonl"),
+      sessionPath(hostWorkspaceDir),
       hostWorkspaceDir,
       hostWorkspaceDir,
     ),

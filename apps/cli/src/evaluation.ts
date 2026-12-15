@@ -2,9 +2,15 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { Benchmark, BenchmarkTask, TaskResult } from "benchmarks";
+import type {
+  Benchmark,
+  BenchmarkTask,
+  JudgeClient,
+  TaskResult,
+} from "benchmarks";
 import { createDockerEnvironment, createLocalEnvironment } from "environment";
 import {
+  readTrajectory,
   runAnalysis,
   type SessionUsage,
   type ThinkingLevel,
@@ -35,6 +41,7 @@ interface SessionRecord {
   startedAt: string;
   finishedAt: string;
   durationMs: number;
+  checkpoints?: Record<string, unknown>;
 }
 
 type Terminal = SessionRecord & TaskResult<unknown>;
@@ -143,14 +150,41 @@ async function gradeAnswer(
   benchmark: Adapter,
   task: BenchmarkTask<unknown>,
   session: SessionRecord,
+  judge?: JudgeClient,
 ): Promise<Terminal> {
   const start = Date.now();
   let outcome: TaskResult<unknown>;
+  const checkpoints = { ...session.checkpoints };
   try {
-    const grade = await benchmark.grade(task, {
-      answer: session.answer!,
-      workspaceDir: environment === "docker" ? join(dir, "workspace") : dir,
-    });
+    const grade = await benchmark.grade(
+      task,
+      {
+        answer: session.answer!,
+        workspaceDir: environment === "docker" ? join(dir, "workspace") : dir,
+        readTrajectory: () => readTrajectory(dir),
+      },
+      {
+        judge,
+        checkpoint: {
+          previous: checkpoints,
+          async save(key, value) {
+            checkpoints[key] = value;
+            // 评分中断时保留已完成的步骤，重启作答则使用新的尝试目录。
+            await writeJson(join(dir, "result.json"), {
+              model: session.model,
+              usage: session.usage,
+              answer: session.answer,
+              startedAt: session.startedAt,
+              finishedAt: session.finishedAt,
+              durationMs: session.durationMs,
+              status: "answered",
+              taskId: task.id,
+              checkpoints,
+            });
+          },
+        },
+      },
+    );
     outcome = { taskId: task.id, status: "graded", grade };
   } catch (error) {
     outcome = {
@@ -168,6 +202,9 @@ async function gradeAnswer(
     startedAt: session.startedAt,
     finishedAt: new Date(now).toISOString(),
     durationMs: session.durationMs + (now - start),
+    ...(outcome.status === "failed" && Object.keys(checkpoints).length
+      ? { checkpoints }
+      : {}),
     ...outcome,
   };
   await writeJson(join(dir, "result.json"), record);
@@ -216,13 +253,14 @@ async function evaluateTask(
   plan: RunPlan,
   benchmark: Adapter,
   { task, record }: QueuedTask,
+  judge?: JudgeClient,
 ): Promise<Terminal> {
   if (record?.answer == null) {
     await mkdir(dir, { recursive: true });
     record = await runAttempt(dir, plan, task);
   }
   if (record.answer !== null)
-    return gradeAnswer(dir, plan.environment, benchmark, task, record);
+    return gradeAnswer(dir, plan.environment, benchmark, task, record, judge);
   if (record.status === "failed") return record;
   throw new Error(`题号 ${task.id} 缺少会话回答`);
 }
@@ -234,6 +272,7 @@ export async function executeRun(
   tasks: readonly BenchmarkTask<unknown>[],
   selected: ReadonlySet<string>,
   concurrency: number,
+  judge?: JudgeClient,
 ) {
   const byId = new Map(tasks.map((task) => [task.id, task]));
   const byIndex: (Terminal | undefined)[] = [];
@@ -268,7 +307,7 @@ export async function executeRun(
         if (errors.length) break;
       }
       const dir = attemptDirectory(root, plan, job.index, entry.attempt);
-      const running = evaluateTask(dir, plan, benchmark, job)
+      const running = evaluateTask(dir, plan, benchmark, job, judge)
         .then((result) => {
           byIndex[job.index] = result;
           console.error(

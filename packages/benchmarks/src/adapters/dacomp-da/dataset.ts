@@ -12,10 +12,12 @@ import {
   withDownloadLock,
 } from "../downloads.js";
 import manifest from "./manifest.json" with { type: "json" };
+import { createDACompDA } from "./index.js";
 
 const name = "dacomp-da";
 const { revision } = manifest;
 const source = `https://huggingface.co/datasets/DAComp/dacomp-da/resolve/${revision}/`;
+const evaluationSource = `https://huggingface.co/datasets/DAComp/dacomp-da-eval/resolve/${manifest.evaluationRevision}/`;
 const entries = Object.entries(manifest.files);
 
 async function inspectCache(cacheDir: string) {
@@ -58,12 +60,10 @@ export function prepareDACompDA(
       const file = join(root, path);
       await mkdir(dirname(file), { recursive: true });
       const partial = file + ".part";
-      await downloadFile(
-        `${source}${path}?download=true`,
-        partial,
-        bytes,
-        sha256,
-      );
+      const url = path.startsWith("evaluation/")
+        ? evaluationSource + path.slice("evaluation/".length)
+        : source + path;
+      await downloadFile(`${url}?download=true`, partial, bytes, sha256);
       await rename(partial, file);
       progress.completed++;
       options.onProgress?.({ ...progress });
@@ -74,16 +74,15 @@ export function prepareDACompDA(
 
 registerDataset(name, {
   revision,
+  requiresJudge: "vision",
   prepare: prepareDACompDA,
   inspect: async (cacheDir) => (await inspectCache(cacheDir)).status,
   async open(cacheDir) {
-    const { status } = await inspectCache(cacheDir);
+    const { root, status } = await inspectCache(cacheDir);
     if (status.state !== "ready")
       throw new Error(
         "请先运行 statigent eval prepare dacomp-da，并使用相同的 --cache-dir",
       );
-    throw new Error(
-      "DAComp-DA 尚未接入评分，请使用 createDACompDA(datasetDir).loadTasks() 读取任务",
-    );
+    return createDACompDA(root);
   },
 });

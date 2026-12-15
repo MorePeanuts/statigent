@@ -1,3 +1,4 @@
+export { readTrajectory } from "./trajectory.js";
 export {
   runAnalysis,
   getDefaultAnalysisModel,

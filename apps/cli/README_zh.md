@@ -34,6 +34,7 @@ CLI 启动评测时会打印本次运行的目录，结束时输出 JSON 汇总�
 | ----------------------------------------------- | ---------------------------------------------------------------------- |
 | `pnpm statigent eval status`                    | 检查所有已注册数据集，显示有效文件数和状态（已就绪、未准备或需修复）。 |
 | `pnpm statigent eval prepare infiagent-dabench` | 校验指定数据集，只下载缺失或校验失败的文件，可重复执行。               |
+| `pnpm statigent eval prepare dacomp-da`         | 准备英文题目、数据库及裁判使用的评分细则、参考报告和图表。             |
 | `pnpm statigent eval prepare all`               | 准备所有已注册的数据集，复用已有缓存。                                 |
 
 默认缓存位置是仓库根目录下的 `.cache/benchmarks/`。如需更换，在 `prepare`、`status` 和启动评测的命令中传入相同的 `--cache-dir <目录>`。[已收录的评测集及评分方式](../../packages/benchmarks/README_zh.md)
@@ -49,7 +50,7 @@ pnpm statigent eval run --benchmark infiagent-dabench --task-id 0 5 \
 
 | 参数                          | 用法与默认值                                                                                                                                                                             |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--benchmark <名称>`          | 必填，目前支持 `infiagent-dabench`、`dsbench-analysis` 和 `dsbench-modeling`。                                                                                                           |
+| `--benchmark <名称>`          | 必填，目前支持 `infiagent-dabench`、`dsbench-analysis`、`dsbench-modeling` 和 `dacomp-da`。                                                                                              |
 | `--task-id <ID...>`           | **省略时运行整个评测集**。支持 `--task-id 0 5` 或 `--task-id 0 --task-id 5`，按首次出现的顺序去重。                                                                                      |
 | `-j, --concurrency <n>`       | 同时执行的最大题数，默认为 1。每道运行中的题目独占一个执行环境。                                                                                                                         |
 | `--agent <名称>`              | 当前可选值和默认值均为 `pi-baseline`。                                                                                                                                                   |
@@ -61,11 +62,20 @@ pnpm statigent eval run --benchmark infiagent-dabench --task-id 0 5 \
 | `--output-dir <目录>`         | 默认在 `.cache/runs/eval-<UUID>/` 新建运行目录。已有评测使用 `resume` 继续。                                                                                                             |
 | `--cache-dir <目录>`          | 指向准备数据时使用的缓存根目录。                                                                                                                                                         |
 
+DAComp-DA 的细则、文本和图表判定共用一个支持图片的裁判模型。可以先选一道题运行。
+
+```sh
+pnpm statigent eval run --benchmark dacomp-da --task-id dacomp-006 \
+  --toolset notebook --judge-model deepseek/deepseek-flash
+```
+
 ## 查看结果
 
 先看运行目录下的 `summary.json`，了解整场评测的得分、待完成题数和用量。查看单道题时，打开 `result.json` 获取最终回答、评分或失败原因，打开 `session.jsonl` 查看模型如何调用工具并得出回答。
 
 DSBench Modeling 以竞赛名称作为任务 ID，例如 `--benchmark dsbench-modeling --task-id titanic`。评分和补评都读取该次作答生成的预测文件。使用本地环境时，文件为任务目录下的 `submission.csv`，使用 Docker 时为 `workspace/submission.csv`。
+
+DAComp-DA 从对应工作区读取 `final_result.md` 和图表，从任务目录的 `session.jsonl` 提取可见分析过程。每次判定成功后，运行器将中间结果写入 `result.json` 的 `checkpoints`。评分中断时，`resume` 沿用原裁判和作答，复用输入及评分要求相同的有效判定。评分完成后，`grade.items` 和 `grade.comparisons` 分别保留逐项给分和五组对比的理由。
 
 显式指定一题时，单题文件直接保存在运行目录。批量运行时，它们分别位于 `task-1/`、`task-2/` 等子目录。目录编号从 1 开始，按选题顺序排列。上例中的 `task-2/result.json` 对应第 5 题；完整映射和运行配置保存在根目录的 `run.json` 中。
 

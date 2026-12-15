@@ -1,4 +1,4 @@
-import type { Benchmark, ModelJudge } from "../types.js";
+import type { Benchmark } from "../types.js";
 import type { createDownloadPool } from "./downloads.js";
 
 export interface DatasetStatus {
@@ -22,8 +22,8 @@ type ScoredBenchmark = Benchmark<unknown, unknown, unknown>;
 
 interface Dataset {
   revision: string;
-  requiresJudge?: boolean;
-  open(cacheDir: string, judge?: ModelJudge): Promise<ScoredBenchmark>;
+  requiresJudge?: true | "vision";
+  open(cacheDir: string): Promise<ScoredBenchmark>;
   inspect(cacheDir: string): Promise<DatasetStatus>;
   prepare(cacheDir: string, options?: PrepareOptions): Promise<string>;
 }

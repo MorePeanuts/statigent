@@ -1,14 +1,17 @@
 import { readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import type { BenchmarkTask } from "../../types.js";
+import { grade, summarize, type Reference } from "./score.js";
 
 export function createDACompDA(datasetDir: string) {
   const root = resolve(datasetDir);
   return {
     id: "dacomp-da",
+    grade,
+    summarize,
     async loadTasks() {
       const text = await readFile(join(root, "dacomp-da.jsonl"), "utf8");
-      const tasks: BenchmarkTask<{ instruction: string }>[] = [];
+      const tasks: BenchmarkTask<Reference>[] = [];
       const seen = new Set<string>();
       for (const line of text.trimEnd().split(/\r?\n/)) {
         const row = JSON.parse(line);
@@ -38,7 +41,10 @@ export function createDACompDA(datasetDir: string) {
             ].join("\n\n"),
             files: [{ sourcePath, workspacePath }],
           },
-          reference: { instruction },
+          reference: {
+            instruction,
+            evaluationDir: join(root, "evaluation", id),
+          },
         });
       }
       return tasks;

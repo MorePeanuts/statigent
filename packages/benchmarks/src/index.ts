@@ -5,6 +5,14 @@ export type {
   PrepareOptions,
 } from "./adapters/datasets.js";
 export { datasets } from "./adapters/index.js";
+export { createPiJudgeClient } from "./judges/pi.js";
+export type {
+  JudgeClient,
+  JudgeClient as ModelJudge,
+  JudgeInput,
+  JudgeImage,
+  JudgeRequest,
+} from "./judges/types.js";
 export { prepareDACompDA } from "./adapters/dacomp-da/dataset.js";
 export { createDACompDA } from "./adapters/dacomp-da/index.js";
 export { prepareDSBenchAnalysis } from "./adapters/dsbench-analysis/dataset.js";
@@ -16,10 +24,9 @@ export { createInfiAgentDABench } from "./adapters/infiagent-dabench/index.js";
 export type {
   Benchmark,
   BenchmarkTask,
-  JudgeInput,
-  JudgeRequest,
-  ModelJudge,
+  GradingContext,
   Submission,
   TaskInput,
   TaskResult,
+  TrajectoryEntry,
 } from "./types.js";

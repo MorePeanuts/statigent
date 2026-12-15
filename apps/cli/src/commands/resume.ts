@@ -32,10 +32,13 @@ export const resume = new Command("resume")
         if (!known.has(id)) throw new Error(`原评测未选择题号 ${id}`);
       if (dataset.requiresJudge && !plan.judgeModel)
         throw new Error("原评测计划缺少裁判模型，无法补评");
-      const benchmark = await dataset.open(
-        plan.cacheDir,
-        plan.judgeModel ? await createModelJudge(plan.judgeModel) : undefined,
-      );
+      const judge = plan.judgeModel
+        ? await createModelJudge(
+            plan.judgeModel,
+            dataset.requiresJudge === "vision",
+          )
+        : undefined;
+      const benchmark = await dataset.open(plan.cacheDir);
       await executeRun(
         dir,
         plan,
@@ -43,6 +46,7 @@ export const resume = new Command("resume")
         await benchmark.loadTasks(),
         ids,
         args.concurrency,
+        judge,
       );
     });
   });
