@@ -97,7 +97,7 @@ The available tools are read, write, edit, and bash.
    * - 修改源码后，先重新执行单元格再使用其输出。修改单元格或使用 delete_cell 删除单元格，都不会撤销此前执行对内核状态的影响。
    * - 复用同一内核中的变量和函数，按依赖顺序组织单元格，使分析过程能够从上到下重现。修改上游计算后，重新执行受影响的下游单元格。必要时使用 restart_and_run_all 重建内核状态。
    * - 查看图片附件或检查导出的图表时，可在单元格中使用 IPython.display 的 Image 和 display 显示图片。
-   * - 单元格输出过长时会被截断。优先输出必要的数据样本、统计摘要、计算结果和核验信息，避免显示完整的大型数据集。
+   * - 优先显示必要的样本、统计摘要、计算结果和核验信息。文本过长时，按省略提示使用 notebook_status 的 cell_id、output_offset 和 output_limit 分页读取，无需重新执行。每次最多返回 5 张图片，需要查看更多图片时可先保存文件再分批显示。
    */
   notebook: `## Tool use
 
@@ -108,7 +108,7 @@ Work in Jupyter Notebook. The workspace automatically maintains analysis.ipynb.
 - After editing a cell, rerun it before relying on its output. Neither editing a cell nor removing it with delete_cell undoes the effects of earlier executions on the kernel.
 - Reuse variables and functions in the same kernel. Order cells by dependency so the analysis can be reproduced from top to bottom. After changing an earlier calculation, rerun affected downstream cells in order. Use restart_and_run_all to rebuild the kernel state when needed.
 - To inspect image attachments or exported charts, use Image and display from IPython.display in a cell.
-- Long cell outputs are truncated. Display only relevant samples, summary statistics, results, and verification details. Avoid displaying entire large datasets.`,
+- Display only relevant samples, summary statistics, results, and verification details. To read omitted text without rerunning a cell, follow the truncation notice and call notebook_status with cell_id, output_offset, and output_limit. Each response shows at most five images. Save additional images to files and display them in batches as needed.`,
 };
 
 export function defaultSystemPrompt(toolset: Toolset) {

@@ -5,8 +5,12 @@ import type {
   NotebookOutput,
   TaskEnvironment,
 } from "environment";
-import { stripVTControlCharacters } from "node:util";
 import { Type } from "typebox";
+import {
+  formatOutputs,
+  maxOutputChars,
+  outputPage,
+} from "./notebook-output.js";
 
 const cellId = Type.String({
   minLength: 1,
@@ -17,14 +21,7 @@ const run = Type.Optional(Type.Boolean({ default: false }));
 
 function result(text: string, outputs: NotebookOutput[] = []) {
   return {
-    content: [
-      { type: "text" as const, text },
-      ...outputs.map((output) =>
-        output.type === "text"
-          ? { ...output, text: stripVTControlCharacters(output.text) }
-          : output,
-      ),
-    ],
+    content: [{ type: "text" as const, text }, ...formatOutputs(outputs)],
     details: {},
   };
 }
@@ -77,13 +74,45 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "notebook_status",
       label: "Inspect notebook",
       description:
-        "List cell IDs, execution states, and first lines in notebook order. Pass cell_id to inspect the full source and the most recent output.",
-      parameters: Type.Object({ cell_id: Type.Optional(cellId) }),
+        "List cells in notebook order. Pass cell_id to inspect the source and latest output. With cell_id, specify output_offset or output_limit to read a page of text only, without running the cell again.",
+      parameters: Type.Object({
+        cell_id: Type.Optional(cellId),
+        output_offset: Type.Optional(
+          Type.Integer({
+            minimum: 0,
+            description:
+              "Zero-based character offset in the cell's text output, excluding images and terminal control codes. Defaults to 0.",
+          }),
+        ),
+        output_limit: Type.Optional(
+          Type.Integer({
+            minimum: 1,
+            maximum: maxOutputChars,
+            description: `Maximum characters to read in a text page. Defaults to ${maxOutputChars}.`,
+          }),
+        ),
+      }),
       executionMode: "sequential",
-      async execute(_callId, { cell_id }) {
-        if (cell_id !== undefined)
-          return inspectionResult(await notebook.getCell(cell_id));
-        return notebookSummary(await notebook.listCells());
+      async execute(_callId, { cell_id, output_offset, output_limit }) {
+        const paging =
+          output_offset !== undefined || output_limit !== undefined;
+        if (cell_id === undefined) {
+          if (paging)
+            throw new Error("Provide cell_id to read a page of output.");
+          return notebookSummary(await notebook.listCells());
+        }
+        const cell = await notebook.getCell(cell_id);
+        if (!paging) return inspectionResult(cell);
+        const page = outputPage(
+          cell.outputs,
+          output_offset ?? 0,
+          output_limit ?? maxOutputChars,
+        );
+        const label =
+          cell.status === "modified"
+            ? "Previous output (before edit)"
+            : "Output";
+        return result(`Cell ${cellLabel(cell)}\n\n${label}: ${page}`);
       },
     }),
     defineTool({

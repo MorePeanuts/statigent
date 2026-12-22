@@ -13,14 +13,14 @@ export interface NotebookCellSummary {
   outputPreview: string;
 }
 
-/** 面向调用方的输出视图。文本可包含标准流、表格的文本表示或异常回溯。 */
+/** 保留文本的 Jupyter 输出类型，便于调用方区分日志、计算结果和异常。 */
 export type NotebookOutput =
-  | { type: "text"; text: string }
+  | { type: "text"; kind: Output["output_type"]; text: string }
   | { type: "image"; mimeType: "image/png" | "image/jpeg"; data: string }; // base64
 
 export interface NotebookCell extends NotebookCellSummary {
   source: string;
-  /** 按产生顺序返回上次执行的输出；过长的文本应截断并注明。 */
+  /** 按产生顺序返回上次执行的完整输出视图，由调用方决定如何展示。 */
   outputs: NotebookOutput[];
 }
 
@@ -60,9 +60,13 @@ interface CodeCell {
 
 function outputView(output: Output): NotebookOutput {
   if (output.output_type === "stream")
-    return { type: "text", text: output.text };
+    return { type: "text", kind: "stream", text: output.text };
   if (output.output_type === "error")
-    return { type: "text", text: output.traceback.join("\n") || output.evalue };
+    return {
+      type: "text",
+      kind: "error",
+      text: output.traceback.join("\n") || `${output.ename}: ${output.evalue}`,
+    };
   for (const mimeType of ["image/png", "image/jpeg"] as const) {
     const data = output.data[mimeType];
     if (typeof data === "string") return { type: "image", mimeType, data };
@@ -70,6 +74,7 @@ function outputView(output: Output): NotebookOutput {
   const plain = output.data["text/plain"];
   return {
     type: "text",
+    kind: output.output_type,
     text:
       typeof plain === "string"
         ? plain
@@ -93,23 +98,11 @@ function summary(cell: CodeCell): NotebookCellSummary {
 }
 
 function detail(cell: CodeCell): NotebookCell {
-  let remaining = 16_000;
-  const outputs: NotebookOutput[] = [];
-  for (const output of cell.outputs) {
-    const view = outputView(output);
-    if (view.type === "text") {
-      if (view.text.length > remaining) {
-        outputs.push({
-          type: "text",
-          text: view.text.slice(0, remaining) + "\n[Output truncated]",
-        });
-        break;
-      }
-      remaining -= view.text.length;
-    }
-    outputs.push(view);
-  }
-  return { ...summary(cell), source: cell.source, outputs };
+  return {
+    ...summary(cell),
+    source: cell.source,
+    outputs: cell.outputs.map(outputView),
+  };
 }
 
 /** One task owns this document. Serialize operations across all agents sharing the environment. */
