@@ -35,7 +35,9 @@ export interface TaskEnvironment {
   dispose(): Promise<void>;
 }
 
+export { cellTimeout } from "./notebook.js";
 export type {
+  KernelState,
   NotebookOperations,
   NotebookCellSummary,
   NotebookCell,

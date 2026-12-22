@@ -153,14 +153,27 @@ async function runInEnvironment(
       hostWorkspaceDir,
     ),
   });
+  // pi turns tool exceptions into model-visible results. A failed kernel recovery
+  // is terminal for this session and must not start another model turn.
+  const failure =
+    toolset === "notebook" ? environment.notebook?.failure : undefined;
+  const abort = () => {
+    void session.abort();
+  };
+  failure?.addEventListener("abort", abort);
   try {
+    failure?.throwIfAborted();
     if (!model && session.model && options.thinkingLevel !== undefined)
       checkThinkingLevel(session.model, options.thinkingLevel);
     if (session.model)
       options.onModelSelected?.(
         `${session.model.provider}/${session.model.id}`,
       );
-    await session.prompt(task);
+    try {
+      await session.prompt(task);
+    } finally {
+      failure?.throwIfAborted();
+    }
     const last = session.messages.at(-1);
     if (
       last?.role === "assistant" &&
@@ -172,6 +185,7 @@ async function runInEnvironment(
     if (!reply) throw new Error("模型没有返回文本回复");
     return reply;
   } finally {
+    failure?.removeEventListener("abort", abort);
     try {
       if (options.onSessionUsage) {
         const { assistantMessages, toolCalls, tokens } =

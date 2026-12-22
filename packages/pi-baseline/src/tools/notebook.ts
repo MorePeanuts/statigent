@@ -1,5 +1,7 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
+import { cellTimeout } from "environment";
 import type {
+  KernelState,
   NotebookCell,
   NotebookCellSummary,
   NotebookOutput,
@@ -20,6 +22,12 @@ const cellId = Type.String({
 });
 const source = Type.String({ description: "Full Python source for the cell" });
 const run = Type.Optional(Type.Boolean({ default: true }));
+const timeout = Type.Optional(
+  Type.Integer({
+    ...cellTimeout,
+    description: `Execution limit in seconds per cell, excluding kernel startup. Defaults to ${cellTimeout.default}.`,
+  }),
+);
 
 function result(text: string, outputs: NotebookOutput[] = []) {
   return {
@@ -34,24 +42,38 @@ function cellLabel(cell: NotebookCellSummary) {
     modified: "Modified",
     ok: "OK",
     error: "Error",
+    timeout: "Timed out",
   }[cell.status];
-  return `${cell.id} | In [${cell.executionCount ?? " "}] | ${status}`;
+  const stale = cell.possiblyStale ? " | Possibly stale" : "";
+  return `${cell.id} | In [${cell.executionCount ?? " "}] | ${status}${stale}`;
 }
 
-function notebookSummary(cells: NotebookCellSummary[]) {
-  if (!cells.length) return result("Notebook is empty.");
+function notebookSummary(cells: NotebookCellSummary[], state: KernelState) {
+  const kernel = {
+    not_started: "Not started",
+    ready: "Ready",
+    state_lost: "State lost. Use restart_kernel before running more cells.",
+    unavailable: "Unavailable",
+  }[state];
+  if (!cells.length) return result(`Notebook is empty. Kernel: ${kernel}`);
   const entries = cells.map((cell, index) => {
     const label = `${index + 1}. ${cellLabel(cell)}`;
     const line = cell.firstLine.trim();
     return line ? `${label}\n   ${line}` : label;
   });
   return result(
-    `Notebook: ${cells.length} ${cells.length === 1 ? "cell" : "cells"}\n\n${entries.join("\n\n")}`,
+    `Notebook: ${cells.length} ${cells.length === 1 ? "cell" : "cells"} | Kernel: ${kernel}\n\n${entries.join("\n\n")}`,
   );
 }
 
 function executionResult(cell: NotebookCell, prefix = "") {
-  const header = `${prefix}Cell ${cellLabel(cell)}`;
+  let header = `${prefix}Cell ${cellLabel(cell)}`;
+  if (cell.timeout) {
+    header += ` after ${cell.timeout.seconds}s. `;
+    header += cell.timeout.kernelRestarted
+      ? "Kernel restarted without replay. Variables were lost. Code, files and previous outputs remain. Rerun required setup cells."
+      : "Kernel ready. Partial changes may persist. Check state before retrying.";
+  }
   return cell.outputs.length
     ? result(`${header}\n`, cell.outputs)
     : result(`${header} | No output`);
@@ -63,7 +85,7 @@ function sequenceResult(
 ) {
   const prefix = restarted ? "Kernel restarted. " : "";
   if (!last) return result(`${prefix}No cells to execute.`);
-  if (last.status === "error") {
+  if (last.status !== "ok") {
     return executionResult(
       last,
       `${prefix}Execution stopped at cell ${executed} of ${total}.\n` +
@@ -94,7 +116,7 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "notebook_status",
       label: "Inspect notebook",
       description:
-        "List cells in notebook order. Pass cell_id to inspect the source and latest output. With cell_id, specify output_offset or output_limit to read a page of text only, without running the cell again.",
+        "Show kernel state and list cells in notebook order. Possibly stale means earlier cells changed or ran again. Pass cell_id to inspect the source and latest output. With cell_id, specify output_offset or output_limit to read a page of text only, without running the cell again.",
       parameters: Type.Object({
         cell_id: Type.Optional(cellId),
         output_offset: Type.Optional(
@@ -119,7 +141,10 @@ export function createNotebookTools(environment: TaskEnvironment) {
         if (cell_id === undefined) {
           if (paging)
             throw new Error("Provide cell_id to read a page of output.");
-          return notebookSummary(await notebook.listCells());
+          return notebookSummary(
+            await notebook.listCells(),
+            notebook.kernelState,
+          );
         }
         const cell = await notebook.getCell(cell_id);
         if (!paging) return inspectionResult(cell);
@@ -144,11 +169,17 @@ export function createNotebookTools(environment: TaskEnvironment) {
         source,
         after_cell_id: Type.Optional(cellId),
         run,
+        timeout,
       }),
       executionMode: "sequential",
-      async execute(_callId, { source, after_cell_id, run = true }, signal) {
+      async execute(
+        _callId,
+        { source, after_cell_id, run = true, timeout },
+        signal,
+      ) {
         const id = await notebook.insertCell(source, after_cell_id);
-        if (run) return executionResult(await notebook.runCell(id, signal));
+        if (run)
+          return executionResult(await notebook.runCell(id, signal, timeout));
         return result(`Inserted cell ${id}.`);
       },
     }),
@@ -168,16 +199,19 @@ export function createNotebookTools(environment: TaskEnvironment) {
             "Literal replacement text. Use an empty string to remove the matched text.",
         }),
         run,
+        timeout,
       }),
       executionMode: "sequential",
       async execute(
         _callId,
-        { cell_id, old_text, new_text, run = true },
+        { cell_id, old_text, new_text, run = true, timeout },
         signal,
       ) {
         await notebook.editCell(cell_id, old_text, new_text);
         if (run)
-          return executionResult(await notebook.runCell(cell_id, signal));
+          return executionResult(
+            await notebook.runCell(cell_id, signal, timeout),
+          );
         return result(
           `Updated cell ${cell_id}. Run the cell to apply changes.`,
         );
@@ -187,19 +221,22 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "run_cell",
       label: "Run cell",
       description:
-        "Run a cell in the current kernel. Set run_below to true to run this cell and every following cell in notebook order until the first error or the end. Return the last executed cell's output.",
+        "Run a cell in the current kernel. Set run_below to true to run this and subsequent cells in order, stopping on error or timeout. Return the last executed cell's output.",
       parameters: Type.Object({
         cell_id: cellId,
         run_below: Type.Optional(Type.Boolean({ default: false })),
+        timeout,
       }),
       executionMode: "sequential",
-      async execute(_callId, { cell_id, run_below }, signal) {
+      async execute(_callId, { cell_id, run_below, timeout }, signal) {
         if (run_below)
           return sequenceResult(
-            await notebook.runBelow(cell_id, signal),
+            await notebook.runBelow(cell_id, signal, timeout),
             false,
           );
-        return executionResult(await notebook.runCell(cell_id, signal));
+        return executionResult(
+          await notebook.runCell(cell_id, signal, timeout),
+        );
       },
     }),
     defineTool({
@@ -224,13 +261,14 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "restart_kernel",
       label: "Restart kernel",
       description:
-        "Restart the kernel and clear all outputs and execution counts. By default, rerun all cells in notebook order until the first error or the end. Set run_all to false to leave all cells unexecuted.",
+        "Restart the kernel and clear all outputs and execution counts. By default, rerun all cells in order, stopping on error or timeout. Set run_all to false to leave all cells unexecuted.",
       parameters: Type.Object({
         run_all: Type.Optional(Type.Boolean({ default: true })),
+        timeout,
       }),
       executionMode: "sequential",
-      async execute(_callId, { run_all = true }, signal) {
-        const run = await notebook.restartKernel(run_all, signal);
+      async execute(_callId, { run_all = true, timeout }, signal) {
+        const run = await notebook.restartKernel(run_all, signal, timeout);
         if (!run_all)
           return result(
             "Kernel restarted. Outputs cleared. No cells executed.",

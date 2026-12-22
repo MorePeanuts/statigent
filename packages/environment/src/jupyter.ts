@@ -8,6 +8,94 @@ import { createServer, type Socket } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import type { TaskEnvironment } from "./index.js";
 
+const startupMs = 60_000;
+const interruptMs = 5_000;
+
+// The SDK starts an unawaited reconnect on autorestart. Once Python state is
+// lost, retire this connection so it cannot race explicit recovery or disposal.
+class TaskKernel extends KernelConnection {
+  override async reconnect() {
+    if (this.status === "autorestarting") {
+      this.dispose();
+      return;
+    }
+    await super.reconnect();
+  }
+}
+
+/** A successful HTTP restart alone does not mean the new kernel can run code. */
+async function waitForKernel(
+  kernel: KernelConnection,
+  operation: Promise<unknown>,
+  signal: AbortSignal,
+) {
+  const abort = () => kernel.dispose();
+  const disconnected = new Error("Kernel disconnected during startup.");
+  const disposed = () => reject(signal.reason ?? disconnected);
+  let reject: (reason: unknown) => void;
+  const failure = new Promise<never>((_, fail) => {
+    reject = fail;
+    kernel.disposed.connect(disposed);
+    signal.addEventListener("abort", abort);
+    if (signal.aborted || kernel.isDisposed) disposed();
+  });
+  try {
+    await Promise.race([operation, failure]);
+  } catch (error) {
+    kernel.dispose();
+    throw error;
+  } finally {
+    signal.removeEventListener("abort", abort);
+    kernel.disposed.disconnect(disposed);
+  }
+}
+
+/** A future completes only after both execute_reply and the matching idle message. */
+export async function waitForExecution(
+  future: ReturnType<KernelConnection["requestExecute"]>,
+  interrupt: (signal: AbortSignal) => Promise<void>,
+  timeoutSeconds: number,
+  signal: AbortSignal,
+) {
+  let timedOut = false;
+  let interruption: Promise<boolean> | undefined;
+  let deadline: NodeJS.Timeout | undefined;
+  const controller = new AbortController();
+  const cancel = () => {
+    if (interruption) return;
+    timedOut = !signal.aborted;
+    deadline = setTimeout(() => {
+      controller.abort();
+      future.dispose();
+    }, interruptMs);
+    interruption = interrupt(controller.signal).then(
+      () => true,
+      () => {
+        future.dispose();
+        return false;
+      },
+    );
+  };
+  const timer = setTimeout(cancel, timeoutSeconds * 1000);
+  signal.addEventListener("abort", cancel, { once: true });
+  if (signal.aborted) cancel();
+  try {
+    const reply = await future.done;
+    // A delayed interrupt must not hit the next cell.
+    const restart = interruption !== undefined && !(await interruption);
+    return { reply, timedOut, restart };
+  } catch (error) {
+    if (!interruption) throw error;
+    return { reply: undefined, timedOut, restart: true };
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    clearTimeout(timer);
+    clearTimeout(deadline);
+    controller.abort();
+    future.dispose();
+  }
+}
+
 /** Forward SDK HTTP and WebSocket connections to the task's private Jupyter socket. */
 export async function startJupyter(
   environment: TaskEnvironment,
@@ -15,7 +103,7 @@ export async function startJupyter(
   forward: (client: Socket, path: string) => Promise<void> | void,
   signal: AbortSignal,
 ) {
-  const socketPath = runtimeDir + "/server.sock";
+  const socketPath = `${runtimeDir}/${randomUUID()}.sock`;
   const token = randomUUID();
   const clients = new Set<Socket>();
   const proxy = createServer((client) => {
@@ -85,7 +173,7 @@ export async function startJupyter(
     await exited;
   }
   try {
-    const startup = AbortSignal.any([signal, AbortSignal.timeout(60000)]);
+    const startup = AbortSignal.any([signal, AbortSignal.timeout(startupMs)]);
     for (;;) {
       startup.throwIfAborted();
       if (exitError) throw exitError;
@@ -105,7 +193,7 @@ export async function startJupyter(
       { name: "python3" },
       { ...settings, init: { signal: startup } },
     );
-    const kernel = new KernelConnection({
+    const kernel = new TaskKernel({
       model,
       serverSettings: settings,
       handleComms: false,
@@ -116,18 +204,31 @@ export async function startJupyter(
     });
     // Reject outstanding SDK futures if the server process exits unexpectedly.
     void exited.then(() => kernel.dispose());
+    await waitForKernel(kernel, kernel.info, startup);
     return {
       kernel,
       get stateLost() {
         return stateLost || kernel.isDisposed;
       },
-      async restart() {
-        await kernel.restart();
+      interrupt(signal: AbortSignal) {
+        return KernelAPI.interruptKernel(kernel.id, {
+          ...settings,
+          init: { signal },
+        });
+      },
+      async restart(signal: AbortSignal) {
+        stateLost = true;
+        const ready = kernel.restart().then(() => kernel.requestKernelInfo());
+        await waitForKernel(
+          kernel,
+          ready,
+          AbortSignal.any([signal, AbortSignal.timeout(startupMs)]),
+        );
         stateLost = false;
       },
       async dispose() {
         try {
-          if (!exitError)
+          if (!exitError && !kernel.isDisposed)
             await KernelAPI.shutdownKernel(kernel.id, {
               ...settings,
               init: { signal: AbortSignal.timeout(5000) },
