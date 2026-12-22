@@ -10,6 +10,8 @@ InfiAgent-DABench 评估智能体根据真实 CSV 数据回答分析问题的能
 
 开发集的 7 类分析方法可以组合在同一道题中，参见[五道典型题目及参考回答](examples/infiagent-dabench.md)。
 
+> 原始数据中的 `beauty and the labor market.csv` 和 `gapminder_cleaned.csv` 仅用 CR 分行，导致 `head` 预览时读入整张表。Statigent 在准备数据时将这两份文件的换行符转换为 LF，表格内容保持不变。
+
 ### 评分方式
 
 上游评测流程使用模型整理答案格式。Statigent 要求智能体按题面指定的格式作答，直接从最终回复中提取 `@mean_fare[34.65]` 这样的字段，字段之外的说明文字不参与评分。文本与参考值完全一致，或数值的绝对误差严格小于 `1e-6`，该字段即判为正确；缺失字段按错误计。[评分实现](src/adapters/infiagent-dabench/score.ts)
