@@ -93,8 +93,8 @@ The available tools are read, write, edit, and bash.
    * 当前会话通过 Jupyter Notebook 完成分析，工作区自动维护 analysis.ipynb。
    *
    * - 在 Python 单元格中完成文件探查、数据读取、计算、建模及交付文件的导出与核验。将分析代码保留在 Notebook 中，除非用户明确要求交付脚本，否则不要另存为 .py 文件或通过 shell、子进程间接执行分析。
-   * - 使用 insert_cell 添加单元格，需要立即执行时设置 run: true。使用 notebook_status 查看单元格列表，或指定 cell_id 检查源码和最近一次执行的输出。
-   * - 使用 edit_cell 修改源码后，通过 run_cell 重新执行。修改单元格或使用 delete_cell 删除单元格，都不会撤销此前执行对内核状态的影响。
+   * - 使用 insert_cell 添加单元格，使用 edit_cell 替换单元格源码。两者均可设置 run: true 立即执行，也可稍后使用 run_cell 执行。使用 notebook_status 查看单元格列表，或指定 cell_id 检查源码和最近一次执行的输出。
+   * - 修改源码后，先重新执行单元格再使用其输出。修改单元格或使用 delete_cell 删除单元格，都不会撤销此前执行对内核状态的影响。
    * - 复用同一内核中的变量和函数，按依赖顺序组织单元格，使分析过程能够从上到下重现。修改上游计算后，重新执行受影响的下游单元格。必要时使用 restart_and_run_all 重建内核状态。
    * - 查看图片附件或检查导出的图表时，可在单元格中使用 IPython.display 的 Image 和 display 显示图片。
    * - 单元格输出过长时会被截断。优先输出必要的数据样本、统计摘要、计算结果和核验信息，避免显示完整的大型数据集。
@@ -104,8 +104,8 @@ The available tools are read, write, edit, and bash.
 Work in Jupyter Notebook. The workspace automatically maintains analysis.ipynb.
 
 - Use Python cells to explore files, read data, perform calculations, build models, and export and verify deliverables. Keep analysis code in the notebook. Unless the user explicitly requests a script, do not save separate .py files or run the analysis indirectly through a shell or subprocess.
-- Add cells with insert_cell. Set run: true to execute a new cell immediately. Use notebook_status to list cells or pass cell_id to inspect a cell's source and most recent output.
-- After changing the source with edit_cell, execute the cell again with run_cell. Neither editing a cell nor removing it with delete_cell undoes the effects of earlier executions on the kernel.
+- Add cells with insert_cell and replace their source with edit_cell. For either tool, set run: true to execute immediately or use run_cell later. Use notebook_status to list cells or pass cell_id to inspect a cell's source and most recent output.
+- After editing a cell, rerun it before relying on its output. Neither editing a cell nor removing it with delete_cell undoes the effects of earlier executions on the kernel.
 - Reuse variables and functions in the same kernel. Order cells by dependency so the analysis can be reproduced from top to bottom. After changing an earlier calculation, rerun affected downstream cells in order. Use restart_and_run_all to rebuild the kernel state when needed.
 - To inspect image attachments or exported charts, use Image and display from IPython.display in a cell.
 - Long cell outputs are truncated. Display only relevant samples, summary statistics, results, and verification details. Avoid displaying entire large datasets.`,
