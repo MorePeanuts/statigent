@@ -24,20 +24,29 @@ export interface NotebookCell extends NotebookCellSummary {
   outputs: NotebookOutput[];
 }
 
+/** 连续执行遇到首个异常即停止。executed 包含报错的单元格。 */
+export interface NotebookRun {
+  total: number;
+  executed: number;
+  last?: NotebookCell;
+}
+
 /** 对任务工作区中同一份 notebook 的操作。文档和内核的生命周期由环境管理。 */
 export interface NotebookOperations {
   listCells(): Promise<NotebookCellSummary[]>;
   getCell(id: string): Promise<NotebookCell>;
   /** 默认在末尾添加，返回新 ID。 */
   insertCell(source: string, afterId?: string): Promise<string>;
-  /** 替换源码并保留上次执行结果，执行过的单元格标记为 modified。 */
-  editCell(id: string, source: string): Promise<void>;
-  /** 删除文档中的单元格，保留内核中已有的变量。 */
-  deleteCell(id: string): Promise<void>;
+  /** 精确替换唯一匹配的源码片段，保留上次执行结果。 */
+  editCell(id: string, oldText: string, newText: string): Promise<void>;
+  /** 先校验全部 ID，再一次性删除，保留内核中已有的变量。 */
+  deleteCells(ids: readonly string[]): Promise<void>;
   /** Python 异常作为单元格输出返回，调用失败或取消则拒绝 Promise。 */
   runCell(id: string, signal?: AbortSignal): Promise<NotebookCell>;
-  /** 清空内核和旧输出，按文档顺序执行，首个单元格报错时停止并返回全本摘要。 */
-  restartAndRunAll(signal?: AbortSignal): Promise<NotebookCellSummary[]>;
+  /** 保留当前内核，从指定单元格开始，按文档顺序执行到末尾。 */
+  runBelow(id: string, signal?: AbortSignal): Promise<NotebookRun>;
+  /** 清空内核和旧输出，默认按文档顺序重新执行全部单元格。 */
+  restartKernel(runAll?: boolean, signal?: AbortSignal): Promise<NotebookRun>;
 }
 
 type Runtime = Awaited<ReturnType<typeof startJupyter>>;
@@ -108,6 +117,7 @@ function detail(cell: CodeCell): NotebookCell {
 /** One task owns this document. Serialize operations across all agents sharing the environment. */
 export class NotebookSession implements NotebookOperations {
   private cells: CodeCell[] = [];
+  private nextCellId = 1;
   private saved = false;
   private queue: Promise<void> = Promise.resolve();
   private lifetime = new AbortController();
@@ -174,7 +184,7 @@ export class NotebookSession implements NotebookOperations {
         afterId === undefined
           ? this.cells.length
           : this.cells.indexOf(this.find(afterId)) + 1;
-      const id = randomUUID();
+      const id = `c${this.nextCellId++}`;
       const cells = this.cells.slice();
       cells.splice(at, 0, {
         id,
@@ -188,9 +198,22 @@ export class NotebookSession implements NotebookOperations {
       return id;
     });
   }
-  editCell(id: string, source: string) {
+  editCell(id: string, oldText: string, newText: string) {
     return this.schedule(async () => {
       const cell = this.find(id);
+      const start = cell.source.indexOf(oldText);
+      if (start < 0)
+        throw new Error(
+          `No exact match in cell ${id}. Check the source and whitespace.`,
+        );
+      if (start !== cell.source.lastIndexOf(oldText))
+        throw new Error(
+          `Multiple matches in cell ${id}. Include more surrounding text.`,
+        );
+      const source =
+        cell.source.slice(0, start) +
+        newText +
+        cell.source.slice(start + oldText.length);
       const status =
         cell.metadata.statigent.status === "unrun" ? "unrun" : "modified";
       await this.save(
@@ -202,10 +225,13 @@ export class NotebookSession implements NotebookOperations {
       );
     });
   }
-  deleteCell(id: string) {
+  deleteCells(ids: readonly string[]) {
     return this.schedule(async () => {
-      const target = this.find(id);
-      await this.save(this.cells.filter((c) => c !== target));
+      const targets = new Set(ids);
+      if (!targets.size) throw new Error("Provide at least one cell ID.");
+      if (targets.size !== ids.length) throw new Error("Duplicate cell IDs.");
+      for (const id of targets) this.find(id);
+      await this.save(this.cells.filter((cell) => !targets.has(cell.id)));
     });
   }
   private async execute(cell: CodeCell, signal: AbortSignal) {
@@ -214,7 +240,7 @@ export class NotebookSession implements NotebookOperations {
     signal.throwIfAborted();
     if (this.runtime.stateLost)
       throw new Error(
-        "The kernel lost its state. Use restart_and_run_all to rebuild it.",
+        "The kernel lost its state. Use restart_kernel to rebuild it.",
       );
     const kernel = this.runtime.kernel;
     const future = kernel.requestExecute({
@@ -328,7 +354,24 @@ export class NotebookSession implements NotebookOperations {
       this.execute(this.find(id), this.signal(signal)),
     );
   }
-  restartAndRunAll(signal?: AbortSignal) {
+  private async executeFrom(
+    start: number,
+    signal: AbortSignal,
+  ): Promise<NotebookRun> {
+    const run: NotebookRun = { total: this.cells.length - start, executed: 0 };
+    for (let i = start; i < this.cells.length; i++) {
+      run.last = await this.execute(this.cells[i], signal);
+      run.executed++;
+      if (run.last.status === "error") break;
+    }
+    return run;
+  }
+  runBelow(id: string, signal?: AbortSignal) {
+    return this.schedule(() =>
+      this.executeFrom(this.cells.indexOf(this.find(id)), this.signal(signal)),
+    );
+  }
+  restartKernel(runAll = true, signal?: AbortSignal) {
     return this.schedule(async () => {
       const stop = this.signal(signal);
       stop.throwIfAborted();
@@ -345,10 +388,8 @@ export class NotebookSession implements NotebookOperations {
           metadata: { statigent: { status: "unrun" } },
         })),
       );
-      for (const cell of this.cells) {
-        if ((await this.execute(cell, stop)).status === "error") break;
-      }
-      return this.cells.map(summary);
+      if (!runAll) return { total: this.cells.length, executed: 0 };
+      return this.executeFrom(0, stop);
     });
   }
   async dispose() {

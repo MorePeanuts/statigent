@@ -3,6 +3,7 @@ import type {
   NotebookCell,
   NotebookCellSummary,
   NotebookOutput,
+  NotebookRun,
   TaskEnvironment,
 } from "environment";
 import { Type } from "typebox";
@@ -14,10 +15,11 @@ import {
 
 const cellId = Type.String({
   minLength: 1,
-  description: "Stable cell ID. Use notebook_status to list cell IDs.",
+  description:
+    "Stable cell ID such as c1. Use notebook_status to list cell IDs.",
 });
 const source = Type.String({ description: "Full Python source for the cell" });
-const run = Type.Optional(Type.Boolean({ default: false }));
+const run = Type.Optional(Type.Boolean({ default: true }));
 
 function result(text: string, outputs: NotebookOutput[] = []) {
   return {
@@ -48,11 +50,29 @@ function notebookSummary(cells: NotebookCellSummary[]) {
   );
 }
 
-function executionResult(cell: NotebookCell) {
-  const header = `Cell ${cellLabel(cell)}`;
+function executionResult(cell: NotebookCell, prefix = "") {
+  const header = `${prefix}Cell ${cellLabel(cell)}`;
   return cell.outputs.length
     ? result(`${header}\n`, cell.outputs)
     : result(`${header} | No output`);
+}
+
+function sequenceResult(
+  { total, executed, last }: NotebookRun,
+  restarted: boolean,
+) {
+  const prefix = restarted ? "Kernel restarted. " : "";
+  if (!last) return result(`${prefix}No cells to execute.`);
+  if (last.status === "error") {
+    return executionResult(
+      last,
+      `${prefix}Execution stopped at cell ${executed} of ${total}.\n` +
+        `${executed - 1} completed, ${total - executed} not executed.\n\n`,
+    );
+  }
+  const count = total === 1 ? "1 cell" : `All ${total} cells`;
+  const summary = `${prefix}${count} executed successfully.`;
+  return restarted ? result(summary) : executionResult(last, `${summary}\n\n`);
 }
 
 function inspectionResult(cell: NotebookCell) {
@@ -119,14 +139,14 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "insert_cell",
       label: "Insert cell",
       description:
-        "Append a Python cell, or pass after_cell_id to insert it after a specific cell. By default, return the new cell ID. Set run to true to execute the cell immediately and return its ID and output.",
+        "Append a Python cell, or pass after_cell_id to insert it after a specific cell. The cell runs immediately by default. Set run to false to insert without executing.",
       parameters: Type.Object({
         source,
         after_cell_id: Type.Optional(cellId),
         run,
       }),
       executionMode: "sequential",
-      async execute(_callId, { source, after_cell_id, run }, signal) {
+      async execute(_callId, { source, after_cell_id, run = true }, signal) {
         const id = await notebook.insertCell(source, after_cell_id);
         if (run) return executionResult(await notebook.runCell(id, signal));
         return result(`Inserted cell ${id}.`);
@@ -136,11 +156,26 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "edit_cell",
       label: "Edit cell",
       description:
-        "Replace the entire source of a cell. Set run to true to execute it immediately and return the new output. Otherwise the previous output and kernel state are unchanged.",
-      parameters: Type.Object({ cell_id: cellId, source, run }),
+        "Replace one exact, unique occurrence of old_text in a cell and execute the entire cell by default. Set run to false to edit without executing. Use notebook_status to inspect the source.",
+      parameters: Type.Object({
+        cell_id: cellId,
+        old_text: Type.String({
+          description:
+            "Exact source to replace, including whitespace. Use an empty string only for an empty cell.",
+        }),
+        new_text: Type.String({
+          description:
+            "Literal replacement text. Use an empty string to remove the matched text.",
+        }),
+        run,
+      }),
       executionMode: "sequential",
-      async execute(_callId, { cell_id, source, run }, signal) {
-        await notebook.editCell(cell_id, source);
+      async execute(
+        _callId,
+        { cell_id, old_text, new_text, run = true },
+        signal,
+      ) {
+        await notebook.editCell(cell_id, old_text, new_text);
         if (run)
           return executionResult(await notebook.runCell(cell_id, signal));
         return result(
@@ -152,48 +187,55 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "run_cell",
       label: "Run cell",
       description:
-        "Execute a cell in the current Python kernel and return its output, including images or a traceback. Variables persist across executions.",
-      parameters: Type.Object({ cell_id: cellId }),
+        "Run a cell in the current kernel. Set run_below to true to run this cell and every following cell in notebook order until the first error or the end. Return the last executed cell's output.",
+      parameters: Type.Object({
+        cell_id: cellId,
+        run_below: Type.Optional(Type.Boolean({ default: false })),
+      }),
       executionMode: "sequential",
-      async execute(_callId, { cell_id }, signal) {
+      async execute(_callId, { cell_id, run_below }, signal) {
+        if (run_below)
+          return sequenceResult(
+            await notebook.runBelow(cell_id, signal),
+            false,
+          );
         return executionResult(await notebook.runCell(cell_id, signal));
       },
     }),
     defineTool({
       name: "delete_cell",
-      label: "Delete cell",
+      label: "Delete cells",
       description:
-        "Remove a cell from the notebook. Variables and other effects of its execution persist.",
-      parameters: Type.Object({ cell_id: cellId }),
+        "Remove one or more cells together. Supply a nonempty array of distinct cell IDs. Kernel variables and other effects of past executions persist.",
+      parameters: Type.Object({
+        cell_ids: Type.Array(cellId, { minItems: 1, uniqueItems: true }),
+      }),
       executionMode: "sequential",
-      async execute(_callId, { cell_id }) {
-        await notebook.deleteCell(cell_id);
-        return result(`Deleted cell ${cell_id}. Kernel state is unchanged.`);
+      async execute(_callId, { cell_ids }) {
+        await notebook.deleteCells(cell_ids);
+        const deleted =
+          cell_ids.length === 1
+            ? `cell ${cell_ids[0]}`
+            : `${cell_ids.length} cells (${cell_ids.join(", ")})`;
+        return result(`Deleted ${deleted}. Kernel state is unchanged.`);
       },
     }),
     defineTool({
-      name: "restart_and_run_all",
-      label: "Restart kernel and run all cells",
+      name: "restart_kernel",
+      label: "Restart kernel",
       description:
-        "Restart the kernel, clear previous outputs, and run cells in notebook order. Return a completion summary or stop at the first error and show the failed cell's output.",
-      parameters: Type.Object({}),
+        "Restart the kernel and clear all outputs and execution counts. By default, rerun all cells in notebook order until the first error or the end. Set run_all to false to leave all cells unexecuted.",
+      parameters: Type.Object({
+        run_all: Type.Optional(Type.Boolean({ default: true })),
+      }),
       executionMode: "sequential",
-      async execute(_callId, _params, signal) {
-        const cells = await notebook.restartAndRunAll(signal);
-        if (!cells.length) return result("No cells to execute.");
-        const index = cells.findIndex((cell) => cell.status === "error");
-        if (index === -1) {
-          const count =
-            cells.length === 1 ? "1 cell" : `All ${cells.length} cells`;
-          return result(`Kernel restarted. ${count} executed successfully.`);
-        }
-        const failed = await notebook.getCell(cells[index].id);
-        const remaining = cells.length - index - 1;
-        return result(
-          `Kernel restarted. Execution stopped at cell ${index + 1} of ${cells.length}.\n` +
-            `${index} completed, ${remaining} not executed.\n\nCell ${cellLabel(failed)}\n`,
-          failed.outputs,
-        );
+      async execute(_callId, { run_all = true }, signal) {
+        const run = await notebook.restartKernel(run_all, signal);
+        if (!run_all)
+          return result(
+            "Kernel restarted. Outputs cleared. No cells executed.",
+          );
+        return sequenceResult(run, true);
       },
     }),
   ];

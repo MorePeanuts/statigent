@@ -40,4 +40,5 @@ export type {
   NotebookCellSummary,
   NotebookCell,
   NotebookOutput,
+  NotebookRun,
 } from "./notebook.js";

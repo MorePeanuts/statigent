@@ -93,9 +93,10 @@ The available tools are read, write, edit, and bash.
    * 当前会话通过 Jupyter Notebook 完成分析，工作区自动维护 analysis.ipynb。
    *
    * - 在 Python 单元格中完成文件探查、数据读取、计算、建模及交付文件的导出与核验。将分析代码保留在 Notebook 中，除非用户明确要求交付脚本，否则不要另存为 .py 文件或通过 shell、子进程间接执行分析。
-   * - 使用 insert_cell 添加单元格，使用 edit_cell 替换单元格源码。两者均可设置 run: true 立即执行，也可稍后使用 run_cell 执行。使用 notebook_status 查看单元格列表，或指定 cell_id 检查源码和最近一次执行的输出。
-   * - 修改源码后，先重新执行单元格再使用其输出。修改单元格或使用 delete_cell 删除单元格，都不会撤销此前执行对内核状态的影响。
-   * - 复用同一内核中的变量和函数，按依赖顺序组织单元格，使分析过程能够从上到下重现。修改上游计算后，重新执行受影响的下游单元格。必要时使用 restart_and_run_all 重建内核状态。
+   * - 每个单元格聚焦一个分析步骤。复用内核中的变量和函数，按依赖顺序组织单元格，使分析过程能够从上到下重现。使用 notebook_status 查看列表，或指定稳定的 cell_id（如 c2）检查源码和最近一次输出。
+   * - 使用 insert_cell 添加单元格。使用 edit_cell 将唯一精确匹配的 old_text 替换为 new_text。两者默认立即执行整个单元格。需要推迟执行时设置 run: false，重新执行前不要依赖旧输出。
+   * - 使用 run_cell 重新执行指定单元格。需要从修改处开始重算到末尾时，先用 run: false 编辑，再用 run_below: true 从该单元格开始按顺序执行，避免重复运行。
+   * - 使用 delete_cell 删除一个或多个单元格，cell_ids 始终传数组。编辑和删除都不会撤销之前执行的副作用。restart_kernel 会清空内核和旧输出，默认重跑全部单元格。仅重启时设置 run_all: false。
    * - 查看图片附件或检查导出的图表时，可在单元格中使用 IPython.display 的 Image 和 display 显示图片。
    * - 优先显示必要的样本、统计摘要、计算结果和核验信息。文本过长时，按省略提示使用 notebook_status 的 cell_id、output_offset 和 output_limit 分页读取，无需重新执行。每次最多返回 5 张图片，需要查看更多图片时可先保存文件再分批显示。
    */
@@ -104,9 +105,10 @@ The available tools are read, write, edit, and bash.
 Work in Jupyter Notebook. The workspace automatically maintains analysis.ipynb.
 
 - Use Python cells to explore files, read data, perform calculations, build models, and export and verify deliverables. Keep analysis code in the notebook. Unless the user explicitly requests a script, do not save separate .py files or run the analysis indirectly through a shell or subprocess.
-- Add cells with insert_cell and replace their source with edit_cell. For either tool, set run: true to execute immediately or use run_cell later. Use notebook_status to list cells or pass cell_id to inspect a cell's source and most recent output.
-- After editing a cell, rerun it before relying on its output. Neither editing a cell nor removing it with delete_cell undoes the effects of earlier executions on the kernel.
-- Reuse variables and functions in the same kernel. Order cells by dependency so the analysis can be reproduced from top to bottom. After changing an earlier calculation, rerun affected downstream cells in order. Use restart_and_run_all to rebuild the kernel state when needed.
+- Keep each cell focused on one analysis step. Reuse kernel variables and functions and order cells by dependency so the notebook runs from top to bottom. Use notebook_status to list cells or pass a stable cell_id such as c2 to inspect the source and latest output.
+- Add cells with insert_cell. Use edit_cell to replace one exact, unique match of old_text with new_text. Both tools execute the entire cell by default. Set run: false to defer execution and rerun before relying on previous output.
+- Use run_cell to rerun a cell. To recompute from an edit through the end, edit with run: false and then use run_below: true on that cell so it runs only once.
+- Pass an array of cell_ids to delete_cell even for a single cell. Edits and deletions do not undo previous execution effects. restart_kernel clears kernel state and previous outputs and reruns all cells by default. Set run_all: false to restart without executing any cells.
 - To inspect image attachments or exported charts, use Image and display from IPython.display in a cell.
 - Display only relevant samples, summary statistics, results, and verification details. To read omitted text without rerunning a cell, follow the truncation notice and call notebook_status with cell_id, output_offset, and output_limit. Each response shows at most five images. Save additional images to files and display them in batches as needed.`,
 };
