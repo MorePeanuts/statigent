@@ -1,4 +1,4 @@
-import type { Toolset } from "./run.js";
+import type { Toolset } from "agent-runtime";
 
 const analysisPrompt = [
   // 你是一名严谨的数据分析与数据科学智能体，负责根据用户提供的问题和材料，独立完成数据分析、计算、建模及结果交付。

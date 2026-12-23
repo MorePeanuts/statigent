@@ -1,14 +1,13 @@
 import { relative } from "node:path";
 import {
   defineTool,
-  createBashToolDefinition,
   createEditToolDefinition,
   createReadToolDefinition,
   createWriteToolDefinition,
 } from "@earendil-works/pi-coding-agent";
 import type { TaskEnvironment } from "environment";
 
-export function createGeneralTools(environment: TaskEnvironment) {
+export function createFileTools(environment: TaskEnvironment) {
   const { cwd } = environment;
   const localPath = (absolutePath: string) => relative(cwd, absolutePath);
   const readFile = async (path: string) =>
@@ -61,36 +60,5 @@ export function createGeneralTools(environment: TaskEnvironment) {
     },
   });
 
-  const bash = createBashToolDefinition(cwd, {
-    operations: {
-      async exec(command, _cwd, { signal, timeout, onData }) {
-        const signals = signal ? [signal] : [];
-        const deadline =
-          timeout === undefined
-            ? undefined
-            : AbortSignal.timeout(Math.ceil(timeout * 1000));
-        if (deadline) signals.push(deadline);
-        try {
-          return await environment.exec(
-            { executable: "bash", args: ["-c", command] },
-            {
-              signal: AbortSignal.any(signals),
-              onData: (chunk) => onData(Buffer.from(chunk)),
-            },
-          );
-        } catch (error) {
-          if (signal?.aborted) throw new Error("aborted");
-          if (deadline?.aborted) throw new Error(`timeout:${timeout}`);
-          throw error;
-        }
-      },
-    },
-  });
-
-  return [
-    defineTool(read),
-    defineTool(write),
-    defineTool(edit),
-    defineTool(bash),
-  ];
+  return [defineTool(read), defineTool(write), defineTool(edit)];
 }
