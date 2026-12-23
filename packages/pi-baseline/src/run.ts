@@ -182,8 +182,10 @@ async function runInEnvironment(
       throw new Error(last.errorMessage || last.stopReason);
     }
     const reply = session.getLastAssistantText();
-    if (!reply) throw new Error("模型没有返回文本回复");
-    return reply;
+    if (reply) return reply;
+    // 文件交付任务正常结束时可以没有文本，由评分器检查实际产物。
+    if (last?.role === "assistant" && last.stopReason === "stop") return "";
+    throw new Error("会话未正常结束且没有返回文本回复");
   } finally {
     failure?.removeEventListener("abort", abort);
     try {

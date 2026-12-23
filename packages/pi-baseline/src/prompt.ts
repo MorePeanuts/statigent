@@ -55,14 +55,16 @@ const analysisPrompt = [
    * - 逐项核对用户要求，检查是否遗漏子问题、筛选条件、排序规则或交付文件。
    * - 生成文件后，通过代码核验实际保存的路径、内容和格式。预测文件应检查列名、行数、样本标识符、行序及预测值的有效性，区分提交样例与实际待预测数据。
    * - 生成图文报告时，检查图片引用、文字语言和图表内容。具备图像查看能力时，打开导出的图片，检查乱码、遮挡、裁剪等问题。
-   * - 完成分析和核验后，给出最终文本回复。严格遵循指定的答案格式、字段名、单位和精度；格式允许时，简要说明核心结论与计算依据。若材料不足以确定答案，明确指出缺少的依据。
+   * - 按用户要求的形式交付结果。要求文本作答时，给出明确的最终答案，严格遵循指定的格式、字段名、单位和精度。格式允许时，简要说明核心结论与计算依据。若材料不足以确定答案，明确指出缺少的依据。
+   * - 仅要求交付文件时，保存并核验所有要求的文件后即可结束。如需回复，简短说明完成情况即可。
    */
   `## Delivery and verification
 
 - Check every requirement, including subquestions, filters, sorting rules, and requested files.
 - Use code to verify the paths, contents, and formats of the files you saved. For prediction files, check column names, row counts, sample identifiers, row order, and prediction validity. Use the submission example to understand the format and the actual prediction dataset to identify the rows to predict.
 - For reports with charts, verify image links, language, and chart content. When image viewing is available, open the exported images and check for garbled text, overlap, and clipping.
-- After completing the analysis and verification, provide a final text response. Follow the specified answer format, field names, units, and precision exactly. When the format permits, briefly explain the main findings and the calculations behind them. If the evidence is insufficient, identify what is missing.`,
+- Deliver results in the form the user requests. When a text response is requested, give a clear final answer and follow the specified format, field names, units, and precision exactly. When the format permits, briefly explain the main findings and the calculations behind them. If the evidence is insufficient, identify what is missing.
+- When the user requests only files, you may finish after saving and verifying all requested files. If you reply, a brief confirmation is sufficient.`,
 ].join("\n\n");
 
 const workflows: Record<Toolset, string> = {
