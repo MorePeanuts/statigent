@@ -7,11 +7,13 @@ export type {
 export { datasets } from "./adapters/index.js";
 export { createPiJudgeClient } from "./judges/pi.js";
 export type {
+  JudgeCall,
   JudgeClient,
   JudgeClient as ModelJudge,
   JudgeInput,
   JudgeImage,
   JudgeRequest,
+  JudgeUsage,
 } from "./judges/types.js";
 export { prepareDACompDA } from "./adapters/dacomp-da/dataset.js";
 export { createDACompDA } from "./adapters/dacomp-da/index.js";

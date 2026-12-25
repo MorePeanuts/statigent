@@ -17,7 +17,7 @@ import {
   writeJson,
   type RunPlan,
 } from "../evaluation.js";
-import { createModelJudge } from "../judge.js";
+import { createJudgeFactory } from "../judge.js";
 import { cacheDirOption } from "./prepare.js";
 
 type EvaluationOptions = Pick<
@@ -124,8 +124,8 @@ export const evaluate = new Command("run")
     const judgeModel = dataset.requiresJudge
       ? resolveModelOption(args.judgeModel, "--judge-model")
       : undefined;
-    const judge = judgeModel
-      ? await createModelJudge(judgeModel, dataset.requiresJudge === "vision")
+    const createJudge = judgeModel
+      ? await createJudgeFactory(judgeModel, dataset.requiresJudge === "vision")
       : undefined;
     const benchmark = await dataset.open(cacheDir);
     const tasks = await benchmark.loadTasks();
@@ -148,6 +148,7 @@ export const evaluate = new Command("run")
         "run.json",
         "result.json",
         "session.jsonl",
+        "judge.jsonl",
         "sessions",
         "workspace",
         "summary.json",
@@ -181,7 +182,7 @@ export const evaluate = new Command("run")
         tasks,
         new Set(ids),
         args.concurrency,
-        judge,
+        createJudge,
       );
     });
   });

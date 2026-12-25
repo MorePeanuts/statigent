@@ -1,5 +1,5 @@
 import { join, resolve } from "node:path";
-import { createModelJudge } from "../judge.js";
+import { createJudgeFactory } from "../judge.js";
 import { datasets } from "benchmarks";
 import { Command } from "commander";
 import {
@@ -31,8 +31,8 @@ export const resume = new Command("resume")
         if (!known.has(id)) throw new Error(`原评测未选择题号 ${id}`);
       if (dataset.requiresJudge && !plan.judgeModel)
         throw new Error("原评测计划缺少裁判模型，无法补评");
-      const judge = plan.judgeModel
-        ? await createModelJudge(
+      const createJudge = plan.judgeModel
+        ? await createJudgeFactory(
             plan.judgeModel,
             dataset.requiresJudge === "vision",
           )
@@ -45,7 +45,7 @@ export const resume = new Command("resume")
         await benchmark.loadTasks(),
         ids,
         args.concurrency,
-        judge,
+        createJudge,
       );
     });
   });

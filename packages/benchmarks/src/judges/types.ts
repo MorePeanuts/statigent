@@ -15,6 +15,24 @@ export interface JudgeImage {
   data: string;
 }
 
+export interface JudgeUsage {
+  modelCalls: number;
+  durationMs: number;
+  tokens: {
+    input: number;
+    output: number;
+    cacheRead: number;
+    cacheWrite: number;
+    total: number;
+  };
+}
+
+/** 每次模型请求的元数据。只有通过判定协议校验的响应计入用量。 */
+export type JudgeCall = { timestamp: string; durationMs: number } & (
+  | { status: "success"; tokens: JudgeUsage["tokens"] }
+  | { status: "error" | "aborted" | "invalid" }
+);
+
 export interface JudgeRequest<Schema extends TObject> {
   instructions: string;
   input: JudgeInput;

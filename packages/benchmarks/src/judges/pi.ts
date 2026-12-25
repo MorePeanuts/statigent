@@ -5,13 +5,14 @@ import type {
   ImageContent,
 } from "@earendil-works/pi-ai";
 import { Check } from "typebox/value";
-import type { JudgeClient } from "./types.js";
+import type { JudgeCall, JudgeClient } from "./types.js";
 
 export function createPiJudgeClient(
   complete: (
     context: Context,
     options: { reasoning: "low" },
   ) => Promise<AssistantMessage>,
+  onCall?: (call: JudgeCall) => void | Promise<void>,
 ): JudgeClient {
   return async ({ instructions, input, images, resultSchema }) => {
     const verdict = {
@@ -36,24 +37,48 @@ export function createPiJudgeClient(
         ]
       : text;
     for (let attempt = 0; ; attempt++) {
-      const reply = await complete(
-        {
-          systemPrompt,
-          messages: [{ role: "user", content, timestamp: Date.now() }],
-          tools: [verdict],
-        },
-        { reasoning: "low" },
-      );
-      if (reply.stopReason === "error" || reply.stopReason === "aborted")
+      const start = Date.now();
+      const timestamp = new Date(start).toISOString();
+      let reply: AssistantMessage;
+      try {
+        reply = await complete(
+          {
+            systemPrompt,
+            messages: [{ role: "user", content, timestamp: start }],
+            tools: [verdict],
+          },
+          { reasoning: "low" },
+        );
+      } catch (error) {
+        await onCall?.({
+          timestamp,
+          durationMs: Date.now() - start,
+          status: "error",
+        });
+        throw error;
+      }
+      const timing = { timestamp, durationMs: Date.now() - start };
+      if (reply.stopReason === "error" || reply.stopReason === "aborted") {
+        await onCall?.({ ...timing, status: reply.stopReason });
         throw new Error(reply.errorMessage || reply.stopReason);
+      }
       const calls = reply.content.filter((block) => block.type === "toolCall");
       if (
         calls.length === 1 &&
         calls[0].name === verdict.name &&
         !calls[0].argumentsError &&
         Check(resultSchema, calls[0].arguments)
-      )
+      ) {
+        const { input, output, cacheRead, cacheWrite, totalTokens } =
+          reply.usage;
+        await onCall?.({
+          ...timing,
+          status: "success",
+          tokens: { input, output, cacheRead, cacheWrite, total: totalTokens },
+        });
         return calls[0].arguments;
+      }
+      await onCall?.({ ...timing, status: "invalid" });
       if (attempt === 1)
         throw new Error("裁判未按约定的结构提交一次有效的 submit_verdict");
       systemPrompt +=

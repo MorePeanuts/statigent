@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import type {
   Benchmark,
   BenchmarkTask,
-  JudgeClient,
+  JudgeUsage,
   TaskResult,
 } from "benchmarks";
 import { createDockerEnvironment, createLocalEnvironment } from "environment";
@@ -16,6 +16,7 @@ import {
   type Toolset,
 } from "agent-runtime";
 import { getAgent } from "./agents.js";
+import { openTaskJudge, sumJudgeUsage, type JudgeFactory } from "./judge.js";
 
 export interface RunPlan {
   trajectoryVersion: number;
@@ -39,6 +40,7 @@ type Adapter = Benchmark<unknown, unknown, unknown>;
 interface SessionRecord {
   model: string | null;
   usage: SessionUsage | null;
+  judgeUsage?: JudgeUsage;
   roleUsage?: Record<string, SessionUsage>;
   investigations?: number;
   runDurationMs: number;
@@ -166,8 +168,9 @@ async function gradeAnswer(
   benchmark: Adapter,
   task: BenchmarkTask<unknown>,
   session: SessionRecord,
-  judge?: JudgeClient,
+  createJudge?: JudgeFactory,
 ): Promise<Terminal> {
+  const taskJudge = createJudge && (await openTaskJudge(dir, createJudge));
   const start = Date.now();
   let outcome: TaskResult<unknown>;
   const checkpoints = { ...session.checkpoints };
@@ -176,6 +179,7 @@ async function gradeAnswer(
     taskId: task.id,
     model: session.model,
     usage: session.usage,
+    judgeUsage: taskJudge?.usage,
     roleUsage: session.roleUsage,
     investigations: session.investigations,
     answer: session.answer,
@@ -193,7 +197,7 @@ async function gradeAnswer(
         readTrajectory: () => getAgent(plan.agent).readTrajectory(dir),
       },
       {
-        judge,
+        judge: taskJudge?.judge,
         checkpoint: {
           previous: checkpoints,
           async save(key, value) {
@@ -231,9 +235,10 @@ async function gradeAnswer(
   return record;
 }
 
-function summarizeUsage(results: readonly Terminal[]) {
+function summarizeUsage(results: readonly Terminal[], hasJudge: boolean) {
   const graded = results.filter((r) => r.status === "graded");
   const usages = graded.flatMap((r) => r.usage ?? []);
+  const judgeUsages = graded.flatMap((r) => r.judgeUsage ?? []);
   const roleUsage: Record<string, SessionUsage> = {};
   let investigations = 0;
   for (const result of graded) {
@@ -245,6 +250,9 @@ function summarizeUsage(results: readonly Terminal[]) {
   }
   return {
     usage: { tasksWithUsage: usages.length, ...sumUsage(...usages) },
+    judgeUsage: hasJudge
+      ? { tasksWithUsage: judgeUsages.length, ...sumJudgeUsage(judgeUsages) }
+      : undefined,
     ...(Object.keys(roleUsage).length ? { roleUsage, investigations } : {}),
     runDurationMs: graded.reduce(
       (sum, result) => sum + result.runDurationMs,
@@ -275,14 +283,14 @@ async function evaluateTask(
   plan: RunPlan,
   benchmark: Adapter,
   { task, record }: QueuedTask,
-  judge?: JudgeClient,
+  createJudge?: JudgeFactory,
 ): Promise<Terminal> {
   if (record?.answer == null) {
     await mkdir(dir, { recursive: true });
     record = await runAttempt(dir, plan, task);
   }
   if (record.answer !== null)
-    return gradeAnswer(dir, plan, benchmark, task, record, judge);
+    return gradeAnswer(dir, plan, benchmark, task, record, createJudge);
   if (record.status === "failed") return record;
   throw new Error(`题号 ${task.id} 缺少会话回答`);
 }
@@ -294,7 +302,7 @@ export async function executeRun(
   tasks: readonly BenchmarkTask<unknown>[],
   selected: ReadonlySet<string>,
   concurrency: number,
-  judge?: JudgeClient,
+  createJudge?: JudgeFactory,
 ) {
   const agent = getAgent(plan.agent);
   if (plan.trajectoryVersion !== agent.trajectoryVersion)
@@ -332,7 +340,7 @@ export async function executeRun(
         if (errors.length) break;
       }
       const dir = attemptDirectory(root, plan, job.index, entry.attempt);
-      const running = evaluateTask(dir, plan, benchmark, job, judge)
+      const running = evaluateTask(dir, plan, benchmark, job, createJudge)
         .then((result) => {
           byIndex[job.index] = result;
           console.error(
@@ -369,7 +377,7 @@ export async function executeRun(
     gitCommit: plan.gitCommit,
     gitDirty: plan.gitDirty,
     trajectoryVersion: plan.trajectoryVersion,
-    ...summarizeUsage(results),
+    ...summarizeUsage(results, !!plan.judgeModel),
   };
   await writeJson(join(root, "summary.json"), summary);
   console.log(JSON.stringify(summary, null, 2));

@@ -86,6 +86,10 @@ pnpm statigent eval run --benchmark dacomp-da --task-id dacomp-006 \
 
 `result.json` 中的 `runDurationMs` 从开始创建环境计至作答结束，不含评分。`durationMs` 还计入评分耗时。双智能体增加按角色拆分的 `roleUsage` 和实际发起的调查次数 `investigations`，总用量 `usage` 已包含两个角色。汇总沿用已评分题最终采用的尝试，`runDurationMs` 是各题累计值，并发时可能超过整场实际耗时。
 
+使用模型裁判的评测在 `result.json` 和 `summary.json` 中单独记录 `judgeUsage`。其中 `modelCalls`、`tokens` 和 `durationMs` 只累计返回有效判定的调用，判定答案错误也算成功。汇总中的 `tasksWithUsage` 表示有裁判用量记录的已评分题数，包括无需调用裁判就能评分的题目。旧结果缺失的用量不会补算。估算费用时，分别按智能体和裁判模型的单价计算。
+
+每次请求在对应尝试目录的 `judge.jsonl` 中追加一行，记录开始时间、模型、耗时和状态。仅成功调用（`success`）记录 Token 数。报错（`error`）、中止（`aborted`）和判定格式无效（`invalid`）的调用只留日志。补评时从该日志恢复用量，复用评分断点不会重复计数。评分失败时，已成功的调用保留在单题记录中，待评分完成后才计入汇总。
+
 DSBench Modeling 以竞赛名称作为任务 ID，例如 `--benchmark dsbench-modeling --task-id titanic`。评分和补评都读取该次作答生成的 `workspace/submission.csv`。
 
 DAComp-DA 从对应工作区读取 `final_result.md` 和图表，按需调用原智能体的轨迹读取器提取可见分析过程。双智能体逐轮展开调查计算，调查回复只计一次。每次判定成功后，运行器将中间结果写入 `result.json` 的 `checkpoints`。评分中断时，`resume` 沿用原裁判和作答，复用输入及评分要求相同的有效判定。评分完成后，`grade.items` 和 `grade.comparisons` 分别保留逐项给分和五组对比的理由。
