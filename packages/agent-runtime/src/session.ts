@@ -22,8 +22,8 @@ export interface AnalysisSessionOptions {
   thinkingLevel?: ThinkingLevel;
   systemPrompt: string;
   tools: ToolDefinition[];
-  /** 宿主机上的 pi 会话文件路径。不同会话应使用不同文件。 */
-  sessionFile: string;
+  /** 宿主机上的 pi 会话文件路径。省略时仅在内存中维护会话。 */
+  sessionFile?: string;
 }
 
 /** 只创建会话。调用方负责发送消息、读取用量和释放会话。 */
@@ -59,11 +59,14 @@ export async function createAnalysisSession(
     modelRuntime,
     thinkingLevel: options.thinkingLevel,
     resourceLoader,
-    sessionManager: SessionManager.open(
-      sessionFile,
-      dirname(sessionFile),
-      hostWorkspaceDir,
-    ),
+    sessionManager:
+      sessionFile === undefined
+        ? SessionManager.inMemory(hostWorkspaceDir)
+        : SessionManager.open(
+            sessionFile,
+            dirname(sessionFile),
+            hostWorkspaceDir,
+          ),
   });
   return session;
 }

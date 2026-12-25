@@ -1,0 +1,12 @@
+# statigent-exp 协作指南
+
+## 包的定位
+
+`statigent-exp` 是基于 `pi-coding-agent` SDK 构建的数据分析双智能体。pi 分别驱动两个独立会话的 ReAct 循环。Analyst 决定调查方向、解释结果并交付回答，Investigator 探查数据、执行计算并核验结果。
+
+## 工程约定
+
+- `runAnalysis` 负责组装、运行和释放两个会话。两者共用模型、推理等级和 `TaskEnvironment`，各自维护消息历史。传入已有环境时，由调用方负责释放。
+- 两个角色的默认系统提示词分别在 `src/prompts/analyst.ts` 和 `src/prompts/investigator.ts` 中维护。英文提示词按职责分段，每段前用中文注释说明对应指令。切换工具集时，只调整 Investigator 的工具及配套指引。
+- `src/tools/investigate.ts` 定义 Analyst 调用的调查工具。`src/investigator.ts` 在同一会话中串行处理请求，首次调查时附上用户原题，每次只向 Analyst 返回本轮调查回复。
+- 会话创建和共享工具复用 `agent-runtime`。工具通过 `TaskEnvironment` 访问文件、执行命令或操作 Notebook。本地和 Docker 后端的执行细节由 `environment` 包封装。
