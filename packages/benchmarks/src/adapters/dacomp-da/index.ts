@@ -36,7 +36,7 @@ export function createDACompDA(datasetDir: string) {
             prompt: [
               instruction.trim(),
               `Use the SQLite database at ${workspacePath}. The data is ready for analysis. Do not perform any data cleaning.`,
-              "Write your analysis in English as final_result.md in the current working directory. Save supporting charts as PNG files alongside the report and embed them using relative Markdown image links.",
+              "Write your analysis in English as final_result.md in the current working directory. Save supporting charts as PNG files in the report directory or its subdirectories and embed them using relative Markdown image links.",
               "Use English for all chart text, including titles, axis labels, legends, and captions. Translate any non-English labels before plotting. For each chart, explain in one or two sentences what it shows and how it supports your business conclusions.",
             ].join("\n\n"),
             files: [{ sourcePath, workspacePath }],

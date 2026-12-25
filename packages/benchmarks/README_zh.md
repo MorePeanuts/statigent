@@ -79,7 +79,7 @@ DAComp 的 210 道题中有 110 道数据工程题和 100 道数据分析题。S
 
 将 `prepare` 输出的版本目录传给 `createDACompDA(datasetDir)`，调用 `loadTasks()` 即可按题目清单的顺序加载任务。适配器保留英文原题，每题只向工作区提供对应的 `data/<题号>.sqlite`。数据已经过处理，智能体应直接分析，不得再次清洗。
 
-英文报告保存为 `final_result.md`，用相对路径引用同目录的 PNG 图表。图表中的所有文字均须使用英文。每张图旁用一至两句话说明关键发现及其如何支持业务结论。参见[利润归因、灰度实验、营销预算和续约风险四道题](examples/dacomp-da.md)。
+英文报告保存为 `final_result.md`，用 Markdown 相对路径引用报告目录或其子目录中的 PNG 图表，例如 `![Monthly profit](charts/profit.png)`。图表中的所有文字均须使用英文。每张图旁用一至两句话说明关键发现及其如何支持业务结论。参见[利润归因、灰度实验、营销预算和续约风险四道题](examples/dacomp-da.md)。
 
 ### 评分方式
 
@@ -92,6 +92,8 @@ DAComp 的 210 道题中有 110 道数据工程题和 100 道数据分析题。S
 | 分析深度               | 比较方法选择、证据和结论的说服力。                                                                                           |      10% |
 | 可视化质量             | 结合报告和实际图表进行比较。缺图时该项为零。                                                                                 |      20% |
 
-后三项分别比较，单次差值在 −10 至 10 之间。大于 3 算胜，小于 −3 算负，其余算平。每项用胜出次数减去落败次数，再除以 5，负值按零计。换算为百分制后加权得到单题 `score`。图表只读取报告中引用的同目录 PNG 普通文件，失效链接会被跳过。[官方评测说明](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/README.md) · [上游汇总实现](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/core/rubric_scoring.py)
+后三项分别比较，单次差值在 −10 至 10 之间。大于 3 算胜，小于 −3 算负，其余算平。每项用胜出次数减去落败次数，再除以 5，负值按零计。换算为百分制后加权得到单题 `score`。[官方评测说明](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/README.md) · [上游汇总实现](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/core/rubric_scoring.py)
+
+> 评分器按报告中的引用顺序读取 PNG 文件，按规范化的相对路径去重，跳过失效链接、外部链接、绝对路径、含 `..` 的路径及符号链接。作答图和参考图采用相同规则。最长边超过 4096 像素时，仅将发给裁判的副本等比例缩小至最长边 4096 像素，原文件保持不变。为限制解码内存，超过 4000 万像素的图片会触发评分错误。
 
 汇总时，`score` 是所有已评分题目的平均分。六个维度分别取平均，满分为零的维度在该题记为 `null` 并从该维度的均值中排除。Statigent 将缺失或空白报告计入 `invalidSubmissions`，按零分参与汇总。运行或评分失败的题分别计入 `runFailures` 和 `gradeFailures`，补评前不计入均值，并标记 `provisional`。
