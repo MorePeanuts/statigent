@@ -11,9 +11,27 @@ import type { TaskEnvironment } from "./index.js";
 const startupMs = 60_000;
 const interruptMs = 5_000;
 
-// The SDK starts an unawaited reconnect on autorestart. Once Python state is
-// lost, retire this connection so it cannot race explicit recovery or disposal.
 class TaskKernel extends KernelConnection {
+  private restartCount = 0;
+
+  override restart() {
+    this.restartCount++;
+    return super.restart();
+  }
+
+  override async requestKernelInfo() {
+    const generation = this.restartCount;
+    try {
+      return await super.requestKernelInfo();
+    } catch (error) {
+      // Restart cancels the SDK's background WebSocket handshake. Its caller
+      // only handles fulfillment. Keep failures from the new kernel visible.
+      if (generation === this.restartCount) throw error;
+      return undefined;
+    }
+  }
+
+  // Retire the connection on autorestart to avoid racing explicit recovery.
   override async reconnect() {
     if (this.status === "autorestarting") {
       this.dispose();
