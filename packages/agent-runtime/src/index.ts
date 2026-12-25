@@ -9,7 +9,7 @@ export {
   createAnalysisSession,
   type AnalysisSessionOptions,
 } from "./session.js";
-export { getSessionUsage, type SessionUsage } from "./usage.js";
+export { getSessionUsage, sumUsage, type SessionUsage } from "./usage.js";
 export {
   createAnalysisTools,
   createFileTools,
@@ -18,4 +18,8 @@ export {
   toolsets,
   type Toolset,
 } from "./tools/index.js";
-export { readSessionTrajectory } from "./trajectory.js";
+export {
+  readSessionEntries,
+  publicTrajectory,
+  readSessionTrajectory,
+} from "./trajectory.js";

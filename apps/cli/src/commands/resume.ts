@@ -19,8 +19,7 @@ export const resume = new Command("resume")
     const dir = resolve(runDir);
     await withRunLock(dir, async () => {
       const plan = await readJson<RunPlan>(join(dir, "run.json"));
-      if (plan?.version !== 1)
-        throw new Error("找不到受支持的 run.json，无法确定原评测计划");
+      if (!plan) throw new Error("找不到 run.json，无法确定原评测计划");
       const dataset = datasets.get(plan.benchmark);
       if (!dataset || dataset.revision !== plan.revision)
         throw new Error("评测集或版本与原计划不符");

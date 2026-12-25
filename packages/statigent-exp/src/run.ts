@@ -7,6 +7,7 @@ import {
   createAnalysisTools,
   createFileTools,
   getSessionUsage,
+  sumUsage,
   type AnalysisModel,
   type SessionUsage,
   type ThinkingLevel,
@@ -19,6 +20,8 @@ import { investigatorPrompt } from "./prompts/investigator.js";
 import { promptSession } from "./session.js";
 import { createInvestigateTool } from "./tools/investigate.js";
 
+export type RoleUsage = { analyst: SessionUsage; investigator: SessionUsage };
+
 export interface AnalysisOptions {
   environment?: TaskEnvironment;
   toolset?: Toolset;
@@ -30,6 +33,7 @@ export interface AnalysisOptions {
   runDirectory?: string;
   signal?: AbortSignal;
   onModelSelected?: (model: string) => void;
+  onRoleUsage?: (usage: RoleUsage, investigations: number) => void;
   onSessionUsage?: (usage: SessionUsage) => void;
 }
 
@@ -87,6 +91,7 @@ async function runInEnvironment(
     systemPrompt:
       options.investigatorSystemPrompt ?? investigatorPrompt(toolset),
   });
+  const controller = createInvestigator(investigator, task, signal);
   let analyst: AgentSession | undefined;
   try {
     signal.throwIfAborted();
@@ -95,14 +100,13 @@ async function runInEnvironment(
     if (!options.model && options.thinkingLevel !== undefined)
       checkThinkingLevel(model, options.thinkingLevel);
     options.onModelSelected?.(`${model.provider}/${model.id}`);
-    const investigate = createInvestigator(investigator, task, signal);
     analyst = await createAnalysisSession({
       environment,
       model,
       thinkingLevel: investigator.thinkingLevel,
       tools: [
         ...createFileTools(environment),
-        createInvestigateTool(investigate, failure),
+        createInvestigateTool(controller.investigate, failure),
       ],
       sessionFile: sessions && join(sessions, "analyst.jsonl"),
       systemPrompt: options.analystSystemPrompt ?? analystPrompt,
@@ -110,26 +114,15 @@ async function runInEnvironment(
     return await promptSession(analyst, task, signal);
   } finally {
     try {
-      options.onSessionUsage?.(totalUsage(investigator, analyst));
+      const roles = {
+        analyst: analyst ? getSessionUsage(analyst) : sumUsage(),
+        investigator: getSessionUsage(investigator),
+      };
+      options.onSessionUsage?.(sumUsage(roles.analyst, roles.investigator));
+      options.onRoleUsage?.(roles, controller.count);
     } finally {
       analyst?.dispose();
       investigator.dispose();
     }
   }
-}
-
-function totalUsage(
-  investigator: AgentSession,
-  analyst?: AgentSession,
-): SessionUsage {
-  const total = getSessionUsage(investigator);
-  if (!analyst) return total;
-  const usage = getSessionUsage(analyst);
-  total.modelCalls += usage.modelCalls;
-  total.toolCalls += usage.toolCalls;
-  for (const key of Object.keys(
-    total.tokens,
-  ) as (keyof SessionUsage["tokens"])[])
-    total.tokens[key] += usage.tokens[key];
-  return total;
 }

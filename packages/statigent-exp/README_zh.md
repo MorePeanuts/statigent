@@ -48,8 +48,38 @@ console.log(answer);
 | `runDirectory`             | 指定宿主机上的运行目录，用于保存会话记录。省略时两个会话仅保存在内存中。                                                                 |
 | `signal`                   | 传入 `AbortSignal`，可取消整个任务。                                                                                                     |
 | `onModelSelected`          | 可选回调，收到两个角色实际使用的 `"提供商/模型 ID"`。                                                                                    |
+| `onRoleUsage`              | 可选回调 `(roles, investigations) => void`，分别提供 `roles.analyst`、`roles.investigator` 的用量以及实际发起的调查次数。                |
 | `onSessionUsage`           | 可选回调，收到两个会话合计的模型调用次数 `modelCalls`、工具调用次数 `toolCalls` 和 token 用量 `tokens`。工具调用次数包含 `investigate`。 |
 
 指定 `runDirectory` 后，pi 在会话收到消息时写入 `sessions/analyst.jsonl` 或 `sessions/investigator.jsonl`。每次运行都要新建 `sessions/`，以免载入旧任务的历史。自动创建的本地环境将文件保存在运行目录的 `workspace/` 下。省略运行目录时，临时工作区会在任务结束后清理。传入已有环境时，产物仍保存在该环境的工作区中。
 
 数据不足时，Investigator 可以在回复中说明局限。调查会话报错、未返回文本或 Notebook 内核无法恢复时，整个任务失败。模型和本地 Python 环境的准备方式见 [CLI 指南](../../apps/cli/README_zh.md)。
+
+## 查看协作过程
+
+指定 `runDirectory` 后，可用同一个目录回放已完成的任务。每轮调查在 Investigator 会话中有一对自定义条目，记录序号和 Analyst 发起调用时的 `toolCallId`。结束条目还记录完成状态与本轮用量。这些条目不会进入模型上下文。
+
+```ts
+import { readCollaboration, readTrajectory } from "statigent-exp";
+
+const timeline = await readCollaboration(directory);
+for (const event of timeline) {
+  if (event.type !== "investigation") continue;
+  console.log(event.index, event.request, event.entries, event.response);
+  console.log(event.usage);
+}
+
+const trajectory = await readTrajectory(directory);
+```
+
+`readCollaboration` 按 Analyst 会话顺序保留公开文本和工具交互。成功的 `investigate` 工具结果对应一条 `investigation`，其中 `entries` 是本轮 Investigator 的公开计算过程，`response` 是交给 Analyst 的回复。
+
+`readTrajectory` 将各轮计算过程放在对应的工具结果之前，每条调查回复仅保留一次。评分轨迹沿用基线的公开内容范围，省略系统消息、用户消息、内部推理和标记。没有发起调查时只需 Analyst 会话。已成功调用调查但缺少对应记录、标记未闭合或回复不一致时，读取会报错。排查失败任务时可直接查看两个原始文件。
+
+## 运行评测
+
+从仓库根目录运行以下命令。环境准备、模型配置、其他评测集和断点恢复见 [CLI 指南](../../apps/cli/README_zh.md)。
+
+```sh
+pnpm statigent eval run --agent statigent-exp --benchmark infiagent-dabench --task-id 0 --toolset notebook
+```

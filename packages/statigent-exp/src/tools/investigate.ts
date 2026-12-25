@@ -2,7 +2,11 @@ import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
 export function createInvestigateTool(
-  investigate: (request: string, signal?: AbortSignal) => Promise<string>,
+  investigate: (
+    toolCallId: string,
+    request: string,
+    signal?: AbortSignal,
+  ) => Promise<string>,
   failure: AbortController,
 ) {
   return defineTool({
@@ -18,9 +22,9 @@ export function createInvestigateTool(
       }),
     }),
     executionMode: "sequential",
-    async execute(_callId, { request }, signal) {
+    async execute(toolCallId, { request }, signal) {
       try {
-        const text = await investigate(request, signal);
+        const text = await investigate(toolCallId, request, signal);
         return { content: [{ type: "text" as const, text }], details: {} };
       } catch (error) {
         // pi 通常会把工具异常交回模型。调查会话故障必须终止外层循环。

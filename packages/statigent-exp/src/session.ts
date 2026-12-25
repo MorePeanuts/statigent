@@ -1,4 +1,4 @@
-import type { AgentSession } from "@earendil-works/pi-coding-agent";
+import type { AgentSession, FileEntry } from "@earendil-works/pi-coding-agent";
 
 // 只读取本次 prompt 产生的最终回复，避免多次调查时误取上轮结果。
 export async function promptSession(
@@ -25,7 +25,11 @@ export async function promptSession(
     signal.removeEventListener("abort", abort);
     signal.throwIfAborted();
   }
-  const entries = manager.getEntries();
+  return finalReply(manager.getEntries(), start).text;
+}
+
+// 回放与实际交付使用同一条回复及同样的文本拼接规则。
+export function finalReply(entries: readonly FileEntry[], start = 0) {
   for (let i = entries.length - 1; i >= start; i--) {
     const entry = entries[i];
     if (entry.type !== "message" || entry.message.role !== "assistant")
@@ -35,11 +39,12 @@ export async function promptSession(
       throw new Error(
         message.errorMessage || `会话未正常结束（${message.stopReason}）`,
       );
-    return message.content
+    const text = message.content
       .filter((block) => block.type === "text")
       .map((block) => block.text)
       .join("")
       .trim();
+    return { index: i, text };
   }
   throw new Error("本轮会话没有返回助手消息");
 }

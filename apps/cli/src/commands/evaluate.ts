@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -8,7 +9,8 @@ import {
   getDefaultAnalysisModel,
   resolveThinkingLevel,
   toolsets,
-} from "pi-baseline";
+} from "agent-runtime";
+import { agents, getAgent } from "../agents.js";
 import {
   executeRun,
   withRunLock,
@@ -39,6 +41,24 @@ function resolveModelOption(value: string | undefined, option: string): string {
   return name;
 }
 
+function gitRevision() {
+  const cwd = new URL("../../../../", import.meta.url);
+  try {
+    const git = (...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+    return {
+      gitCommit: git("rev-parse", "HEAD"),
+      gitDirty: !!git("status", "--porcelain"),
+    };
+  } catch {
+    return { gitCommit: null, gitDirty: null };
+  }
+}
+
 export const taskIds = () =>
   new Option(
     "--taskId, --task-id <ids...>",
@@ -65,7 +85,7 @@ export const evaluate = new Command("run")
   .addOption(concurrencyOption())
   .addOption(
     new Option("--agent <name>", "智能体实现")
-      .choices(["pi-baseline"])
+      .choices([...agents.keys()])
       .default("pi-baseline"),
   )
   .addOption(
@@ -120,6 +140,7 @@ export const evaluate = new Command("run")
     const root = fileURLToPath(
       new URL("../../../../.cache/runs/", import.meta.url),
     );
+    const revision = gitRevision();
     const dir = resolve(args.outputDir ?? join(root, `eval-${randomUUID()}`));
     await mkdir(dir, { recursive: true });
     await withRunLock(dir, async () => {
@@ -127,6 +148,8 @@ export const evaluate = new Command("run")
         "run.json",
         "result.json",
         "session.jsonl",
+        "sessions",
+        "workspace",
         "summary.json",
         "retries",
         ...ids.map((_, index) => `task-${index + 1}`),
@@ -134,7 +157,8 @@ export const evaluate = new Command("run")
       if ((await readdir(dir)).some((name) => reserved.has(name)))
         throw new Error("输出目录已有评测文件；请使用新目录或 eval resume");
       const plan: RunPlan = {
-        version: 1,
+        ...revision,
+        trajectoryVersion: getAgent(args.agent).trajectoryVersion,
         benchmark: benchmark.id,
         revision: dataset.revision,
         judgeModel,

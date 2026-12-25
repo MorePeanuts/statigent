@@ -1,3 +1,4 @@
+import { join, resolve } from "node:path";
 import {
   checkThinkingLevel,
   createAnalysisSession,
@@ -19,6 +20,8 @@ interface AnalysisOptions {
   onModelSelected?: (model: string) => void;
   onSessionUsage?: (usage: SessionUsage) => void;
   systemPrompt?: string;
+  /** 在指定的宿主机目录保存会话。省略时沿用环境提供的记录位置。 */
+  runDirectory?: string;
   environment?: TaskEnvironment;
 }
 
@@ -29,6 +32,10 @@ export async function runAnalysis(
   const environment =
     options.environment ??
     (await createLocalEnvironment({
+      directory:
+        options.runDirectory === undefined
+          ? undefined
+          : join(options.runDirectory, "workspace"),
       notebook: options.toolset === "notebook",
     }));
   try {
@@ -50,7 +57,11 @@ async function runInEnvironment(
     thinkingLevel: options.thinkingLevel,
     tools: createAnalysisTools(environment, toolset),
     systemPrompt: options.systemPrompt ?? defaultSystemPrompt(toolset),
-    sessionFile: sessionPath(environment.hostWorkspaceDir),
+    sessionFile: sessionPath(
+      options.runDirectory === undefined
+        ? environment.hostWorkspaceDir
+        : resolve(options.runDirectory),
+    ),
   });
   // pi turns tool exceptions into model-visible results. A failed kernel recovery
   // is terminal for this session and must not start another model turn.

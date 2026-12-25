@@ -10,15 +10,17 @@ import type {
 } from "benchmarks";
 import { createDockerEnvironment, createLocalEnvironment } from "environment";
 import {
-  readTrajectory,
-  runAnalysis,
+  sumUsage,
   type SessionUsage,
   type ThinkingLevel,
   type Toolset,
-} from "pi-baseline";
+} from "agent-runtime";
+import { getAgent } from "./agents.js";
 
 export interface RunPlan {
-  version: 1;
+  trajectoryVersion: number;
+  gitCommit: string | null;
+  gitDirty: boolean | null;
   benchmark: string;
   revision: string;
   judgeModel?: string;
@@ -37,6 +39,9 @@ type Adapter = Benchmark<unknown, unknown, unknown>;
 interface SessionRecord {
   model: string | null;
   usage: SessionUsage | null;
+  roleUsage?: Record<string, SessionUsage>;
+  investigations?: number;
+  runDurationMs: number;
   answer: string | null;
   startedAt: string;
   finishedAt: string;
@@ -92,22 +97,28 @@ async function runAttempt(
     startedAt: new Date(start).toISOString(),
     finishedAt: "",
     durationMs: 0,
+    runDurationMs: 0,
     answer: null,
   };
-  const create =
-    plan.environment === "docker"
-      ? createDockerEnvironment
-      : createLocalEnvironment;
   let environment;
   let outcome: TaskResult<unknown> | { status: "answered"; taskId: string };
   try {
-    environment = await create({
-      directory: dir,
+    const options = {
       files: task.input.files,
       notebook: plan.toolset === "notebook",
       cleanupInputsOnDispose: true,
-    });
-    session.answer = await runAnalysis(task.input.prompt, {
+    };
+    // Docker 后端会在尝试目录下创建并挂载 workspace/。
+    environment =
+      plan.environment === "docker"
+        ? await createDockerEnvironment({ ...options, directory: dir })
+        : await createLocalEnvironment({
+            ...options,
+            directory: join(dir, "workspace"),
+            exclusive: true,
+          });
+    session.answer = await getAgent(plan.agent).runAnalysis(task.input.prompt, {
+      runDirectory: dir,
       environment,
       model: plan.model,
       thinkingLevel: plan.thinkingLevel,
@@ -117,6 +128,10 @@ async function runAttempt(
       },
       onSessionUsage(usage) {
         session.usage = usage;
+      },
+      onRoleUsage(roles, investigations) {
+        session.roleUsage = roles;
+        session.investigations = investigations;
       },
     });
     outcome = { taskId: task.id, status: "answered" };
@@ -135,6 +150,7 @@ async function runAttempt(
       ...outcome,
       finishedAt: new Date(now).toISOString(),
       durationMs: now - start,
+      runDurationMs: now - start,
     };
     // 先保存回答；即使清理环境或评分中断，也可以直接补评。
     await writeJson(join(dir, "result.json"), record);
@@ -146,7 +162,7 @@ async function runAttempt(
 
 async function gradeAnswer(
   dir: string,
-  environment: RunPlan["environment"],
+  plan: RunPlan,
   benchmark: Adapter,
   task: BenchmarkTask<unknown>,
   session: SessionRecord,
@@ -155,13 +171,26 @@ async function gradeAnswer(
   const start = Date.now();
   let outcome: TaskResult<unknown>;
   const checkpoints = { ...session.checkpoints };
+  // 只继承作答阶段的字段，补评不能把上次的错误状态写回新结果。
+  const answerRecord = {
+    taskId: task.id,
+    model: session.model,
+    usage: session.usage,
+    roleUsage: session.roleUsage,
+    investigations: session.investigations,
+    answer: session.answer,
+    startedAt: session.startedAt,
+    finishedAt: session.finishedAt,
+    durationMs: session.durationMs,
+    runDurationMs: session.runDurationMs,
+  };
   try {
     const grade = await benchmark.grade(
       task,
       {
         answer: session.answer!,
-        workspaceDir: environment === "docker" ? join(dir, "workspace") : dir,
-        readTrajectory: () => readTrajectory(dir),
+        workspaceDir: join(dir, "workspace"),
+        readTrajectory: () => getAgent(plan.agent).readTrajectory(dir),
       },
       {
         judge,
@@ -171,14 +200,8 @@ async function gradeAnswer(
             checkpoints[key] = value;
             // 评分中断时保留已完成的步骤，重启作答则使用新的尝试目录。
             await writeJson(join(dir, "result.json"), {
-              model: session.model,
-              usage: session.usage,
-              answer: session.answer,
-              startedAt: session.startedAt,
-              finishedAt: session.finishedAt,
-              durationMs: session.durationMs,
+              ...answerRecord,
               status: "answered",
-              taskId: task.id,
               checkpoints,
             });
           },
@@ -196,10 +219,7 @@ async function gradeAnswer(
   }
   const now = Date.now();
   const record = {
-    model: session.model,
-    usage: session.usage,
-    answer: session.answer,
-    startedAt: session.startedAt,
+    ...answerRecord,
     finishedAt: new Date(now).toISOString(),
     durationMs: session.durationMs + (now - start),
     ...(outcome.status === "failed" && Object.keys(checkpoints).length
@@ -212,23 +232,25 @@ async function gradeAnswer(
 }
 
 function summarizeUsage(results: readonly Terminal[]) {
-  const total = {
-    tasksWithUsage: 0,
-    modelCalls: 0,
-    toolCalls: 0,
-    tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
-  };
-  for (const { status, usage } of results) {
-    if (status !== "graded" || !usage) continue;
-    total.tasksWithUsage++;
-    total.modelCalls += usage.modelCalls;
-    total.toolCalls += usage.toolCalls;
-    for (const key of Object.keys(
-      total.tokens,
-    ) as (keyof SessionUsage["tokens"])[])
-      total.tokens[key] += usage.tokens[key];
+  const graded = results.filter((r) => r.status === "graded");
+  const usages = graded.flatMap((r) => r.usage ?? []);
+  const roleUsage: Record<string, SessionUsage> = {};
+  let investigations = 0;
+  for (const result of graded) {
+    for (const [role, usage] of Object.entries(result.roleUsage ?? {}))
+      roleUsage[role] = roleUsage[role]
+        ? sumUsage(roleUsage[role], usage)
+        : usage;
+    investigations += result.investigations ?? 0;
   }
-  return total;
+  return {
+    usage: { tasksWithUsage: usages.length, ...sumUsage(...usages) },
+    ...(Object.keys(roleUsage).length ? { roleUsage, investigations } : {}),
+    runDurationMs: graded.reduce(
+      (sum, result) => sum + result.runDurationMs,
+      0,
+    ),
+  };
 }
 
 function attemptDirectory(
@@ -260,7 +282,7 @@ async function evaluateTask(
     record = await runAttempt(dir, plan, task);
   }
   if (record.answer !== null)
-    return gradeAnswer(dir, plan.environment, benchmark, task, record, judge);
+    return gradeAnswer(dir, plan, benchmark, task, record, judge);
   if (record.status === "failed") return record;
   throw new Error(`题号 ${task.id} 缺少会话回答`);
 }
@@ -274,6 +296,9 @@ export async function executeRun(
   concurrency: number,
   judge?: JudgeClient,
 ) {
+  const agent = getAgent(plan.agent);
+  if (plan.trajectoryVersion !== agent.trajectoryVersion)
+    throw new Error("智能体或轨迹版本与原评测计划不符");
   const byId = new Map(tasks.map((task) => [task.id, task]));
   const byIndex: (Terminal | undefined)[] = [];
   const queue: QueuedTask[] = [];
@@ -341,7 +366,10 @@ export async function executeRun(
     pending,
     judgeModel: plan.judgeModel,
     scores: pending ? null : benchmark.summarize(results),
-    usage: summarizeUsage(results),
+    gitCommit: plan.gitCommit,
+    gitDirty: plan.gitDirty,
+    trajectoryVersion: plan.trajectoryVersion,
+    ...summarizeUsage(results),
   };
   await writeJson(join(root, "summary.json"), summary);
   console.log(JSON.stringify(summary, null, 2));

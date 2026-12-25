@@ -1,0 +1,37 @@
+import type { SessionUsage, ThinkingLevel, Toolset } from "agent-runtime";
+import type { TrajectoryEntry } from "benchmarks";
+import type { TaskEnvironment } from "environment";
+import * as baseline from "pi-baseline";
+import * as statigent from "statigent-exp";
+
+interface Agent {
+  trajectoryVersion: number;
+  runAnalysis(
+    task: string,
+    options: {
+      environment: TaskEnvironment;
+      runDirectory: string;
+      model: string;
+      thinkingLevel?: ThinkingLevel;
+      toolset: Toolset;
+      onModelSelected(model: string): void;
+      onSessionUsage(usage: SessionUsage): void;
+      onRoleUsage(
+        roles: Record<string, SessionUsage>,
+        investigations: number,
+      ): void;
+    },
+  ): Promise<string>;
+  readTrajectory(directory: string): Promise<readonly TrajectoryEntry[]>;
+}
+
+export const agents = new Map<string, Agent>([
+  ["pi-baseline", { ...baseline, trajectoryVersion: 1 }],
+  ["statigent-exp", { ...statigent, trajectoryVersion: 1 }],
+]);
+
+export function getAgent(name: string) {
+  const agent = agents.get(name);
+  if (!agent) throw new Error(`未知智能体：${name}`);
+  return agent;
+}

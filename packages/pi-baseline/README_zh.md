@@ -40,5 +40,6 @@ console.log(answer);
 | `toolset`         | `"general"` 使用文件和 Bash 工具（默认）；`"notebook"` 使用 Jupyter 单元格工具。                                                                                   |
 | `systemPrompt`    | 填完整的系统提示词字符串，会替换默认提示词。省略时使用与工具集配套的数据分析提示词。                                                                               |
 | `environment`     | 传入已创建的 `TaskEnvironment` 对象，由调用方负责释放。搭配 `"notebook"` 时，创建环境需指定 `notebook: true`。省略时自动创建匹配工具集的本地环境，用完后自动释放。 |
+| `runDirectory`    | 指定宿主机记录目录，将会话保存为 `session.jsonl`。此时自动创建的本地工作区位于该目录的 `workspace/` 下。省略时沿用环境的记录目录。                                 |
 | `onModelSelected` | 可选回调，如 `(model) => console.log(model)`。会话选定模型后收到实际使用的 `"提供商/模型 ID"`。                                                                    |
 | `onSessionUsage`  | 可选回调，如 `(usage) => console.log(usage.tokens)`。会话结束时收到模型调用次数 `modelCalls`、工具调用次数 `toolCalls` 和 token 用量 `tokens`。                    |

@@ -1,1 +1,6 @@
-export { runAnalysis, type AnalysisOptions } from "./run.js";
+export { runAnalysis, type AnalysisOptions, type RoleUsage } from "./run.js";
+export {
+  readTrajectory,
+  readCollaboration,
+  type Investigation,
+} from "./trajectory.js";

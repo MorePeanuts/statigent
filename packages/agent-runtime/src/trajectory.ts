@@ -2,19 +2,26 @@ import { readFile } from "node:fs/promises";
 import type { FileEntry } from "@earendil-works/pi-coding-agent";
 import type { TrajectoryEntry } from "benchmarks";
 
-export async function readSessionTrajectory(
+export async function readSessionEntries(
   sessionFile: string,
-): Promise<readonly TrajectoryEntry[]> {
+): Promise<FileEntry[]> {
   const text = await readFile(sessionFile, "utf8").catch(
     (error: NodeJS.ErrnoException) => {
       if (error.code === "ENOENT") return "";
       throw error;
     },
   );
+  return text
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .map((line) => JSON.parse(line));
+}
+
+export function publicTrajectory(
+  session: readonly FileEntry[],
+): TrajectoryEntry[] {
   const entries: TrajectoryEntry[] = [];
-  for (const line of text.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const entry: FileEntry = JSON.parse(line);
+  for (const entry of session) {
     if (entry.type !== "message") continue;
     const { message } = entry;
     if (message.role === "assistant") {
@@ -40,4 +47,10 @@ export async function readSessionTrajectory(
     }
   }
   return entries;
+}
+
+export async function readSessionTrajectory(
+  sessionFile: string,
+): Promise<readonly TrajectoryEntry[]> {
+  return publicTrajectory(await readSessionEntries(sessionFile));
 }
