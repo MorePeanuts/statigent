@@ -65,25 +65,31 @@ export function createDSBenchAnalysis(datasetDir: string) {
     summarize,
     async loadTasks() {
       const cases = parseCases(await readFile(join(root, "data.json"), "utf8"));
+      const context: Record<string, string> = JSON.parse(
+        await readFile(join(root, "context.json"), "utf8"),
+      );
       const tasks: BenchmarkTask<Reference>[] = [];
       for (const sample of cases) {
         const dir = join(root, "data", sample.id);
-        const background = await readFile(
-          join(dir, "introduction.txt"),
-          "utf8",
-        );
+        const background =
+          context[sample.id] ??
+          (await readFile(join(dir, "introduction.txt"), "utf8"));
         const files = (caseFiles[sample.id] ?? []).map((name) => ({
           sourcePath: join(dir, name),
           workspacePath: `data/${name}`,
         }));
         const fileList = files.map((f) => f.workspacePath).join("\n");
         for (const [i, name] of sample.questions.entries()) {
+          const id = `${sample.id}/${name}`;
+          const previous = context[id];
           const question = await readFile(join(dir, name + ".txt"), "utf8");
           tasks.push({
-            id: `${sample.id}/${name}`,
+            id,
             input: {
               prompt: [
                 background.trim(),
+                previous &&
+                  `Previous question for context only\n\n${previous}\n\nAnswer only the following question`,
                 question.trim(),
                 fileList && `Input files:\n${fileList}`,
               ]
