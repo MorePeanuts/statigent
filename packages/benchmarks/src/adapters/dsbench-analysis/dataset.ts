@@ -138,7 +138,7 @@ export async function prepareDSBenchAnalysis(
 
 registerDataset("dsbench-analysis", {
   requiresJudge: true,
-  revision: `${revision}-context-v1`,
+  revision: `${revision}-context-v2`,
   prepare: prepareDSBenchAnalysis,
   inspect: async (cacheDir) => (await inspectPrepared(cacheDir)).status,
   async open(cacheDir) {

@@ -88,8 +88,8 @@ export function createDSBenchAnalysis(datasetDir: string) {
             input: {
               prompt: [
                 background.trim(),
-                previous &&
-                  `Previous question for context only\n\n${previous}\n\nAnswer only the following question`,
+                previous && `Previous question\n\n${previous}`,
+                "Answer only the question below. Apply the relevant rules and assumptions from the case background and any previous question. Other tasks and deliverables mentioned there are for context only.",
                 question.trim(),
                 fileList && `Input files:\n${fileList}`,
               ]
