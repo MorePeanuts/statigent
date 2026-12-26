@@ -3,16 +3,7 @@ import { randomUUID } from "node:crypto";
 import { link, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type startJupyter, waitForExecution } from "./jupyter.js";
-
-export const cellTimeout = { minimum: 1, maximum: 1800, default: 300 } as const;
-
-function checkTimeout(seconds: number) {
-  const { minimum, maximum } = cellTimeout;
-  if (!Number.isInteger(seconds) || seconds < minimum || seconds > maximum)
-    throw new RangeError(
-      `Timeout must be an integer from ${minimum} to ${maximum} seconds.`,
-    );
-}
+import { checkTimeout, executionTimeout } from "./timeout.js";
 
 export type KernelState =
   "not_started" | "ready" | "state_lost" | "unavailable";
@@ -493,7 +484,7 @@ export class NotebookSession implements NotebookOperations {
   runCell(
     id: string,
     signal?: AbortSignal,
-    timeoutSeconds: number = cellTimeout.default,
+    timeoutSeconds: number = executionTimeout.default,
   ) {
     return this.schedule(() => {
       checkTimeout(timeoutSeconds);
@@ -516,7 +507,7 @@ export class NotebookSession implements NotebookOperations {
   runBelow(
     id: string,
     signal?: AbortSignal,
-    timeoutSeconds: number = cellTimeout.default,
+    timeoutSeconds: number = executionTimeout.default,
   ) {
     return this.schedule(() => {
       checkTimeout(timeoutSeconds);
@@ -530,7 +521,7 @@ export class NotebookSession implements NotebookOperations {
   restartKernel(
     runAll = true,
     signal?: AbortSignal,
-    timeoutSeconds: number = cellTimeout.default,
+    timeoutSeconds: number = executionTimeout.default,
   ) {
     return this.schedule(async () => {
       if (runAll) checkTimeout(timeoutSeconds);

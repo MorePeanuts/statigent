@@ -76,7 +76,8 @@ const workflows: Record<Toolset, string> = {
    * - 使用 read 查看文本文件和图片，包括题目配图及导出的图表。对于大型文件，按需分段读取或使用 Python 检查数据结构。
    * - 使用 bash 查看目录、检查数据文件和执行计算。简单查询或单步计算可以直接在 bash 中完成。
    * - 需要分步编写、反复运行或执行复杂分析时，使用 write 创建 Python 脚本，使用 edit 局部修改，并在 bash 中通过 python 运行脚本。
-   * - 每次 bash 调用都是独立进程，目录切换和内存变量不会跨次保留。耗时任务可按需设置 timeout。
+   * - 每次 bash 调用都是独立进程，目录切换和内存变量不会跨次保留。
+   * - 每次 bash 调用默认限时 300 秒，可通过工具参数 timeout 设置 1–1800 秒的整数时限。超时后检查已生效的操作，重试前考虑更高效的方法。
    * - 工具输出过长时会被截断。优先输出必要的数据样本、统计摘要、计算结果和核验信息，避免打印完整的大型数据集。检查实际执行结果后再继续分析。
    */
   general: `## Tool use
@@ -86,7 +87,8 @@ The available tools are read, write, edit, and bash.
 - Use read to inspect text files and images, including images supplied with the task and exported charts. For large files, read selected portions or inspect the structure with Python.
 - Use bash to list directories, inspect data files, and run calculations. Simple queries and one-step calculations can run directly in bash.
 - For complex analyses or code you develop in stages or run repeatedly, use write to create a Python script, edit to make targeted changes, and bash to run it with python.
-- Each bash call runs in a separate process. Directory changes and in-memory variables do not persist across calls. Set timeout as needed for long-running commands.
+- Each bash call runs in a separate process. Directory changes and in-memory variables do not persist across calls.
+- Each bash call has a 300-second limit by default. Set the tool's timeout parameter to an integer from 1 to 1800 seconds as needed. After a timeout, check for partial changes and consider a more efficient approach before retrying.
 - Long tool outputs are truncated. Print only relevant samples, summary statistics, results, and verification details. Avoid printing entire large datasets. Check the actual output before proceeding.`,
 
   /*

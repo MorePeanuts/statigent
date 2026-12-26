@@ -89,12 +89,14 @@ const workflows: Record<Toolset, string> = {
    * 通用工具
    *
    * - 用 read 查看文本和图片，用 bash 探查文件、执行计算。简单操作直接运行，复杂或需复用的代码用 write 创建脚本、edit 局部修改，再用 python 执行。
-   * - 每次 bash 调用是独立进程，跨次复用依靠脚本和文件。耗时任务可设置 timeout。控制输出规模，检查实际返回内容。
+   * - 每次 bash 调用是独立进程，跨次复用依靠脚本和文件。控制输出规模，检查实际返回内容。
+   * - 每次 bash 调用默认限时 300 秒，可通过工具参数 timeout 设置 1–1800 秒的整数时限。超时后检查已生效的操作，重试前考虑更高效的方法。
    */
   general: `## Tool use
 
 - Use read for text and images. Use bash to list files, inspect data, and run calculations. Run simple queries directly. For complex or repeated work, create a script with write, make targeted changes with edit, and run it with python through bash.
-- Each bash call starts a separate process. Directory changes and in-memory variables do not persist. Save reusable work in scripts or intermediate files. Set timeout as needed for long commands.
+- Each bash call starts a separate process. Directory changes and in-memory variables do not persist. Save reusable work in scripts or intermediate files.
+- Each bash call has a 300-second limit by default. Set the tool's timeout parameter to an integer from 1 to 1800 seconds as needed. After a timeout, check for partial changes and consider a more efficient approach before retrying.
 - Long outputs are truncated. Print focused samples, summaries, and verification results. Inspect the actual output before relying on it.`,
 
   /*
