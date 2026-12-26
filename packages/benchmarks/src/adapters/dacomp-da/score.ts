@@ -131,17 +131,13 @@ export async function grade(
           [...images, ...(await reportImages(dir, reference, "reference"))],
         )
       : null;
-    const r = text.readability;
-    const a = text.analyticalDepth;
     comparisons.push({
       reference: key,
       text,
       visual,
-      readability: r.clarity + r.structure + r.emphasis + r.concision,
-      analyticalDepth: a.perspectives + a.reasoning + a.relevance + a.impact,
-      visualization: visual
-        ? visual.clarity + visual.appropriateness + visual.integration
-        : null,
+      readability: text.readability.score,
+      analyticalDepth: text.analyticalDepth.score,
+      visualization: visual?.score ?? null,
     });
   }
   const readability = gsb(comparisons.map((c) => c.readability));

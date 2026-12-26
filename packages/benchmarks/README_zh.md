@@ -83,7 +83,7 @@ DAComp 的 210 道题中有 110 道数据工程题和 100 道数据分析题。S
 
 ### 评分方式
 
-三类判定共用一个支持图像输入的 `--judge-model`。每题按专属细则评一次，与同题的五份参考报告各做一次文本比较和一次图表比较。有图时通常调用裁判 11 次，无图时只需 6 次。裁判通过工具返回逐项分数和理由，适配器负责计算各项得分。[裁判实现](src/adapters/dacomp-da/judges) · [评分实现](src/adapters/dacomp-da/score.ts)
+三类判定共用一个支持图像输入的 `--judge-model`。每题按专属细则评一次，与同题的五份参考报告各做一次文本比较和一次图表比较。有图时通常调用裁判 11 次，无图时只需 6 次。三类判定沿用[官方英文提示词](https://github.com/ByteDance-Seed/DAComp/blob/027ccaf20f0d3743d9291fd575d9bc785a5fe3db/dacomp-da/evaluation_suite/core/prompts.py)的评价标准，输入材料以结构化字段传递，裁判通过 `submit_verdict` 返回分数和理由。[裁判实现](src/adapters/dacomp-da/judges) · [评分实现](src/adapters/dacomp-da/score.ts)
 
 | 评分内容               | 评测方法                                                                                                                     | 总分权重 |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------: |
@@ -92,7 +92,9 @@ DAComp 的 210 道题中有 110 道数据工程题和 100 道数据分析题。S
 | 分析深度               | 比较方法选择、证据和结论的说服力。                                                                                           |      10% |
 | 可视化质量             | 结合报告和实际图表进行比较。缺图时该项为零。                                                                                 |      20% |
 
-后三项分别比较，单次差值在 −10 至 10 之间。大于 3 算胜，小于 −3 算负，其余算平。每项用胜出次数减去落败次数，再除以 5，负值按零计。换算为百分制后加权得到单题 `score`。[官方评测说明](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/README.md) · [上游汇总实现](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/core/rubric_scoring.py)
+后三项采用单向比较（GSB），候选报告在前，参考报告在后。裁判综合各子项，直接给出每个维度的整数总分（候选相对参考，−10 至 +10）。大于 3 算胜，小于 −3 算负，其余算平。每项用胜出次数减去落败次数，再除以 5，负值按零计。换算为百分制后加权得到单题 `score`。[官方评测说明](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/README.md) · [上游汇总实现](https://github.com/ByteDance-Seed/DAComp/blob/main/dacomp-da/evaluation_suite/core/rubric_scoring.py)
+
+> 官方细则评分优先使用轨迹，缺失时使用报告。Statigent 同时提供原题、可见轨迹和最终报告，按裁判返回的叶子项累加分数。部分题目的细则与 `metadata.json` 满分不一致（如 `dacomp-006`），仍以元数据为准。单向比较可能受报告顺序影响，差值落在同一胜平负区间时，汇总分也无法体现差异。
 
 > 评分器按报告中的引用顺序读取 PNG 文件，按规范化的相对路径去重，跳过失效链接、外部链接、绝对路径、含 `..` 的路径及符号链接。作答图和参考图采用相同规则。最长边超过 4096 像素时，仅将发给裁判的副本等比例缩小至最长边 4096 像素，原文件保持不变。为限制解码内存，超过 4000 万像素的图片会触发评分错误。
 
