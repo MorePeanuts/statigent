@@ -86,3 +86,24 @@ const trajectory = await readTrajectory(directory);
 ```sh
 pnpm statigent eval run --agent statigent-exp --benchmark infiagent-dabench --task-id 0 --toolset notebook
 ```
+
+## 固定证据的 Analyst 回放
+
+`replayAnalyst` 只向模型发送指定决策点及此前的 Analyst 会话内容。它会替换历史系统提示词，保留工作目录声明，提供历史的 read、investigate 声明，并按实验组决定是否提供 calculate。运行需要模型凭据，不启动任务环境或 Investigator。
+
+```ts
+import { replayAnalyst } from "statigent-exp";
+
+const result = await replayAnalyst({
+  directory: "runs/example/task-1",
+  investigation: 1,
+  reads: 0,
+  model: "deepseek/deepseek-flash",
+  thinkingLevel: "off",
+  calculator: true,
+});
+```
+
+`directory` 指向含 sessions 的单题尝试目录。`investigation` 从 1 开始，定位成功的调查回报；`reads` 指定紧随其后的文件读取结果数（默认 0）。不能拆分一次并行工具调用，也不支持截断点之前发生上下文压缩或工具切换的历史。比较不同实验组时，固定决策点和 `systemPrompt`（默认当前 Analyst 提示词）。
+
+仅执行本地算术工具。返回的 `events` 只包含新生成的消息和计算结果，`prefixLength` 为历史消息数，`durationMs` 为推理与计算耗时。模型直接回答时 `stop` 为 `answer`。同一批调用里出现任何额外取证请求时整批都不执行，返回 `request`，避免访问未来文件或引入另一轮的证据。达到 `maxCalls`（默认 5 次模型调用）返回 `limit`。回放用于判断证据审查行为，不能代替端到端评分。

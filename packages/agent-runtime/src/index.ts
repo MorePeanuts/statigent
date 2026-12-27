@@ -1,6 +1,7 @@
 export {
   checkThinkingLevel,
   getDefaultAnalysisModel,
+  loadModel,
   resolveThinkingLevel,
   type AnalysisModel,
   type ThinkingLevel,

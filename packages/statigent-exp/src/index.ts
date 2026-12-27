@@ -4,3 +4,4 @@ export {
   readCollaboration,
   type Investigation,
 } from "./trajectory.js";
+export { replayAnalyst, type ReplayOptions } from "./replay.js";
