@@ -125,6 +125,28 @@ function apply(name: string, args: Value[]): Value {
             ],
       );
     }
+    case "nearest": {
+      arity(2, 3);
+      const target = scalar(x),
+        values = vector(y);
+      const distances = values.map((v) => v.minus(target).abs());
+      const best = Num.min(...distances);
+      // 保留并列值，业务上的破局规则由分析师判断。
+      if (z === undefined)
+        return values.filter((_, i) => distances[i].eq(best));
+      if (
+        typeof z !== "string" ||
+        !/^[A-Za-z0-9]+$/.test(z) ||
+        new Set(z).size !== values.length ||
+        z.length !== values.length
+      )
+        throw new Error("Supply one distinct letter or digit per candidate");
+      return values
+        .flatMap((v, i) =>
+          distances[i].eq(best) ? [z[i] + ". " + v.toString()] : [],
+        )
+        .join(" | ");
+    }
     case "round": {
       arity(1, 3);
       const dp = y === undefined ? 0 : scalar(y).toNumber();
@@ -175,6 +197,10 @@ function apply(name: string, args: Value[]): Value {
     case "argmax":
     case "std":
     case "var": {
+      if (["min", "max", "sum", "mean"].includes(name) && !Array.isArray(x)) {
+        if (args.length > 128) throw new Error("Too many numbers");
+        return apply(name, [args.map(scalar)]);
+      }
       arity(1, name === "std" || name === "var" ? 2 : 1);
       const v = vector(x),
         n = v.length;
@@ -321,7 +347,7 @@ export function createCalculateTool() {
     name: "calculate",
     label: "Calculate",
     description:
-      "Check a small numerical claim using known values. Stateless, no files or code. Use decimals (40 significant digits), + - * / % ^, scalar comparisons, local assignments separated by newlines or semicolons. Returns the last expression. Arithmetic broadcasts over numeric vectors (up to 128 items). Functions: abs, sqrt, log (natural), log10, exp, floor, ceil, round(x, places=0, 'half_up' or 'half_even'), sum/mean/median/count/min/max(vector), std/var(vector, ddof=0), argmin/argmax(vector) (first zero-based index). ISO date strings: days_between(start,end) = end minus start, add_days(date,n), weekday(date) (Monday=1), days_in_month(year,month), days_in_year(year).",
+      "Use nearest(value, [candidates], 'ABC') to match numeric choices by distance (one label per candidate). Omit labels to return just the nearest values. For rounding use round(value, places). One short numerical check per decision. Stateless, no files or code. Use decimals (40 significant digits), + - * / % ^, scalar comparisons, local assignments separated by newlines or semicolons. Returns the last expression. Group results in [x,y]. No loops, comments or string concatenation. Arithmetic broadcasts over numeric vectors (up to 128 items). Functions: abs, sqrt, log (natural), log10, exp, floor, ceil, round(x, places=0, 'half_up' or 'half_even'), sum/mean/median/count/min/max(vector), std/var(vector, ddof=0), argmin/argmax(vector) (first zero-based index). ISO date strings: days_between(start,end) = end minus start, add_days(date,n), weekday(date) (Monday=1), days_in_month(year,month), days_in_year(year).",
     parameters: Type.Object({
       expression: Type.String({ minLength: 1, maxLength: 4096 }),
     }),
