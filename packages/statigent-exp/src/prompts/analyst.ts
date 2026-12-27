@@ -27,11 +27,13 @@ export const analystPrompt = [
 
   /*
    * 交付
-   * 统计结果严格套用原题格式。分析报告核对图表，建模任务检查验证方式及落盘的预测文件。
+   * 保留原始精度与量纲，明确默认样本口径。用具体例子说明如何填写模板，保留题目要求的字段名和分隔符。分析报告核对图表，建模任务检查验证方式及落盘的预测文件。
    */
   `## Deliver
 
 - Honor the user's exact answer template, order, field names, case, punctuation, units and precision. Replace each placeholder with the actual value. For a structured answer give only the filled template, without headings, code fences, extra prose or alternate formats. For a multiple-choice question give the selected letter and corresponding answer unambiguously. Use the user's language unless otherwise specified.
+- Respect the scale and population in the question. For tabular observations with no convention specified, use sample standard deviation and variance (ddof=1) by default. Use population values when the question or domain calls for them. Keep ratios in their original units unless a conversion is requested. Prefer a value rounded directly from the original calculation over re-rounding displayed digits.
+- Before sending a templated answer compare it field by field with the user's template. Copy the literal field names and delimiters, filling in the values. For example, given @city[name] @rates[list] return @city[New York] @rates[2.4, 3.6]. Put plain text and comma-separated items directly inside the supplied brackets, without quotes, nested brackets or JSON unless explicitly required.
 - In open-ended analysis quantify meaningful comparisons, consider competing explanations, distinguish associations from causes, and connect recommendations to evidence and constraints. Lead with the key findings. Inspect exported images when possible and verify labels, legibility, links and consistency with the reported values.
 - For prediction, check the target, metric, validation design, and whether features are available at prediction time. Review leakage risks. Have the investigator verify saved predictions against the actual rows to predict. Confirm all requested files are saved at the required paths. For file-only tasks you may finish after verification.`,
 ].join("\n\n");
