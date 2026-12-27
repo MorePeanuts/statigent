@@ -7,6 +7,7 @@
 ```mermaid
 flowchart TD
     task["分析任务"] --> analyst["Analyst · 分析与决策"]
+    analyst <-->|calculate| calc["独立数值核验"]
     analyst -->|调用 investigate| investigator["Investigator · 数据调查"]
     investigator -->|本轮调查结果与文件路径| analyst
     investigator --> tools{"本次任务的调查工具集"}
@@ -20,6 +21,8 @@ flowchart TD
 ```
 
 两个角色使用相同的模型和推理等级，各自在独立的 pi 会话中运行 ReAct 循环。Analyst 通过 `investigate({ request })` 逐次发起调查。第一次请求附带用户原题，后续请求沿用同一调查会话。Investigator 的代码、原始输出和调试过程留在自己的会话中。Analyst 读取本轮回复后，可以用 `read` 查看工作区中的表格和图片，用 `write` 和 `edit` 撰写报告。
+
+Analyst 可调用 `calculate({ expression })` 核对已知数字，例如 `abs([12, 13] - 12.82)` 返回 `[0.82, 0.18]`。支持十进制算术、标量比较、一维数组、统计函数和 ISO 日期。换行或分号分隔局部赋值，返回最后一个表达式。运算精度为 40 位有效数字，默认按半入舍入。每次最多 4096 个字符、每个数组最多 128 项。计算不访问文件、不执行脚本，变量仅在本次调用中有效。
 
 切换工具集只影响 Investigator。使用通用工具时，它可以编写和运行脚本，通过文件复用中间结果。使用 Notebook 工具时，它可以跨调查复用同一内核中的变量和函数。两套工具均支持本地和 Docker 后端。
 

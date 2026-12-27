@@ -18,6 +18,7 @@ import { createInvestigator } from "./investigator.js";
 import { analystPrompt } from "./prompts/analyst.js";
 import { investigatorPrompt } from "./prompts/investigator.js";
 import { promptSession } from "./session.js";
+import { createCalculateTool } from "./tools/calculate.js";
 import { createInvestigateTool } from "./tools/investigate.js";
 
 export type RoleUsage = { analyst: SessionUsage; investigator: SessionUsage };
@@ -106,6 +107,7 @@ async function runInEnvironment(
       thinkingLevel: investigator.thinkingLevel,
       tools: [
         ...createFileTools(environment),
+        createCalculateTool(),
         createInvestigateTool(controller.investigate, failure),
       ],
       sessionFile: sessions && join(sessions, "analyst.jsonl"),
