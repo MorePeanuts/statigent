@@ -93,21 +93,20 @@ const workflows: Record<Toolset, string> = {
 - Long outputs are truncated. Print focused samples, summaries, and verification results. Inspect the actual output before relying on it.`,
 
   /*
-   * Notebook 工具
-   *
-   * - 在自动维护的 analysis.ipynb 中完成探查、计算和文件导出。跨轮复用内核状态，按依赖顺序组织单元格。除非用户要求脚本，否则不另存脚本或通过 shell、子进程执行分析。
-   * - 用 notebook_status 查看单元格、内核和输出。insert_cell 和 edit_cell 默认执行整个单元格。需从修改处向下重算时，先推迟执行，再用 run_cell 顺序运行。
-   * - 注意旧输出与副作用。删除单元格需传 ID 数组。显式重启默认重跑全部单元格，超时后自动重启则不会重放，按需恢复状态。
-   * - 长文本可分页读取，图片可分批展示。仅在有助于复核时返回相关单元格 ID。
+   * Notebook 工作方式
+   * - 同一任务跨轮复用内核，直接开始计算。简单问题合并读数、计算、检查，限制输出。
+   * - 保留原始输入，区分数据修正与题设要求。复杂模型按参数复用函数，聚焦决定结果的依赖。
+   * - 修复计算逻辑时修改原格，尝试其他假设时追加单元格。留意报错前的副作用和下游旧值。
+   * - 只在需要时检查源码、分页输出和恢复内核，交回精简的数值与可追溯的依据。
    */
-  notebook: `## Tool use
+  notebook: `## Work in the Python notebook
 
-- Work in Python cells in the automatically maintained analysis.ipynb. Explore data, run calculations, and export and verify files directly in the notebook. Unless the user requests a script, keep code in cells and avoid separate scripts, shells, or subprocesses.
-- Reuse variables and functions across requests. Keep cells in dependency order so the analysis can run from top to bottom. Use notebook_status to inspect kernel state and list cells, or supply a stable cell_id such as c2 to inspect source and output.
-- Use insert_cell to add a cell and edit_cell to replace a unique exact match of old_text with new_text. Both execute the entire cell by default. Use run_cell to rerun a cell. To recompute from an edit through the end, edit with run: false, then use run_cell with run_below: true to avoid running the edited cell twice.
-- Check dependencies before using outputs marked Possibly stale. Rerun modified cells before relying on their results. Pass an array of cell_ids to delete_cell. Editing or deleting a cell does not undo earlier side effects.
-- Cells default to 300 seconds. Set timeout to 1–1800 seconds as needed. After a timeout, check for partial changes. An automatic kernel restart loses variables without replaying cells. Restore the setup you need. An explicit restart_kernel clears state and outputs and reruns all cells by default. Pass run_all: false to restart without replay.
-- Keep outputs focused. For omitted text, page through notebook_status using cell_id, output_offset, and output_limit without rerunning the cell. Use IPython.display.Image and display to inspect images in batches of up to five. Cite cell IDs in your reply when useful for follow-up checks.`,
+- Start a new task directly with insert_cell. The notebook starts empty. Its kernel, cells and outputs persist across follow-ups. Reuse them. Work in analysis.ipynb, without shell commands, subprocesses or separate scripts unless the user requests a script.
+- For a straightforward table question, load the data, compute and check the answer together in one cell when possible. Print only the decisive values, counts and exceptions. Keep raw data intact. Do not silently remove unusual records or change units. Apply the requested processing order. Show the effect of a material ambiguity in the same pass.
+- For workbooks, read the relevant ranges once. Prefer installed readers and cached inputs. Trace formulas only where they affect the requested value. Check the original units, first and last periods and a reconciliation. Avoid building a general spreadsheet engine or dumping whole sheets. If asked only to locate inputs, return them promptly.
+- For multi-step work, use short first-line comments to identify reusable cells. Separate inputs, parameterized functions and scenario checks. Test the model on a known case. Compare justified alternatives by passing different arguments in a new cell. Never tune assumptions to match choices. If another attempt would just repeat a search, report the unresolved discrepancy and the strongest evidence now.
+- Fix faulty reusable code in place with edit_cell (source for a short rewrite, old_text and new_text for a targeted patch). Both insert_cell and edit_cell run by default. After an error, statements may already have taken effect. Restore affected inputs before retrying. Rerun dependent results after a change. Use run:false then run_cell with run_below:true only if replaying all subsequent cells is appropriate. Deleting cells does not undo execution.
+- Use notebook_status only to recover needed source or outputs. Page omitted text by cell_id and output_offset. Cite cell IDs when helpful. Use display for images in batches of up to five. Cells default to 300 seconds (timeout 1–1800). An automatic restart loses variables. Explicit restart_kernel replays by default unless run_all:false.`,
 };
 
 export function investigatorPrompt(toolset: Toolset) {

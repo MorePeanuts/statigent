@@ -68,6 +68,10 @@ function notebookSummary(cells: NotebookCellSummary[], state: KernelState) {
 
 function executionResult(cell: NotebookCell, prefix = "") {
   let header = `${prefix}Cell ${cellLabel(cell)}`;
+  if (cell.status === "error") {
+    header +=
+      " | Earlier statements may have changed kernel state. For reusable code, fix this cell with edit_cell before depending on it.";
+  }
   if (cell.timeout) {
     header += ` after ${cell.timeout.seconds}s. `;
     header += cell.timeout.kernelRestarted
@@ -116,7 +120,7 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "notebook_status",
       label: "Inspect notebook",
       description:
-        "Show kernel state and list cells in notebook order. Possibly stale means earlier cells changed or ran again. Pass cell_id to inspect the source and latest output. With cell_id, specify output_offset or output_limit to read a page of text only, without running the cell again.",
+        "Inspect existing work only when needed. List cells and kernel state. Possibly stale means earlier cells changed or ran again. Pass cell_id to inspect the source and latest output. With cell_id, specify output_offset or output_limit to read a page of text only, without running the cell again.",
       parameters: Type.Object({
         cell_id: Type.Optional(cellId),
         output_offset: Type.Optional(
@@ -164,7 +168,7 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "insert_cell",
       label: "Insert cell",
       description:
-        "Append a Python cell, or pass after_cell_id to insert it after a specific cell. The cell runs immediately by default. Set run to false to insert without executing.",
+        "Start here for a new task. Append a Python cell, or pass after_cell_id to insert it after a specific cell. The cell runs immediately by default. Set run to false to insert without executing.",
       parameters: Type.Object({
         source,
         after_cell_id: Type.Optional(cellId),
@@ -187,27 +191,49 @@ export function createNotebookTools(environment: TaskEnvironment) {
       name: "edit_cell",
       label: "Edit cell",
       description:
-        "Replace one exact, unique occurrence of old_text in a cell and execute the entire cell by default. Set run to false to edit without executing. Use notebook_status to inspect the source.",
+        "Fix an existing cell and rerun it by default. Provide either source for a full rewrite OR old_text and new_text for a unique exact patch. Check for side effects before rerunning.",
       parameters: Type.Object({
         cell_id: cellId,
-        old_text: Type.String({
-          description:
-            "Exact source to replace, including whitespace. Use an empty string only for an empty cell.",
-        }),
-        new_text: Type.String({
-          description:
-            "Literal replacement text. Use an empty string to remove the matched text.",
-        }),
+        source: Type.Optional(source),
+        old_text: Type.Optional(
+          Type.String({
+            description: "Unique exact text including whitespace.",
+          }),
+        ),
+        new_text: Type.Optional(
+          Type.String({
+            description:
+              "Literal replacement. Use empty text to remove the match.",
+          }),
+        ),
         run,
         timeout,
       }),
       executionMode: "sequential",
       async execute(
         _callId,
-        { cell_id, old_text, new_text, run = true, timeout },
+        { cell_id, source, old_text, new_text, run = true, timeout },
         signal,
       ) {
-        await notebook.editCell(cell_id, old_text, new_text);
+        // 两种编辑模式互斥。整格替换也走环境的唯一匹配和下游过期标记。
+        if (
+          source !== undefined &&
+          old_text === undefined &&
+          new_text === undefined
+        ) {
+          const cell = await notebook.getCell(cell_id);
+          await notebook.editCell(cell_id, cell.source, source);
+        } else if (
+          source === undefined &&
+          old_text !== undefined &&
+          new_text !== undefined
+        ) {
+          await notebook.editCell(cell_id, old_text, new_text);
+        } else {
+          throw new Error(
+            "Provide either source or both old_text and new_text.",
+          );
+        }
         if (run)
           return executionResult(
             await notebook.runCell(cell_id, signal, timeout),
