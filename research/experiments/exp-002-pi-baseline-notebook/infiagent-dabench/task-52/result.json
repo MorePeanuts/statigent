@@ -1,0 +1,31 @@
+{
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 4,
+    "toolCalls": 3,
+    "tokens": {
+      "input": 1151,
+      "output": 562,
+      "cacheRead": 10880,
+      "cacheWrite": 0,
+      "total": 12593
+    }
+  },
+  "answer": "## Analysis\n\n**Data:** `data/titanic.csv` — 891 passengers, no missing `Fare` values (min 0.00, max 512.33).\n\n**Method:**\n- Mean fare = 32.2042, standard deviation = 49.6934 (sample std, ddof=1)\n- Z-score = (Fare − mean) / std for each of the 891 rows\n- Outlier if Z > 3 or Z < −3\n\n**Results:**\n- 20 passengers have |Z| > 3 — all on the high side (Z from 3.61 up to 9.66); none have Z < −3.\n- The 20 outliers: 19 passengers paying between 211.34 and 263.00, plus 3 passengers paying 512.33.\n- Robustness check: using the population std (ddof=0) gives the identical result of 20 outliers, so the answer is not sensitive to the std convention.\n\n@outlier_count[20]",
+  "startedAt": "2026-12-22T14:50:57.704Z",
+  "finishedAt": "2026-12-22T14:51:16.485Z",
+  "durationMs": 18100,
+  "taskId": "132",
+  "status": "graded",
+  "grade": {
+    "outcome": "correct",
+    "items": [
+      {
+        "name": "outlier_count",
+        "expected": "20",
+        "actual": "20",
+        "correct": true
+      }
+    ]
+  }
+}

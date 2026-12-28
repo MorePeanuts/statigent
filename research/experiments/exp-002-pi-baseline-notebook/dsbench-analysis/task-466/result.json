@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question20",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 121,
+    "toolCalls": 120,
+    "tokens": {
+      "input": 55143,
+      "output": 66700,
+      "cacheRead": 7660928,
+      "cacheWrite": 0,
+      "total": 7782771
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1391,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1230,
+      "total": 1252
+    }
+  },
+  "answer": "## Answer: **(a) ($1,602)**\n\n### What I did\n\nI rebuilt the model in Python from the workbook's formulas (all 7 sheets), first reproducing the *broken* logic as-is, then progressively fixing the errors. Critically, the fixed model **balances** (balance-sheet check = 0 in every year) and converges on the circular interest calculations.\n\n### The decisive error\n\n**`IncState!E21:I21` \"Earnings before taxes\" is built off `E16` (EBITDA) instead of `E12` (EBIT).**\n\n| | Year -1 | Year 0 |\n|---|---|---|\n| EBT (actual) | 65 | 2,121 |\n| via **EBIT** (as historical formulas do) | 1420−1269+12−98 = **65** ✓ | 1888−(−328)+15−110 = **2,121** ✓ |\n| via **EBITDA** (as projected formulas do) | 2248−1269+12−98 = 893 ✗ | 2741−(−328)+15−110 = 3,184 ✗ |\n\nSo depreciation and amortisation never reduced taxable income — a double add-back. Once fixed, EBT drops from ~2,700 to ~830, and the cash deficit turns negative.\n\n### Other errors fixed along the way\n- `IncState!E24:I24`: Earnings after tax = `E21+E23` → should be `E21−E23`\n- `CashFlow!E5:I5`: Depreciation add-back linked to **`Calcs!E7` (ending net PP&E ≈6,276)** instead of `Calcs!E6` (the charge ≈792) — same offset-in-column dragging error as the actual cached value\n- `CashFlow!E6:I6`: Amortisation linked to `Assumptions!E14` (R&D % = 0.069) instead of `E13` (116)\n- `CashFlow!E15:I15`: Dividends pulled one column left (prior year) from `IncState!D29`\n- `CashFlow!E13:I13`: CFI = `+SUM(E12:E12)` — capex shown as an inflow\n- `CashFlow!E26:I26`: CADR added the debt issuance/repayment flows (rows 16–17) — circular by construction; fixed to CFO + CFI − dividends\n- `CashFlow!D24` → `BalSheet!D4` (Receivables) instead of `D3` (Cash); `BalSheet!E3:I3` → `CashFlow!E23` (net cash flow) instead of `E24` (ending balance)\n- `Calcs!D7` hardcoded to `BalSheet!D9` instead of `D4+D5−D6`\n- Debt waterfall: accelerated repayments not capped at the mandated minimum balance\n\n### Result\n\n| | Y1 | Y2 | Y3 | Y4 | Y5 | Total |\n|---|---|---|---|---|---|---|\n| CFO | 1,181.0 | 1,527.9 | 1,569.9 | 1,610.1 | 1,650.1 | 7,538.9 |\n| CFI | (1,154.7) | (1,184.2) | (1,214.4) | (1,245.6) | (1,277.6) | (6,076.5) |\n| Dividends | (570.0) | (587.1) | (604.7) | (622.9) | (641.5) | (3,026.2) |\n| **CADR** | **(543.8)** | **(243.4)** | **(249.3)** | **(258.4)** | **(269.1)** | **(1,563.9)** |\n\nTotal cumulative CADR = **($1,564)** — the closest option is **(a) ($1,602)**. The result is robust: alternative treatments give ($1,530) to ($1,666), all nearest to (a).",
+  "startedAt": "2026-12-25T18:01:17.568Z",
+  "finishedAt": "2026-12-25T18:06:04.968Z",
+  "durationMs": 285970,
+  "runDurationMs": 284578,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

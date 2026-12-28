@@ -1,0 +1,35 @@
+{
+  "taskId": "00000033/question4",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 6,
+    "toolCalls": 5,
+    "tokens": {
+      "input": 5338,
+      "output": 2967,
+      "cacheRead": 33152,
+      "cacheWrite": 0,
+      "total": 41457
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1475,
+    "tokens": {
+      "input": 804,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 823
+    }
+  },
+  "answer": "## Answer: **(c) 46**\n\n### How it was derived\n\n**Dates (Loan 1, drawdown 19 Jan 2015, 72 months).** The regular payment date is the 19th of each month. Using Condition 1 only (per the hint for Q1–4), the payment date moves forward to the next business day when the 19th is a weekend/holiday — never crossing into a new month for the 19th. Holidays from the workbook's list bite in April 2015 (19 Apr → 20 Apr), 19 Apr 2019 (→ 23 Apr due to 19 Apr + 22 Apr holidays), 19 Oct 2018 (→ 22 Oct) etc. All 73 dates in the schedule are business days.\n\n**Interest.** Actual/365 on the day count between successive *actual* payment dates (periods range 27–35 days, e.g. 31 days for payment 1, 35 days for payment 51).\n\n**Monthly payment.** Solved by goal-seeking the constant payment so the balance is exactly zero after 72 payments (verified two ways: bisection and Brent root-finding both give the same figure):\n\n> **Monthly payment = $4,049.84775…** (no rounding)\n\n**Balance progression (end of payment k):**\n\n| Payment | Payment date | Closing balance | % of $250,000 |\n|---:|---|---:|---:|\n| 44 | 19 Sep 2018 | 106,558.86 | 42.624% |\n| 45 | 22 Oct 2018 | 103,009.99 | 41.204% |\n| **46** | **19 Nov 2018** | **99,371.05** | **39.748%** ✅ first below 40% |\n| 47 | 19 Dec 2018 | 95,745.91 | 38.298% |\n\nThe outstanding balance first drops below 40% of the original drawdown ($100,000) **after the 46th payment** (19 November 2018), when it stands at $99,371.05.\n\nFull 72-period schedule saved to `output/loan1_schedule.csv` (columns: payment no., start date, payment date, days, payment, interest, principal, closing balance, % of drawdown).",
+  "startedAt": "2026-12-26T01:46:36.876Z",
+  "finishedAt": "2026-12-26T01:46:58.364Z",
+  "durationMs": 21375,
+  "runDurationMs": 19899,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

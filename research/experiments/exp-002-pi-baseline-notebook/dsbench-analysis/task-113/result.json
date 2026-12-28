@@ -1,0 +1,35 @@
+{
+  "taskId": "00000009/question10",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 20,
+    "toolCalls": 20,
+    "tokens": {
+      "input": 8548,
+      "output": 3242,
+      "cacheRead": 157056,
+      "cacheWrite": 0,
+      "total": 168846
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1557,
+    "tokens": {
+      "input": 804,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 823
+    }
+  },
+  "answer": "**Question 10 — Input string: DECIMAL, N = 7, X = 4**\n\n| Field | Answer |\n|---|---|\n| # of words | **6** |\n| Xth word in list (X=4) | **DECLAIM** |\n| Highest Scoring Word | **CLAIMED** |\n| Highest Score | **21** |\n\n**How it was derived**\n\n1. **Word list & rules.** Loaded all 267,752 SOWPODS entries (`SOWPODS` sheet). Built a model that filters for length *N*, then checks letter availability with a multiset comparison so each input letter is used at most once (e.g. DECIMAL: D,E,C,I,M,A,L — one each).\n2. **Words of length 7 from DECIMAL (6 total, alphabetical):** CAMELID, CLAIMED, DECIMAL, DECLAIM, MALICED, MEDICAL → the 4th is **DECLAIM**.\n3. **Scoring.** Letter points and the 13-square board (`[1,1,2,1,1,1,3,1,1,1,2,1,1]`) taken from the *Scoring* sheet; a placement starts at any of positions 1–(14−N) and must cover position 7. This model reproduces the case example exactly (MODELOFF = 27 at placement 1, 22 at placement 3) and the FINANCE/N=6/X=3 example (7 words, ENCINA, FIANCE = 22), confirming the logic.\n4. **Best placements for the six candidates:** CLAIMED, DECLAIM, MALICED, MEDICAL each reach 21 (each has a 10-point letter parked on the ×3 square at position 7, e.g. CLAI**M**ED, DEC**L**AIM, MALIC**E**D→MEDIC**A**L variants, ME**D**ICAL); CAMELID and DECIMAL reach only 20. Ties are broken alphabetically, so the answer is **CLAIMED**, score **21**.\n\nResults were saved to `answer.json`.",
+  "startedAt": "2026-12-25T15:41:29.824Z",
+  "finishedAt": "2026-12-25T15:43:06.030Z",
+  "durationMs": 94467,
+  "runDurationMs": 92909,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

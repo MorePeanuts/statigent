@@ -1,0 +1,35 @@
+{
+  "taskId": "00000026/question6",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 8,
+    "toolCalls": 7,
+    "tokens": {
+      "input": 3884,
+      "output": 3854,
+      "cacheRead": 59392,
+      "cacheWrite": 0,
+      "total": 67130
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1762,
+    "tokens": {
+      "input": 1008,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1027
+    }
+  },
+  "answer": "**Answer: c. $3,500,000**\n\n**How this was derived (quarterly model, 60 quarters 2016Q1–2030Q4):**\n\n- Indexation: IF1 = 1.022^(yr−2016), IF2 = 1.04^(yr−2016) (1 Jan steps); IF3 = 1.048^(yr−2016 + ½-step at 1 Jul), IF5 = 1.02^same, IF4 = 1.025^(yr−2016). First 1 Jul escalation hits 2016Q3 (e.g. IF3 = 1.048 in 2016Q3–Q4), which is the literal reading of \"increases every 1 July\".\n- Expenses per quarter: Labour 2.5m·IF3, Materials 1.75m·IF4, Other 0.75m·IF5, Profit margin 9% of their sum → total expenses ≈ $431.2m over the contract; Lifecycle $10m in 2021Q4 and $5m in 2028Q2 (no margin, no escalation).\n- Revenue: BP1·0.25·IF1 + BP2·0.25·IF2 per quarter; opening cash float $5m, returned at the end, zero interest earned, revolving facility at 3% per quarter on the opening balance, excess cash sweeps the facility.\n- For each candidate BP1, BP2 was **solved** (root-find) so the net position at 2030Q4 is exactly zero ($5m float returned, debt cleared). Then ADS = Σ|Revenue − Expenses − Lifecycle| over the 60 quarters was computed:\n\n| BP1 | BP2 (solved) | ADS |\n|---|---|---|\n| $1,500,000 | $20,977,152 | 28.948m |\n| $2,500,000 | $20,096,266 | 28.889m |\n| **$3,500,000** | **$19,217,405** | **28.868m ← minimum** |\n| $4,500,000 | $18,340,285 | 28.880m |\n| $5,500,000 | $17,464,044 | 28.908m |\n| $6,500,000 | $16,587,803 | 28.935m |\n\nA finer scan in $250k steps (and a no-interest / alternative-indexation-timing variant) confirms the minimum lies around BP1 ≈ $3.5m–3.75m, so among integer multiples of $500,000 the minimiser is **$3,500,000** (option c). Charts/summary saved locally (ads_vs_bp1.png, ads_scan.csv) for verification.",
+  "startedAt": "2026-12-25T16:34:19.475Z",
+  "finishedAt": "2026-12-25T16:35:16.484Z",
+  "durationMs": 55076,
+  "runDurationMs": 53312,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

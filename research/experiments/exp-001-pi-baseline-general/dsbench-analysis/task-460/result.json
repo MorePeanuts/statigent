@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question14",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 122,
+    "toolCalls": 121,
+    "tokens": {
+      "input": 60318,
+      "output": 53318,
+      "cacheRead": 7371136,
+      "cacheWrite": 0,
+      "total": 7484772
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2146,
+    "tokens": {
+      "input": 947,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 966
+    }
+  },
+  "answer": "## Answer: **d. More than 5**\n\nThe 'Cash flow for operating activities' section (CashFlow rows 4–10) contains **6 erroneous rows**.\n\n| Row | Line item | Original formula | Problem | Correct formula |\n|---|---|---|---|---|\n| 4 | Net Income | `=IncState!E25` | IncState row 25 is a **blank spacer row** → returns 0 | `=IncState!E24` (Earnings after tax) |\n| 5 | Depreciation | `=Calcs!E7` | Calcs row 7 is **Ending PP&E balance**, not depreciation | `=Calcs!E6` |\n| 6 | Amortisation | `=Assumptions!E14` | Assumptions row 14 is **R&D % of sales** (0.069) | `=Assumptions!E13` ($ amortisation) |\n| 7 | dec/(inc) in OWC | `=Calcs!D30-Calcs!E30` | Calcs row 30 is **empty**; OWC sits on row 29 | `=Calcs!D29-Calcs!E29` |\n| 8 | dec/(inc) in deferred income tax assets | `=BalSheet!D13-BalSheet!E13` | BalSheet row 13 is **Total assets** | `=BalSheet!D12-BalSheet!E12` |\n| 9 | inc/(dec) in postemployment liabilities | `=BalSheet!E23-BalSheet!D23` | BalSheet row 23 is **Other long-term liabilities** | `=BalSheet!E22-BalSheet!D22` |\n\nRow 10 (`=SUM(E4:E9)`) is a correct subtotal — it was only wrong in value because it summed the six broken inputs.\n\n**Verification performed:**\n- Built a Python twin of the model (Sales → EBIT → EBT → tax → NCF → debt waterfall → interest → cash, solved as a fixed point for the circular interest/debt loop).\n- With all six row fixes plus the supporting errors (IncState EBT built off EBITDA, EAT *adding* tax, empty net-income row, OWC on row 30, BalSheet cash linked to Net Cash Flow rather than Ending Cash, capex shown as an inflow, lagged dividend, LT-debt change referencing post-employment liabilities, Year‑0 cash computed as Receivables − Revolver), the **balance sheet check returns exactly 0.00 in every year** (Year −1 through Year 5).\n- Feeding that solution back into the workbook formulas confirms a zero residual, i.e. the fix list is complete and internally consistent.\n\nCorrected Cash Flow from operating activities: **2,061 / 2,234 / 2,333 / 2,435 / 2,533**.\n\nDeliverables saved: `case14/ModelOff_fixed.xlsx` (repaired model) and `case14/fix_log.csv` (all 99 cell-level fixes with the issue each corrects).",
+  "startedAt": "2026-12-26T07:50:14.906Z",
+  "finishedAt": "2026-12-26T10:40:01.595Z",
+  "durationMs": 10186578,
+  "runDurationMs": 10184431,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

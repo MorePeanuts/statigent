@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question16",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 81,
+    "toolCalls": 80,
+    "tokens": {
+      "input": 48538,
+      "output": 27203,
+      "cacheRead": 3763712,
+      "cacheWrite": 0,
+      "total": 3839453
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1493,
+    "tokens": {
+      "input": 957,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 976
+    }
+  },
+  "answer": "# Question 16 — Scenario 8 Equity IRR\n\n## Answer: **10.896%**\n\n### How I got there\n\n**Model built from the workbook's own structure.** I read the `.xlsb` with `pyxlsb`, pulling the 132-quarter CFADS grid from `Operations` (rows 20–29 = scenarios 1–10) and the scenario inputs from `Inputs`. Quarter-end dates: purchase 2017-12-31, asset expiry 2047-12-31, latest allowed maturity 2046-12-31, refinancings 2022/2027/2032.\n\n**Scenario 8 inputs:** First repayment date 2025-12-31 (supplied), Debt 50,000, Equity 20,000, rate 4.75%, refinancing fee 1.5%. The two `Solve` items are the **Sculpted DSCR** and the **Required Rate of Return**.\n\n**Step 1 — solve the DSCR.** Bisecting for the *largest* DSCR that still retires the debt by the maturity date gives **DSCR = 1.4948**. At that value the final repayment lands exactly on 2046-12-31, the minimum modelled DSCR equals the sculpted value to machine precision (no breach), and cash at expiry stays positive. Three refinancing fees (1.5% each, capitalised) are correctly charged on the post-repayment balance only.\n\n**Step 2 — the equity cash flows.** Per rule 1, the drawdown and equity together equal the purchase price paid to the State, so net cash flow on the purchase date is zero — the proceeds don't sit in the cash account. That means the cash account starts from zero and is driven by CFADS alone, which is what keeps the IRR sensible. Distributions then fall on each June quarter-end plus the expiry date, 31 dates in total, swept in full whenever the balance is positive.\n\n**Step 3 — XIRR.** Filename the −20,000 at 2017-12-31 against the 31 distributions through 2047-12-31 and solve for the rate with irregular day-count exponents. XNPV crosses zero exactly once (at 10.87%), so the answer is unambiguous.\n\n### Cross-checks\n\n- Validated the engine on the fully-supplied scenarios: Scenario 1 reproduces a min DSCR of exactly 1.400 and retires early as expected; Scenario 3 and 4 behave consistently.\n- DSCR boundary requirement (never below sculpted, 5 dp) — 1.49477 vs 1.49477 ✓\n- Debt fully repaid by maturity ✓ · No negative cash at expiry ✓ · Repayment begins ≥3 months after drawdown ✓\n- IRR is stable to ~0.0004% across the optimal DSCR neighbourhood.\n\n**Equity IRR = 10.896%** — which, per the solve rule, also becomes Scenario 8's Required Rate of Return.\n\nArtifacts saved: `engine.py` (waterfall + XIRR), `verify.py` (full solution), `scenario8_answer.txt`.",
+  "startedAt": "2026-12-25T15:18:33.828Z",
+  "finishedAt": "2026-12-25T15:22:12.208Z",
+  "durationMs": 218235,
+  "runDurationMs": 216742,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

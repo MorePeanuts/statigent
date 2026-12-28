@@ -1,0 +1,73 @@
+{
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 5,
+    "toolCalls": 4,
+    "tokens": {
+      "input": 1914,
+      "output": 1211,
+      "cacheRead": 16768,
+      "cacheWrite": 0,
+      "total": 19893
+    }
+  },
+  "answer": "**Data note:** The file has 715 rows, one of which (index 5) is a corrupt/placeholder record — all fields zero except `Pclass=0`, `AgeBand=1`. It was excluded since it has no valid passenger class; the analysis uses the 714 valid passengers (186 class 1, 173 class 2, 355 class 3).\n\n**Distribution analysis (population std, ddof=0):**\n\n| Pclass | n | Mean | Median | Pop. Std Dev | Max |\n|---|---|---|---|---|---|\n| 1 | 186 | 87.96 | 69.30 | 80.64 | 512.33 |\n| 2 | 173 | 21.47 | 15.05 | 13.15 | 73.50 |\n| 3 | 355 | 13.23 | 8.05 | 10.03 | 56.50 |\n\n**Interpretation:** Fare rises sharply and monotonically with class — class 1 passengers pay roughly 4× class 2 and 6.6× class 3. Dispersion scales with the mean in relative terms too: class 1 has by far the widest spread (SD 80.64, CV ≈ 0.92) and extreme right-skew (mean 87.96 > median 69.30, max 512.33), reflecting a mix of luxury suites/first-class cabins alongside cheaper berths. Class 2 is the most homogeneous (CV ≈ 0.61, mean ≈ 1.4× median), and class 3 is both the largest group and the lowest-paying, with the strongest concentration at the group-discount floor of 8.05 (median) and a heavy zero-fare tail (crew/staff or free tickets) that pulls the mean above the median.\n\n@mean_fare_class1[87.96], @median_fare_class1[69.30], @std_dev_fare_class1[80.64], @mean_fare_class2[21.47], @median_fare_class2[15.05], @std_dev_fare_class2[13.15], @mean_fare_class3[13.23], @median_fare_class3[8.05], @std_dev_fare_class3[10.03]",
+  "startedAt": "2026-12-22T14:45:00.469Z",
+  "finishedAt": "2026-12-22T14:45:29.199Z",
+  "durationMs": 27868,
+  "taskId": "8",
+  "status": "graded",
+  "grade": {
+    "outcome": "partial",
+    "items": [
+      {
+        "name": "median_fare_class1",
+        "expected": "69.30",
+        "actual": "69.30",
+        "correct": true
+      },
+      {
+        "name": "median_fare_class2",
+        "expected": "15.05",
+        "actual": "15.05",
+        "correct": true
+      },
+      {
+        "name": "std_dev_fare_class1",
+        "expected": "80.86",
+        "actual": "80.64",
+        "correct": false
+      },
+      {
+        "name": "mean_fare_class3",
+        "expected": "13.23",
+        "actual": "13.23",
+        "correct": true
+      },
+      {
+        "name": "std_dev_fare_class2",
+        "expected": "13.19",
+        "actual": "13.15",
+        "correct": false
+      },
+      {
+        "name": "mean_fare_class2",
+        "expected": "21.47",
+        "actual": "21.47",
+        "correct": true
+      },
+      {
+        "name": "std_dev_fare_class3",
+        "expected": "10.04",
+        "actual": "10.03",
+        "correct": false
+      },
+      {
+        "name": "mean_fare_class1",
+        "expected": "87.96",
+        "actual": "87.96",
+        "correct": true
+      }
+    ]
+  }
+}

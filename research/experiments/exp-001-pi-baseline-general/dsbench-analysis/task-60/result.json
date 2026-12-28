@@ -1,0 +1,35 @@
+{
+  "taskId": "00000005/question28",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 19,
+    "toolCalls": 18,
+    "tokens": {
+      "input": 6526,
+      "output": 5729,
+      "cacheRead": 142592,
+      "cacheWrite": 0,
+      "total": 154847
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1425,
+    "tokens": {
+      "input": 716,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 735
+    }
+  },
+  "answer": "The category-conflict constraint matters in 2,117 of 3,000 games, so the exhaustive assignment approach is essential.\n\n**Answer: 178052**\n\n## Summary of method\n\n**Data**: 6,000 turns (rows 10–6009, columns C–J: turn #, game #, rolls 1–6), forming 3,000 games of two turns each. All roll values are integers 1–6, no missing values.\n\n**Turn scoring** (6 categories per turn):\n| Category | Rule |\n|---|---|\n| High and Often | max(roll) × count(max) |\n| Summation | sum of 6 rolls |\n| Highs and Lows | max × min × (max − min) |\n| Only two numbers | 30 if exactly 2 distinct values |\n| All the numbers | 40 if the roll multiset is {1,…,6} |\n| Ordered subset of four | 50 if any 4 consecutive rolls form an increasing or decreasing run (contiguous in roll order) |\n\n**Game scoring**: for each game, exhaustively maximise `s₁(cᵢ) + s₂(cⱼ)` over all ordered pairs of *distinct* categories (30 combinations), since no category may be used twice.\n\n**Validation**:\n- Two independent implementations produce identical results (178,052).\n- Dice frequencies are uniform (5,911–6,080 per face) and the distinct-value distribution matches the multinomial expectation (e.g. 92 \"all numbers\" turns vs 92.6 expected).\n- Observed mean game score 59.35 vs Monte Carlo expectation 59.03 over 300,000 simulated games — consistent.\n- Naively summing the best category per turn (ignoring the no-reuse rule) gives 195,014; the conflict constraint binds in 2,117 of 3,000 games, confirming the assignment search is necessary.\n\n**Total score for all games (Q28): 178052**",
+  "startedAt": "2026-12-25T14:50:35.957Z",
+  "finishedAt": "2026-12-25T14:53:08.789Z",
+  "durationMs": 152709,
+  "runDurationMs": 151282,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question8",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 106,
+    "toolCalls": 106,
+    "tokens": {
+      "input": 37402,
+      "output": 27934,
+      "cacheRead": 3595264,
+      "cacheWrite": 0,
+      "total": 3660600
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1460,
+    "tokens": {
+      "input": 864,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 883
+    }
+  },
+  "answer": "**Question 8 — Scenario 4 Equity IRR: 9.517%**\n\n### How I got there\n\nScenario 4 gives: Operating Scenario 4 CFADS, All‑In rate 5.30% p.a., **zero refinancing fee**, Debt 50,000, Equity 20,000, First repayment date 2023‑03‑31 (serial 45016), and only the **Sculpted DSCR** and Required Rate of Return to solve.\n\n**1. Solve the Sculpted DSCR (largest possible that still repays debt by the Latest Allowed Debt Maturity, 2046‑12‑31).**\nFor each quarter from the first repayment date, the sculpted principal is\n`P = CFADS/DSCR − interest`, with interest = opening balance × 5.30% × days-in-quarter / 365 on the debt balance outstanding since the purchase date (2017‑12‑31). Increasing DSCR shrinks each payment, so the payoff date pushes later; the binding constraint is the 2046‑12‑31 maturity cap. Bisection gives:\n\n- **Sculpted DSCR = 1.5326** (debt outstanding falls to exactly zero on 2046‑12‑31; 96 repayment quarters, DSCR exactly constant at 1.532596 every quarter)\n\n**2. Run the cash‑flow waterfall.** CFADS only exists inside the asset‑life window (2018‑03‑31 → 2047‑12‑31), cash earns 2% p.a. deposit interest, all surplus cash is distributed every June and at the 2047‑12‑31 expiry. Total distributions = 47,829 vs equity of 20,000.\n\n**3. Equity IRR via XIRR** (ACT/365) on −20,000 at 2017‑12‑31 and the 30 distributions through 2047‑12‑31:\n\n> **Equity IRR = 9.517%** (exact: 9.517257%)\n\nThis then becomes the Required Rate of Return (per the rules, when RRR isn't given the optimum is what maximises the Equity IRR — IRR rises monotonically with DSCR, which confirms that the maximum feasible DSCR is the optimum). All model requirements are satisfied: IRR = RRR, DSCR never below 1.533, debt repaid by maturity, no negative cash balance at expiry.\n\n*(Robustness: sculpting on *net* interest — i.e. deducting the small deposit interest per the strict DSCR definition — gives a DSCR of 1.5494 and an IRR of 9.515%, i.e. the answer is 9.515%–9.517% depending on that one interpretation; both round to ≈9.52%.)*",
+  "startedAt": "2026-12-25T15:01:38.127Z",
+  "finishedAt": "2026-12-25T15:04:58.242Z",
+  "durationMs": 199051,
+  "runDurationMs": 197590,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

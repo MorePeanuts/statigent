@@ -1,0 +1,35 @@
+{
+  "taskId": "00000009/question15",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 13,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 7320,
+      "output": 3862,
+      "cacheRead": 91520,
+      "cacheWrite": 0,
+      "total": 102702
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1952,
+    "tokens": {
+      "input": 893,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 912
+    }
+  },
+  "answer": "I've built the full model in `/workspace/solve.py`, validated it against the workbook's own rules and worked example, and verified the target case by independent brute force.\n\n## Model\n\n- **Letter pool test** — for each SOWPODS word of length *N*, compare letter counts to the input pool (wildcard absorbs any shortfall, used as any letter). Matches are de-duplicated.\n- **Board scoring** — multiplier row from the `Scoring` sheet: `1,1,2,1,1,1,3,1,1,1,2,1,1`. For each legal start square (word must cover square 7, fit inside 13), score = Σ letter‑points × square multiplier; take the max over placements.\n- **Handling the wildcard** — the `?` takes the point value of the letter it stands for, so `INFIX` earns full letter points.\n\n**Validation:** the worksheet's own example reproduces exactly — `FINANCE`, N=6 → 7 words, 3rd = `ENCINA`, top word `FIANCE` at 22; and MODELOFF = 27 (placement from square 1) / 22 (from square 3). Brute-force over all 26 wildcard substitutions × all 5-letter permutations confirms the 47-word set and the 18th word independently.\n\n## Answer — Question 15\n\n| Item | Answer |\n|---|---|\n| # of words | **47** |\n| 18th word in list | **HINTS** |\n| Highest Scoring Word | **INFIX** |\n| Highest Score | **32** |\n\n**Detail for the top word:** `INFIX` placed starting at square 3 → squares 3–7, i.e. I×(2)=2 (sq 3), N×1=1, F×1=4, I×1=1, X×(3)=24 on the triple square 7 → **32**. Runners-up: FINCH 25, KNISH 26, FISHY 26 (all well short).\n\n**Detail for the Xth word:** the alphabetically sorted 47-word list runs CHINS, FAINS, FENIS, FICIN, FINCH, FINDS, FINES, FINIS, FINKS, FINOS, FIRNS, FISHY, FOHNS, FOINS, HAINS, HINDS, HINGS, **HINTS**, HIOIS, IMSHI, INFIX, … (the wildcard supplies the T in HINTS).",
+  "startedAt": "2026-12-25T19:08:38.496Z",
+  "finishedAt": "2026-12-25T19:10:01.868Z",
+  "durationMs": 83235,
+  "runDurationMs": 81282,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

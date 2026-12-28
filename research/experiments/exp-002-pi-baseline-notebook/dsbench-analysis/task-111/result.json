@@ -1,0 +1,35 @@
+{
+  "taskId": "00000009/question8",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 14,
+    "toolCalls": 14,
+    "tokens": {
+      "input": 5536,
+      "output": 2890,
+      "cacheRead": 94720,
+      "cacheWrite": 0,
+      "total": 103146
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1087,
+    "tokens": {
+      "input": 847,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 866
+    }
+  },
+  "answer": "**Question 8 — ARCSECN, N = 6, X = 3**\n\n| Item | Answer |\n|---|---|\n| # of words | **9** |\n| Xth word in list | **CANERS** |\n| Highest Scoring Word | **ARCSEC** |\n| Highest Score | **17** |\n\n**How it was computed**\n\n- **Word search:** built letter-count vectors for the 22,158 six-letter SOWPODS words and matched them against the multiset of the input `ARCSECN` (A×1, C×2, E×1, N×1, R×1, S×1), so letter order may change but each input letter is used at most once and each word is counted once. Verified independently by brute force over all 720 permutations of the input. The 9 words found, alphabetically:\n\n  ARCSEC, CANCER, CANERS, CASERN, CRANES, CRENAS, NACRES, RANCES, SCARCE\n\n  → the 3rd is **CANERS**.\n- **Scoring:** for each word, all placements on the 1×13 board that keep square 7 occupied and stay on the board are tested: score = Σ(letter points × that square's multiplier), with multipliers `1,1,2,1,1,1,3,1,1,1,2,1,1`. This logic reproduces the workbook example exactly (MODELOFF: start 1 → 27, start 3 → 22) and the FINANCE example (7 words / ENCINA / FIANCE / 22).\n\n  Max scores per word: ARCSEC 17, CANCER 17, SCARCE 17, CANERS 15, CASERN 15, CRANES 15, CRENAS 15, NACRES 14, RANCES 14.\n- **Tie-break:** three words reach 17 (e.g. SCARCE at start 3 = 1×2 + 3×1 + 1×1 + 1×1 + 3×3 + 1×1 = 17; CANCER at start 7 hits the ×3 centre for its C = 17). The alphabetically first of these is **ARCSEC** (placed starting at square 2: A×1 + R×2 + C×1 + S×1 + E×1 + C×3 = 17).\n\nResult saved to `answer_q8.csv`.",
+  "startedAt": "2026-12-25T15:40:12.409Z",
+  "finishedAt": "2026-12-28T01:54:12.969Z",
+  "durationMs": 77249,
+  "runDurationMs": 71107,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

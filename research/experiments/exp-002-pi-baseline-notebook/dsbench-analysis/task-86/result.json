@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question15",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 37,
+    "toolCalls": 36,
+    "tokens": {
+      "input": 21275,
+      "output": 9288,
+      "cacheRead": 762112,
+      "cacheWrite": 0,
+      "total": 792675
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1492,
+    "tokens": {
+      "input": 829,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 848
+    }
+  },
+  "answer": "## Question 15 — Scenario 8 Sculpted DSCR: **1.493**\n\n**Answer: 1.493**\n\n### How I solved it\n\nScenario 8 provides the First Debt Repayment Date (31-Dec-2025) but leaves the Sculpted DSCR to be solved, with the optimal value defined as the **largest possible DSCR** that still allows the debt to be repaid by the Latest Allowed Debt Maturity Date (31-Dec-2046) without DSCR ever falling below that value.\n\nI rebuilt the financing/waterfall model from the case Details and iterated on the DSCR:\n\n- **Debt mechanics:** 50,000 drawdown on 31-Dec-2017; all-in rate 4.75% p.a. on the opening balance × days in quarter / 365; refinancing fees of 1.5% charged on the post-repayment balance at each of the three refinancing dates (31-Dec-2022, 2027, 2032) and capitalised into the debt (no fee on the fee).\n- **Sculpted principal:** each quarter from the first repayment date onward, repayment = CFADS/DSCR + interest earned on cash − interest on debt, giving a constant DSCR every quarter (final quarter higher), capped at the opening balance, no redraws.\n- **CFADS:** Operating Scenario 8 values from the Operations sheet (132 quarters).\n- **Cash account:** 2% earned on positive balances, 7% paid on overdraft; interest on the prior-quarter close; surplus cash distributed each June and at asset expiration (so the cash balance stayed non-negative).\n- **Constraint check:** the debt was required to reach zero on or before the max maturity quarter (2046-12-31).\n\nThe binding constraint is *full repayment by 2046-12-31*: at DSCR = **1.4929570095** the final repayment lands exactly in the Dec-2046 quarter (85 repayment quarters, 31-Mar-2026 → 31-Dec-2046). Any higher DSCR leaves residual debt at the maturity date, so this is the largest feasible value.\n\nVerification at that value: minimum modelled DSCR = 1.49296 (never below the sculpted value), no repayment exceeds the opening balance, cash at asset expiration = +18,587 (no negative balance), first repayment is well over 3 months after drawdown. (Equity IRR at this solution, with D = 50,000 / E = 20,000, is 10.914% — which would be the solved Required Rate of Return for Scenario 8.)\n\n**Sculpted DSCR = 1.493** (3 dp)",
+  "startedAt": "2026-12-25T15:12:12.834Z",
+  "finishedAt": "2026-12-25T15:13:38.312Z",
+  "durationMs": 83878,
+  "runDurationMs": 82385,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

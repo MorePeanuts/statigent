@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question4",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 84,
+    "toolCalls": 83,
+    "tokens": {
+      "input": 84995,
+      "output": 23574,
+      "cacheRead": 4362624,
+      "cacheWrite": 0,
+      "total": 4471193
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1444,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1137,
+      "total": 1159
+    }
+  },
+  "answer": "## Question 4 — Answer: **(c) `=-MIN(E34+E35,E31)`**\n\n**What the three rows are (Debt sheet, columns E:I):**\n\n| Row | Label | Formula |\n|---|---|---|\n| 31 | Cash available for debt 3 repayment…… | (in the offer, E31 = the \"cash available for debt 3\" row, i.e. `E31+E36` chain) |\n| 34 | Beginning balance | `=D37` |\n| 35 | Actual mandated repayment | `=-Assumptions!E44` → **a negative number** (e.g. –50) |\n\n**Why (c) is the only formula that works**\n\nThe balance is rolled forward as `E37 = SUM(E34:E36)` = Beginning balance + mandated repayment + accelerated repayment. Two constraints therefore bind the accelerated figure:\n\n1. it cannot exceed the cash actually available (E31), and\n2. it cannot repay more than the balance **remaining after the mandatory instalment already booked in E35**, i.e. the cap is `E34 + E35` (beginning balance minus the mandatory repayment).\n\nSince E35 is stored as a negative, `-MIN(E34+E35, E31)` caps on the correct remaining balance, caps on available cash, and — exactly like the revolver (row 14), debt 1 (row 26) and debt 2 (row 36) — still lets the value go positive (a draw) when available cash is negative.\n\n**Why the others fail (verified numerically on the model's own structure):**\n\n- **(a) `=-MIN(E24,E19)`** ignores the mandated repayment entirely: 1,000 balance − 200 mandatory + 1,000 accelerated ⇒ ending balance **−200** (over-repayment / negative debt).\n- **(b) `=-MIN(E34-E35,E31)`** subtracts the mandated repayment *from the cash available*. Cash available for debt 3 is already the residual pool after **all** mandated repayments (it flows from `Debt!E9 = E7+E8`, where `E8 = -SUM(Assumptions!E43:E45)`), so the mandatory amount is double-counted and the repayment understated. E.g. bb = 1,000, mandated = −200, cash = 300 ⇒ it repays only 100 instead of 300.\n- **(d) `=IF(-MIN(E34+E35,E31)>E34,-MIN(E34-E35,E31),E34)`** is illogical: it compares a negative repayment with a positive balance, and its FALSE branch returns the entire beginning balance as a *positive* number (a full draw).\n\n**Verification on a rebuilt, corrected copy of the workbook** (cash-flow links fixed: Net income → `IncState!E24`, depreciation → `Calcs!E6`, OWC → row 29, deferred tax → row 12, capex and dividends signed correctly, opening cash → `BalSheet!D3`): with the corrected formula the waterfall consumes all available cash so Debt 3's 22 balance is repaid in Year 1 (`d3 = 22, 22, 0, 0, 0`), the revolver is fully swept, and the balance sheet check is 0 to machine precision. Formula (a) produces the same figures in this particular path but is structurally wrong (and breaks whenever a mandatory repayment exists — as it does for Debt 1 and Debt 2, where it drives the ending balance negative).",
+  "startedAt": "2026-12-25T17:38:56.909Z",
+  "finishedAt": "2026-12-25T17:41:25.511Z",
+  "durationMs": 146882,
+  "runDurationMs": 145437,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

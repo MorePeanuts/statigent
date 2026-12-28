@@ -1,0 +1,31 @@
+{
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 6,
+    "toolCalls": 5,
+    "tokens": {
+      "input": 1499,
+      "output": 1156,
+      "cacheRead": 19328,
+      "cacheWrite": 0,
+      "total": 21983
+    }
+  },
+  "answer": "## Findings\n\n**Distributions of age (KDE), non-survivors with known age:**\n\n| Group | n | Mean | Median | Std | KDE mode |\n|---|---|---|---|---|---|\n| Male non-survivors | 360 | 31.6 | 29.0 | 14.0 | 24.1 |\n| Female non-survivors | 64 | 25.0 | 24.5 | 13.5 | 23.3 |\n\n- Both distributions are right-skewed, peaking in the mid-20s, but the male curve is shifted right and has a heavier tail of older passengers (max 74 vs. 57 for women; 75th percentile 39.3 vs. 33.3).\n- Gaussian **KDE** (`scipy.stats.gaussian_kde`) was used to estimate the densities (plot saved to `kde_age_non_survivors.png`).\n\n**Two-sample Kolmogorov–Smirnov test (alpha = 0.05):**\n- D = 0.2132, p = 0.01198\n- p < 0.05 → reject the null hypothesis of identical distributions.\n- Supporting evidence: Mann–Whitney U p = 0.0019 (male non-survivors are significantly older).\n\n**Conclusion:** The age distribution of non-surviving male passengers differs significantly from that of non-surviving female passengers.\n\n@is_significantly_differentTrue",
+  "startedAt": "2026-12-22T15:00:08.103Z",
+  "finishedAt": "2026-12-22T15:00:40.723Z",
+  "durationMs": 31395,
+  "taskId": "410",
+  "status": "graded",
+  "grade": {
+    "outcome": "incorrect",
+    "items": [
+      {
+        "name": "is_significantly_different",
+        "expected": "True",
+        "actual": null,
+        "correct": false
+      }
+    ]
+  }
+}

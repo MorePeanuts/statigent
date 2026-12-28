@@ -1,0 +1,35 @@
+{
+  "taskId": "00000033/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 9,
+    "toolCalls": 8,
+    "tokens": {
+      "input": 4334,
+      "output": 3172,
+      "cacheRead": 49536,
+      "cacheWrite": 0,
+      "total": 57042
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1988,
+    "tokens": {
+      "input": 953,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 972
+    }
+  },
+  "answer": "## Answer\n\n**b. 13**\n\n### How the Loan 2 schedule was built\n\nLoan 2: \\$100,000 · 48 months · drawdown **30 June 2015** (a Tuesday, so a valid business day) · 7.00% p.a. So the Regular Payment Date is the 30th of each month for 48 periods, from 30 Jul 2015 to Jun 2019.\n\nPayment dates apply all three conditions, with the holiday list from the workbook (18 dates) driving the \"business day\" test:\n\n- **Condition 1** – if the 30th is a non-business day, roll forward to the next business day *within the same month*. This occurred 5 times: Aug-2015 (Sun → Mon 31st), Oct-2016 (Sun → 31st), Jul-2017 (Sun → 31st), **30 Oct 2017 which is a Holiday → Tue 31 Oct 2017**, Dec-2018 (Sun → 31st).\n- **Condition 2** – where that roll-forward would fall in the next month, move back to the **last business day of the calendar month**. This occurred 11 times (Jan-16, Apr-16, Jul-16, Apr-17, Sep-17, Dec-17, **Mar-18: 30 Mar is a Holiday and 31 Mar–1 Apr is a weekend, so 2 Apr 2018 would be in April → Thu 29 Mar 2018**, Jun-18, Sep-18, Mar-19, Jun-19).\n- **Condition 3** – February: 2016 was a leap year so 30 Feb → Mon 29 Feb 2016; Feb-2017/18/19 → the last business day (28th).\n\n### Interest period (days between successive Actual Payment Dates)\n\nDay-count distribution across the 48 periods:\n\n| Days | 29 | 30 | 31 | 32 |\n|---|---|---|---|---|\n| Periods | 10 | 17 | **13** | 8 |\n\nTotal = 1,459 days, from 30 Jun 2015 to 28 Jun 2019 — matches the calendar span exactly, confirming no gaps or overlaps.\n\nThe **13 periods of exactly 31 days** are periods **5, 8, 11, 12, 15, 16, 19, 24, 25, 37, 38, 41, 42** (i.e. Nov-15; Feb-16 via Condition 3; May-16; Jun-16; Sep-16; Oct-16 via Condition 1; Jan-17; Jun-17; Jul-17 via Condition 1; Jul-18; Aug-18; Nov-18; Dec-18 via Condition 1).\n\nChecks: all 48 Actual Payment Dates are business days, strictly increasing, and each falls in its own calendar month. An alternative reading of Condition 3 (regular date first, then Condition 1) gives an identical day-count distribution, so the answer is robust: **13 → option b**.",
+  "startedAt": "2026-12-25T17:20:27.826Z",
+  "finishedAt": "2026-12-25T17:21:17.752Z",
+  "durationMs": 48780,
+  "runDurationMs": 46791,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000029/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 38,
+    "toolCalls": 37,
+    "tokens": {
+      "input": 60648,
+      "output": 8214,
+      "cacheRead": 1620224,
+      "cacheWrite": 0,
+      "total": 1689086
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1627,
+    "tokens": {
+      "input": 858,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 877
+    }
+  },
+  "answer": "The fixed model reproduces **6,211.27** for the Year ending June 2030 closing accounting NBV — exactly option (c).\n\n## Answer: **(c) 6,211.27**\n\n### What was wrong\n\nThe accounting depreciation schedule (Calculations rows 103:117) applied each capex cohort's charge with only a *start* test:\n\n```\n=(F$2>=$C103)*(INDEX($F$97:$T$97,$C103)/$E$99)\n```\n\nThere is **no end-of-life test**. Although the straight-line life of 7 years is loaded in `E99` (`=Inputs!E$90`), it was never used to stop the charge. So every capex cohort kept depreciating (at capex/7) for all 15 forecast years instead of only 7, and the `MIN(..., F93+F97)` cap in row 118 then wrote the NBV down until it hit zero.\n\nConsequence in the delivered model: closing accounting NBV falls to **0 by year 13** (`T120 = 0`), i.e. grossly understated — precisely the accounting specialist's complaint.\n\n### The fix\n\nRestrict each cohort's charge to its 7-year life, across the whole row set (F103:T117):\n\n```\n=(F$2>=$C103)*(F$2<=$C103+$E$99-1)*(INDEX($F$97:$T$97,$C103)/$E$99)\n```\n\n(the second factor keeps the charge only while the year header is within the cohort's life `$C103 … $C103+$E$99-1`).\n\n### Resulting Year-end June 2030 (col T) numbers\n\n| | NBV ($m) |\n|---|---|\n| As delivered (bug) | 0.00 |\n| Corrected | **6,211.2695 → 6,211.27** |\n\nThe corrected closing NBV for the year ending June 2030 is **$6,211.27m**, so the correct choice is **(c)**. The corrected workbook is saved as `MO14-Stepping-Up-fixed.xlsx`.",
+  "startedAt": "2026-12-25T16:51:45.645Z",
+  "finishedAt": "2026-12-25T16:53:01.410Z",
+  "durationMs": 74614,
+  "runDurationMs": 72986,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

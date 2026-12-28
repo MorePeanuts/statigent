@@ -1,0 +1,35 @@
+{
+  "taskId": "00000032/question3",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 8,
+    "toolCalls": 7,
+    "tokens": {
+      "input": 3695,
+      "output": 2178,
+      "cacheRead": 41984,
+      "cacheWrite": 0,
+      "total": 47857
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 858,
+    "tokens": {
+      "input": 765,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 784
+    }
+  },
+  "answer": "## Answer: **a. Sunday**\n\n### Approach\nThe \"Usage\" sheet contained 8,760 free-text records (a complete 2014 hourly year), e.g. `__8PM Thu 20-Mar-2014____1.523 kwh`, in random order with inconsistent padding, mixed \"24th-Mar\"/\"24-Mar\" date formats, and inconsistent weekday labels (present on only ~half the rows). I parsed each row with regex into **hour, day, month, year, kWh**, then rebuilt the timestamp and derived the day of week from the date itself.\n\n### Data quality checks\n- **8,760 / 8,760 rows parsed**, zero failures.\n- Reconstructed timestamps: 8,760 unique, matching the full hourly range of 2014 exactly (no gaps, no duplicates), with 365 records per hour-of-day.\n- Hour field treated as hour-start (e.g. `8AM` → 08:00), so `12AM`→0 and `12PM`→12.\n- **Cross-check:** where the raw text included a weekday name (4,459 rows), it agreed with the date-derived weekday in **100%** of cases.\n- Wednesday has 53 occurrences (Jan 1 and Dec 31, 2014 were Wednesdays); using per-occurrence averages avoids the bias.\n\n### Results — average usage by day of week (kWh/hour)\n\n| Day | Avg kWh/hr | Avg daily total (kWh) |\n|---|---|---|\n| Sunday | **0.8982** | **21.56** |\n| Saturday | 0.8908 | 21.38 |\n| Friday | 0.7537 | 18.09 |\n| Thursday | 0.7455 | 17.89 |\n| Wednesday | 0.7339 | 17.62 |\n| Tuesday | 0.7261 | 17.43 |\n| Monday | 0.7259 | 17.42 |\n\nSunday has the highest average hourly usage (0.8982 kWh), followed closely by Saturday — a clear weekend pattern (~23% above the weekday level). The ordering is identical whether measured as average kWh per hour or as average daily total, so the result is robust to the aggregation choice. Answer: **a. Sunday**.",
+  "startedAt": "2026-12-25T17:14:03.422Z",
+  "finishedAt": "2026-12-25T17:14:48.625Z",
+  "durationMs": 43621,
+  "runDurationMs": 42761,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

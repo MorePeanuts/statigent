@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question17",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 51,
+    "toolCalls": 50,
+    "tokens": {
+      "input": 40191,
+      "output": 16036,
+      "cacheRead": 2041472,
+      "cacheWrite": 0,
+      "total": 2097699
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1940,
+    "tokens": {
+      "input": 848,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 867
+    }
+  },
+  "answer": "## Answer\n\n**Question 17 — Scenario 9 Sculpted DSCR = 1.383**\n\n### How it was derived\n\n**Scenario 9 inputs (from the Inputs sheet):**\n- All-in interest rate: 6.00% p.a. (charged on opening balance × days in quarter / 365)\n- Refinancing fee: 1.5% at each of the three refinancing dates (22-Dec-31, 27-Dec-31, 32-Dec-31), capitalised on the post-payment balance\n- Deposit rate 2% / overdraft rate 7% on the cash balance\n- First Debt Repayment Date: **given = 45199 (30-Sep-2023)**\n- Debt Drawdown: **given = 50,000 [$'000]**; Equity: given = 20,000\n- Latest Allowed Debt Maturity Date: 53692 (31-Dec-2046)\n- Sculpted DSCR: **to be solved** — the *largest* DSCR that still allows the debt to be fully repaid by the maturity date, with the DSCR never dipping below the sculpted level in any repayment quarter.\n\n**Model built (quarterly waterfall, 132 periods, CFADS from Operations row for Operating Scenario 9):**\n1. Interest on debt = opening balance × 6% × days/365; interest earned/(owed) on the running cash account at 2%/7%.\n2. Each quarter from the first repayment date: principal = CFADS_q / DSCR − net interest, capped at the opening balance (the \"final repayment\" quarter can therefore show a higher DSCR, as permitted).\n3. Refinancing fee charged on the balance after principal repayment and capitalised into the new balance.\n4. Cash waterfall: CFADS + cash interest − debt interest − principal, with all remaining positive cash distributed each June and at the Asset Expiration Date.\n\n**Solve:** stepping the DSCR upward, the tight boundary is the maturity quarter 31-Dec-2046. At DSCR = 1.38341 the quarterly debt-service target exactly clears the facility on the maturity date (residual = 0); at any higher DSCR the schedule leaves a residual (e.g. at 1.384, 88.2 [$'000] still outstanding at maturity), so the debt is not repaid on time. Below that, the DSCR never falls below the sculpted level (min actual DSCR = 1.38341), 94 repayment quarters running 30-Sep-2023 → 31-Dec-2046, and the final quarter's DSCR is (as allowed) above the sculpted level.\n\n**Result: Sculpted DSCR = 1.383** (exact optimum ≈ 1.38341).",
+  "startedAt": "2026-12-25T15:21:04.740Z",
+  "finishedAt": "2026-12-25T15:24:43.104Z",
+  "durationMs": 218218,
+  "runDurationMs": 216277,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

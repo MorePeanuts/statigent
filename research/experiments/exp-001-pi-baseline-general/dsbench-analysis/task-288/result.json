@@ -1,0 +1,35 @@
+{
+  "taskId": "00000029/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 170,
+    "toolCalls": 169,
+    "tokens": {
+      "input": 97585,
+      "output": 40612,
+      "cacheRead": 14949376,
+      "cacheWrite": 0,
+      "total": 15087573
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2026,
+    "tokens": {
+      "input": 904,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 923
+    }
+  },
+  "answer": "## Answer: **c. 6,211.27**\n\n### The error found (Calculations!F103:T117 — row 96–117 block)\n\nThe accounting depreciation block spreads each vintage's capex over its 7-year straight-line life:\n\n`=(F$2>=$C103)*(INDEX($F$97:$T$97,$C103)/$E$99)`\n\nThe condition `(F$2>=$C103)` only checks that the year is **at or after** the capex vintage — there is **no upper bound**. So every vintage of capex is depreciated at the full `capex ÷ 7` rate in **every** year from its acquisition to the end of the forecast. e.g. Year-1 capex (9,464.0) is charged 1,352 in all 15 years (18,800 in total instead of 9,464).\n\nThe `MIN(… , F93+F97)` cap in row 118 then kicks in and wipes out the NBV completely (Year-1 opening NBV 9,464.0 → Year-2 closing NBV 0.0, and zero from Year 3 onward, with NBV only re-appearing in capex years). That is exactly the \"closing NBV understated\" the accounting specialist flagged.\n\n### The fix (applied across the whole block, F103:T117)\n\nAdd the life upper bound:\n\n`=(F$2>=$C103)*(F$2<=$C103+$E$99-1)*(INDEX($F$97:$T$97,$C103)/$E$99)`\n\n(each vintage is depreciated only for years `vintage … vintage+6`)\n\n### Result after the fix\n\n| Year (ending June) | Closing accounting NBV ($m) |\n|---|---|\n| 2020 | 8,112.00 |\n| 2025 | 12,322.87 |\n| **2030 (Year 15, col T)** | **6,211.27** |\n\nYear-15 depreciation falls to 2,612.44 and the closing accounting net book value (Calculations!T120 = Outputs!T34) becomes **$6,211.27m**.\n\nA corrected copy is saved at `data/MO14-Stepping-Up_FIXED.xlsx` (formulas in F103:T117 updated across the whole block; no rows/columns inserted).",
+  "startedAt": "2026-12-25T22:55:28.196Z",
+  "finishedAt": "2026-12-25T23:04:28.759Z",
+  "durationMs": 540397,
+  "runDurationMs": 538371,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

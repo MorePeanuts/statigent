@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question2",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 107,
+    "toolCalls": 106,
+    "tokens": {
+      "input": 58550,
+      "output": 87193,
+      "cacheRead": 8465792,
+      "cacheWrite": 0,
+      "total": 8611535
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1758,
+    "tokens": {
+      "input": 787,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 806
+    }
+  },
+  "answer": "## Answer — **C: 66,949** ($'000)\n\n**Why:** for Scenario 1 the given assumptions are Debt drawdown 50,000 / Equity 20,000 (purchase price 70,000), rate 5.0%, first repayment 30-Jun-2026 (q35), sculpted DSCR 1.40, refinancing fee 1.5% capitalised at each of the three refinancing dates (21, 41, 61), with only the Required Rate of Return left to solve (it just equals the equity IRR ≈ 9.389%).\n\nKey modelling points applied:\n\n| Item | Treatment |\n|---|---|\n| Drawdown | Lands on the purchase date, i.e. at the **end** of the Dec‑2017 quarter → no opening debt balance in that quarter, interest starts the following quarter |\n| CFADS | The `Operations` \"CFADS for Quarter\" block — zero outside the Asset‑Life flag (q1–q2 and post‑expiry quarters zero) |\n| Interest | (Opening balance in qtr) × rate × days/365, on debt and on the cash account (2% if positive, 7% if negative) |\n| Principal | P = CFADS/1.4 − (interest on debt − interest on cash) each quarter from q35, capped at the opening balance; DSCR stays exactly at 1.400 in every repayment quarter, small residual cleared in q113 (DSCR 546, permitted for the final quarter) |\n| Refinance | Fee of 1.5% on the balance after that quarter's principal repayment, capitalised into the new balance (applied at q21, q41, q61) |\n| Distributions | All available cash at each of the 31 distribution dates (every 30‑Jun plus the expiry date 31‑Dec‑2047) |\n| Conditions met | DSCR never < 1.40, debt fully repaid by 31‑Dec‑2046 (latest allowed date 53692), cash balance ≥ 0 at expiry (0) |\n\n**Total distributions = 66,949.3 ($'000) → 66,949**\n\n→ **Option C**",
+  "startedAt": "2026-12-25T14:54:47.287Z",
+  "finishedAt": "2026-12-25T15:04:03.943Z",
+  "durationMs": 556490,
+  "runDurationMs": 554731,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

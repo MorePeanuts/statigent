@@ -1,0 +1,35 @@
+{
+  "taskId": "00000039/question2",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 5,
+    "toolCalls": 4,
+    "tokens": {
+      "input": 1315,
+      "output": 1723,
+      "cacheRead": 19456,
+      "cacheWrite": 0,
+      "total": 22494
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1444,
+    "tokens": {
+      "input": 978,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 997
+    }
+  },
+  "answer": "## Answer: **c. $1.9m**\n\n### How the Tranche 1 schedule works\n\n**Inputs**\n- Drawdown: $14,000,000 on 31 Dec 2013\n- Term: 7 years from first drawdown → 28 quarterly periods, fully repaid by 31 Dec 2020\n- Rate: 8.25% p.a. simple, 30/360, charged on the **opening** balance\n\n**Rate per period:** Every accrual period runs between calendar quarter-end dates (31 Mar, 30 Jun, 30 Sep, 31 Dec). Under 30/360 those are all exactly 30-day months, so each period is 90/360 = **0.25** of a year (verified programmatically: the only distinct day-count fraction in the schedule is 0.25). Hence the quarterly rate is 8.25%/4 = **2.0625%**.\n\n**Payment:** credit foncier = equal total P+I payments, computed on the opening balance:\n$$PMT = 14{,}000{,}000 \\times \\frac{0.020625}{1-(1.020625)^{-28}} = \\$663{,}194.11 \\text{ per quarter}$$\n\nSince interest is charged on the opening balance, the balance rolls forward geometrically:\n$$B_k = 14{,}000{,}000 \\times (1.020625)^{-(28-k)}$$\n\nAt 31 Mar 2020, **25 payments** have been made (Mar 2014 through Mar 2020), leaving 3 still to come:\n\n| Quarter end | Opening | Interest | Principal | Closing |\n|---|---|---|---|---|\n| 31 Dec 2019 | 3,120,276 | 64,356 | 598,838 | 2,521,438 |\n| **31 Mar 2020** | **2,521,438** | **52,005** | **611,189** | **1,910,248** |\n| 30 Jun 2020 | 1,910,248 | 39,399 | 623,795 | 1,286,453 |\n| 30 Sep 2020 | 1,286,453 | 26,533 | 636,661 | 649,792 |\n| 31 Dec 2020 | 649,792 | 13,402 | 649,792 | 0 |\n\n**Closing balance on 31 March 2020 = $1,910,248 ≈ $1.91m → option c ($1.9m).**\n\nSanity check: at the end of year 6 minus one quarter (85.7% of term elapsed from drawdown, ~10.7% of term remaining), 10.7% × $14m ≈ $1.5m in a straight-line sense; the credit-foncier balance is slightly higher ($1.91m) because amortization accelerates later in the loan's life — consistent with the model. The full 28-period schedule is saved to `tranche1_schedule.csv`.",
+  "startedAt": "2026-12-25T17:33:15.321Z",
+  "finishedAt": "2026-12-25T17:33:55.784Z",
+  "durationMs": 39084,
+  "runDurationMs": 37639,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

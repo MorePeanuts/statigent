@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question18",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 79,
+    "toolCalls": 79,
+    "tokens": {
+      "input": 47460,
+      "output": 23692,
+      "cacheRead": 3328128,
+      "cacheWrite": 0,
+      "total": 3399280
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1762,
+    "tokens": {
+      "input": 820,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 839
+    }
+  },
+  "answer": "**Question 18 — Scenario 9: Debt Drawdown Amount = 43,000 ($'000)**\n\n### How it was derived\n\n**Scenario 9 inputs:** First repayment date 2023‑09‑30 (given), Equity Investment 20,000 (given), Required Rate of Return 10% (given); **Sculpted DSCR** and **Debt Drawdown** are \"Solve\" items.\n\n**Rules applied:**\n- Required RoR is given → solve for the values that **maximise the Purchase Price (Debt + Equity) while keeping Equity IRR ≥ Required RoR** (Inputs!A73). Equity is fixed at 20,000, so maximising price ⟺ maximising Debt.\n- Unknown Sculpted DSCR → the **largest** DSCR that still gets the debt repaid by the Latest Allowed Debt Maturity (2046‑12‑31), with the DSCR never falling below it (Inputs!A58–A59).\n\n**Method:** For each candidate debt drawdown I bisected for the largest feasible sculpted DSCR (level‑DSCR sculpting from 2023‑09‑30, quarterly interest on the opening balance × days/365, 1.5% refinancing fees capitalised on the retired balance at 2022‑12‑31 / 2027‑12‑31 / 2032‑12‑31, full cash waterfall with June and expiry distributions, Equity IRR by XIRR), then bisected on the debt drawdown until IRR = 10%.\n\nThe optimum is a clean, unique boundary — IRR falls monotonically in debt drawn (10.39% at 42,000 → 10.00% at 43,034 → 9.64% at 44,000):\n\n| Item | Value |\n|---|---|\n| **Debt Drawdown** | 43,034.18 → **43,000** ($'000) |\n| Sculpted DSCR | 1.609744 → 1.610 |\n| Equity Investment | 20,000 |\n| Purchase Price | 63,034 |\n| Equity IRR | 10.000% |\n\n**All \"Solved Model\" requirements verified:** IRR (10.000000%) ≥ Required RoR; min DSCR 1.609744 = sculpted (never below); debt fully repaid 2046‑12‑31; zero/positive cash at asset expiration; repayments start 2023‑09‑30, well over 3 months after the 2017‑12‑31 drawdown.",
+  "startedAt": "2026-12-25T15:21:53.363Z",
+  "finishedAt": "2026-12-25T15:28:23.884Z",
+  "durationMs": 390407,
+  "runDurationMs": 388644,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

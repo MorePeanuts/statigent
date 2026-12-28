@@ -1,0 +1,35 @@
+{
+  "taskId": "00000003/question2",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 6,
+    "toolCalls": 5,
+    "tokens": {
+      "input": 1919,
+      "output": 1631,
+      "cacheRead": 20736,
+      "cacheWrite": 0,
+      "total": 24286
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1570,
+    "tokens": {
+      "input": 730,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 749
+    }
+  },
+  "answer": "## Answer: **b) 2.7 – 2.9**\n\n**Monte Carlo (5,000 games, max 50 rolls): mean = 2.86 rolls/game**\n\n### How the simulation works\n1. Roll 1: 3d6. If total ∈ {3,4,5,16,17,18} → lose (1 roll); if ∈ {7,11} → win (1 roll); otherwise the game continues with that total as the \"target\".\n2. Each later roll: ends the game if the total is 7 or 11 (win), 3/4/5/16/17/18 (lose), **or equals the first roll's total (win)** — e.g. 15‑13‑6‑15.\n3. Cap at 50 rolls (in practice no game reached the cap; max observed 18, so the cap has negligible effect).\n\nRolls-per-game distribution (5,000 games): median 2, 90th pct 5, 99th pct 11, max 18.\n\n### Verification by exact arithmetic\n| Event | Probability |\n|---|---|\n| Instant win (7 or 11) | 0.1944 |\n| Instant loss | 0.0926 |\n| Continue (2, 6, 8–10, 12–15) | 0.7130 |\n\nFor a continuing first roll of sum *s*, each subsequent roll terminates the game with probability 0.2870 + P(sum = s), so the extra rolls are geometric. Summing over continuing first rolls gives:\n\n**E[rolls] = 0.2870 × 1 + Σ_s P(s)[1 + 1/(0.2870 + P(s))] = 2.8567**\n\nThis matches the Monte Carlo estimate (2.86; replicated at 2.856 and 2.866 with 200,000-game runs), confirming the answer lies in **2.7 – 2.9 (option b)**.",
+  "startedAt": "2026-12-25T14:46:58.110Z",
+  "finishedAt": "2026-12-25T14:47:36.094Z",
+  "durationMs": 37016,
+  "runDurationMs": 35445,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

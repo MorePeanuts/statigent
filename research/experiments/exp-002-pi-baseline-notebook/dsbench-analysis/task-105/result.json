@@ -1,0 +1,35 @@
+{
+  "taskId": "00000009/question2",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 19,
+    "toolCalls": 18,
+    "tokens": {
+      "input": 7325,
+      "output": 3506,
+      "cacheRead": 139776,
+      "cacheWrite": 0,
+      "total": 150607
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1625,
+    "tokens": {
+      "input": 1009,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1028
+    }
+  },
+  "answer": "## Answer — Question #2: `BARRIER`, N = 5, X = 7\n\n| # of words | Xth word in list | Highest Scoring Word | Highest Score |\n|---|---|---|---|\n| **8** | **RARER** | **BARER** | **14** |\n\n### How it was derived\n\n**Rules extracted from the workbook**\n- **SOWPODS** sheet: 267,752 unique words (uppercased/sorted) — the only allowed source.\n- **Scoring** sheet (matches `image.jpg`): letter points A1 B3 C3 D2 E1 F4 G2 H4 I1 J8 K5 L1 M3 N1 O1 P3 Q10 R1 S1 T1 U1 V4 W4 X8 Y4 Z10.\n- **Board**: 13 squares, multipliers `[1,1,2,1,1,1,3,1,1,1,2,1,1]`; a word is placed contiguously left-to-right, must cover square **#7**, and may not run off the end. Score = Σ (letter points × multiplier of its square), maximised over all legal starts. The sheet's worked example (MODELOFF → 27) reproduces exactly, confirming the interpretation.\n\n**1) Words of length 5 from B,A,R,R,I,E,R (each tile used once):**\n`AIRER, BARER, BARRE, BRIAR, BRIER, ERBIA, RARER, REBAR` → **8 words** (verified by an independent brute-force enumeration over all distinct letter arrangements).\n\n**2) 7th alphabetically:** AIRER(1), BARER(2), BARRE(3), BRIAR(4), BRIER(5), ERBIA(6), **RARER(7)**, REBAR(8) → **RARER**.\n\n**3) & 4) Optimal-placement scores** (only starts 3–7 are legal for a 5-letter word):\n\n| Word | best start | best score |\n|---|---|---|\n| BARER | 7 | **14** |\n| BARRE | 7 | 14 |\n| BRIAR | 7 | 14 |\n| BRIER | 7 | 14 |\n| ERBIA | 7 | 13 |\n| REBAR | 7 | 13 |\n| AIRER | 7 | 8 |\n| RARER | 7 | 8 |\n\nFour words tie at the maximum 14 (placement at positions 7–11: B×3 + A×1 + R×1 + E×1 + R×2 = 9+1+1+1+2 = 14); the tie-break rule takes the alphabetically first → **BARER**, **14**.\n\nThe reusable model (count / Xth word / best word / best score, including `?` wildcards) is in the notebook and reproduces the official example case (FINANCE, N=6, X=3 → 7 / ENCINA / FIANCE / 22). Results also saved to `answer.csv`.",
+  "startedAt": "2026-12-25T15:36:10.370Z",
+  "finishedAt": "2026-12-25T15:37:36.163Z",
+  "durationMs": 84555,
+  "runDurationMs": 82929,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

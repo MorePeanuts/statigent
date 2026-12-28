@@ -1,0 +1,35 @@
+{
+  "taskId": "00000004/question49",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 24,
+    "toolCalls": 24,
+    "tokens": {
+      "input": 30571,
+      "output": 6793,
+      "cacheRead": 667392,
+      "cacheWrite": 0,
+      "total": 704756
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2182,
+    "tokens": {
+      "input": 917,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 936
+    }
+  },
+  "answer": "## Answer\n\n**Question 49: The landfill penalty (Cost 4) is paid 4 times** through the modelled timeline (1 Jan 2018 – 31 Dec 2030).\n\n### How I got there\n\n**1. Period grid.** Reconstructing the workbook's date chain (`M6` = Dec-2017, `M7` = EOMONTH → then `N6 = M7+1`, each column a quarter via `EOMONTH(...,2)`) gives 52 quarter-columns (N:BM) running Jan-2018 → Dec-2030 — exactly 13 full calendar years, 4 quarters each. Column M is a one-month Dec-2017 stub with no wasteflow data, so it is excluded.\n\n**2. Waste flow split (per flowchart & Assumptions):**\n- Third-party = 5% of total → 25% landfill\n- Remaining 95%: guaranteed bucket = up to first 75,000 t → 20% landfill; additional = remainder → 20% landfill\n- Landfill tonnage per quarter = 0.05·T·0.25 + (0.95·T capped at 75,000)·0.20 + (excess over 75,000)·0.20\n\n**3. Annual landfill tonnage vs the 65,500 t threshold** (penalty paid in December each year it is exceeded):\n\n| Year | Landfill (t) | Penalty? |\n|---|---|---|\n| 2018 | 65,987 | **Yes** |\n| 2019 | 64,687 | No |\n| 2020 | 66,570 | **Yes** |\n| 2021 | 65,247 | No |\n| 2022 | 65,153 | No |\n| 2023 | 64,320 | No |\n| 2024 | 65,602 | **Yes** |\n| 2025 | 65,289 | No |\n| 2026 | 64,564 | No |\n| 2027 | 65,292 | No |\n| 2028 | 65,203 | No |\n| 2029 | 64,712 | No |\n| 2030 | 65,627 | **Yes** |\n\n**4. Robustness.** The count is stable under alternative readings of the flow chart: capping the guaranteed bucket at `min(75,000, 95%·T)` vs. fixing it at 75,000 both give 4; and netting the \"overcharged\" guaranteed tonnage (paid-but-not-received carry-forward) against additional tonnage still gives 4 (2018, 2020, 2024, 2030). Note several years sit close to the threshold (2021, 2027, 2028 within ~250 t), which is why the exact split convention matters for the tonnages — but not for the count.\n\n**Final answer: 4**",
+  "startedAt": "2026-12-25T14:46:54.364Z",
+  "finishedAt": "2026-12-27T13:36:09.031Z",
+  "durationMs": 138493,
+  "runDurationMs": 131255,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

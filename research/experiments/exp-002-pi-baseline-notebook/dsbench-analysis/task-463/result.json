@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question17",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 32,
+    "toolCalls": 31,
+    "tokens": {
+      "input": 23338,
+      "output": 5361,
+      "cacheRead": 577536,
+      "cacheWrite": 0,
+      "total": 606235
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2187,
+    "tokens": {
+      "input": 909,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 928
+    }
+  },
+  "answer": "## Answer: **b. No**\n\n**The formula is wrong — it is an incomplete / illogical formula.**\n\nOn the `BalSheet` tab, row 24 is labelled **\"Total liabilities\"**, but the formula in every year column is:\n\n| Cell | Formula |\n|---|---|\n| C24 (Year −1) | `=SUM(C21:C23)` |\n| D24 … I24 | `=SUM(D21:D23)` … `=SUM(I21:I23)` |\n\nRow 24 only adds the **long‑term liability block** (row 21 Long‑term debt, row 22 Postemployment liabilities, row 23 Other long‑term liabilities) and **omits row 19 \"Total current liabilities\"** (`=SUM(C15:C18)`: revolver, accounts payable, taxes payable, other current liabilities).\n\n**Evidence from the historical columns (which are hard‑coded, so they expose the error):**\n\n| | Year −1 | Year 0 |\n|---|---|---|\n| Total current liabilities (row 19) | 5,174 | 5,160 |\n| Row 24 \"Total liabilities\" as calculated | 4,810 | 5,585 |\n| True total liabilities (current + long‑term) | **9,984** | **10,745** |\n\nSo the line is understated by exactly the current‑liability block.\n\n**Why the mistake is easy to miss:**\n- It is **not** a dragging error — the range shifts correctly across all seven columns (C→I).\n- The balance sheet still balances (`Check ?` row 30 = 0) only because the grand total in row 28 is `=C26+C24+C19`, i.e. it adds row 24 **and** row 19 separately, so Total assets = Total liabilities and equity by construction.\n- Row 24 is therefore effectively a \"Total long‑term liabilities\" subtotal mislabelled as \"Total liabilities\". The corrected formula should be `=C19+SUM(C21:C23)` (equivalently `=SUM(C19,C21:C23)`), with row 28 then being `=C26+C24`.\n\n(Other errors in the model, for context in later questions: `CashFlow!E6` amortisation links to `Assumptions!E14` (R&D %) instead of `E13`; `CashFlow!E17` \"long‑term debt\" links to `BalSheet!E22` postemployment liabilities; `CashFlow!E8/E9` link to `BalSheet!D13`/`BalSheet!E23` rather than `D12`/`D22`; `CashFlow!E4` points to empty `IncState!E25` while `IncState!E24` uses `+` instead of `−` for tax; and `CashFlow!D24` references `BalSheet!D4-D15`.)",
+  "startedAt": "2026-12-25T17:52:52.990Z",
+  "finishedAt": "2026-12-25T17:54:08.675Z",
+  "durationMs": 74416,
+  "runDurationMs": 72228,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 89,
+    "toolCalls": 88,
+    "tokens": {
+      "input": 54449,
+      "output": 29757,
+      "cacheRead": 4081920,
+      "cacheWrite": 0,
+      "total": 4166126
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1923,
+    "tokens": {
+      "input": 1012,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1031
+    }
+  },
+  "answer": "## Answer\n\n**c. $1,005**\n\n### Reasoning\n\n**The errors I had to fix first** (since depreciation feeds off PP&E which feeds off the cash flow and debt schedules):\n\n| Location | Problem | Fix |\n|---|---|---|\n| `CashFlow!r5` | Depreciation linked to `Calcs!E7` (**ending** PP&E) | link to `Calcs!E6` (the depreciation row) — this alone would have made depreciation ≈ $6,600 |\n| `CashFlow!r6` | Amortisation linked to `Assumptions!E14` (R&D % = 0.069) | link to `Assumptions!E13` (amortisation $ = 116) |\n| `CashFlow!r8` | Deferred-tax change linked to `BalSheet!r13` (total assets) | `BalSheet!r12` — **this was the circular reference** |\n| `CashFlow!r26` | Cash-available-for-debt included the revolver draw that it itself determines | exclude financing flows → `=E10+E13` |\n| `CashFlow!r4` | Net income → blank row 25 | `IncState!r24`, and dragged E:I |\n| `IncState!E4` | Home-furniture growth used Office growth (r5) | `Assumptions!r6` |\n| `CashFlow!r7, r9, r17` | OWC → blank r30; post-empl. → r23; LTD → r22 | → `Calcs!r29`, `BalSheet!r22`, `BalSheet!r21` |\n| `CashFlow!r12` | Capex positive | negate |\n| `CashFlow!r15` | Dividend off by one column | same column |\n| `CashFlow!D24` | Opening cash = Receivables − Revolver | `BalSheet!D3` |\n| `BalSheet!r3` | Cash = net cash flow | `CashFlow!r24` (ending cash) |\n\nAfter the fixes the balance sheet check is **0.00 in every year** and all circularity is gone.\n\n**Year 3 (column G):**\n- Depreciation = 13.4% × beginning net PP&E = 13.4% × $6,619.4m = **$887.0m**\n- Amortisation of identifiable intangibles = **$116.0m**\n- **Total = $1,003.0m**\n\nCross-check: the same $1,003.0m appears as the depreciation + amortisation add-back in the cash flow (rows 5+6) and in the EBITDA build, and the PP&E roll-forward (6,619.4 + 1,214.4 − 887.0 = 6,946.9) and intangibles roll (1,000 − 116 = 884) both tie.\n\nClosest option: **c. $1,005** (b $910 ignores amortisation; a $4,550 and d $2,870 match no line in the model).\n\nDeliverables saved: `ModelOff-Find-That-Error-CORRECTED.xlsx`, `errors_found.md`, `fixes_applied.json`.",
+  "startedAt": "2026-12-26T02:33:29.673Z",
+  "finishedAt": "2026-12-26T02:38:55.287Z",
+  "durationMs": 325488,
+  "runDurationMs": 323564,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

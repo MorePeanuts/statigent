@@ -1,0 +1,35 @@
+{
+  "taskId": "00000009/question15",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 31,
+    "toolCalls": 30,
+    "tokens": {
+      "input": 10766,
+      "output": 5212,
+      "cacheRead": 326144,
+      "cacheWrite": 0,
+      "total": 342122
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1644,
+    "tokens": {
+      "input": 1009,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1028
+    }
+  },
+  "answer": "## Results for Question #15 — Input `FINISH?`, N = 5, X = 18\n\n| Field | Answer |\n|---|---|\n| # of words | **47** |\n| Xth word in list (X = 18) | **HINTS** |\n| Highest Scoring Word | **INFIX** |\n| Highest Score | **32** |\n\n### How it was derived\n\n**1) Word set (47 words).** I loaded the 267,752-word `SOWPODS` sheet, kept the 12,478 five-letter entries, and matched each against the hand `{F, I, I, N, S, H}` + 1 wildcard: a word qualifies if every letter not covered by the six fixed letters can be covered by the single `?` (so words like *INANE*-style repeats need real duplicates, wildcard may represent any letter, and each word is counted once). Verified two ways — a per-word \"missing-letter deficit ≤ 1\" test and an explicit expansion substituting the `?` with each of A–Z and unioning the resulting multiset matches; both give the identical 47-word set. Spot-checks: `INFIX`, `SNIFF`, `FISHY`, `FINCH`… allowed; no word needing two wildcards included.\n\n**2) 18th alphabetical word = HINTS.** Sorted set: CHINS, FAINS, FENIS, FICIN, FINCH, FINDS, FINES, FINIS, FINKS, FINOS, FIRNS, FISHY, FOHNS, FOINS, HAINS, HINDS, HINGS, **HINTS**, HIOIS, IMSHI, INFIX, INFOS, INTIS, KNISH, MIHIS, MINIS, NAIFS, NASHI, NEIFS, NIEFS, NIFES, NIFFS, NIGHS, NIHIL, NISEI, RISHI, SHIAI, SHIFT, SHINE, SHINS, SHINY, SINHS, SIRIH, SNIFF, SNIFT, THINS, WHINS.\n\n**3) Best-scoring word = INFIX, score 32.** Board multipliers positions 1–13 = 1,1,2,1,1,1,3,1,1,1,2,1,1; every word must cover position 7, so placement start ranges over valid offsets only (model validated by reproducing the workbook example: MODELOFF → 27 at start 1 and 22 at start 3, and FINANCE/N=6 case → 7 words, ENCINA, FIANCE 22). Score is the sum of letter points × square multiplier — no word bonus, per the example. INFIX (I1 N1 F4 I1 X8) placed starting at position 3 puts **X** on the ×3 square: 2+1+4+1+24 = **32**, beating KNISH and FISHY (26) and FINCH (25). Only INFIX reaches 32, so the alphabetical tie-break is not needed.",
+  "startedAt": "2026-12-25T15:44:25.501Z",
+  "finishedAt": "2026-12-25T15:46:21.279Z",
+  "durationMs": 114321,
+  "runDurationMs": 112676,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000010/question19",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 14,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 8281,
+      "output": 2909,
+      "cacheRead": 125696,
+      "cacheWrite": 0,
+      "total": 136886
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1568,
+    "tokens": {
+      "input": 813,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 832
+    }
+  },
+  "answer": "**Answer: Jersey number N = 14** (Check Sum = 119,218, the largest of all values tested).\n\nHow I got there:\n\n1. **Model** – Parsed the 380 games and, for each game, re-computed the score from the `Player_HG` / `Player_AG` strings after deleting any goal scored by jersey N (verified `Player_*` list lengths match `Score_*` for all 380 games; only jerseys 1–21 actually appear, so N = 22 is a no-op and reproduces the baseline).\n2. **Ladder** – Applied 3-1-0 points, then ranked by points → goal difference → goals scored, giving equal rank to still-tied teams (next distinct rank skips by the tie group size), displayed alphabetically within ties.\n3. **Check Sum** – `SUMPRODUCT(Rank, TeamID, Prime)` exactly as the workbook's defined names specify (no ties occurred in any scenario, so the alphabetical display order was irrelevant).\n4. **Search** – Computed the Check Sum for all N = 1…22 (unfiltered baseline = 113,293):\n\n| N | Check Sum | N | Check Sum |\n|---|---|---|---|\n| **14** | **119,218** | 16 | 115,014 |\n| 18 | 118,442 | 10 | 114,508 |\n| 2 | 116,907 | 17 | 113,952 |\n| 1 | 115,530 | 5 | 113,809 |\n| 15 | 115,497 | 12 | 113,601 (…rest ≤ 113,293) |\n\nRemoving jersey 14's 22 goals re-shuffles the table the most strongly in a way that raises the rank-weighted sum (e.g. Sardica 67 pts → 70 pts jumps from 4th to 3rd, Cherson 64 → 67 rises to 4th), maximising the Check Sum.\n\nFiles saved: `Answers_Q19.xlsx` (ladder for N=14 written into Check_Sum!D3:E22) and `q19_checksums_all_N.csv` (full table of all 22 results).",
+  "startedAt": "2026-12-25T15:50:45.139Z",
+  "finishedAt": "2026-12-25T15:51:41.225Z",
+  "durationMs": 54516,
+  "runDurationMs": 52947,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

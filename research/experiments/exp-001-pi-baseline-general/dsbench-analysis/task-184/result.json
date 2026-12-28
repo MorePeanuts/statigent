@@ -1,0 +1,35 @@
+{
+  "taskId": "00000016/question12",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 14,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 5462,
+      "output": 6662,
+      "cacheRead": 94080,
+      "cacheWrite": 0,
+      "total": 106204
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1555,
+    "tokens": {
+      "input": 876,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 895
+    }
+  },
+  "answer": "**Question 12 answer: 578.28**\n\n## How it was calculated\n\nI built an unrounded daily cash model spanning 1 Jan 2017 – 31 Dec 2019 (so accrual-based payments can reach across both year boundaries), then summed all receipts dated 1 Jun 2018 – 31 Dec 2018 inclusive. Company H is switched to **Tuesdays** (base rule = Wednesday), with the same ±1 day adjustments applied to the *underlying payment date* (day ≤ 10 → pay 1 day earlier; day within the last 10 days of the month, i.e. day ≥ days-in-month − 9 → pay 1 day later).\n\n| Company | Receipts 1 Jun – 31 Dec 2018 ($m) |\n|---|---|\n| A | 121.10 |\n| B | 78.40 |\n| C | 38.52 |\n| D | 49.22 |\n| E | 58.80 |\n| F | 112.14 |\n| G | 64.61 |\n| H (Tuesdays) | 55.49 |\n| **Total** | **578.28** |\n\nNotes on the judgement points:\n- **B:** each payment is the accrual count from the *third Friday of the prior month* to the *third Thursday of the payment month*, inclusive (35, 28 or 42 days depending on month lengths) — the Dec-2017 third Friday is what sets January's payment, and the Dec-2018 payment reaches into the calendar correctly.\n- **C:** weekend charges roll to the following Monday, so money landing on 2–3 July 2018 comes from the 30 Jun–1 Jul weekend; nothing spills past 31 Dec in this window.\n- **E:** each month's charge is (Tuesdays in month × $1.96m) spread evenly over that month's weekdays, unrounded.\n- **H:** exactly 30 Tuesday-based payments land inside the window, all 30 fall within it after adjustment; the ±1-day shifts create no overlaps (a Tuesday can never satisfy both the day ≤ 10 and day ≥ nd−9 conditions for any month length).\n\nNo holidays are assumed, payments are made on the stated day even at weekends for A and D, and no rounding was applied until the final figure.\n\nFiles written: `model.py` (full reproducible model) and `MO17-Round-2-Section-1-Cash-Forecast-Completed.xlsx` (populated workings tab with the breakdown).",
+  "startedAt": "2026-12-25T20:35:35.313Z",
+  "finishedAt": "2026-12-25T20:36:12.125Z",
+  "durationMs": 36687,
+  "runDurationMs": 35132,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

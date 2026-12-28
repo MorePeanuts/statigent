@@ -1,0 +1,35 @@
+{
+  "taskId": "00000022/question39",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 7,
+    "toolCalls": 7,
+    "tokens": {
+      "input": 7141,
+      "output": 3807,
+      "cacheRead": 65664,
+      "cacheWrite": 0,
+      "total": 76612
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1614,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1221,
+      "total": 1243
+    }
+  },
+  "answer": "## Answer\n\n**241449527**\n\n### How it was built\n\n**Operating cash flow (16 quarters, all on last day of quarter, no inflation)**\n\n| | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | Q11 | Q12 | Q13 | Q14 | Q15 | Q16 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Construction ($m) | – | – | – | – | 26.00 | 27.40 | 30.70 | 32.12 | 42.40 | 47.15 | 32.38 | 20.50 | – | – | – | – |\n| Other costs ($m) | 105.0 | 25.0 | 25.0 | 26.5 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | – | – | – | – |\n| Sales revenue ($m) | – | – | – | – | – | – | 10.00 | 46.00 | 56.00 | 62.10 | 68.22 | 84.92 | 88.35 | 64.575 | 35.90 | 4.175 |\n| **Operating CF ($m)** | **−105.0** | **−25.0** | **−25.0** | **−26.5** | **−27.0** | **−28.4** | **−21.7** | **+12.875** | **+12.605** | **+13.955** | **+34.85** | **+63.425** | **+88.35** | **+64.575** | **+35.90** | **+4.175** |\n\nHouse counts tie to the build/sales tables (540 / 510 / 350 / 230 units).\n\n**Financing rules applied (Q34–35+ fee set + Q38–40 equity)**\n- Arranging fee = 2% of the maximum facility size, paid in Q1 (iterated).\n- Commitment fee = 1.25% p.a. on the **undrawn** facility at the start of each quarter (so nil once the facility is repaid), pro-rated by days/365-366. Q1's undrawn amount is the facility's full size.\n- Interest = 7% p.a. on the **opening** debt balance, pro-rated by days in quarter / days in year — note Q13–Q16 fall in leap year 2020, so denominators are 366.\n- Alternative equity: each quarter's net shortfall (operating CF − arranging/commitment fees − interest) is funded 20% equity / 80% debt until the $40m equity cap is reached (fully drawn during Q5). Surpluses repay debt first, then distribute.\n\n**Iteration & result**\n- Facility size feeds the arranging and commitment fees, which feed the drawdowns, so the model is circular; iterating on the facility size converges (7 iterations; identical to the cent from any starting value, and stable to within ~$30 for tick sizes up to $1,000) to:\n\n| Quarter | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | **Q7** | Q8 |\n|---|---|---|---|---|---|---|---|---|\n| Closing debt ($m) | 88.459 | 110.075 | 131.960 | 155.299 | 184.069 | 215.860 | **241.450** | 232.835 |\n\nPeak closing debt occurs in Q7, so the maximum facility size = **$241,449,526.80 → 241449527**. Supporting totals: interest $37.52m, commitment fees $5.37m, 2% arranging fee $4.83m, distributions $64.39m.",
+  "startedAt": "2026-12-25T16:29:51.139Z",
+  "finishedAt": "2026-12-25T16:30:36.821Z",
+  "durationMs": 44203,
+  "runDurationMs": 42587,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

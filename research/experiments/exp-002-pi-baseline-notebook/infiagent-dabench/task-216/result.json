@@ -1,0 +1,31 @@
+{
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 8,
+    "toolCalls": 7,
+    "tokens": {
+      "input": 2566,
+      "output": 1228,
+      "cacheRead": 28160,
+      "cacheWrite": 0,
+      "total": 31954
+    }
+  },
+  "answer": "## Analysis\n\n**Data:** `data/YAHOO-BTC_USD_D.csv` — 2,176 daily BTC-USD rows (2014-09-17 → 2020-08-31) with columns Date, Open, High, Low, Close, Adj Close, Volume.\n\n**Data quality check:**\n- 1 row (2020-08-04) has `NaN` in High and Low (the entire OHLC block is missing there) → excluded from the calculation, leaving **n = 2,175** valid pairs.\n- No row has High < Low; no non-positive prices; both columns are floats in USD.\n\n**Calculation (Pearson method, missing values dropped):**\n\n- pandas `df[['High','Low']].dropna().corr(method='pearson')` → **r = 0.99760976**\n- Cross-checked with `scipy.stats.pearsonr` → 0.99760976 (p ≈ 0)\n- Pairwise pandas `corr()` on the raw columns (which also ignores the NaN pair) gives the identical value, so the result is robust to how missingness is handled.\n\n**Scatter plot** (saved as `scatter_high_low.png`, shown above): points lie almost exactly along the Low = High diagonal. The small vertical spread below the line widens at higher price levels — i.e. daily intraday range is roughly proportional to price, which is why correlation is near-perfect but not exactly 1. BTC's 2019 run-up (High ≈ 13,000–14,000) and the 2017/2020 spikes depart furthest from the line.\n\n**Answer**\n\n@correlation_coefficient[1.00]",
+  "startedAt": "2026-12-22T15:11:13.639Z",
+  "finishedAt": "2026-12-22T15:11:44.395Z",
+  "durationMs": 29259,
+  "taskId": "663",
+  "status": "graded",
+  "grade": {
+    "outcome": "correct",
+    "items": [
+      {
+        "name": "correlation_coefficient",
+        "expected": "1.0",
+        "actual": "1.00",
+        "correct": true
+      }
+    ]
+  }
+}

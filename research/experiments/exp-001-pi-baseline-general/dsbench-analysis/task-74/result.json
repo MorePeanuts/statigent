@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question3",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 86,
+    "toolCalls": 86,
+    "tokens": {
+      "input": 55102,
+      "output": 27039,
+      "cacheRead": 4621184,
+      "cacheWrite": 0,
+      "total": 4703325
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1472,
+    "tokens": {
+      "input": 818,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 837
+    }
+  },
+  "answer": "**Answer: C — 9.388%**\n\n## How I got there\n\nI rebuilt the financing model from the workbook's outline (using the 132-quarter grid in `Calcs` and the CFADS series in `Operations`), for Scenario 1:\n\n| Input | Value |\n|---|---|\n| Purchase / drawdown / investment date | 31‑Dec‑2017 |\n| Asset expiration | 31‑Dec‑2047 (CFADS ceases after this) |\n| Debt drawdown | 50,000 |\n| Equity investment | 20,000 (Purchase price = 70,000) |\n| All‑in rate | 5.00% p.a., ACT/365 on opening balance |\n| Refinancing dates | 31‑Dec‑2022 / 2027 / 2032, 1.5% fee capitalised |\n| First repayment date | 30‑Jun‑2026 |\n| Sculpted DSCR | 1.40 |\n| Latest allowed maturity | 31‑Dec‑2046 |\n\nKey modelling points:\n- Interest accrues on the **opening** balance each quarter at rate × days/365; the debt is drawn on the purchase date, so interest begins the following quarter. Cash‑account interest (2% earned / 7% overdraft) feeds the waterfall.\n- Principal each repayment quarter = CFADS/1.40 − net interest (capped at the outstanding balance); the final quarter takes the residual. The schedule fully amortises the loan (balance = 0 well before the 31‑Dec‑2046 limit, with DSCR never below 1.40).\n- Distributions sweep all positive cash each June plus at the asset expiration date; equity outflow is −20,000 on 31‑Dec‑2017.\n\nResulting equity cash flows (32 flows, 31‑Dec‑2017 → 31‑Dec‑2047) give an XIRR of **9.3886%**, i.e. **9.388% to 3 dp** → **C**. This holds for every valid repayment window (M ≥ 78 quarters), so the answer is robust to that choice.",
+  "startedAt": "2026-12-25T14:54:52.373Z",
+  "finishedAt": "2026-12-25T14:58:05.140Z",
+  "durationMs": 192661,
+  "runDurationMs": 191188,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

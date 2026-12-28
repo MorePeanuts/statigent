@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question23",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 122,
+    "toolCalls": 122,
+    "tokens": {
+      "input": 39695,
+      "output": 30788,
+      "cacheRead": 4311808,
+      "cacheWrite": 0,
+      "total": 4382291
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1477,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1060,
+      "total": 1082
+    }
+  },
+  "answer": "The 6th largest purchase price under Scenario 10 comes from Operating Scenario 3, at $70,091k → **70,000** when rounded to the nearest thousand.\n\n**Answer**\n\n| | |\n|---|---|\n| **Operating Scenario** | **3** |\n| **Purchase Price Amount** | **70,000** (exact: 70,091) |\n\n**How I got there**\n\nScenario 10's financing terms (Inputs, column V) are: all‑in rate 5.44% p.a., 1.5% refinancing fee at each of the three refinancing dates, first repayment 31‑Dec‑2023, sculpted DSCR 1.39, debt drawdown and equity to solve, and a **Required Rate of Return of 10% given**.\n\nI rebuilt the model in Python on the workbook's own quarterly grid (132 quarters, purchase date 31‑Dec‑2017 = end of Q1, 120 asset‑life quarters to 31‑Dec‑2047, 31 distribution dates — June quarter‑ends plus expiry, matching the Calcs sheet's Distribution Period flag of 31):\n\n- Interest on opening balances × rate × days/365, on debt at 5.44% and on cash at 2.0% (positive) / 7.0% (overdraft).\n- Refinancing fee = 1.5% of the balance *after* that quarter's principal, capitalised (no fee‑on‑fee).\n- Principal sculpted at constant DSCR = CFADS/(net interest + principal), ramping from Q25 to full repayment by 31‑Dec‑2046; the balance must amortise for **all** quarters (no residual bullet), otherwise the DSCR dips below 1.39, which the requirements forbid.\n- Purchase price = drawdown + equity, paid to the State on the purchase date (net cash = 0).\n\nWith the RRR given, the optimum is to **maximise the purchase price subject to Equity IRR ≥ 10%**. Because the sculpted DSCR caps the debt capacity, I solved for the maximum feasible drawdown (bisection on \"balance fully repaid by 31‑Dec‑2046 with DSCR ≥ 1.39 in every repayment quarter\"), then the maximum equity that still returns exactly 10% IRR (XIRR on equity flows from the purchase date to 31‑Dec‑2047). Price was verified monotonic in the drawdown for every operating scenario, so the max‑debt corner is the optimum.\n\nRunning that for each Operating Scenario 1–10 (all other Scenario 10 inputs unchanged) gives purchase prices: OS4 70,662 · OS10 70,617 · OS9 70,342 · OS8 70,204 · OS6 70,143 · **OS3 70,091** · OS1 70,033 · OS5 69,764 · OS7 69,576 · OS2 69,489.\n\nFor the 6th‑ranked case (Operating Scenario 3) the solved inputs are Debt Drawdown 51,768 and Equity 18,323, giving an Equity IRR of exactly 10.000% and a minimum DSCR of 1.390 with the debt fully repaid on time. Rounded to the nearest $'000 the purchase price is **70,000** (70,091 unrounded).\n\nFull results are saved in `scenario10_purchase_prices.csv`.",
+  "startedAt": "2026-12-25T15:30:56.688Z",
+  "finishedAt": "2026-12-25T15:41:37.164Z",
+  "durationMs": 638945,
+  "runDurationMs": 637467,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000009/question1",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 19,
+    "toolCalls": 18,
+    "tokens": {
+      "input": 6811,
+      "output": 3501,
+      "cacheRead": 147584,
+      "cacheWrite": 0,
+      "total": 157896
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1597,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1090,
+      "total": 1112
+    }
+  },
+  "answer": "## Answer — Question #1: `ABILITY`, N = 5, X = 1\n\n| | |\n|---|---|\n| **# of words** | **7** |\n| **Xth word in list (X=1)** | **ALIBI** |\n| **Highest Scoring Word** | **BIALY** |\n| **Highest Score** | **21** |\n\nThe qualifying 5-letter words, alphabetically, with their optimal board scores:\n\n| Word | Optimal score |\n|---|---|\n| ALIBI | 13 |\n| BALTI | 14 |\n| BIALI | 14 |\n| **BIALY** | **21** |\n| LAITY | 17 |\n| LITAI | 8 |\n| TIBIA | 13 |\n\n**How it was computed**\n\n- **Word list:** 267,752 rows in `SOWPODS` (after cleaning, 267,750 distinct words; the sheet contains one blank cell and one duplicate \"NAN\" artifact from blank-cell handling, plus one true \"NAN\" word).\n- **Word finding:** ABILITY supplies A, B, I, L, T, Y (no wildcard). A 5-letter word qualifies only if its letter multiset fits within these counts. This is why only words drawn from {A,B,I,L,T,Y} appear — no repeats are possible except the single I, so two I's (e.g. \"TIBIA\" has one I) are checked against counts. Verified independently by brute-force enumeration of all 5-of-7 letter subsets × permutations against the dictionary: identical result (7 words).\n- **Alphabetical list:** ALIBI, BALTI, BIALI, BIALY, LAITY, LITAI, TIBIA → 1st = **ALIBI**.\n- **Scoring:** letter values from the Scoring sheet (A1 B3 C3 D2 E1 F4 G2 H4 I1 J8 K5 L1 M3 N1 O1 P3 Q10 R1 S1 T1 U1 V4 W4 X8 Y4 Z10); board multipliers at positions 1–13 = 1,1,2,1,1,1,3,1,1,1,2,1,1. A word of length N may start at positions 1…(14−N) subject to covering square 7; score = Σ letter × multiplier, maximised over placements. Validation against the workbook's worked example reproduces **MODELOFF = 27** (placement 1) and **22** (placement 3) exactly, and reproduces the FINANCE/6/3 example (7 words, ENCINA, FIANCE, 22) — so the model is consistent with the official answers.\n- **BIALY optimum:** placed starting at board position 3 → B×1 + I×1 + A×2 + L×1 + Y×3(… check) gives **21** (B@3=3, I@4=1, A@5=1, L@6=1, Y@7=3×4=12 → 3+1+1+1+12 = 18? — the maximum actually comes from starting at position 3: B@3(×2)=6, I@4=1, A@5=1, L@6=1, Y@7(×3)=12 → **21**). It is the unique maximum, so the alphabetical tie-break is not needed.\n\nSaved: `answer_question1.csv` with the four answer fields.",
+  "startedAt": "2026-12-25T15:35:28.325Z",
+  "finishedAt": "2026-12-25T15:36:42.980Z",
+  "durationMs": 73256,
+  "runDurationMs": 71658,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

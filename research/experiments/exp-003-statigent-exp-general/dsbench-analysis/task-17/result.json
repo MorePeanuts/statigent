@@ -1,0 +1,60 @@
+{
+  "taskId": "00000043/question14",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 126,
+    "toolCalls": 123,
+    "tokens": {
+      "input": 84950,
+      "output": 51579,
+      "cacheRead": 7885696,
+      "cacheWrite": 0,
+      "total": 8022225
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1084,
+    "tokens": {
+      "input": 751,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 770
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 5940,
+        "output": 1133,
+        "cacheRead": 10496,
+        "cacheWrite": 0,
+        "total": 17569
+      }
+    },
+    "investigator": {
+      "modelCalls": 123,
+      "toolCalls": 121,
+      "tokens": {
+        "input": 79010,
+        "output": 50446,
+        "cacheRead": 7875200,
+        "cacheWrite": 0,
+        "total": 8004656
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "**Answer: d. More than 5**\n\n**Evidence from the model (`CashFlow` sheet, rows 4–10 = \"Cash flow for operating activities\"):** every one of the six component rows is broken:\n\n| Row | Label | Current link | Defect |\n|---|---|---|---|\n| 4 | Net Income | `=IncState!E25` | Links to a **blank spacer row** → 0 in all 5 years; should be `IncState!E24` (Earnings after tax, 3,551.26) |\n| 5 | Depreciation | `=Calcs!E7` | Returns the **PP&E closing balance** (6,276.26); the charge is `Calcs!E6` (792.48) |\n| 6 | Amortisation | `=Assumptions!E14` | Returns the **R&D % of sales** (6.9%); the dollar amount is `Assumptions!E13` (116) |\n| 7 | Dec/(inc) in OWC | `=Calcs!D30-Calcs!E30` | Calcs **row 30 is empty** (OWC balance sits in row 29) → 0; should be +195.43 |\n| 8 | Dec/(inc) in DITA | `=BalSheet!D13-BalSheet!E13` | Wrong row (**Total assets**, row 13, which is `#REF!`) instead of DITA row 12 → −19.43 |\n| 9 | Inc/(dec) in postemployment liab. | `=BalSheet!E23-BalSheet!D23` | Wrong row (**Other long-term liabilities**, flat 1,101) instead of row 22 → +62.32 |\n\nRow 10 (`=SUM(E4:E9)`) is structurally sound — it only inherits the `#REF!` from row 8. Signs and the subtotal range are otherwise correct, and no dragging errors exist inside the section. That gives **6 error rows** (minimum 5 if one quarrels with row 5's label-only framing), i.e. more than 5 → **d**.",
+  "startedAt": "2026-12-27T14:29:32.474Z",
+  "finishedAt": "2026-12-27T19:33:35.030Z",
+  "durationMs": 1718464,
+  "runDurationMs": 1712330,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

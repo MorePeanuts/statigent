@@ -1,0 +1,35 @@
+{
+  "taskId": "00000033/question6",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 8,
+    "toolCalls": 7,
+    "tokens": {
+      "input": 2367,
+      "output": 2066,
+      "cacheRead": 37888,
+      "cacheWrite": 0,
+      "total": 42321
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 963,
+    "tokens": {
+      "input": 807,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 826
+    }
+  },
+  "answer": "**Answer: b. $2,394.98**\n\n### How I got there\n\n**Loan 2 terms:** $100,000 drawn 30 June 2015, 48 months, 7.00% p.a., Actual/365, no rounding.\n\n**Payment-date engine (all three conditions applied):**\n\n| Rule | Applied to |\n|---|---|\n| Business Day (weekday, non-holiday) | 28 payments |\n| Cond. 1 – roll forward to next BD in same month | 5 payments |\n| Cond. 2 – roll back to last BD of month (next-BD would cross month, e.g. 30 May 2015 was a Saturday → Fri 29 May 2019) | 11 payments |\n| Cond. 3 – day 30 not in a month (Feb) → last BD of that month | 4 payments |\n\nFirst payment 30 Jul 2015, final payment 28 Jun 2019 (30 Jun was a Sunday → Cond. 2 pulls it back to Friday 28 June). All 48 actual payment dates land on business days.\n\n**Interest convention:** the first period is from drawdown (30 Jun 2015) to the first actual payment date → 30 days; each subsequent period uses the exact days between successive actual payment dates (30, 32, 30, … 29).\n\n**Solving for the level payment:** because period lengths vary (29–34 days), PMT is unusable. I solved for the constant payment *P* such that the balance amortises to exactly zero at period 48 by root-finding (Brent's method, tightened tolerances):\n\n- P = **$2,394.9835**\n- Final balance after payment 48 ≈ 0 (residual < 1e-9)\n- Total interest = $14,959.21; total principal repaid = $100,000.00\n\nRounded to the nearest cent, the Monthly Payment Amount is **$2,394.98**.\n\nCross-checks: the naive 30/360 annuity PMT would be $2,394.62 (option *a*) — that is the trap for ignoring the day-count and business-day adjustments; the extra days of interest (average period 30.4 days ≈ 364.75 days/year) push the payment up to $2,394.98, matching option **b**.",
+  "startedAt": "2026-12-25T17:20:28.807Z",
+  "finishedAt": "2026-12-25T17:21:19.452Z",
+  "durationMs": 47601,
+  "runDurationMs": 46636,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

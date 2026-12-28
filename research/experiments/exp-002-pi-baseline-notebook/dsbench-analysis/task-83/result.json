@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question12",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 179,
+    "toolCalls": 178,
+    "tokens": {
+      "input": 70157,
+      "output": 36824,
+      "cacheRead": 9500416,
+      "cacheWrite": 0,
+      "total": 9607397
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1375,
+    "tokens": {
+      "input": 845,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 864
+    }
+  },
+  "answer": "## Answer\n\n**Q12 — Scenario 6, Equity Investment Amount: 19,206** (in $'000)\n\n### How I got there\n\nI rebuilt the financing model from the workbook's inputs (132 quarterly periods, quarter-ends 30-Sep-2017 → 30-Apr-2050, asset life = the 120 periods from 31-Mar-2018 to 31-Dec-2047, purchase/drawdown 31-Dec-2017, latest debt maturity 31-Dec-2046, 5% all-in debt rate, 1.5% refinancing fee capitalised at each of the three refinancing dates, 2% deposit / 7% overdraft on the cash balance, CFADS from the Operations sheet for the selected operating scenario).\n\nScenario 6 has **two** items to solve, and the interdependent rules fix both:\n\n1. **Sculpted DSCR** (First repayment date 46022 is given): the largest DSCR for which the sculpted repayments still clear the debt by the latest maturity date *without* the DSCR ever dropping below the sculpted level. Solved value ≈ **1.468** (= 1.4678484). At any higher value the debt is not cleared by maturity and the final balloon payment drives the DSCR below the sculpted level (e.g. at 1.468+ the min DSCR collapses to 1.35).\n\n2. **Equity Investment** (Required Rate of Return = 10.000% is given, so the objective is to **maximise the purchase price** — Debt Drawdown is fixed at 50,000, hence maximise Equity — subject to Equity IRR ≥ 10%). Equity IRR (XIRR on cash flows between Purchase Date and Asset Expiration Date, where the purchase-date net cash flow to equity is just −E and purchase-date net cash flow is zero) falls as Equity rises, so the optimum binds exactly at IRR = 10.000%:\n\n| Equity ($'000) | Equity IRR |\n|---|---|\n| 20,000 | 9.527% |\n| 19,206 | 10.000% |\n| 19,207 | 9.9996% |\n\nExact solution: **19,206.35 → 19,206** ($'000), giving a Purchase Price of 69,206.\n\nAll \"Requirements of a Solved Model\" are verified at that point: min DSCR = 1.4678 = sculpted value, debt exactly zero at maturity (last repayment 31-Dec-2046), no negative cash balance at the Asset Expiration Date, and repayments start 2 quarters after drawdown.",
+  "startedAt": "2026-12-25T15:06:50.209Z",
+  "finishedAt": "2026-12-25T15:12:38.691Z",
+  "durationMs": 347073,
+  "runDurationMs": 345696,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

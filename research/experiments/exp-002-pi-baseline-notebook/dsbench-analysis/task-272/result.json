@@ -1,0 +1,35 @@
+{
+  "taskId": "00000027/question14",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 19,
+    "toolCalls": 18,
+    "tokens": {
+      "input": 11191,
+      "output": 5730,
+      "cacheRead": 219904,
+      "cacheWrite": 0,
+      "total": 236825
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2669,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1288,
+      "total": 1310
+    }
+  },
+  "answer": "## Answer: **e. 11.92%**\n\nThe model's internal rate of return on the equity cash flow stream, over the 11 periods (Day 0 plus Years 1–10), is **11.9191%**, which rounds to **11.92%**.\n\n### Model build & key mechanics\n\n| Item | Treatment |\n|---|---|\n| Sales | Y1 = $25.0m; grows by min($3.0m, 8% of prior sales) → Y2 +$2.0m (8% cap bitten through Y2 only: 8%×25m=2.0m), thereafter +$3.0m cap binds from Y2 onwards |\n| COGS / Expenses | 60% of sales; expenses $3.0m in Y1 then +7% p.a. |\n| Depreciation | Tranche 1: $40m / 10 yrs = $4.0m in Y1–Y10. Tranche 2: $10m / 5 yrs = $2.0m in Y5–Y9, then $0 in Y10 |\n| Debt | $20m drawn Day 0; interest 6.50% on **opening** balance (paid at year end), then $2.5m principal. Balance hits zero at end of Y8, so Y9–Y10 interest = 0 |\n| Capex / equity | End of Y4: $10m capex, 90% ($9m) equity injection, $1m cash on hand |\n| Working capital | AR 10% sales, Inventory 30% COGS, AP 12% COGS + 15% expenses (Day 0 opening balances given for AR $3m, inventory $4m, no opening AP) |\n| Distributions | Cash above $4.0m after all other flows is swept out each year — cash closes at exactly $4.0m in every year |\n| Taxes | Zero |\n\nThe 3-way model balances to zero in every period once distributions are deducted in retained earnings (retained earnings is negative because distributions are sized purely off cash, not book profit — total distributions $72.44m vs. cumulative net profit $46.73m).\n\n### Equity cash flow stream (Excel `IRR` input range)\n\n| Period | Day 0 | Y1 | Y2 | Y3 | Y4 | Y5 |\n|---|---|---|---|---|---|---|\n| CF | −30,000,000 | 4,450,000 | 3,568,000 | 4,338,725 | −4,839,667 | 6,037,050 |\n\n| Period | Y6 | Y7 | Y8 | Y9 | Y10 |\n|---|---|---|---|---|---|\n| CF | 6,973,452 | 7,974,492 | 9,012,172 | 12,540,767 | 13,383,488 |\n\nY4 is negative because the $9.0m equity injection ($12.41m needed for the capital call net of the $4.16m sweep) exceeds that year's distribution. No terminal/exit value is modelled — the brief says activity after Year 10 is ignored.\n\nTotal distributions $72,438,480 on $39,000,000 of invested equity = **1.86x** money multiple, translating to the 11.92% IRR.\n\n### Sensitivity checks performed\n- Excluding the Y4 injection from the equity CF series gives 15.43%; adding the $4m trapped cash as a Year 10 terminal return gives 12.68% — neither matches any answer choice, confirming the intended convention (include the injection, no terminal value) is the one producing 11.92%.\n- IRR solved both by Brent root-finding and by Newton iteration on NPV = 0 (Excel's IRR algorithm): both give 11.91906%.\n- Note: the initial $30m equity check is the *only* Day 0 equity flow, and $50m of Day 0 assets = $20m debt + $30m equity at Day 0.\n\nWorking model saved to `Macrohard_model_equity_IRR.xlsx` (sheets: Model, EquityCashFlows, Answer).",
+  "startedAt": "2026-12-25T16:42:16.069Z",
+  "finishedAt": "2026-12-25T16:43:24.721Z",
+  "durationMs": 67000,
+  "runDurationMs": 64329,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

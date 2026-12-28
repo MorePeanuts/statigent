@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question13",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 48,
+    "toolCalls": 47,
+    "tokens": {
+      "input": 32012,
+      "output": 13509,
+      "cacheRead": 1452288,
+      "cacheWrite": 0,
+      "total": 1497809
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1495,
+    "tokens": {
+      "input": 768,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 787
+    }
+  },
+  "answer": "**Question 13 — Scenario 7 First Repayment Date: 31 March 2028** (Excel serial 46843)\n\n**How it was solved**\n\nScenario 7 supplies Sculpted DSCR = 1.37 and leaves the First Repayment Date to be solved; the optimum is the *latest* date that still permits full repayment by the Latest Allowed Debt Maturity Date (31 Dec 2046, serial 53692) without DSCR ever dropping below 1.37.\n\nI rebuilt the model in Python from the Inputs/Operations sheets:\n- CFADS for Ops Scenario 7, restricted to the asset-life window (Purchase 31-Dec-2017 → Expiration 31-Dec-2031... i.e. 31-Dec-2047).\n- Interest on debt and on the cash balance at 365-day-basis quarter-days; the cash balance path feeds back into sculpted sizing, so I solved it to a fixed point.\n- Sculpted principal each quarter = CFADS/1.37 − NetInterestExpense, capped at the opening balance; refinancing fees (1.5%) capitalised at the three refi dates; cash swept in June and at expiry.\n- Validated the engine by reproducing Scenario 1 (given 1.4 DSCR / 46,203 first repayment): it returns DSCR = 1.400000 in every sculpted quarter, full repayment at 53,327, zero cash at expiry — matching the workbook exactly.\n\nTesting every quarter-end candidate date:\n\n| First repayment | Final debt balance |\n|---|---|\n| 46,752 (31-Dec-2027) | 0.00 — repaid 53,600 |\n| **46,843 (31-Mar-2028)** | **0.00 — repaid exactly 53,692 (on time)** |\n| 46,934 (30-Jun-2028) | 90.2 outstanding ✗ |\n| 47,026+ | growing shortfall ✗ |\n\nAt **31 March 2028** all requirements hold: DSCR minimum = 1.370000 (never below target), debt fully repaid exactly on the maturity limit, no negative cash balance, and the date is well beyond three months after drawdown. Any later quarter end leaves 90,229 ($'000 90) of debt unpaid at maturity.\n\n**Answer: 31 March 2028**",
+  "startedAt": "2026-12-25T15:12:04.991Z",
+  "finishedAt": "2026-12-25T15:18:02.852Z",
+  "durationMs": 357729,
+  "runDurationMs": 356234,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

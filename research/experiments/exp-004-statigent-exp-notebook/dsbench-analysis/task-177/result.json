@@ -1,0 +1,60 @@
+{
+  "taskId": "00000043/question18",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 196,
+    "toolCalls": 190,
+    "tokens": {
+      "input": 116938,
+      "output": 87815,
+      "cacheRead": 18512768,
+      "cacheWrite": 0,
+      "total": 18717521
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1686,
+    "tokens": {
+      "input": 1002,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1021
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 7,
+      "toolCalls": 6,
+      "tokens": {
+        "input": 23223,
+        "output": 3400,
+        "cacheRead": 116864,
+        "cacheWrite": 0,
+        "total": 143487
+      }
+    },
+    "investigator": {
+      "modelCalls": 189,
+      "toolCalls": 184,
+      "tokens": {
+        "input": 93715,
+        "output": 84415,
+        "cacheRead": 18395904,
+        "cacheWrite": 0,
+        "total": 18574034
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "**Question 18 — answer: d. $1,020**\n\nEvidence from the corrected model (`Debt!I57 = SUM(I53:I56)` — Revolver + Debt 1 + Debt 2 + Debt 3, Year 5):\n\n**Errors found and fixed (all verified: `BalSheet!E30:I30` balance check = 0):**\n- `CashFlow!E4:I4` = `IncState!E25` (blank row) → `IncState!E24`\n- `CashFlow!E5:I5` = `Calcs!E7` (ending PP&E) → `Calcs!E6` (depreciation)\n- `CashFlow!E6:I6` = `Assumptions!E14` (R&D %) → `Assumptions!E13` (amortisation $)\n- `CashFlow!E7:I7` = `Calcs!D30−Calcs!E30` (empty) → row 29 (OWC)\n- `CashFlow!E8:I8` → `BalSheet` row 12 (deferred tax assets)\n- `CashFlow!E9:I9` → `BalSheet!E22−D22` (post-employment, sign reversed)\n- `CashFlow!E12:I12` = `Calcs!E5` → `=−Calcs!E5` (capex sign)\n- `CashFlow!E15` off-by-one drag (`−IncState!D29`) → `E29`\n- `CashFlow!E17:I17` → `BalSheet!E21−D21` (long-term debt)\n- `CashFlow!D24` = `BalSheet!D4−D15` (2,027) → `BalSheet!D3` (457)\n- `BalSheet!E3:I3` = `CashFlow!E23` (net flow) → `CashFlow!E24` (closing cash)\n- `IncState!E21` used EBITDA → EBIT; `IncState!E24` added tax → subtract; `IncState!E26` off-by-one drag (`G17`→`E17`)\n- `CashFlow!E26:I26` included debt flows → `E10+E13+E15` (FCF before debt)\n- `Assumptions!E27` ↔ `Calcs!E5` degenerate circular → capex % held at 0.084\n- `IncState!E19:E20` hard-coded interest (orphan: `Debt!E65/E71` unreferenced)\n\n**Debt balance path in the corrected model:** 2,022 → 1,267 → 875 → 457 → 132 → **0 in Year 5** (all four facilities repaid by the sweep, since cash of 457 + FCF of ~300–460 p.a. covers the 250 p.a. mandatory and then some). No internally consistent variant I tested reaches an option directly — the highest zero-check value is 772 (capex ≥ 12.4% → mandatory-only path), which is nearest to $1,020.\n\nAmong the four choices, the closest to the corrected Year-5 total is **d. $1,020**.",
+  "startedAt": "2026-12-28T07:47:56.484Z",
+  "finishedAt": "2026-12-28T07:57:06.782Z",
+  "durationMs": 549034,
+  "runDurationMs": 547347,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

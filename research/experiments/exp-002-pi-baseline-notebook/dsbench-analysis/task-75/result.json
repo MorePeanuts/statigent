@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question4",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 75,
+    "toolCalls": 74,
+    "tokens": {
+      "input": 48782,
+      "output": 22166,
+      "cacheRead": 2575232,
+      "cacheWrite": 0,
+      "total": 2646180
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1738,
+    "tokens": {
+      "input": 952,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 971
+    }
+  },
+  "answer": "## Answer\n\n**Question 4 — Scenario 2: First Repayment Date = 31 December 2029**\n\n### How I derived it\n\n**Scenario 2 inputs** (from the *Inputs* sheet, column for scenario 2): DSCR **1.35** (given), Debt Drawdown **50,000**, Equity **20,000**, All-in rate **5.22%**, refinancing fee **0%** on all three refi dates, Drawdown/Purchase date **31-Dec-2017**, Asset Expiration **31-Dec-2047**, Debt tail 4 quarters → **Latest allowed Debt Maturity = 31-Dec-2046**. The First Repayment Date is the item to be solved.\n\n**Model built per the Details:**\n- 120 asset-life quarters (Q1-2018 → Q4-2047), quarterly interest = opening balance × rate × days/365 (365 basis), applied to both debt and the cash account (2% deposit / 7% overdraft).\n- Waterfall: CFADS + cash interest − debt interest − principal → cash balance; all cash swept to equity each June and at expiration.\n- Repayments sculpted so DSCR is **constant** at 1.35 in every repayment quarter (PR = CFADS/1.35 − Net Interest Expense, where Net Interest Expense = debt interest − cash interest, per rules 6 and 8), with the final payment absorbing the residual balance (allowed a higher DSCR).\n- Refinancing fee capitalised on the balance outstanding after principal on each refi date (0% here).\n\n**Optimality test (latest date that still works):**\n\n| First repayment date | Final repayment | Min DSCR (non-final) | Repaid by 31-Dec-2046? |\n|---|---|---|---|\n| 30-Jun-2029 | 30-Sep-2046 | 1.350000 | ✔ |\n| 30-Sep-2029 | 31-Dec-2046 | 1.350000 | ✔ |\n| **31-Dec-2029** | **31-Dec-2046** | **1.350000** | **✔ (latest)** |\n| 31-Mar-2030 | 31-Mar-2047 | 1.350000 | ✘ (720.4 still outstanding at maturity) |\n\nStarting one quarter later leaves 720.4 of debt unpaid at the latest allowed maturity, so 31-Dec-2029 is the **latest possible first repayment date**.\n\n**All \"Requirements of a Solved Model\" verified at that solution:** DSCR never below 1.350000 (69 repayment quarters); debt fully repaid exactly on 31-Dec-2046 (balance 0.000); no negative cash at asset expiration (cash = 0); repayments begin well over 3 months after drawdown; implied Equity IRR 9.424% (becoming the solved Required Rate of Return).\n\n(As a modelling check, the fully-supplied Scenario 1 was reproduced: DSCR exactly 1.4000 in all non-final repayment quarters, debt cleared before maturity — and the alternative \"sculpt ignoring cash interest\" convention breaks the constant-DSCR requirement, confirming the convention used.)",
+  "startedAt": "2026-12-25T14:57:18.506Z",
+  "finishedAt": "2026-12-25T14:59:37.504Z",
+  "durationMs": 138378,
+  "runDurationMs": 136640,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000011/question3",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 19,
+    "toolCalls": 18,
+    "tokens": {
+      "input": 13078,
+      "output": 4121,
+      "cacheRead": 222976,
+      "cacheWrite": 0,
+      "total": 240175
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2454,
+    "tokens": {
+      "input": 828,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 847
+    }
+  },
+  "answer": "## Answer: **b. $632,499**\n\n### How the model was built\n\n**Data extracted from `data/MO14-Purple-City.xlsx`**\n- **24 teams** (Eagles … Wolves), **12 venue cities** (Blue … Lime City)\n- **Squad size = 21** personnel per team (every flight is booked for the whole squad)\n- **66-entry flight-cost matrix** — it is strictly *upper-triangular*, i.e. exactly one cost per city pair. I filled it symmetric (verified: no pair has both directions), so the matrix is a full 12×12 cost table. This is essential — 94 of 158 raw legs hit a blank cell and would be dropped if used naively.\n- **67 games**: 60 pool games (4 pools × 15) + 7 finals, with date, venue and the teams the committee assumes will progress.\n\n**Rules applied**\n1. Each team starts at **Purple City** (international airport) and flies to the venue of its **first** game.\n2. It then flies **venue-to-venue** in date order for every subsequent game it appears in (including the assumed finals path).\n3. A game at the team's **current city requires no flight** (same-city legs cost $0 — 39 such legs).\n4. After its **last** game each team flies **back to Purple City** (39 teams legs × 24 → $102,333), since the tournament starts *and ends* there.\n5. Every leg is multiplied by the squad size of **21**.\n\n**Result**\n\n| Component | Cost |\n|---|---|\n| Purple City → first venue (24 outbound legs) | $153,510 |\n| Inter-venue travel (95 legs) | $376,656 |\n| Return to Purple City (24 legs) | $102,333 |\n| **Total** | **$632,499** |\n\n- 158 itinerary legs total: 119 chargeable flights + 39 same-city (no cost); total cost per person = $30,119; × 21 = **$632,499**.\n- The highest-cost team is Tiger ($47,250) on a demanding Grey/Lime/Blue path; the cheapest is Frogs ($15,246).\n\nThis matches option **b** exactly, and the other options are corroborated as being for different assumptions (e.g. omitting the return-to-Purple-City legs gives $530,166 — not among the choices — confirming the return legs belong in the calculation).",
+  "startedAt": "2026-12-25T15:52:31.057Z",
+  "finishedAt": "2026-12-25T15:53:32.480Z",
+  "durationMs": 59905,
+  "runDurationMs": 57449,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

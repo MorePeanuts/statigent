@@ -1,0 +1,35 @@
+{
+  "taskId": "00000032/question1",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 14,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 5334,
+      "output": 6225,
+      "cacheRead": 85248,
+      "cacheWrite": 0,
+      "total": 96807
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2189,
+    "tokens": {
+      "input": 829,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 848
+    }
+  },
+  "answer": "## Answer: **b. 0.782 kWh**\n\n### What I did\n**1. Parsed the `Usage` sheet (8,760 free-text strings).** Each cell mixes hour-of-day (12-hour clock with AM/PM), day-of-week (full or 3-letter, sometimes absent), date in 5 different formats (`24th-Mar-2014`, `15-Aug-2014`, `01-Jul-2014`, `2-Feb-2014`, `22-Oct-2014`) and the kWh value padded with random underscores/spaces. I extracted all four components robustly.\n\n**2. Validated the cleaned data:**\n- 8,760 records parsed, **0 failures**\n- Exactly **365 dates × 24 hours = 8,760 unique (date, hour) slots** — no duplicates, no missing hours, no data lost or dropped (no cleaning-induced deletion needed; the messiness was purely formatting)\n- Day-of-week labels present in the strings matched the actual weekday of the parsed date in **every** case (an independent cross-check that hour/date pairing wasn't scrambled)\n\n**3. Calculation:**\n\n| Metric | Value |\n|---|---|\n| Total annual usage | 6,849.251 kWh |\n| Number of hourly records | 8,760 |\n| **Average hourly usage** | **6,849.251 / 8,760 = 0.78188 ≈ 0.782 kWh** |\n\nSupporting stats: median 0.523 kWh, min 0.048, max 5.141, SD 0.760 — a right-skewed profile, consistent with a peak-demand household (evenings 17:00–20:00 average 1.3–2.0 kWh/h; winter months Jan 1.40, Jul 1.69 kWh/h; shoulder months ~0.2–0.4 kWh/h).\n\nOnly option **b (0.782 kWh)** matches; the alternatives (0.641 / 0.884 / 0.937) are all >8% off, and the cleaned dataset contains no observations that could be legitimately excluded to produce them (e.g. \"unused hours\" would require dropping ~1,400 records with no basis, and 0 kWh values don't even exist — the minimum reading is 0.048 kWh).\n\nA tidy version of the cleaned dataset is saved at `clean_usage.csv` (`date, hour, kwh`, 8,760 rows, sorted chronologically) for the contract-comparison steps.",
+  "startedAt": "2026-12-26T01:29:23.312Z",
+  "finishedAt": "2026-12-26T01:30:18.336Z",
+  "durationMs": 54858,
+  "runDurationMs": 52668,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

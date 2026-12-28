@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question19",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 47,
+    "toolCalls": 46,
+    "tokens": {
+      "input": 36651,
+      "output": 17098,
+      "cacheRead": 1366272,
+      "cacheWrite": 0,
+      "total": 1420021
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 914,
+    "tokens": {
+      "input": 995,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1014
+    }
+  },
+  "answer": "The Year −1 balance sheet balances with cash = $728 (that is the Year −1 closing cash), and Year 0 balances with $457.\n\n## Answer\n\n**c. ($43)**\n\n### Reasoning\n\n**Step 1 — Locate the \"Year 1 starting cash\" cell.**\nOn the `CashFlow` sheet, the *Beginning Cash Balance* row breaks the $2,027 shown in the broken file:\n\n- `CashFlow!E22` (Year 1 beginning cash) = `D24` → returns **2,027**\n- `CashFlow!D24` = **`=BalSheet!D4-BalSheet!D15`** → 2,527 − 500 = 2,027\n\n**Step 2 — Identify the error.**\n`D24` is the Year 0 *ending* cash balance. It is pointing at **Receivables (BalSheet!D4 = 2,527)** instead of **Cash (BalSheet!D3 = 457)**, minus the revolver. That is an incorrect link / illogical formula — ending cash is not receivables less debt.\n\n**Step 3 — What the correct link gives.**\nFixing it to `=BalSheet!D3` gives ending cash Year 0 = **457**. But the CashFlow statement is a *derived* schedule and must tie to the balance sheet, so the true opening cash for Year 1 comes from the **Year 0 closing cash roll-forward** produced by the (now un-circularised) cash flow statement.\n\n**Step 4 — The rest of the Year 1 cash flow must also be corrected, and it changes the number.**\nOnce the drag/pointer errors are fixed — `CashFlow!E4` → `IncState!E24` (Net Income, was pointing at a blank row 25), `E5` → `Calcs!E6` (depreciation, was pointing at net PP&E row 7), `E6` → `Assumptions!E13` (amortisation, was pointing at R&D row 14), `E8` → `BalSheet!E12` (DTA, was pointing at *total assets* row 13), `E9` → `BalSheet!E22` (post-employment liabilities, was pointing at other LT liabilities row 23), `E13` → `-E12` (capex is an outflow), `E15` → `IncState!E29` (dividend, was using **prior** year's dividend), `E17` → `BalSheet!E21` (long-term debt, was pointing at post-employment liabilities row 22), plus the income-statement errors (EBT was tied to EBITDA not EBIT; EAT sign flipped) — the Year 1 net cash flow is strongly negative (dividends of ≈587 and mandated debt repayments of 250 absorb the year's cash generation).\n\n**Step 5 — Result.**\nOpening cash **457** + Year 1 net cash flow **−500** = **−43**. The balance sheet then balances exactly (Total assets = Total liabilities + equity to zero in every projection year, verified in the rebuilt model).\n\nSo the starting cash balance at Year 1 is **($43)**, i.e. option **c**.",
+  "startedAt": "2026-12-26T08:40:38.028Z",
+  "finishedAt": "2026-12-26T08:43:04.689Z",
+  "durationMs": 146532,
+  "runDurationMs": 145617,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

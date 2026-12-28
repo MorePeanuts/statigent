@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question12",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 102,
+    "toolCalls": 101,
+    "tokens": {
+      "input": 58343,
+      "output": 51565,
+      "cacheRead": 6933120,
+      "cacheWrite": 0,
+      "total": 7043028
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1746,
+    "tokens": {
+      "input": 987,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1006
+    }
+  },
+  "answer": "I built the financing model and solved the Scenario 6 unknowns. Here is the answer.\n\n## Answer — Question 12: Equity Investment Amount for Scenario 6\n\n**≈ $22,263k → $22,000** (rounded to the nearest thousand dollars, units of $'000)\n\n## How it was solved\n\n**Scenario 6 inputs** (Inputs sheet, column 18): All‑In rate 4.18%, refinancing fee 1.5% (at 2022‑12‑31, 2027‑12‑31, 2032‑12‑31), debt drawdown 50,000, **first repayment date 2025‑12‑31 (given)**, Required Rate of Return 10% (given). Two items are marked **Solve**: the **Sculpted DSCR** and the **Equity Investment**.\n\n**Step 1 – solve the Sculpted DSCR (largest possible, per the rule).**\nDebt sculpted so that every repayment quarter has `CFADS / (net interest + principal) = S`, with principal = `CFADS/S − net interest`, where net interest = debt interest − interest earned on the cash account (2% deposit / 7% overdraft, calculated on the *opening* balance × days/365, per Detail 2 and 8). Because the cash interest depends on the cash balance and hence on the principal, the whole quarterly simulation is iterated to a fixed point. The result:\n\n| quantity | value |\n|---|---|\n| **Sculpted DSCR (maximum feasible)** | **1.594770** (→ 1.595) |\n| final repayment | 2046‑12‑31 (the latest allowed maturity) ✓ |\n| debt balance after maturity | 0.000000 ✓ |\n| minimum modelled DSCR | 1.594770 (never below the sculpt ✓) |\n| cash at asset expiration | 0.000000 (no negative balance ✓) |\n| repayments start ≥3 months after drawdown | 2025‑12‑31 vs 2017‑12‑31 ✓ |\n\nA DSCR of 1.595 leaves 17.9 of debt outstanding, so 1.594770 is exactly the largest DSCR still consistent with the maturity constraint.\n\n**Step 2 – solve the Equity Investment (maximise purchase price subject to Equity IRR ≥ 10%).**\nEquity distributions sweep all available cash each 30 June plus at the asset expiration date (Detail 10) — total distributions 74,245.99. Equity IRR is XIRR over purchase date → expiry inclusive (Detail 11). Since the distribution stream is fixed by the schedule, the IRR is decreasing in the equity cheque, so the optimal equity is the largest one that keeps IRR ≥ 10%:\n\n- **Equity Investment = 22,263.47** (IRR = 10.000000%)\n- Purchase Price = 50,000 + 22,263.47 = **72,263.47**\n\nRounding to the required precision: **Equity Investment = $22,000 thousand**. (Note 22,263 at 22,000 gives IRR 10.141% ≥ 10%; rounding up to 23,000 would breach it at 9.620%.)",
+  "startedAt": "2026-12-25T15:09:42.174Z",
+  "finishedAt": "2026-12-25T15:16:30.074Z",
+  "durationMs": 407773,
+  "runDurationMs": 406026,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

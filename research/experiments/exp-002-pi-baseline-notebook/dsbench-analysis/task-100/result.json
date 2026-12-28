@@ -1,0 +1,35 @@
+{
+  "taskId": "00000008/question31",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 12,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 7181,
+      "output": 6241,
+      "cacheRead": 112128,
+      "cacheWrite": 0,
+      "total": 125550
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1398,
+    "tokens": {
+      "input": 936,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 955
+    }
+  },
+  "answer": "**Answer: E. $5,202,000**\n\n### Working — Scenario 1b, Hub 2\n\nIn Scenario 1b, Hub 2 = Depots **E, F, G, H, I** (2,621 vehicles arriving, 2,700 capacity).\n\n**Step 2 – service at arrival depot:**\n\n| Depot | Arrivals | Capacity | Served in place | Excess |\n|---|---|---|---|---|\n| E | 103 | 100 | 100 | 3 |\n| F | 300 | 400 | 300 | 0 |\n| G | 501 | 600 | 501 | 0 |\n| H | 579 | 700 | 579 | 0 |\n| I | 1,138 | 900 | 900 | 238 |\n\nExcess = **241**; spare in-hub capacity = **320**.\n\n**Steps 3–4 – greedy shortest trip first** (transport = 2 × miles × $1.40; penalty alternative = −$500):\n\n| Trip | Miles | Qty | Round-trip transport/veh | Revenue − transport | Outcome |\n|---|---|---|---|---|---|\n| E → F | 290.00 | 3 | $812.00 | +$1,188.00 | move ✓ |\n| I → H | 319.66 | 121 | $895.05 | +$1,104.95 | move ✓ |\n| I → F | 804.87 | 97 | $2,253.64 | −$253.64 | move ✓ (still > −$500) |\n| I → G | 913.33 | 20 | $2,557.32 | **−$557.32** | penalty — cheaper to pay $500 |\n\nThe furthest leg of 913.33 miles costs $2,557.32 in transport against $2,000 revenue, i.e. $557.32 worse than the $500 penalty, so the remaining 20 vehicles are left unserviced.\n\n- Serviced: 100 + 400 + 501 + 700 + 900 = **2,601 vehicles**\n- Unserviced: **20** (penalty cost $10,000)\n- **Revenue = 2,601 × $2,000 = $5,202,000**\n\n(For context: transport cost $329,339.50, so Hub 2 profit = $5,202,000 − $329,339.50 − $10,000 = $4,862,660.50. The 20 unserviced vehicles are exactly what separates this from the naive \"all vehicles serviced\" figure of $5,242,000.)",
+  "startedAt": "2026-12-25T15:34:03.917Z",
+  "finishedAt": "2026-12-25T15:34:55.331Z",
+  "durationMs": 50313,
+  "runDurationMs": 48914,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

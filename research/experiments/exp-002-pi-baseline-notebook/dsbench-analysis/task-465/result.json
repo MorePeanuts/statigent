@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question19",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 45,
+    "toolCalls": 44,
+    "tokens": {
+      "input": 38073,
+      "output": 9778,
+      "cacheRead": 1375232,
+      "cacheWrite": 0,
+      "total": 1423083
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1856,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1128,
+      "total": 1150
+    }
+  },
+  "answer": "## Answer: **d. $457**\n\n### The error that drives this number\n\nThe model's cash roll-forward is broken on the **CashFlow** sheet:\n\n| Cell | Label | Formula in the file | Value |\n|---|---|---|---|\n| `CashFlow!D24` | Ending Cash Balance (Year 0) | `=BalSheet!D4-BalSheet!D15` | **2027** |\n| `CashFlow!E22` | Beginning Cash Balance (Year 1) | `=D24` | **2027** |\n\n`D24` should be the Year‑0 closing cash, i.e. `=BalSheet!D3`. Instead it points at **Receivables (`BalSheet!D4` = 2527) minus Revolver (`BalSheet!D15` = 500) = 2027** — a dragging/incorrect-link error. It happens to equal option (b), which is the intended trap.\n\n### Correct chain of logic\n\n```\nBalSheet!C3  Cash, Year -1              = 728    (option a — the wrong year)\nBalSheet!D3  Cash, Year  0 (last actual)= 457\nCashFlow!D24 Year 0 ending cash         = BalSheet!D3 → 457   ← FIXED\nCashFlow!E22 Year 1 beginning cash      = D24 → 457\n```\n\nCash at the end of Year 0 (= total assets less liabilities on the historical balance sheet: current assets 5,599 less current liabilities 5,160 etc., tying to `BalSheet!C30 = D30 = 0` check row) is **$457**, and by definition the Year‑1 opening balance equals the Year‑0 closing balance.\n\n### Other errors identified while working through (needed for the final questions)\n\n- `CashFlow!E6:I6` Amortisation → `=Assumptions!E14` (R&D % ) instead of **`Assumptions!E13`** (amortization $ amount)\n- `CashFlow!E7:I7` OWC movement → `Calcs!D30:E30` (blank row) instead of **`Calcs!D29:E29`**\n- `CashFlow!E8:I8` Deferred-tax-asset movement → `BalSheet!D13:E13` = `#REF!`; should use **row 12**; `BalSheet!E13:I13` (total assets) also `#REF!` → `=SUM(E9:E12)+E7`\n- `BalSheet!E3:I3` → `=CashFlow!E23` (net cash flow) instead of **`CashFlow!E24`** (ending cash)\n- `IncState!E4:E6` growth dragging → Home/Outdoor/Other all use Office-furniture growth (`Assumptions!E5`); should be rows **6, 7, 8**\n- `IncState!E21:I21` EBT adds EBITDA (row 16) instead of EBIT (row 12); `IncState!E24:I24` \"Earnings after tax\" uses **`=E21+E23`** instead of `=E21-E23`\n- `IncState!E26:I26` post-tax non-recurring items use `Assumptions!G17/H17/J17/K17` (dragged past the assumption block) instead of the matching column's marginal rate\n- `CashFlow!E16:I16` Revolver flows were `#REF!` (feed from `Debt!E53:I53`); `CashFlow!E15:I15` dividends reference the prior-year dividend cell in Year 1 (`-IncState!D29`) instead of `E29`\n\nA repaired copy is saved at `work_fixed.xlsx`; with those links corrected, the model's balance-sheet check row returns to zero through Year 5.",
+  "startedAt": "2026-12-25T17:59:46.514Z",
+  "finishedAt": "2026-12-25T18:01:17.567Z",
+  "durationMs": 89431,
+  "runDurationMs": 87574,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

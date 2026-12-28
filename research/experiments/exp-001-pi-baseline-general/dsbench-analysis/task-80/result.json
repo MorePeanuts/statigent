@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question9",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 43,
+    "toolCalls": 42,
+    "tokens": {
+      "input": 23612,
+      "output": 16180,
+      "cacheRead": 902272,
+      "cacheWrite": 0,
+      "total": 942064
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1586,
+    "tokens": {
+      "input": 801,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 820
+    }
+  },
+  "answer": "**Question 9 — Scenario 5: First Repayment Date = 31 March 2025**\n\n**Scenario 5 inputs used:** Sculpted DSCR = 1.400 (supplied), Debt Drawdown = 50,000 ($'000), Equity = 20,000, Required Rate of Return = 10.000%, All-In Interest Rate = 5.60%, refinancing fee 1.5% at 2022-12-31 / 2027-12-31 / 2032-12-31, Purchase Date/Drawdown 2017-12-31, Latest Allowed Debt Maturity 2046-12-31, CFADS from Operations scenario 5.\n\n**Method:** I rebuilt the quarterly model — interest on opening debt balance × rate × days/365, sculpted principal = CFADS/DSCR − net interest expense (interest on debt less interest earned on the positive cash account), refinancing fee capitalised on the retired balance after principal, interest earned on cash at 2% (overdraft 7%), and distributions of all available cash each June and at asset expiry (2047-12-31). I then scanned every quarter-end candidate for the First Repayment Date and kept the latest date for which the debt is still fully repaid on or before 2046-12-31 with the DSCR never dropping below 1.400.\n\n**Result of the scan:**\n\n| First Repayment Date | Last Repayment | Debt fully repaid by 2046-12-31? |\n|---|---|---|\n| 2024-12-31 | 2046-12-31 | ✔ |\n| **2025-03-31** | **2046-12-31** | **✔ (latest)** |\n| 2025-06-30 | 2047-03-31 | ✘ too late |\n| 2025-09-30 | 2047-03-31 | ✘ |\n| 2026-06-30 | 2047-09-30 | ✘ |\n\nAt 31 March 2025: 88 quarterly repayments, minimum DSCR = 1.400000 (final repayment quarter 1.645), closing balance exactly 0, and no negative cash balance — consistent with the \"repayments can't start until at least 3 months after drawdown\" rule. The next quarter-end (30 June 2025) would push final repayment to 31 March 2047, breaching the maturity limit.\n\n**Answer: 31 March 2025.**",
+  "startedAt": "2026-12-25T15:06:39.877Z",
+  "finishedAt": "2026-12-25T15:09:42.173Z",
+  "durationMs": 182143,
+  "runDurationMs": 180556,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

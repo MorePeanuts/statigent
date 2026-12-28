@@ -1,0 +1,35 @@
+{
+  "taskId": "00000013/question20",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 23,
+    "toolCalls": 24,
+    "tokens": {
+      "input": 17628,
+      "output": 4842,
+      "cacheRead": 338432,
+      "cacheWrite": 0,
+      "total": 360902
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1541,
+    "tokens": {
+      "input": 857,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 876
+    }
+  },
+  "answer": "**Answer: G. 19**\n\n## How I got there\n\n**1. Built the full daily schedule (Part 1).** From the `Schedule` sheet I generated every service by propagating each period's start time at its frequency until the next period begins, then offset each train across its stations:\n\n| Block | Trains/day | Stops/train | Stops |\n|---|---|---|---|\n| Red In / Out | 30 / 30 | 6 | 180 / 180 |\n| Yellow In / Out | 30 / 30 | 5 | 150 / 150 |\n| Blue In / Out | 30 / 30 | 3 | 90 / 90 |\n| **Total** | | | **840** ✓ |\n\nThis reproduces the 840 stops MOT collect per day, confirming the schedule logic (e.g. Red Inbound AM = 7:00→8:40 every 20 min = 6 trains, Mid = 9:00→16:30 every 30 min = 16 trains, PM 3, Evening 4, Final 1 = 30).\n\n**2. Cleaned the 4,200 data cells (Part 2).** Each cell had exactly 3 space-separated fields in any order: a date (`6-Nov` or `6/Nov`, 840 cells per date for 6–10 Nov), a time with AM/PM (converted to minutes past midnight, 12AM/12PM handled), and a station code (line + direction + station, with separators stripped — `R-O-M`, `R:O:M`, `R/O/M` and `ROM` all → `ROM`). Result: 28 valid codes × 150 each, with **30 records per code per date** — exactly matching 30 scheduled slots per code.\n\n**3. Matched actuals to schedule.** For each date and code, sorted the 30 actual times against the 30 scheduled slot times. The matching is unambiguous (the nearest rival slot for any record is ≥74 minutes away). Delay = actual − scheduled, range **−9 to +19 minutes**.\n\nThe maximum is a single record: the raw cell **`10/Nov R-O-M 1:22PM`** — Red Outbound departure from M, scheduled 1:03 PM, actually 1:22 PM → **19 minutes behind schedule**. (Next highest are several 18-minute delays, e.g. `ROM` at 12:33→12:51 and 18:13→18:31 on 8 Nov.)\n\n**Answer: G (19 minutes).**",
+  "startedAt": "2026-12-25T16:00:58.725Z",
+  "finishedAt": "2026-12-25T16:02:05.592Z",
+  "durationMs": 65865,
+  "runDurationMs": 64323,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

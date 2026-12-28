@@ -1,0 +1,31 @@
+{
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 6,
+    "toolCalls": 5,
+    "tokens": {
+      "input": 1601,
+      "output": 1269,
+      "cacheRead": 19456,
+      "cacheWrite": 0,
+      "total": 22326
+    }
+  },
+  "answer": "## Analysis\n\n**Setup:** `data/titanic.csv` has 891 rows. Filtering to Pclass ∈ {1, 3} gives 707 passengers (216 1st class, 491 3rd class); class 2 (184 rows) excluded. Dropping rows with a null `Age` leaves **n = 541** (186 in 1st, 355 in 3rd; 166 nulls excluded, none imputed or set to zero).\n\n**Age distribution by class (non-null):**\n\n| Class | n | Mean | SD | Min | Q1 | Median | Q3 | Max |\n|---|---|---|---|---|---|---|---|---|\n| 1st | 186 | 38.23 | 14.80 | 0.92 | 27.0 | 37.0 | 49.0 | 80.0 |\n| 3rd | 355 | 25.14 | 12.50 | 0.42 | 18.0 | 24.0 | 32.0 | 74.0 |\n\n1st-class passengers are clearly older: the median is 13 years higher and the whole distribution is shifted upward, with a wider spread.\n\n**Mann-Whitney U test (two-sided, α = 0.05):** U = 49572.0, p = 8.80 × 10⁻²² (≈ 0.0000). The common-language effect size U/(n₁n₃) = 0.751, i.e. a random 1st-class age exceeds a random 3rd-class age about 75% of the time (vs. 50% under the null). Since p < 0.05, the difference in age distributions is highly significant.\n\n```\n{\n@p_value[0.0000]\n@significance[Yes]\n}\n```\n\n*Note on precision:* the exact p-value is 8.797425e-22, which rounds to 0.0000 at four decimal places. It is not literally zero — the test is significant, not degenerate. The conclusion is unchanged under ties-aware asymptotic approximation with continuity correction.",
+  "startedAt": "2026-12-22T14:52:23.278Z",
+  "finishedAt": "2026-12-22T14:52:49.070Z",
+  "durationMs": 24823,
+  "taskId": "177",
+  "status": "graded",
+  "grade": {
+    "outcome": "correct",
+    "items": [
+      {
+        "name": "significance",
+        "expected": "Yes",
+        "actual": "Yes",
+        "correct": true
+      }
+    ]
+  }
+}

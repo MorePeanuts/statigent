@@ -1,0 +1,60 @@
+{
+  "taskId": "00000029/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 58,
+    "toolCalls": 55,
+    "tokens": {
+      "input": 56458,
+      "output": 22248,
+      "cacheRead": 2234624,
+      "cacheWrite": 0,
+      "total": 2313330
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1692,
+    "tokens": {
+      "input": 660,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 679
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 8,
+      "toolCalls": 7,
+      "tokens": {
+        "input": 6792,
+        "output": 2142,
+        "cacheRead": 46976,
+        "cacheWrite": 0,
+        "total": 55910
+      }
+    },
+    "investigator": {
+      "modelCalls": 50,
+      "toolCalls": 48,
+      "tokens": {
+        "input": 49666,
+        "output": 20106,
+        "cacheRead": 2187648,
+        "cacheWrite": 0,
+        "total": 2257420
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "**c. 6,211.27**\n\nThe error was in the vintage depreciation grid `Calculations!103:117`: the switch-on test only checked `(column counter >= vintage)`, with no upper bound from the 7-year accounting useful life (`Calculations!E99` = `Inputs!E90` = 7). So each capex vintage kept depreciating for every remaining year of the model instead of dropping out after year 7, over-depreciating the asset base until row 118's `MIN(…, opening+capex)` cap forced NBV to zero in FY2028–30 — hence the \"understated\" comment.\n\nFixed `F103` to `=(F$2>=$C103)*(F$2<=$C103+$E$99-1)*(INDEX($F$97:$T$97,$C103)/$E$99)`, filled across F:T and down to row 117 (rows 118 and 120 left as-is). Year 15 (column T, FY2030): opening NBV 7,861.441 + capex 962.272 − depreciation 2,612.444 = closing NBV **6,211.269** ($m), confirmed both by the row-120 roll-forward and by an independent vintage-level closed form (total capex 43,213.657 − cumulative depreciation 37,002.388).",
+  "startedAt": "2026-12-28T07:29:03.299Z",
+  "finishedAt": "2026-12-28T07:31:38.841Z",
+  "durationMs": 154922,
+  "runDurationMs": 153228,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

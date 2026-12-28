@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question21",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 170,
+    "toolCalls": 169,
+    "tokens": {
+      "input": 54717,
+      "output": 50098,
+      "cacheRead": 8605696,
+      "cacheWrite": 0,
+      "total": 8710511
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1506,
+    "tokens": {
+      "input": 1004,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1023
+    }
+  },
+  "answer": "## Answer — Question 21\n\n**Operating Scenario: 4**  \n**Equity Investment Amount: 17,578** *(in $'000, i.e. $17.578m)*\n\n### How I got there\n\n**Model built from the case rules** (132 quarterly periods, 2017-09-30 → 2050-06-30):\n- Interest = opening balance × rate × days-in-quarter/365; net interest expense = debt interest + overdraft interest − deposit interest earned\n- Debt sculpted so CFADS ÷ (net interest + principal) = the Sculpted DSCR every repayment quarter, capped at the opening balance, no redraws\n- Refinancing fee = fee% × balance **after** principal repayment (fee not charged on itself), capitalised into the new balance\n- Waterfall: CFADS → cash interest → debt interest → principal → equity distributions (every June + Asset Expiration Date, distributing all available cash)\n- Equity IRR by XIRR from Purchase Date → Asset Expiration Date inclusive\n\n**Solving Scenario 5** (which fixes DSCR = 1.40, Debt = 50,000, RRR = 10.000%; solves First Repayment Date and Equity):\n\n| Step | Logic | Result (OS 4) |\n|---|---|---|\n| First Repayment Date | latest date at which 50,000 of debt still amortises to zero by the Latest Allowed Debt Maturity Date (53692 = 2046-12-31), DSCR never below 1.40 | **2025-03-31** |\n| Equity Investment | largest equity keeping Equity IRR ≥ 10.000% (purchase price = debt + equity maximised) | **17,578** |\n\n**Verification of all \"Solved Model\" conditions for the winner:** IRR = 10.0000% (≥ RRR) · min DSCR = 1.40000 (≥ sculpted) · debt fully repaid in the quarter ending 2046-12-31 · cash at expiration = 0 · repayments begin well over 3 months after drawdown.\n\n**Why OS 4 wins:** Scenario 5's own equity solve (OS 5) gives only 16,815; Operating Scenario 4's CFADS profile supports the richest debt service and therefore the widest equity headroom. The full ranking is 4 (17,578) › 10 (17,522) › 8 (17,225) › 9 (17,186) › 3 › 6 › 1 › 5 › 2 › 7 (16,475). The margin over second place is ~$56k — not a rounding artefact, and the same winner emerges if the IRR window is extended to Model End.\n\nResults table saved to `q21_scenario5_opscenario_equity.csv`.",
+  "startedAt": "2026-12-25T15:19:59.337Z",
+  "finishedAt": "2026-12-25T15:30:56.686Z",
+  "durationMs": 656048,
+  "runDurationMs": 654541,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question19",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 68,
+    "toolCalls": 68,
+    "tokens": {
+      "input": 24034,
+      "output": 24133,
+      "cacheRead": 1721856,
+      "cacheWrite": 0,
+      "total": 1770023
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1418,
+    "tokens": {
+      "input": 1006,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1025
+    }
+  },
+  "answer": "## Answer — Question 19: Scenario 10 Debt Drawdown\n\n### **52,635** ($'000)\n\n### How I got there\n\n**What Scenario 10 gives and what must be solved**\n\n| Item | Scenario 10 |\n|---|---|\n| First repayment date | 45,291 (31-Dec-2023) — given |\n| Sculpted DSCR | 1.39 — given |\n| All-in rate | 5.44% p.a. | \n| Refinancing | 31-Dec-2022 / 2027 / 2032, fee 1.5% capitalised |\n| Required Rate of Return | 10.0% — given |\n| **Debt Drawdown** | **solve** |\n| **Equity Investment** | **solve** |\n\nSince the RRR is *given*, the rule is: solve the two missing sizing items so as to **maximise the Purchase Price (D + E)** subject to Equity IRR ≥ 10%, with the debt fully repaid by the maximum maturity (31-Dec-2046) and DSCR never below 1.39.\n\n**Why the Purchase Price push means D hits its ceiling.** For any trial debt level D, the largest equity that still earns exactly 10% (Emax(D)) falls by *less* than D rises — so PP = D + Emax(D) rises monotonically with D all the way to the debt-capacity limit. The binding constraint is therefore that the sculpted repayments can just clear the facility by 31-Dec-2046.\n\n**Solving the debt capacity.** The sculpted schedule is linear in D: opening balance, interest (opening balance × rate × days/365), principal (= CFADS/1.39 − interest), and the 1.5% fees on the refinanced balance all scale with D. Representing the balance after the maturity quarter as `3.626466 × D − 190,877.669` and setting it to zero gives\n\n**D\\* = 52,634.6224 → 52,635 ($'000)**\n\n**Verification of all \"Solved Model\" conditions at the optimum**\n\n| Requirement | Result |\n|---|---|\n| Debt fully repaid by 31-Dec-2046 | ✓ final repayment 31-Dec-2046, closing balance 0.00 |\n| DSCR never below sculpted | ✓ min DSCR 1.39000 (all 93 repayment quarters = 1.39, incl. final) |\n| Equity IRR ≥ RRR (10.0%) | ✓ IRR = 10.000000% with E = 16,234 |\n| Cash at Asset Expiration ≥ 0 | ✓ (cash fully distributed each June, all available cash swept) |\n| Repayments ≥ 3 months after drawdown | ✓ drawdown 31-Dec-2017, first repayment 31-Dec-2023 |\n\nAt the solution: **Debt 52,635 / Equity 16,234 / Purchase Price 68,869 ($'000)**.\n\nTwo modelling choices worth flagging (neither changes the debt number): interest is charged on the *opening* quarterly balance, so there is no interest in the drawdown quarter itself (the drawdown lands on the quarter-end date); and CFADS is taken only during the 120-quarter asset life (i.e. from the quarter after the purchase date) — the pre-purchase CFADS in the Operations sheet is excluded.",
+  "startedAt": "2026-12-25T15:22:12.212Z",
+  "finishedAt": "2026-12-25T15:28:33.479Z",
+  "durationMs": 381117,
+  "runDurationMs": 379698,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

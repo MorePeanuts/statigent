@@ -1,0 +1,35 @@
+{
+  "taskId": "00000026/question6",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 16,
+    "toolCalls": 15,
+    "tokens": {
+      "input": 7208,
+      "output": 5546,
+      "cacheRead": 139776,
+      "cacheWrite": 0,
+      "total": 152530
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1393,
+    "tokens": {
+      "input": 952,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 971
+    }
+  },
+  "answer": "**Answer: b. $2,500,000**\n\n## Model built\n\nA 60-quarter (Q1 2016 – Q4 2030) OpCo cash flow model was built in `/workspace/model/` (`case_model.py`, `scan.py`), with:\n\n- **Indexation**: IF1 2.2%/1 Jan, IF2 4.0%/1 Jan (on BPs); IF3 4.8%/1 Jul, IF4 2.5%/1 Jan, IF5 2.0%/1 Jul (on expenses) — the July escalators first bite in Q3 of the year they post.\n- **Quarterly opex** = 2.5m·IF3 + 1.75m·IF4 + 0.75m·IF5, plus 9% profit margin on that total (total opex ≈ $431.2m nominal over the contract).\n- **Lifecycle**: $10m in Q4 2021, $5m in Q2 2028 (no margin, no escalation).\n- **Financing**: opening float $5m; revolving facility drawn for any shortfall, interest at 3% per quarter on the opening balance; surplus cash repays debt (no interest earned); final quarter must leave exactly zero cash after repaying the float and debt.\n\n## Solving\n\n- For each candidate BP1, BP2 is solved (root-find) so the closing position is exactly zero, then ADS = Σ|Revenue − Expenses − Lifecycle| over the 60 quarters is computed.\n- On the mandated $500,000 grid the results are:\n\n| BP1 | BP2 (to close at zero) | ADS |\n|---|---|---|\n| $3,000,000 | $19,656,443 | 28,871,531 |\n| **$3,500,000** | **$19,217,405** | **28,868,356 (min)** |\n| $4,000,000 | $18,778,695 | 28,871,276 |\n\n- The unconstrained optimum of BP1 is ≈ $3.75m, sitting naturally on the $3.5m grid point (the dip is created by the Q4 2021 lifecycle shortfall, since |signed gap| is linear either side of the lifecycle event). Below ~$2.9m BP1, no BP2 can close the account at zero (even the maximum BP2 leaves the float permanently drawn and interest-ridden), and above $3.5m ADS rises monotonically.",
+  "startedAt": "2026-12-25T21:48:59.886Z",
+  "finishedAt": "2026-12-25T21:50:15.656Z",
+  "durationMs": 75651,
+  "runDurationMs": 74257,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

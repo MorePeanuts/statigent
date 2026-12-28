@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question9",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 92,
+    "toolCalls": 91,
+    "tokens": {
+      "input": 35721,
+      "output": 28767,
+      "cacheRead": 3302656,
+      "cacheWrite": 0,
+      "total": 3367144
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1558,
+    "tokens": {
+      "input": 811,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 830
+    }
+  },
+  "answer": "## Answer\n\n**Question 9 — Scenario 5 First Repayment Date: 31 December 2025**\n\n### How I derived it\n\n**Scenario 5 (column 17 of the Inputs sheet) supplies in full:** debt drawdown = $50,000k, Sculpted DSCR = 1.40, Required Rate of Return = 10%, all-in debt rate = 5.6% p.a., refinancing fee = 1.5% at each of the 3 refinancing dates (31-Dec-2022, 2027, 2032), operating scenario 5 for CFADS. Only the **First Repayment Date** (and the Equity Investment) are left to solve.\n\n**Model built to the Details:**\n- Interest = opening balance × rate × days-in-quarter / 365, paid in full each quarter; principal sculpted so that CFADS / (Net Interest + Principal) equals the 1.40 DSCR in every repayment quarter, with the final quarter permitted a higher DSCR; no redraws; refinancing fee charged on the post-principal balance and capitalised.\n- Latest allowed Debt Maturity Date = Asset Expiration Date (31-Dec-2047) less the 4-quarter debt tail = **31-Dec-2046** (quarter index 117).\n\n**Solver:** for every candidate quarter-end date after the drawdown, I ran the sculpted amortisation forward from the $50,000k drawdown and tested whether the debt is fully repaid on or before 31-Dec-2046 with the DSCR held at 1.40. Feasibility is monotonic in the start date:\n\n| First repayment | Outcome |\n|---|---|\n| 30-Sep-2025 | cleared 31-Dec-2046 ✔ |\n| **31-Dec-2025** | **cleared 31-Dec-2046 ✔ (latest feasible)** |\n| 31-Mar-2026 | $690k left unpaid at 31-Dec-2046 ✘ |\n| later dates | progressively larger shortfalls ✘ |\n\nSince the rule is to pick the *latest* possible First Repayment Date that still allows the debt to be repaid by the latest allowed maturity date without DSCR ever dropping below the sculpted 1.40, the answer is **31 December 2025** (I also confirmed the answer is identical if the final quarter is instead forced to absorb any residual at exactly 31-Dec-2046, since DSCR there would be 1.677 ≥ 1.40, whereas 31-Mar-2026 would give only 0.889 < 1.40).",
+  "startedAt": "2026-12-25T15:03:54.447Z",
+  "finishedAt": "2026-12-25T15:06:50.205Z",
+  "durationMs": 174228,
+  "runDurationMs": 172669,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

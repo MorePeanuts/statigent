@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question17",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 85,
+    "toolCalls": 84,
+    "tokens": {
+      "input": 40193,
+      "output": 23409,
+      "cacheRead": 2988672,
+      "cacheWrite": 0,
+      "total": 3052274
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 963,
+    "tokens": {
+      "input": 849,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 868
+    }
+  },
+  "answer": "**Question 17 — Scenario 9 Sculpted DSCR = 1.648**\n\n## How I got there\n\n**Model built from the case rules** (132 quarters, 1-Jul-2017 → 30-Jun-2050):\n- CFADS from the Operations sheet, applied only over the Asset Life Period (quarters 3–122, i.e. 31-Dec-2017 to 31-Dec-2047), matching the \"Active Scenario\" row.\n- Debt drawn and equity invested on 31-Dec-2017; the purchase price (drawdown+equity) is paid straight to the State, so net cash on that date is zero.\n- Interest on the opening balance at the quarter's rate × days/365, on both debt (6.00% for Scenario 9) and the cash account (2% earned / 7% overdraft).\n- Refinancing at the three dates (31-Dec-2022 / 2027 / 2032): fee of 1.5% on the post-repayment balance, capitalised with no fee-on-fee.\n- Sculpted principal each quarter = CFADS ÷ DSCR − net interest (floored at 0, capped at the opening balance); this makes DSCR exactly constant, with only the final quarter free to run higher.\n- Distributions every June quarter plus the Asset Expiration Date sweep positive cash to zero; Equity IRR by XIRR.\n\n**Solving Scenario 9** (First repayment date fixed 30-Sep-2023, Equity fixed 20,000, Required return fixed 10.000%, with DSCR and Deb Drawdown to solve):\n1. For any given drawdown there is a ceiling DSCR: the largest value that still amortises the debt by the Latest Allowed Maturity Date (31-Dec-2046) without DSCR ever falling short. Above the ceiling, a balance of ~106 remains at maturity.\n2. That ceiling falls as drawdown rises, while the equity IRR also falls. Purchase price (drawdown + 20,000) is therefore maximised by pushing the drawdown up until the Equity IRR is exactly 10%.\n\n**Result of the joint solve**\n| Item | Value |\n|---|---|\n| Debt Drawdown | 41,781 |\n| Equity Investment | 20,000 |\n| Purchase Price | 61,781 |\n| Equity IRR | 10.000% |\n| **Sculpted DSCR** | **1.648** |\n\nChecks: minimum observed DSCR = 1.64828 (never below the sculpted value), debt repaid in full exactly on 31-Dec-2046, zero cash at the Asset Expiration Date, and repayment begins well after the 3-month minimum.",
+  "startedAt": "2026-12-25T15:13:38.314Z",
+  "finishedAt": "2026-12-28T01:54:11.992Z",
+  "durationMs": 201345,
+  "runDurationMs": 195314,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

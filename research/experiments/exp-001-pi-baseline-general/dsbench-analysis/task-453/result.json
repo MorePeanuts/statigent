@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question7",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 65,
+    "toolCalls": 64,
+    "tokens": {
+      "input": 42773,
+      "output": 14998,
+      "cacheRead": 2196224,
+      "cacheWrite": 0,
+      "total": 2253995
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1453,
+    "tokens": {
+      "input": 927,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 946
+    }
+  },
+  "answer": "## Answer: **b. 1**\n\n### Evidence\n\nThe **Sales section** of the Income Statement (`IncState`) is rows 3–7:\n\n| Row | Line | Formula (projection cols E:I) | Verdict |\n|---|---|---|---|\n| 3 | Office furniture | `=(1+Assumptions!E5)*IncState!D3` → growth row 5 = \"Office furniture growth %\" | ✅ correct |\n| **4** | **Home furniture** | `=(1+Assumptions!E5)*IncState!D4` → growth row **5** (Office) | ❌ **error** |\n| 5 | Outdoor furniture | `=(1+Assumptions!E7)*…` → growth row 7 = \"Outdoor furniture growth %\" | ✅ correct |\n| 6 | Other | `=(1+Assumptions!E8)*…` → growth row 8 = \"Other growth %\" | ✅ correct |\n| 7 | Total sales | `=SUM(C3:C6)` … `=SUM(I3:I6)` — full detail range in every column | ✅ correct |\n\n**Only row 4 has a formula error** — the growth-rate link is one row too high (an incorrect link / drag error). It should be:\n\n```\nE4 = (1+Assumptions!E6)*IncState!D4    → dragged across F4:I4 (F6, G6, H6, I6)\n```\n\nSo the count of erroneous rows in the Sales section is **1** → option **b**.\n\n### Note on the two errors I found elsewhere on the sheet (not in Sales)\n\nFor context, while auditing I also confirmed these *other* Income Statement defects (they sit below the Sales section, and are the errors later questions build on):\n\n- **Row 21** Earnings before taxes — projection columns use `E16` (EBITDA) instead of `E12` (EBIT): `=E16-E18+E19-E20`. Should be `=E12-E18+E19-E20`. Overstates EBT by the depreciation+amortisation add-back (e.g. E21 = 2,650.2 vs correct 1,741.7).\n- **Row 24** Earnings after tax — projection columns **add** tax instead of subtracting: `=E21+E23`. Should be `=E21-E23` (E24 = 3,551.3 vs correct 1,749.1).\n- **Row 26** Post-tax non-recurring items — the marginal-tax lookups are shifted one column right (`…!E17`, `F17`, `G17`, `H17`, `I17`, **`J17`**, **`K17`** instead of C17:I17); benign only because row 17 is flat at 37.6%.\n\nNone of these change the Sales-section answer of **1**.",
+  "startedAt": "2026-12-26T02:39:12.085Z",
+  "finishedAt": "2026-12-26T02:42:35.270Z",
+  "durationMs": 203057,
+  "runDurationMs": 201603,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000005/question27",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 11,
+    "toolCalls": 10,
+    "tokens": {
+      "input": 4618,
+      "output": 4023,
+      "cacheRead": 63872,
+      "cacheWrite": 0,
+      "total": 72513
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 910,
+    "tokens": {
+      "input": 861,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 880
+    }
+  },
+  "answer": "## Answer: **F. 9**\n\n### Method\n\n**1. Turn scores** — for each of the 6,000 turns (6 rolls, in order), all six category values were computed:\n\n| Category | Rule applied | Turns qualifying |\n|---|---|---|\n| High and Often | max roll × its count | all |\n| Summation | sum of 6 rolls | all |\n| Highs and Lows | max × min × (max − min) | all |\n| Only two numbers | 6 rolls use exactly 2 distinct values → 30 | 120 |\n| All the numbers | multiset {1,2,3,4,5,6} → 40 | 92 |\n| Ordered subset of four | a run of 4 consecutive values (±1 steps) appearing consecutively in the order rolled → 50 | 379 |\n\nFor the last category the criteria explicitly says *\"when listed in the order rolled… contain a run of 4 consecutive increasing or decreasing numbers\"*, so the four qualifying values must be consecutive in the sequence (e.g. 1-2-3-4, 5-4-3-2); non-contiguous orderings were not accepted. Only 4 turns satisfy this rule and the \"All the numbers\" rule simultaneously, which does not change any optimum.\n\n**2. Game scores** — for each of the 3,000 games (turns were confirmed to pair up exactly as consecutive turns 1&2, 3&4, …), the best of all 6×5 = 30 ordered category assignments (one category per turn, no repeats) was taken.\n\n### Result\n\n- **Maximum game score achieved = 104**, obtained by scoring one turn in *Ordered subset of four* (50) and the other in *Highs and Lows* (54 = 6×1×5 or 6×2×4 / 6×3×3). In every optimal game the winning combination is 50 + 54.\n- **9 of the 3,000 games reach 104** (games 508, 528, 573, 718, 903, 1203, 2226, 2300, 2482). A fundamental ceiling: the largest single-turn score is 56 (22 sum + 34 H&L), so capping the second turn at 50 gives 104, and no pair of distinct categories can exceed it.\n\nTherefore the number of games achieving the maximum is **9 → choice F**.",
+  "startedAt": "2026-12-25T14:50:20.678Z",
+  "finishedAt": "2026-12-25T14:51:39.409Z",
+  "durationMs": 78629,
+  "runDurationMs": 77718,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

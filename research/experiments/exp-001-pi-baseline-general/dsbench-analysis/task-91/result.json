@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question20",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 108,
+    "toolCalls": 108,
+    "tokens": {
+      "input": 63628,
+      "output": 34331,
+      "cacheRead": 6872576,
+      "cacheWrite": 0,
+      "total": 6970535
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1697,
+    "tokens": {
+      "input": 830,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 849
+    }
+  },
+  "answer": "## Answer\n\n**Scenario 10 — Equity Investment Amount = 17,442 [$'000]**\n\n### How it was derived\n\nI rebuilt the financing model from the workbook inputs (132 quarters, Purchase Date 31-Dec-2017 → Asset Expiration 31-Dec-2047, latest allowed maturity 31-Dec-2046) and solved the two missing values for Scenario 10 (Debt Drawdown and Equity Investment), with First Repayment Date (31-Dec-2023) and Sculpted DSCR (1.39) given and Required Rate of Return = 10%.\n\n**Model built per the Details:**\n- Interest = opening balance × rate × days-in-quarter / 365 on debt and on the cash balance (2% deposit / 7% overdraft). The 5.44% all-in rate applies throughout; the three refinancing dates (31-Dec-2018, 31-Dec-2020, 31-Dec-2022) capitalise a 1.5% fee on the *post-repayment* balance.\n- Debt drawn in a single drawdown at the Purchase Date; sculpted repayments each quarter-end from the first repayment date so that DSCR = CFADS/(net interest + principal) is **constant at 1.39**, with repayments capped at the opening balance, no redraws.\n- Waterfall: CFADS + cash interest → debt interest → principal → fee (capitalised) → distributions on each June quarter-end and at expiry (all available cash).\n- Equity IRR by XIRR on −Equity at Purchase Date vs. distributions to expiry.\n\n**Optimisation:** Since the Purchase Price (= Debt + Equity) is maximised subject to Equity IRR ≥ 10%, and the marginal value of debt is positive (each extra 100 of debt adds ~53 of purchase price), the debt is pushed to its maximum serviceable level:\n\n| Item | Value |\n|---|---|\n| Debt Drawdown | 52,481 |\n| Equity Investment | **17,442** |\n| Purchase Price | 69,923 |\n| Equity IRR | 10.000% |\n| Min DSCR | 1.39000 |\n| Final repayment | 31-Dec-2046 (≤ latest allowed) |\n| Debt at maturity | 0.00 |\n| Cash at expiry | 0.00 (≥ 0) |\n\nAll five \"Requirements of a Solved Model\" are met, so the pairing (first repayment 31-Dec-2023, DSCR 1.39) with the maximum drawing and the equity that yields exactly the 10% required return is the optimal solution.",
+  "startedAt": "2026-12-25T15:24:43.106Z",
+  "finishedAt": "2026-12-25T15:29:18.206Z",
+  "durationMs": 274976,
+  "runDurationMs": 273278,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

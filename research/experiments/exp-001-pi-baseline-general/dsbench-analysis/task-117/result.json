@@ -1,0 +1,35 @@
+{
+  "taskId": "00000009/question14",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 25,
+    "toolCalls": 26,
+    "tokens": {
+      "input": 9768,
+      "output": 6678,
+      "cacheRead": 261888,
+      "cacheWrite": 0,
+      "total": 278334
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2227,
+    "tokens": {
+      "input": 928,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 947
+    }
+  },
+  "answer": "The model is validated against both given examples and an independent brute-force enumeration. Here are the answers.\n\n## Question 14 — Input string `EXAMPL?` (6 letters + wildcard), N = 5, X = 29\n\n| Item | Answer |\n|---|---|\n| # of words | **115** |\n| Xth word in list (X=29) | **FLAME** |\n| Highest Scoring Word | **XYLEM** |\n| Highest Score | **36** |\n\n## How these were derived\n\n**Model** (`/workspace/model.py`): load the 267,752 SOWPODS words from the workbook, filter to length N; a word fits the rack if its letter-multiset needs at most one letter that isn't available in the 6 given letters (the one `?` covers the shortfall, and each word is counted once regardless of which letter the wildcard stands in for). Score for each word = max over all valid start positions (word must cover position 7, must fit in 1–13) of Σ letter points × cell multiplier (multipliers 1,1,**2**,1,1,1,**3**,1,1,1,**2**,1,1), using the letter values from the 'Scoring' sheet.\n\n**Validation against the supplied worked examples:**\n- `FINANCE`, N=6, X=3 → 7 words, 3rd = **ENCINA**, best = **FIANCE**, score **22** ✔ (matches answer sheet)\n- `NUMBER?`, N=5 → 126 words, best = **QUERN** (35) — confirms the wildcard logic finds RERUN/UNDER-type words ✔\n- Board example: `MODELOFF` placement 1 = 27, placement 3 = 22, and the true optimum 31 — multipliers and the \"must cover square 7\" rule reproduce the image's scores ✔\n\n**Supporting detail for Q14:**\n- Sorted 5-letter list starts `ALEPH, ALMEH, ALMES, AMBLE, AMOLE, …`; the 29th entry is **FLAME** (last entries `… ULEMA, XYLEM, YEALM`).\n- Only 3 of the 115 words use no wildcard (AMPLE, MAPLE, PELMA); the rest use `?` as the missing letter.\n- Top scores: XYLEM **36**, MALAX 33, LIMAX 31, MAXED 31, PIXEL 30. XYLEM's optimum is placed starting at position 7: X×3=24 (pos 7), Y 4, L 1, E 1, M×2=6 → **36**, and it is the unique maximum (no tie-break needed).\n\nFiles written: `out/answers.json` (all four answers plus the two verification cases).",
+  "startedAt": "2026-12-25T19:07:22.379Z",
+  "finishedAt": "2026-12-25T19:08:38.493Z",
+  "durationMs": 75978,
+  "runDurationMs": 73750,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

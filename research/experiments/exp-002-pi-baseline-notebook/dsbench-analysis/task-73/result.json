@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question2",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 82,
+    "toolCalls": 81,
+    "tokens": {
+      "input": 41964,
+      "output": 38236,
+      "cacheRead": 3756928,
+      "cacheWrite": 0,
+      "total": 3837128
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1260,
+    "tokens": {
+      "input": 988,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1007
+    }
+  },
+  "answer": "## Answer\n\n**Question 2 — Scenario 1: Total distributions = 66,949 `[$'000]` → Option C**\n\n### Model construction\n\nI rebuilt the financing model for Scenario 1 from the workbook inputs (`Inputs` sheet, scenario column 13 → active values) and the `Operations` sheet CFADS series.\n\n**Scope/timing** (this was the critical detail):\n- Purchase Date = 43100 = 31-Dec-2017 = **end** of quarter index 1, which is the \"Purchase Period\" flag. The \"Asset Life Period\" flag (Calcs row 12) is 1 only from the *following* quarter (31-Mar-2018) through the Asset Expiration Date (31-Dec-2047, index 121).\n- Therefore the waterfall runs on **asset-life quarters only** (indices 2–121, 120 quarters), and **debt drawn on the purchase date starts accruing interest in the first asset-life quarter**. Getting this boundary right is what moves the answer from ~67,814 (flows from the purchase quarter) to the correct 66,949.\n\n**Mechanics applied:**\n| Rule | Implementation |\n|---|---|\n| Interest | opening balance × rate × days-in-quarter / 365, on both debt and cash account (2% deposit / 7% overdraft) |\n| Sculpting | `principal = CFADS/DSCR − NetInterest`; DSCR constant 1.4 in every repayment quarter, final quarter is a (higher-DSCR) balloon; capped at opening balance, no redraws |\n| Refinancing | fee = 1.5% on the post-repayment balance at each of the three dates (21, 41, 61), capitalised into the new balance (no fee-on-fee) |\n| Waterfall | CFADS → cash interest → debt interest → principal → distributions |\n| Distributions | all positive cash swept on 30-June each year plus the Asset Expiration Date (31-Dec-2047) |\n\n**Verification** — the cash identity closes exactly, with no residual cash:\n\n```\nCFADS (asset life, 2018Q1–2047Q4)      170,695.30\n− Debt interest                        (52,120.70)\n+ Cash interest earned                     374.72\n− Principal repayments (incl. fees)    (52,092.35)\n= Total distributions                   66,949.32   ✓\n```\n\n**Constraints confirmed:**\n- DSCR = 1.4 in all 79 repayment quarters (never below the sculpted 1.4) ✓\n- Debt fully repaid 31-Dec-2045 — well before the latest allowed maturity, 31-Dec-2046 ✓\n- First repayment 30-Jun-2026, more than 3 months after drawdown ✓\n- Resulting Equity IRR (on −20,000 in, distributions out) = **9.866%**, which becomes the solved Required Rate of Return ✓\n\n**Total distributions = 66,949 `[$'000]` → C**",
+  "startedAt": "2026-12-25T14:56:28.450Z",
+  "finishedAt": "2026-12-28T01:54:11.880Z",
+  "durationMs": 204658,
+  "runDurationMs": 198349,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

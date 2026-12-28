@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question14",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 151,
+    "toolCalls": 151,
+    "tokens": {
+      "input": 83765,
+      "output": 43479,
+      "cacheRead": 10914176,
+      "cacheWrite": 0,
+      "total": 11041420
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1635,
+    "tokens": {
+      "input": 988,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1007
+    }
+  },
+  "answer": "## Answer: **d. More than 5**\n\n### The six broken rows in the ‘Cash flow for operating activities’ section\n\nThe section runs CashFlow rows 4–9, with row 10 the `SUM(E4:E9)` subtotal. **Every one of the six line items had an error**; the total row itself is structurally fine.\n\n| Row | Line | Formula in file | What's wrong | Correct formula |\n|---|---|---|---|---|\n| 4 | Net Income | `=IncState!E25` | Row 25 of the income statement is **empty** (net income is row 24) — the whole block returns 0 | `=IncState!E24` |\n| 5 | Depreciation | `=Calcs!E7` | `Calcs` row 7 is the **ending PP&E balance**; the add-back must be the depreciation expense | `=Calcs!E6` |\n| 6 | Amortisation | `=Assumptions!E14` | Row 14 is **R&D % of sales**; amortisation $ is row 13 | `=Assumptions!E13` |\n| 7 | dec/(inc) in OWC | `=Calcs!D30-Calcs!E30` | `Calcs` **row 30 is blank** — the OWC row was left incomplete (OWC sits in row 29) | `=Calcs!D29-Calcs!E29` |\n| 8 | dec/(inc) in deferred tax assets | `=BalSheet!D13-BalSheet!E13` | Row 13 is **Total assets**; DTA is row 12 | `=BalSheet!D12-BalSheet!E12` |\n| 9 | inc/(dec) in postemployment liabilities | `=BalSheet!E23-BalSheet!D23` | Row 23 is **Other long-term liabilities**; postemployment liabilities are row 22 (and this double-counted the row-9 movement) | `=BalSheet!E22-BalSheet!D22` |\n\nThe sign convention of row 7 (`prior − current`) is correct, so it counts as one error (the dangling reference), not two.\n\n### Verification\n\nI rebuilt the model's calculation chain in Python (plus the other errors elsewhere in the workbook: `BalSheet!E3` linking to net cash flow instead of ending cash, `CashFlow!D24` = receivables − revolver instead of opening cash, capex entered positive so investing *added* cash, `CashFlow!E17` pointing at postemployment instead of long-term debt, `CashFlow!E26` double-counting financing flows, income-statement EBT/EAT/Home-furniture-growth/non-recurring-tax problems). With those repairs and the six operating-section repairs above, the balance sheet `Check` row returns **exactly 0 in all years** (originally it exploded to `#REF!`/−1e101 via circularity). Corrected operating cash flow: 2,040 / 2,181 / 2,255 / 2,327 / 2,399 for Years 1–5.\n\nSince 6 rows have errors, the answer is **(d) More than 5**.",
+  "startedAt": "2026-12-25T17:44:03.057Z",
+  "finishedAt": "2026-12-25T18:52:52.111Z",
+  "durationMs": 4127789,
+  "runDurationMs": 4126154,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

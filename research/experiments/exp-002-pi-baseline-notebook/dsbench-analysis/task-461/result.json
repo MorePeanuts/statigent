@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question15",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 139,
+    "toolCalls": 138,
+    "tokens": {
+      "input": 62193,
+      "output": 41564,
+      "cacheRead": 8143616,
+      "cacheWrite": 0,
+      "total": 8247373
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2186,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1135,
+      "total": 1157
+    }
+  },
+  "answer": "**Answer: d. ($1,740)**\n\n## How I got there\n\nI rebuilt a live formula engine for the workbook (no Excel/LibreOffice available), which surfaced the deliberate errors the model contains. I fixed them progressively, and confirmed the fix set is correct because the **balance sheet \"Check\" row now ties to zero in every year** (it was non-zero in all projection years before).\n\n**Errors identified and fixed**\n\n| Location | Error | Fix |\n|---|---|---|\n| `CashFlow!E8:I8` | Deferred income-tax-asset movement linked to BalSheet row 13 (**Total assets**) → created the circularity with cash | → row 12 (Deferred income tax assets) |\n| `CashFlow!E5:I5` | \"Depreciation\" = `Calcs!E7` (ending PP&E balance) | → `Calcs!E6` (depreciation) |\n| `CashFlow!E6:I6` | \"Amortisation\" = `Assumptions!E14` (R&D % of sales) | → `Assumptions!E13` (amortisation $) |\n| `CashFlow!E7:I7` | OWC movement referenced `Calcs` row 30 (blank) | → row 29 (OWC) |\n| `CashFlow!E9:I9` | Post-employment liability movement referenced row 23 | → row 22 |\n| `CashFlow!E15:I15` | Dividend referenced the **prior** year (`IncState!D29`) | → same-year `IncState!E29` |\n| `CashFlow!E17:I17` | Long-term debt movement referenced row 22 (post-employment) | → row 21 (Long-term debt) |\n| `CashFlow!E4:I4` | Net income linked to `IncState!E25` (blank row) | → `IncState!E24` |\n| `CashFlow!D24` | Opening cash = `BalSheet!D4-BalSheet!D15` (receivables − revolver) | → `BalSheet!D3` (cash) |\n| `BalSheet!E3:I3` | Cash = `CashFlow!E23` (net flow) | → `CashFlow!E24` (ending balance) |\n| `CashFlow!E12:I12` | Capex entered as a **positive** inflow | → `-Calcs!E5` |\n| `IncState!E21:I21` | EBT built off **EBITDA** (row 16) instead of EBIT (row 12) | → row 12 |\n| `IncState!E24:I24` | After-tax earnings added tax instead of deducting | → EBIT-less-tax |\n| `IncState!E26:I26` | Tax-rate columns offset by one (`G17` for year 1 … `K17`) | → same column |\n\n**The Year 1 (E column) figures after the fixes**\n\n- Cash flow from **investing activities** = capex → **($1,154.74)**\n- Cash flow from **financing activities**, excluding the debt-schedule repayments that *are* the very purpose of the measure ('cash available for debt repayment') − dividend → **($587.10)**\n- **Total = ($1,741.84)**, closest to **($1,740)**.\n\nNote the distractor pattern confirms the choice: ($1,640) = capex $1,154.74 + original revolver balance $500 (off by $14.74) and ($1,390) = capex + $250 mandated repayments (off by $14.74) — both sloppy roundings, while ($1,740) matches capex + dividend to within $1.84.",
+  "startedAt": "2026-12-25T17:44:41.098Z",
+  "finishedAt": "2026-12-25T17:52:52.989Z",
+  "durationMs": 490589,
+  "runDurationMs": 488403,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

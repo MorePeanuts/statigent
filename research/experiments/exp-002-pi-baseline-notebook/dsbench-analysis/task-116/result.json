@@ -1,0 +1,35 @@
+{
+  "taskId": "00000009/question13",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 12,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 6353,
+      "output": 3473,
+      "cacheRead": 81920,
+      "cacheWrite": 0,
+      "total": 91746
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1504,
+    "tokens": {
+      "input": 937,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 956
+    }
+  },
+  "answer": "## Answer — Question 13: `SHEETS?`, N = 6, X = 50\n\n| Item | Answer |\n|---|---|\n| **(1) # of words** | **82** |\n| **(2) Xth word in list (X = 50)** | **STEEDS** |\n| **(3) Highest scoring word** | **KESHES** |\n| **(4) Highest score** | **24** |\n\n### How the answers were obtained\n\n**Word list & filters.** SOWPODS sheet → 267,750 non-empty entries (2 blanks dropped); 22,158 distinct 6-letter words. Letters are treated as a multiset: rearrangements allowed, each input letter used at most once, and the single `?` may stand for any letter (different letters for different words). Each word was matched by its sorted-letter signature against the 6-letter signature index, then de-duplicated, so each word counts exactly once.\n\n**Scoring engine.** Letter points taken from the *Scoring* sheet (A1, D2, K5, Z10, etc.); board multipliers read as `[1,1,2,1,1,1,3,1,1,1,2,1,1]` (squares 3, 7, 11 are boosted). A 6-letter word has 13−6+1 = 8 placements; only those covering square 7 qualify (start positions 2–7), and score = Σ letter points × multiplier of the occupied square.\n\n**Validation.** The engine reproduces the workbook's worked example exactly — MODELOFF scores 27 at start position 1 — and reproduces the entire FINANCE example: 7 words, 3rd = ENCINA, best = FIANCE with 22. The wildcard logic also reproduces the brief's NUMBER?/N=5 case (RERUN and UNDER present, 126 words), and an independent brute-force permutation search confirms the same 82 words for SHEETS?.\n\n**The tie at the top.** Four words reach 24: **KESHES** (start position 7: 5·3+1+1+4+1·2+1), SHEESH (position 2), SHEETY (position 2), THEEKS (position 3). Alphabetically first among them is **KESHES**, so it is the highest scoring word reported, with score 24. Note that 24 uses no wildcard-dependent trick — the best candidates are all real words spelled from the six given letters plus one letter from the wildcard (KESHES uses the extra K).\n\nSupporting files saved: `answer_Q13.csv` (the four answers), `Q13_all_words_sorted.csv` (the 82-word alphabetical list with ranks — STEEDS sits at rank 50), and `Q13_words_scored.csv` (every word with its optimal score and start position).",
+  "startedAt": "2026-12-25T15:43:06.031Z",
+  "finishedAt": "2026-12-25T15:44:24.930Z",
+  "durationMs": 77926,
+  "runDurationMs": 76421,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

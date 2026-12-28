@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question19",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 106,
+    "toolCalls": 105,
+    "tokens": {
+      "input": 39951,
+      "output": 32315,
+      "cacheRead": 4352128,
+      "cacheWrite": 0,
+      "total": 4424394
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1978,
+    "tokens": {
+      "input": 882,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 901
+    }
+  },
+  "answer": "## Answer\n\n**Question 19 — Scenario 10: Debt Drawdown = 52,327 [$'000]**\n\n### How the model was built\n\n**Modelled from the case Details:**\n- **Interest**: `Opening balance × rate × days_in_quarter / 365`, applying to both debt and the cash balance (2% deposit / 7% overdraft).\n- **Day count**: `QtrEnd − prior QtrEnd` from the Operations sheet — this yields true calendar quarter lengths (90/91/92) that sum to exactly 365 per year, matching the ÷365 formula. (Using `QtrEnd − QtrStart` undercounts by a day per quarter and would break the 365 basis.)\n- **Debt sculpting**: principal = `CFADS/DSCR − interest` each quarter from the first repayment date, with the final quarter absorbing the remaining balance (balloon), capped at the opening balance; DSCR therefore never falls below the sculpted value.\n- **Refinancing**: 1.5% fee at 2022-12-31, 2027-12-31, 2032-12-31, charged only on the retired balance, capitalised (no fee-on-fee).\n- **Waterfall**: CFADS → cash interest → debt interest → principal → equity distributions (each June and at expiry, all available cash). Purchase date nets to zero.\n- **Equity IRR**: XIRR over 2017-12-31 → 2047-12-31.\n\n### Solving Scenario 10\n\nGiven: first repayment 2023-12-31, sculpted DSCR 1.39, RRR 10%, 5.44% all-in rate, 1.5% refi fee, latest maturity 2046-12-31. Unknown: debt drawdown and equity investment.\n\nBecause RRR is provided, the objective is **maximum purchase price subject to Equity IRR ≥ 10%**:\n\n1. The drawdown is capped by the DSCR floor: above **52,326.55** the sculpted payments finish the loan early, leaving a final-quarter DSCR below 1.39 — a breach. So the drawdown is set at this cap.\n2. With drawdown fixed at the cap, equity is set to the level at which the IRR hits exactly 10% → **17,194.21**.\n\nAll conditions verified at the solution: Equity IRR 10.000%, min DSCR 1.39000, debt fully repaid exactly at 2046-12-31, no negative cash balance, cash at expiry zero, first repayment ≥ 3 months after drawdown.\n\n| Item | Value |\n|---|---|\n| Debt Drawdown | **52,327** |\n| Equity Investment | 17,194 |\n| Purchase Price | 69,521 |",
+  "startedAt": "2026-12-25T15:15:58.556Z",
+  "finishedAt": "2026-12-25T15:19:59.334Z",
+  "durationMs": 239942,
+  "runDurationMs": 237964,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

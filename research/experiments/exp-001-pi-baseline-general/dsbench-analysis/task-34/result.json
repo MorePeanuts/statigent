@@ -1,0 +1,35 @@
+{
+  "taskId": "00000002/question21",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 1,
+    "toolCalls": 0,
+    "tokens": {
+      "input": 139,
+      "output": 427,
+      "cacheRead": 1920,
+      "cacheWrite": 0,
+      "total": 2486
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 802,
+    "tokens": {
+      "input": 712,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 731
+    }
+  },
+  "answer": "Looking at this question: which single function can return the first day of the following month in a simple formula with no other functions?\n\n- **EOMONTH** — returns the last day of a month (offset by months), not the first day. It would need `+1`.\n- **NETWORKDAYS** — counts working days between dates; irrelevant.\n- **DATE** — constructs a date from year, month, day. `DATE(YEAR(A1), MONTH(A1)+1, 1)` gives the first day of the next month — but that uses YEAR and MONTH, i.e., other functions.\n- **DATEVALUE** — converts a text string to a date.\n\nThe key phrasing is \"a simple formula that uses no other functions.\" Only **DATE** can be built without other functions? Actually, `DATE` alone requires year/month/day arguments — with a date in cell A1 you'd need YEAR() and MONTH().\n\nHowever, note `EOMONTH(start_date, 1) + 1` also needs only one function — EOMONTH. Hmm. But \"no other functions\" — EOMONTH with a month offset of 0 gives end of current month; +1 gives first of next month. That's arithmetic, not another function. So **EOMONTH** satisfies \"uses no other functions.\"\n\nRe-read: \"return the first day of the following month.\" EOMONTH(date, 0)+1 = first day of following month — a single function plus arithmetic. DATE requires YEAR/MONTH functions, so it fails the \"no other functions\" constraint if given a date cell. But if the year/month were known constants... typically these questions come from the CFI/Excel \"DATE\" trick: `=DATE(YEAR(A1),MONTH(A1)+1,1)`.\n\nGiven the constraint \"uses no other functions,\" the intended answer is **EOMONTH**: `=EOMONTH(date,0)+1`.\n\n**Answer: a. EOMONTH**",
+  "startedAt": "2026-12-25T14:44:26.402Z",
+  "finishedAt": "2026-12-25T14:44:30.419Z",
+  "durationMs": 3843,
+  "runDurationMs": 3039,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

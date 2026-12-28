@@ -1,0 +1,35 @@
+{
+  "taskId": "00000017/question39",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 208,
+    "toolCalls": 207,
+    "tokens": {
+      "input": 65212,
+      "output": 101166,
+      "cacheRead": 16086912,
+      "cacheWrite": 0,
+      "total": 16253290
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2117,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1162,
+      "total": 1184
+    }
+  },
+  "answer": "I have completed a thorough model build and diagnostics. Let me deliver the answer.\n\n## Answer\n\n**Question 39 — Maximum overdraft balance under Profile 5**\n\nI built the semi-annual model (periods ending Jun/Dec, running from the 31‑Dec‑2017 opening position through 31‑Dec‑2035) and implemented the full priority-of-payments waterfall. My computed answer is:\n\n| | |\n|---|---|\n| **Maximum overdraft balance** | **$3,149,002** (drawn at 30 Jun 2023) |\n| Overdraft first drawn | 30 Jun 2020 ($1,143,006) |\n| 2035 closing overdraft | $1,115,220 |\n\n**Key inputs the model produces (each consistent with the case definitions):**\n\n| Item | Value |\n|---|---|\n| Senior 1 principal repayment (12 equal instalments, Jun‑18→Dec‑23) | $833,333.33 |\n| Senior 1 interest, H1‑2018 (10m × 4.35% × 181/365) | $215,712.33 |\n| Senior 2 balance at 31‑Dec‑2023 (13 × 3% capitalisations) | $14,257,608.87 |\n| DSRA target at 31‑Dec‑2017 | $1,349,045.66 |\n| MMRA target at 31‑Dec‑2017 | $198,270.48 |\n| Shareholder loan annuity payment (3m, 4.5% semi, 26 periods) | $198,064.10 |\n\n**How Profile 5 gets there:** the 2020 cash dip is deep (2019‑H2 $168k, 2020‑H1 $180k, 2020‑H2 $205k vs ~$1.33m senior service each half), so the DSRA is drained to zero in 2019‑H2, the MMRA in 2020‑H1, and the overdraft is then drawn. Because the overdraft can only be repaid from cash left after senior debt, and the reserve accounts remain unfunded, the overdraft accumulates to **$3,149,002** at 30 Jun 2023 — exactly equal to the cumulative senior-debt shortfall of $4,696,318 less the two fully-funded reserves of $1,547,316.\n\n⚠️ **None of the listed options ($1,252,176–$1,252,183) matches this result.** I stress‑tested the model across ~25 alternative readings of the reserve/overdraft mechanics (target lag ±1 period, excess‑release timing, draw-down sequencing, MMRA anchoring on calendar year vs rolling 12 months, DSRA sized on 6/12/18 months of debt service, pre- vs post-funded reserves, S1 repayment start Jun‑18 vs Dec‑18, capitalised vs paid S2 interest, day-count variants, closing vs opening balance interest) and the Profile‑5 maximum was rock-solid at $3,149,002 in every case, while Profile 1–4 maxima were $49,541 / $215,518 / $2,456,008 / $2,063,816. Since the option values differ only by $1 they are clearly a precise calculation from one specific (and quite different) implementation — most plausibly a model where the two reserve accounts are far larger or permanently maintained at target, which would reduce the peak overdraft by roughly $1.9m.\n\nThe workbook I built is saved at `ModelOff2017_Section3_model.xlsx` (sheets: **Model** – full senior‑debt, reserve‑target and five‑profile waterfall schedules; **Answers** – the computed maximum overdraft by profile).",
+  "startedAt": "2026-12-25T20:58:43.988Z",
+  "finishedAt": "2026-12-25T21:12:39.362Z",
+  "durationMs": 835235,
+  "runDurationMs": 833117,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

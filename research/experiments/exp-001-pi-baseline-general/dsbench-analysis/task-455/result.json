@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question9",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 12,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 15722,
+      "output": 2909,
+      "cacheRead": 118912,
+      "cacheWrite": 0,
+      "total": 137543
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2031,
+    "tokens": {
+      "input": 945,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 964
+    }
+  },
+  "answer": "## Answer: **b. No**\n\n### What the formula does\n\n**IncState row 21 — \"Earnings before taxes\"** starts from **EBIT** (row 12) in the two historical years, but switches to **EBITDA** (row 16) in every projection year:\n\n| Year | Formula | Reference used | Value returned |\n|---|---|---|---|\n| Year −1 | `=C12-C18+C19-C20` | **EBIT** (1,420) | 65 |\n| Year 0 | `=D12-D18+D19-D20` | **EBIT** (1,888) | 2,121 |\n| Year 1 | `=E16-E18+E19-E20` | **EBITDA** (2,764) | 2,650 |\n| Year 2 | `=F16-F18+F19-F20` | **EBITDA** (2,860) | 2,732 |\n| Year 3 | `=G16-G18+G19-G20` | **EBITDA** (2,955) | 2,817 |\n| Year 4 | `=H16-H18+H19-H20` | **EBITDA** (3,049) | 2,901 |\n| Year 5 | `=I16-I18+I19-I20` | **EBITDA** (3,142) | 2,985 |\n\n### Why it is wrong\n\nEBITDA by definition **excludes** Depreciation and Amortization (row 16 = `EBIT + Dep + Amort`). Pre‑tax earnings must be struck **after** depreciation and amortization:\n\n- Year 1: 1,856 − 0 + 10.3 − 124.4 = **1,741.7** — the model returns **2,650.2** because Dep (792.5) + Amort (116) = 908.5 is never deducted.\n- Same ~908–1,089 overstatement in Years 2–5.\n\nSo the projection-year formulas both (i) link to the wrong row (EBITDA instead of EBIT) and (ii) are inconsistent with the historical columns — a classic reference/drag-type error. The correct row is:\n\n```\nE21 = E12 - E18 + E19 - E20   (…through I21 = I12 - I18 + I19 - I20)\n```\n\n### Knock-on effects to fix\n\nDownstream rows inherit the error: Tax expense (row 23 = 34% × row 21) is overstated, \"Earnings after tax\" (row 24) is also wrong in projection years because it **adds** tax instead of subtracting it (`=E21+E23`), which inflates Recurring net income (row 27), EPS (row 31), Calcs equity roll-forward, and drives the #REF! breakage in the CashFlow/Debt links. The EBT reference error must be corrected before the model will balance for the final questions.",
+  "startedAt": "2026-12-26T02:48:11.012Z",
+  "finishedAt": "2026-12-26T02:48:49.823Z",
+  "durationMs": 38670,
+  "runDurationMs": 36638,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

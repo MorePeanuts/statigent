@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question10",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 10,
+    "toolCalls": 9,
+    "tokens": {
+      "input": 20118,
+      "output": 2087,
+      "cacheRead": 112128,
+      "cacheWrite": 0,
+      "total": 134333
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2027,
+    "tokens": {
+      "input": 913,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 932
+    }
+  },
+  "answer": "## Question 10 — Answer: **b. No**\n\n### The error found\n\nIn `IncState`, row 24 (**\"Earnings after tax\"**), the historical columns are correct but all five projection columns **add** tax expense instead of subtracting it:\n\n| Cell | Current formula | Should be |\n|---|---|---|\n| C24 (Yr −1) | `=C21-C23` ✅ | `=C21-C23` |\n| D24 (Yr 0) | `=D21-D23` ✅ | `=D21-D23` |\n| **E24–I24 (Yr 1–5)** | **`=E21+E23` … `=I21+I23` ❌** | `=E21-E23` … `=I21-I23` |\n\nThis is a classic **dragging/formula sign error** — tax expense is being treated as income, i.e. after-tax earnings are computed with `+` in the projected years and `-` in the historical years.\n\n### Supporting evidence from the model\n\n| Year | EBT (row 21) | Tax expense (row 23) | EAT as computed (row 24) | Correct EAT |\n|---|---|---|---|---|\n| −1 | 65.0 | 48.0 | 17.0 | 17.0 ✅ |\n| 0 | 2,121.0 | 716.0 | 1,405.0 | 1,405.0 ✅ |\n| **1** | 2,650.2 | 901.1 | **3,551.3** | **1,749.1** |\n| 2 | 2,731.6 | 928.7 | 3,660.3 | 1,802.8 |\n| 5 | 2,984.9 | 1,014.9 | 3,999.8 | 1,970.1 |\n\nYear 1 earnings after tax come out **higher than pre-tax earnings** (3,551 vs 2,650), which is illogical — a firm cannot pay tax and end up with more after-tax income than pre-tax income. The correct figure is 1,749.1, so the error inflates EAT by roughly 103% (2 × the tax charge).\n\n### Downstream consequences (to be fixed as you progress)\n\n- `Calcs!E12:I12` (\"Net Income\") feeds **Equity** ending balances → the balance sheet will not balance.\n- `CashFlow!E4:I4` (net income) → projected cash flow and debt/cash balances wrong.\n- `IncState` rows 27 (Recurring net income) and 31 (Recurring EPS) are overstated.\n\n**Answer: b. No** — the formula for each year's Earnings after taxes is incorrect (tax expense must be subtracted from earnings before taxes).",
+  "startedAt": "2026-12-26T02:48:49.824Z",
+  "finishedAt": "2026-12-26T02:49:20.122Z",
+  "durationMs": 30162,
+  "runDurationMs": 28134,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

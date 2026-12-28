@@ -1,0 +1,35 @@
+{
+  "taskId": "00000037/question17",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 2,
+    "toolCalls": 1,
+    "tokens": {
+      "input": 379,
+      "output": 654,
+      "cacheRead": 4224,
+      "cacheWrite": 0,
+      "total": 5257
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1019,
+    "tokens": {
+      "input": 650,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 669
+    }
+  },
+  "answer": "**Answer: c. `=EOMONTH(A1,2-MOD(MONTH(A1)-1,3))`**\n\nWhy it works: the month offset must be 0, 1, or 2 depending on where the month sits inside its quarter (month 1 of the quarter → 2, month 2 → 1, month 3 → 0). `MOD(MONTH(A1)-1,3)` gives exactly that 0/1/2 position, so `2-MOD(...)` yields the correct offset.\n\nThe others fail for some months:\n- **a** `MOD(MONTH(A1),3)` gives 1,2,0 for months 1,2,3 → offsets 1,2,0 — wrong for Jan/Feb (e.g. Jan 15 → Mar 31, should be Mar 31? no: offset 1 gives Feb 28 ✗).\n- **b** `3-MOD(MONTH(A1),3)` gives 2,1,3 for months 1,2,3 → the 3 in the last quarter-month overshoots a quarter (Mar 15 → Jun 30 ✗).\n- **d** `3-INT(MONTH(A1)/3)` gives 3,3,2 for months 1,2,3 → wrong everywhere except month 3,6,9,12.",
+  "startedAt": "2026-12-26T02:09:09.937Z",
+  "finishedAt": "2026-12-27T13:36:18.031Z",
+  "durationMs": 9962,
+  "runDurationMs": 3891,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000031/question2",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 10,
+    "toolCalls": 10,
+    "tokens": {
+      "input": 3327,
+      "output": 4338,
+      "cacheRead": 55552,
+      "cacheWrite": 0,
+      "total": 63217
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1710,
+    "tokens": {
+      "input": 883,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 902
+    }
+  },
+  "answer": "## Answer: **b. 15 rolls**\n\n### What the question asks\nThe average number of **combined** rolls (Player 1's rolls + Player 2's rolls) until the first player reaches the Finish square (34).\n\n### Board & rules used\n- Start = 0, Finish = 34; a roll that reaches or passes 34 finishes the game (**exact roll not required** — applying the movement then the snake/ladder is irrelevant since the game is over).\n- Ladders: 1→12, 5→16, 11→22, 15→23, 20→31\n- Snakes: 7→4, 10→2, 21→13, 24→6, 33→19\n- Players alternate, Player 1 first; a snake/ladder is applied immediately after landing.\n\n### Simulation results (5,000 games per run)\n| Run | Mean combined rolls |\n|---|---|\n| 5,000 games (seed A) | 15.14 |\n| 5,000 games (seed B) | 15.19 |\n| 5,000 games (seed C) | 15.31 |\n| 5,000 games (seed D) | 15.14 |\n| 5,000 games (seed E) | 15.18 |\n| 5,000 games (seed F) | 15.33 |\n| 5,000 games (seed G) | 15.26 |\n| 200,000-game check | 15.15 (SE 0.01) |\n\nBootstrap 95% CI on a 5,000-game run: **14.96 – 15.34**. Median is 14 rolls, SD ≈ 6.7.\n\n### Independent verification (exact Markov chain)\nSolving the full 3-state model (positions of both players × whose turn) exactly gives:\n- **Expected combined rolls = 15.1636** (confirmed by two independent implementations: value iteration and forward probability propagation, which also reproduces the median of 14)\n- Expected number of own rolls for a *single* player to finish = 10.99, which halves to ≈ 5.5 each — consistent with the combined 15.16 figure for two players sharing turns.\n- Player 1's win probability ≈ 0.527 (first-mover edge, no draws).\n\n### Conclusion\nThe expected combined rolls is ≈ 15.2, which is far closer to **15** than to 13, 17 or 19 — the 95% interval (14.96–15.34) doesn't reach 17.\n\n**Answer: b. 15 rolls**",
+  "startedAt": "2026-12-26T01:26:20.485Z",
+  "finishedAt": "2026-12-26T01:28:31.801Z",
+  "durationMs": 131200,
+  "runDurationMs": 129489,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

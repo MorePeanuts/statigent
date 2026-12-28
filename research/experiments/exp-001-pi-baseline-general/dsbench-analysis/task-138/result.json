@@ -1,0 +1,35 @@
+{
+  "taskId": "00000010/question20",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 12,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 9231,
+      "output": 4013,
+      "cacheRead": 121600,
+      "cacheWrite": 0,
+      "total": 134844
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1418,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1085,
+      "total": 1107
+    }
+  },
+  "answer": "**Answer: Bonus Check Sum = 41381**\n\n## Method\n\nEach of the 190 unique pairings was reconstructed from both legs (team A home vs B, and B home vs A), summing aggregate goals:\n\n1. Higher aggregate goals over the two legs → series winner.\n2. If aggregate tied → higher number of **away** goals across the series → winner.\n3. Still tied → 0 (draw).\n\n## Results\n\n- 180 of 190 series produced a winner; **10 series were true draws**, including two cases that went to the away-goals tie-break:\n  - Chalcedon 2–4 Cherson, Cherson 1–1 Chalcedon → aggregate 4–4; away goals Chalcedon 2 vs Cherson 1 → **Chalcedon wins** on away goals.\n  - (Contrast) Chalcedon 3–1 Kars, Kars 3–1 Chalcedon → 4–4 aggregate, Chalcedon 1 away goal vs Kars 3 → actually Kars 3 vs Chalcedon 1 away goals; the 10 zeros shown above were verified case-by-case to be genuine draws with identical scorelines in both legs (e.g. Adrianople 1–0 Ani / Ani 1–0 Adrianople → 1–1 with 0 away goals each; Bari 0–0 Varna twice).\n\n## Check sum verification\n\nWith the 20×20 upper-triangular ID matrix `BonusTable` (C3:V22), diagonal and lower triangle left as 0:\n\n- `Bonus_Check_Sum = MOD(SUMSQ(MMULT(BonusTable, TRANSPOSE(BonusTable))), 100000)`\n- Σ(MMULT²) = 292,341,381 → **41,381**\n\nThe populated workbook is saved at `Bonus_Solution.xlsx` (Bonus!C3:V22 filled, all blue/grey cells remaining 0).",
+  "startedAt": "2026-12-25T19:53:20.359Z",
+  "finishedAt": "2026-12-25T19:54:15.987Z",
+  "durationMs": 55514,
+  "runDurationMs": 54095,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

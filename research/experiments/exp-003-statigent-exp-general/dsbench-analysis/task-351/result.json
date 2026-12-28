@@ -1,0 +1,60 @@
+{
+  "taskId": "00000036/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 2,
+    "toolCalls": 1,
+    "tokens": {
+      "input": 347,
+      "output": 420,
+      "cacheRead": 4480,
+      "cacheWrite": 0,
+      "total": 5247
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 843,
+    "tokens": {
+      "input": 786,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 805
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 2,
+      "toolCalls": 1,
+      "tokens": {
+        "input": 347,
+        "output": 420,
+        "cacheRead": 4480,
+        "cacheWrite": 0,
+        "total": 5247
+      }
+    },
+    "investigator": {
+      "modelCalls": 0,
+      "toolCalls": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0
+      }
+    }
+  },
+  "investigations": 0,
+  "answer": "Let's test each format rule against the four cases.\n\nExcel custom format has four sections: positive; negative; zero; text.\n\n- Zero section: `\"-\"` → displays `-` ✓ for all options.\n- Text section: must be `\"Error\"` (quoted literal).\n- Positive/negative sections: need `x` as a literal (quoted), and rounding must give one decimal place for 10.22 → \"10.22\"? Wait: 10.22 must display as \"10.22x\" — that's two decimals.\n\nLet's check each:\n\na. `#,##0.0x;(#,##0.0x);\"-\";\"Error\"` — `x` is unquoted. In Excel, `x` alone isn't a recognized placeholder; but the rule is that unrecognized characters are displayed literally. Actually Excel displays unquoted letters like `x` literally in some contexts, but `0.0` gives only 1 decimal → 10.2x, not 10.22x. Fails.\n\nb. `#,##0.0?x;...` — text section is `_-@_-`, not Error. Fails.\n\nc. `#,##0.0&\"x\"` — the `&` is not a literal; `&` unquoted... `?` and `0.0` → one decimal 10.2x. Fails.\n\nd. `#,###.##x;(#,###.##x);\"-\";\"Error\"` — two decimals: 10.22 → 10.22x ✓; negative gives (1.3x) ✓; zero \"-\" ✓; text \"Error\" ✓. The unquoted `x` is displayed literally by Excel (letters that aren't format codes are shown as-is).\n\n**d**",
+  "startedAt": "2026-12-27T18:40:58.129Z",
+  "finishedAt": "2026-12-27T18:41:02.052Z",
+  "durationMs": 3784,
+  "runDurationMs": 2940,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

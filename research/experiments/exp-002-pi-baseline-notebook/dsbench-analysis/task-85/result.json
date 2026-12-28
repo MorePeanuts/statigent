@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question14",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 48,
+    "toolCalls": 48,
+    "tokens": {
+      "input": 18548,
+      "output": 10380,
+      "cacheRead": 825856,
+      "cacheWrite": 0,
+      "total": 854784
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1408,
+    "tokens": {
+      "input": 882,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 901
+    }
+  },
+  "answer": "## Question 14 — Scenario 7 Equity IRR\n\n**Answer: 11.070%**\n\n### How I got there\n\n**Scenario 7 inputs (from the Inputs sheet, column 19):** purchase date 31-Dec-2017, asset expiry 31-Dec-2047, ops scenario 7 CFADS, all‑in rate 5.10%, refinancings 31‑Dec‑2022 / 31‑Dec‑2027 / 31‑Dec‑2032 with a 1.50% fee, deposit 2% / overdraft 7%, **Sculpted DSCR 1.37 solved**, debt 50,000, equity 20,000, Required Return **solved** (i.e. maximise Equity IRR), latest debt maturity 31‑Dec‑2046.\n\n**Step 1 – Solve the missing \"First repayment date\" (latest possible date, DSCR fixed at 1.37):**\n- Interest = opening debt balance × rate × days in quarter / 365, paid every quarter.\n- Sculpted principal each quarter = CFADS/DSCR − (debt interest − cash interest), capped at the opening balance; final quarter absorbs the remainder.\n- Refinancing fee = 1.5% of the post‑principal balance, capitalised after the repayment.\n- Scanning back from the maturity quarter, the latest start that still clears the debt by 31‑Dec‑2046 is **31‑Dec‑2029**: it repays in 69 quarters, ending exactly on 31‑Dec‑2046 (DSCR = 1.3700 flat, final quarter 3.595). Starting one quarter later (31‑Mar‑2030) leaves 53.2 of debt outstanding at maturity, so it is infeasible. (This is ≥ 3 months after drawdown and the min DSCR constraint binds exactly at 1.37000.)\n\n**Step 2 – Waterfall and Equity IRR:** CFADS (ops scenario 7) + cash interest − debt interest − principal, distributed every June and at the 31‑Dec‑2047 expiry; equity invests 20,000 at 31‑Dec‑2017 and receives 30 semi‑payments totalling 65,301.9. XIRR over those dated cash flows:\n\n**Equity IRR = 11.0702% → 11.070%** (this is also the Scenario 7 Required Rate of Return, since the case defines it as the maximised IRR).\n\nSupporting figures: first repayment date 31‑Dec‑2029; total interest 56,610.5; total refinancing fees nil-effect in IRR terms beyond the fee capitalisation; final distribution 3,563.0 at 31‑Dec‑2047; no negative cash balances. Savings summary written to `results_q14.json`.",
+  "startedAt": "2026-12-25T15:10:42.808Z",
+  "finishedAt": "2026-12-25T15:12:12.832Z",
+  "durationMs": 89215,
+  "runDurationMs": 87804,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

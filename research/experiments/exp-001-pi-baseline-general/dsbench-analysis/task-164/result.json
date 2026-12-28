@@ -1,0 +1,35 @@
+{
+  "taskId": "00000013/question21",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 24,
+    "toolCalls": 23,
+    "tokens": {
+      "input": 21407,
+      "output": 8701,
+      "cacheRead": 411136,
+      "cacheWrite": 0,
+      "total": 441244
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1461,
+    "tokens": {
+      "input": 836,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 855
+    }
+  },
+  "answer": "The match is robust using both sorted-order alignment and optimal Hungarian assignment (identical results across all 140 day×station cells).\n\n**Answer: D. 49**\n\n**How I got there:**\n\n**1. Built the full schedule (840 stops).** Expanding each of the 6 line-direction tables from the workbook's `Schedule` sheet: each period runs at its frequency from its stated start time until the next period begins (AM 7:00→9:00, Mid 9:00→17:00, PM 17:00→19:00, Evening 19:00→23:00), plus the single Final service. That gives 30 trips per line-direction (6 + 16 + 3 + 4 + 1), × 28 station-direction codes = **840 stops** — exactly the expected total, confirming the interpretation. Station offsets (e.g. Blue Inbound A→B = +16, B→H = +24) were taken from the workbook's timetable rows.\n\n**2. Parsed all 4,200 raw cells** (date / time / station code in arbitrary order, with separators like `R/O/H`, `R:I:I`, `ROM`). Result: exactly 840 records for each of 6–10 November, 30 per station code per day — a clean 1:1 match with the schedule.\n\n**3. Measured deviation.** For each station code on 10 November, I matched the 30 actual times to the 30 scheduled times. I verified the pairing with an optimal assignment (Hungarian algorithm on |difference|) and it agreed with simple sorted alignment in every one of the 140 day×station cells, so the alignments are unambiguous.\n\n**4. Counted Blue line arrivals/departures ahead of schedule (negative deviation) on 10 Nov:**\n\n| Code | Ahead | On time | Late |\n|---|---|---|---|\n| BIA | 3 | 1 | 26 |\n| BIB | 6 | 1 | 23 |\n| BIH | 9 | 0 | 21 |\n| BOA | 5 | 2 | 23 |\n| BOB | 13 | 3 | 14 |\n| BOH | 13 | 1 | 16 |\n| **Total** | **49** | 8 | 123 |\n\n**49** Blue line stops arrived/departed ahead of schedule on 10 November → **option D**.",
+  "startedAt": "2026-12-25T20:20:09.087Z",
+  "finishedAt": "2026-12-25T20:21:25.789Z",
+  "durationMs": 76575,
+  "runDurationMs": 75113,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

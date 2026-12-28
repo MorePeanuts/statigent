@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 144,
+    "toolCalls": 143,
+    "tokens": {
+      "input": 52290,
+      "output": 28125,
+      "cacheRead": 5397376,
+      "cacheWrite": 0,
+      "total": 5477791
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1587,
+    "tokens": {
+      "input": 995,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1014
+    }
+  },
+  "answer": "## Answer: **c. $1,005**\n\n## How I got there\n\nI rebuilt the workbook as a live formula graph (custom evaluator) so I could test each fix against the balance-sheet check (`BalSheet` row 30 = 0) rather than eyeballing it.\n\n**Year 3 (column G) total D&A:**\n| Item | $m |\n|---|---|\n| Depreciation (`IncState!G14` → `Calcs!G6`) | 887.00 |\n| Amortization (`IncState!G15` → `Assumptions!G13`) | 116.00 |\n| **Total** | **1,003.00** |\n\nDepreciation = 13.4% × beginning net PP&E of $6,619.4 (`Assumptions!G11 × Calcs!G4`); amortization is the flat $116 identifiable-intangibles charge. $1,003 rounds to the nearest option, **$1,005** (c).\n\n## Errors identified and fixed\n\n**Circulars / incorrect links**\n1. `CashFlow!E8:I8` — change in deferred income tax assets pointed at `BalSheet` row 13 (*total assets*) instead of row 12 (*DTA*); this was the source of the circularity.\n2. `CashFlow!E26:I26` — \"cash available for debt repayment\" swept in dividends and debt movements, re-creating the circularity with the Debt schedule. Corrected to CFO + CFI (pre-financing cash).\n\n**Illogical / incomplete formulas**\n3. `Debt!E14:I14` — revolver `-MIN(beginning, cash)` could only ever repay; it could never draw when cash was short. Rewritten to draw when negative and repay when positive.\n4. Accelerated repayments on Debt 1/2/3 exceeded the remaining balance, driving debt negative. Capped at the balance left after the mandated repayment.\n5. `IncState` row 21 — Earnings before taxes started from **EBITDA** (row 16) instead of **EBIT** (row 12), so depreciation and amortization were never deducted. This is the error that directly corrupts the D&A question.\n6. `IncState` row 24 — Earnings after tax **added** tax (`=E21+E23`) instead of subtracting it.\n\n**Dragging errors**\n7. `IncState` rows 4–6 — home, outdoor and other furniture sales were grown at the *office furniture* rate (`Assumptions!E5`) instead of their own rates (rows 6, 7, 8).\n8. `IncState` row 26 — post-tax non-recurring items referenced the marginal tax rate drifting to `I17`/`J17`/`K17` instead of staying in the same column.\n9. `CashFlow` rows 15 & 17 — dividends and long-term-debt movement referenced the prior year's column.\n\nWith these repaired, D&A runs 908 → 957 → **1,003** → 1,047 → 1,089 for Years 1–5, and `EBITDA − D&A = EBIT` now reconciles at $1,951.8 in Year 3.",
+  "startedAt": "2026-12-25T17:39:01.517Z",
+  "finishedAt": "2026-12-25T17:41:55.860Z",
+  "durationMs": 173082,
+  "runDurationMs": 171494,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

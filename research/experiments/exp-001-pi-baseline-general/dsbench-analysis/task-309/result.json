@@ -1,0 +1,35 @@
+{
+  "taskId": "00000032/question4",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 8,
+    "toolCalls": 7,
+    "tokens": {
+      "input": 3073,
+      "output": 2254,
+      "cacheRead": 31744,
+      "cacheWrite": 0,
+      "total": 37071
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 844,
+    "tokens": {
+      "input": 678,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 697
+    }
+  },
+  "answer": "**Answer: a. 17.237 kWh**\n\n**How it was computed**\n\n1. **Cleaning the \"Usage\" sheet** — the 8,760 rows were free-text strings with inconsistent padding, `AM`/`PM` spacing, date formats (`1st-Jan-2014`, `01-Jan-2014`, `Wed 01-Jan-2014`, `Wednesday 1-Jan-2014`) and unit spacing (`0.10kwh`, `1.201  kwh`). All 8,760 rows parsed successfully, with no unparseable values.\n2. **Validation** — the parsed data forms a perfectly complete series: 365 days × 24 hours = 8,760 unique timestamps spanning 2014-01-01 00:00 to 2014-12-31 23:00, with **no duplicates and no missing hours**. Day-name tokens present on 4,459 rows matched the parsed weekday in every case (0 mismatches), confirming the dates are correct. Usage ranges 0.048–5.141 kWh, mean 0.782 kWh.\n3. **Four-hour windows** — hours were treated as 24-hour clock slots (hour field = start of hour, so 12AM = 00:00, 12PM = 12:00). A rolling sum over 4 consecutive hours was applied to the time-sorted series.\n\n**Result:** the maximum 4-hour continuous consumption is **17.237 kWh**, on **20 Jul 2014, 17:00–20:59** (2.333 + 4.709 + 5.054 + 5.141 kWh). The next highest windows are 17.042, 16.297 and 16.229 kWh, so the peak is unambiguous and corresponds to option **a**.",
+  "startedAt": "2026-12-26T01:31:09.657Z",
+  "finishedAt": "2026-12-27T13:36:17.243Z",
+  "durationMs": 49845,
+  "runDurationMs": 43954,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

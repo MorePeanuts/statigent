@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question9",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 14,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 11692,
+      "output": 2364,
+      "cacheRead": 113408,
+      "cacheWrite": 0,
+      "total": 127464
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1592,
+    "tokens": {
+      "input": 1016,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1035
+    }
+  },
+  "answer": "Analysis complete. Here is what I found.\n\n## Question 9: Is the formula used to calculate each year's 'Earnings before taxes' correct?\n\n**Answer: b. No**\n\n### The error\n\n`IncState` row 21, **Earnings before taxes**, is calculated as EBIT − non-recurring + interest income − interest expense. The historical columns do this correctly, but the **projected years (Columns E–I) reference the wrong row** — they pick up **EBITDA** (row 16) instead of **EBIT** (row 12):\n\n| Column | Formula in row 21 | Uses |\n|---|---|---|\n| C (Year −1) | `=C12-C18+C19-C20` | EBIT ✔ |\n| D (Year 0) | `=D12-D18+D19-D20` | EBIT ✔ |\n| E (Year 1) | `=E16-E18+E19-E20` | **EBITDA ✘** |\n| F (Year 2) | `=F16-F18+F19-F20` | **EBITDA ✘** |\n| G (Year 3) | `=G16-G18+G19-G20` | **EBITDA ✘** |\n| H (Year 4) | `=H16-H18+H19-H20` | **EBITDA ✘** |\n| I (Year 5) | `=I16-I18+I19-I20` | **EBITDA ✘** |\n\nThis is a classic drag/link error: row 12 was replaced by row 16, so all five forecast years of pre-tax income **omit depreciation and amortisation entirely** — they are double-counted below the line (they're added in EBITDA but then never subtracted).\n\n### Impact (quantified)\n\n| Year | EBT as modelled | Correct EBT | Overstatement |\n|---|---|---|---|\n| 1 | 2,650.20 | 1,741.72 | +908.48 |\n| 2 | 2,731.59 | 1,774.57 | +957.02 |\n| 3 | 2,816.50 | 1,813.49 | +1,003.00 |\n| 4 | 2,900.87 | 1,853.98 | +1,046.88 |\n| 5 | 2,984.93 | 1,895.88 | +1,089.05 |\n\nThe overstatement is exactly depreciation + amortisation each year (EBITDA − EBIT). Historical years are unaffected.\n\n### Why it matters beyond the answer\n\nSince row 21 feeds tax expense (row 23), earnings after tax (row 24), recurring EPS (row 31) and equity (via `Calcs!12`), the error cascades through the income statement, balance sheet and cash flow. The corrected formula is:\n\n- **E21:** `=E12-E18+E19-E20` … copied across to I21\n\n(Related issues also worth noting for later questions: `CashFlow` row 4 net income links to `IncState!E25` (blank) instead of row 24, and `CashFlow` row 5 depreciation links to `Calcs!E7` (ending PP&E) instead of `Calcs!E6`.)",
+  "startedAt": "2026-12-25T17:41:55.861Z",
+  "finishedAt": "2026-12-25T17:42:30.842Z",
+  "durationMs": 34101,
+  "runDurationMs": 32508,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

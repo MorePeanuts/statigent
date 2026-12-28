@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question6",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 54,
+    "toolCalls": 53,
+    "tokens": {
+      "input": 19370,
+      "output": 11545,
+      "cacheRead": 1003392,
+      "cacheWrite": 0,
+      "total": 1034307
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1613,
+    "tokens": {
+      "input": 819,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 838
+    }
+  },
+  "answer": "**Question 6 — Scenario 3: Equity Investment Amount = 18,641 ($'000)**\n\n**How this was solved**\n\nScenario 3's inputs (from the Inputs sheet, column 3):\n- Purchase Date 31-Dec-2017, Asset Expiration 31-Dec-2047, Latest Debt Maturity 31-Dec-2046\n- Operating Scenario 3 CFADS, All-in rate 5.6%, deposit 2% / overdraft 7%\n- Refinancings at 31-Dec-2022 / 2027 / 2032 with 1.5% fee capitalised\n- First repayment date **31-Mar-2024** (given), Sculpted DSCR **1.41** (given), Debt Drawdown **50,000** (given)\n- **Required RRR = 9%** (given) → so the item to solve is the **Equity Investment**, defined as the value that maximises Purchase Price while keeping Equity IRR ≥ RRR.\n\nModel built per the Details:\n1. Debt outstanding = 50,000 from 31-Dec-2017; interest = opening balance × rate × days/365 each quarter; refinancing fee of 1.5% capitalised on the post-prepayment balance at each of the three refinancing dates, with no fee-on-fee.\n2. From the first repayment quarter (Q1 2024) principal is sculpted so CFADS/(Net Interest + Principal) is a level 1.41 each quarter until the final quarter, which pays off the remaining balance in full (its DSCR is 1.337). Debt is fully repaid 31-Dec-2046, within the maturity limit, and the cash balance never goes negative (all leftover cash distributed every June and at expiry: 31 Dec 2047).\n3. Cash waterfall: CFADS + interest on cash − debt interest − principal, with 100% of any positive balance distributed at each June quarter-end and at the Asset Expiration Date.\n4. Equity IRR by XIRR over cash flows from the Purchase Date (equity investment = outflow) to the Asset Expiration Date (final distribution = inflow).\n\nSolving for the equity cheque that exactly delivers a 9.000% Equity IRR gives **18,641.27 ($'000)**, i.e. **18,641** to the nearest thousand (purchase price ≈ 68,641). The 9% constraint is binding, so this is the largest permissible equity investment / purchase price for Scenario 3.\n\n**Answer: 18,641**",
+  "startedAt": "2026-12-25T14:59:52.498Z",
+  "finishedAt": "2026-12-25T15:01:38.127Z",
+  "durationMs": 104440,
+  "runDurationMs": 102826,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

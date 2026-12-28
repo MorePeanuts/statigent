@@ -1,0 +1,37 @@
+{
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 10,
+    "toolCalls": 9,
+    "tokens": {
+      "input": 4249,
+      "output": 2435,
+      "cacheRead": 47744,
+      "cacheWrite": 0,
+      "total": 54428
+    }
+  },
+  "answer": "The IQR rule applied to `No. of deaths_max` flags 35 outlying records concentrated in just 5 countries (Burden-heavy endemic countries).\n\n**Method & results**\n- Non-null `No. of deaths_max` values: 524 (332 rows are blank where reported deaths ≈ 0)\n- Q1 = 180, Q3 = 12,400, IQR = 12,220 → upper fence = Q3 + 1.5×IQR = 30,730 (lower fence = −18,150)\n- **35 outliers** above the fence, belonging to **5 countries**: Nigeria (8 rows, up to 179,000), DRC (8, up to 76,600), India (8, up to 58,600), Burkina Faso (7, up to 50,100), Ethiopia (4, up to 64,700)\n- Original mean = 10149.43 (n = 524); after removing the 35 outliers, mean = 5949.08 (n = 489) — a **41% drop**\n- Median falls from 3565 to 2530, showing the original mean was strongly pulled up by a handful of high-burden countries\n\nThe outliers dominate the right tail: these 35 records (6.7% of records) contribute ~2.2 million of the total ~5.3 million deaths, so they inflate the mean far above the typical country-year level. A per-country IQR check confirms they are not anomalies within their own countries — they are genuine high-burden values, so removing them understates the true global burden and a median or log-scale summary would be a more robust descriptor of the distribution.\n\n@no_of_countries_with_outliers[5], @mean_no_of_deaths_with_outliers[10149.43], @mean_no_of_deaths_without_outliers[5949.08]",
+  "startedAt": "2026-12-22T14:05:57.254Z",
+  "finishedAt": "2026-12-22T14:06:48.642Z",
+  "durationMs": 51226,
+  "taskId": "62",
+  "status": "graded",
+  "grade": {
+    "outcome": "correct",
+    "items": [
+      {
+        "name": "mean_no_of_deaths_with_outliers",
+        "expected": "10149.43",
+        "actual": "10149.43",
+        "correct": true
+      },
+      {
+        "name": "mean_no_of_deaths_without_outliers",
+        "expected": "5949.08",
+        "actual": "5949.08",
+        "correct": true
+      }
+    ]
+  }
+}

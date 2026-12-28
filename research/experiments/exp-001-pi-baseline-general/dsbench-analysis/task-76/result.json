@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 122,
+    "toolCalls": 121,
+    "tokens": {
+      "input": 75051,
+      "output": 41092,
+      "cacheRead": 8431360,
+      "cacheWrite": 0,
+      "total": 8547503
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 832,
+    "tokens": {
+      "input": 766,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 785
+    }
+  },
+  "answer": "**Question 5 — Scenario 2 Equity IRR: 9.424%**\n\n**How it was derived**\n\nScenario 2 inputs (col. 14): ops scenario 2; all-in rate 5.22% p.a.; refinancing fee 0%; Debt Drawdown 50,000; Equity Investment 20,000; Sculpted DSCR = **1.35**; First repayment date = *Solve*; Required Rate of Return = *Solve*.\n\n1. **Solving the missing First Repayment Date** (latest possible date keeping DSCR ≥ 1.35 and debt fully repaid by the Latest Allowed Debt Maturity Date = 31-Dec-2046). With the sculpted repayment rule — principal each quarter = CFADS/DSCR − net interest expense, capped at the opening debt balance — testing every quarter-end candidate shows:\n - 31-Mar-2029 (47,391) works, 31-Dec-2029 (47,483) works, but 31-Mar-2030 (47,573) leaves 720 of debt unpaid at maturity.\n - **Optimal First Repayment Date = 31-Dec-2029 (47,483)**, with repayment completing exactly on the maturity date (117th quarter, ending 31-Dec-2046); minimum DSCR along the way = 1.3500.\n2. **Waterfall & Equity Cash Flows**: CFADS (ops scenario 2) from the asset-life quarters only; interest = opening balance × 5.22% × days/365 (no interest in the drawdown quarter, since the loan is drawn on the quarter-end purchase date); cash balance earns 2% / pays 7% overdraft; all cash swept to equity each June and at Asset Expiration (31-Dec-2047). Equity flow: −20,000 on 31-Dec-2017, then 31 distribution dates.\n3. **Equity IRR** (XIRR, actual/365, Purchase Date → Asset Expiration Date inclusive) = **9.4237%**, i.e. **9.424%**.\n\nThis solved IRR then becomes the Required Rate of Return for the scenario, and the constraints hold: DSCR never below 1.35 in any quarter, debt fully repaid by the maturity date, and no negative cash at expiration.",
+  "startedAt": "2026-12-25T14:58:24.201Z",
+  "finishedAt": "2026-12-27T13:36:09.865Z",
+  "durationMs": 632636,
+  "runDurationMs": 626748,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

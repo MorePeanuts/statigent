@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question11",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 16,
+    "toolCalls": 15,
+    "tokens": {
+      "input": 22246,
+      "output": 2318,
+      "cacheRead": 212352,
+      "cacheWrite": 0,
+      "total": 236916
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1455,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1108,
+      "total": 1130
+    }
+  },
+  "answer": "## Answer: **a. Yes** — the DPS formula itself is correct (the model has a different error in the DPS row)\n\n**What the formula does**\n\n| IncState row | Formula (Year −1 & Year 0) | Formula (Years 1–5) |\n|---|---|---|\n| 29 Dividends ($m) | hardcoded 577 / 570 | `=E30*E32` (shares × DPS) |\n| 32 Dividends per share | `=C29/C30`, `=D29/D30` | `=(1+Assumptions!E18)*IncState!D32` |\n\n- DPS = **total dividends ÷ weighted average shares outstanding**. Year −1: 577 / 327.4 = **$1.7624**; Year 0: 570 / 323.3 = **$1.7631**. Both are the correct definition (per-share, not per weighted dollar of equity) and the projection years grow DPS at the stated dividend-per-share growth rate (3%), which is internally consistent with the dividends row being derived as shares × DPS. So the per-year DPS calculation is correct → **Yes**.\n\n**The actual error nearby (not the DPS formula)**\n\n- `IncState!D32` and `Assumptions!D18` are **incomplete formulas**: the 6-sheet horizontal drag stopped short, so historical DPS is hardcoded in columns C and D instead of being linked to dividends ÷ shares. Consequences: (1) the DPS growth-rate input in Year 0 (`Assumptions!D18 = IncState!D32/IncState!C32−1 = 0.04%`) is computed off a hardcoded, unlinked cell, and (2) the whole 3% DPS growth path (Years 1–5) is chained off that. Fixing it (`D32 = D29/D30` → 1.76307) restores the link and gives a 0.04% Year-0 growth, which flows through the projection.\n- Other errors found elsewhere (for context, since the model must be complete before the final questions): `IncState!E24:I24` use `+E23` instead of `-E23` (tax added back to after-tax earnings); `IncState!D21:I21` use EBITDA instead of EBIT; `IncState!E26:I26` reference `Assumptions!G17:K17` (offset drag) and add post-tax non-recurring items instead of removing them; `CashFlow!E4:I4` reference empty row 25 instead of recurring net income (24/27); `CashFlow!E5` uses PP&E ending balance instead of depreciation; `CashFlow!E6` uses R&D % instead of amortization; `CashFlow!E7` points to empty `Calcs!30` instead of OWC (row 29); `CashFlow!E8:I8` point to Total Assets instead of DIT assets (row 12); `CashFlow!E9` uses `BalSheet!E23` (other LT liabilities) instead of postemployment liabilities (row 22); `CashFlow!E15:I15` dividends lagged one year; `CashFlow!E17:I17` link to postemployment liabilities instead of long-term debt (row 21); `CashFlow!D24` (opening cash for Year 1) = `BalSheet!D4−D15` (2027) instead of Year-0 cash of 457, and cash should build on it; `Calcs!12` net income uses post-tax non-recurring earnings instead of recurring; `Calcs!13` dividend link is correct but `Calcs!19:27` links inventory off COGS (fine) while `BalSheet!D15` (revolver 500) is hardcoded vs. the Year-0 cash build.",
+  "startedAt": "2026-12-25T17:42:44.789Z",
+  "finishedAt": "2026-12-25T17:43:23.131Z",
+  "durationMs": 37428,
+  "runDurationMs": 35972,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

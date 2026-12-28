@@ -1,0 +1,35 @@
+{
+  "taskId": "00000013/question22",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 40,
+    "toolCalls": 39,
+    "tokens": {
+      "input": 36464,
+      "output": 8698,
+      "cacheRead": 979328,
+      "cacheWrite": 0,
+      "total": 1024490
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1540,
+    "tokens": {
+      "input": 891,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 910
+    }
+  },
+  "answer": "I built the full 840-stop daily schedule, parsed and standardised all 4,200 raw records (date / time / station code), matched each actual arrival to its scheduled stop, and computed mean (actual − scheduled) per stop.\n\n## Answer: **C. YIH**\n\n**Mean (actual − scheduled) arrival time over 5 days, per stop**\n\n| Stop | Mean (min) | Median (min) | Range |\n|---|---|---|---|\n| **YIH** | **+6.83** | +8.0 | −14 to +17 |\n| ROM | +6.67 | +7.0 | −12 to +15 |\n| RIH | +6.43 | +7.0 | −14 to +15 |\n| YOZ | +5.83 | +7.0 | −14 to +15 |\n| BOA | +3.82 | +4.0 | −14 to +15 |\n| BIH | +2.64 | +3.5 | −14 to +14 |\n\nYIH (Yellow line, inbound at station H — the hub) is the worst of the six candidate stops.\n\n**Method / checks**\n- Schedule reconstruction: 28 stop-codes × 30 departures/arrivals per day = 840; AM/Mid/PM/Evening frequencies expanded (20/30/40/60 min) up to the next period start, plus the 11:00 PM final service — 840 confirmed.\n- Data cleaning: each cell split into date (6–10 Nov, both `6-Nov` and `6/Nov` forms), time (AM/PM), and 3-letter code (separators `-`, `/`, `:` and spacing positions stripped). Result: 4,200 rows, exactly 30 per code per day, 28 codes.\n- Matching: each actual time was paired with the nearest scheduled slot for that same station **on the same day** (a per-day window of ±3 h, so late arrivals near midnight can't be misassigned to the wrong day's service).\n- Robustness: YIH wins under optimal (Hungarian) assignment (7.90 vs RIH 7.89, ROM 7.87), under mean |difference| (7.85 vs 7.55/7.52), and with negative differences clipped (7.34 vs 6.99/7.09). Paired t-tests show the gap vs RIH/ROM is not statistically significant (p ≈ 0.50 and 0.77), so the ordering is nominal — but on the requested mean-of-signed-differences metric, **YIH** has the highest.",
+  "startedAt": "2026-12-25T16:02:05.593Z",
+  "finishedAt": "2026-12-25T16:03:51.808Z",
+  "durationMs": 104398,
+  "runDurationMs": 102858,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

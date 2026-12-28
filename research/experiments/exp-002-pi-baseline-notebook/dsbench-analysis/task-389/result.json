@@ -1,0 +1,35 @@
+{
+  "taskId": "00000039/question4",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 12,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 4123,
+      "output": 5611,
+      "cacheRead": 77312,
+      "cacheWrite": 0,
+      "total": 87046
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1454,
+    "tokens": {
+      "input": 980,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 999
+    }
+  },
+  "answer": "**Answer: (d) 47.8%**\n\n## Tranche 4 model and result\n\n**Facility terms applied**\n- $22m drawn 30 Sep 2014; 6-year term → matures 30 Sep 2020 (24 quarters).\n- 8.20% for the first two years with interest **capitalised** each quarter; 7.70% thereafter with interest **paid** each quarter.\n- Principal (including capitalised interest) repaid via **16 equal quarterly instalments**, first on 31 Dec 2016.\n- Interest on the opening daily balance, 30/360 — since every period runs between calendar quarter-ends, each accrual period is exactly 0.25 of a year, so interest = opening balance × rate × 0.25.\n\n**Two schedule anchors worth flagging (found by assertion checks, not assumed)**\n- 30 Sep 2014 + 2 years = 30 Sep 2016, but the first principal payment is 31 Dec 2016. So the 8 capitalised quarters end 30 Sep 2016, and the 16th instalment lands exactly on 30 Sep 2020 — the term end. (8 + 16 = 24 = the 6-year term, so the schedule reinvests the one-quarter gap as a paid-interest stub that becomes the 17th accrual period.) I tested variants with the first payment on 30 Sep 2016 / 31 Mar 2017 / 31 Dec 2016; all give 47.91–47.95%.\n- The 30/360 day-count is degenerate at month-end dates; the ratio is unaffected either way.\n\n**The numbers**\n\n| | |\n|---|---:|\n| Interest capitalised (8 quarters, 8.20%, on a growing balance $22.00m → $25.90m) | $3,900,876 |\n| Interest paid in cash (16 quarters, 7.70%, on a $25.90m → $1.62m amortising balance) | $4,240,801 |\n| **Total interest expense** | **$8,141,677** |\n| **Proportion capitalised** | **47.91%** |\n\n**Why it's above the naive guess:** capitalisation happens on the *growing* balance at the *higher* rate (8.20%) during the first two years, when the facility is at its largest — 8 quarters average ~$24.0m. The paid-interest phase runs on a declining balance at the lower 7.70% rate, so the 16 later quarters generate only slightly more interest than the 8 earlier ones.\n\n**Sensitivity:** the 46.2–46.6% band in options (a)–(c) would require only 7 capitalisation quarters (44.86%) or 9 (50.65%) — neither is a defensible reading of \"2 years\" of quarterly capitalisation. 8 quarters reproduces 47.9% across every payment-date variant, so **(d) 47.8%** is the closest option. Full quarter-by-quarter schedule saved to `tranche4_schedule.csv`.",
+  "startedAt": "2026-12-25T17:33:39.216Z",
+  "finishedAt": "2026-12-25T17:34:33.963Z",
+  "durationMs": 53633,
+  "runDurationMs": 52179,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

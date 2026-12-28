@@ -1,0 +1,35 @@
+{
+  "taskId": "00000001/question17",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 14,
+    "toolCalls": 14,
+    "tokens": {
+      "input": 11639,
+      "output": 6581,
+      "cacheRead": 172672,
+      "cacheWrite": 0,
+      "total": 190892
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 848,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1041,
+      "total": 1063
+    }
+  },
+  "answer": "## Answer\n\n**1646109**\n\n### How I built the model\n\n**Quarterly periods** — 40 quarters, 1 Jan 2017 → 31 Dec 2026 (Q1 = Jan–Mar, etc.), with period-end dates and days-since-31-Dec-2016 used as the discount exponents.\n\n**Generation** — MWh = 9 MW × 24 h × 0.95 × operating days. The 6 planned shutdowns remove 104 days in total (e.g. 2017 Q2 loses 15 days; the Dec-2019/Jan-2020 and Jun-Jul-2026 shutdowns split across quarters). Total output: **728,050 MWh**.\n\n**Electricity price** — market price taken from the April–March vintage table (uninflated), then bounded by cap = $70 × 1.02^(years since 2017) and floor = $45 × 1.01^(years since 2017), inflated on 1 Jan each year. Examples: 2017 Q1 capped at $70; 2018 Q2–Q4 floored at $45.45; 2020 Q3 lifted to the $74.28 market price (below the 2020 cap of $79.04); 2025 floored at $48.73.\n\n**Wood chip** — supplier 1 first (price $100/t inflated 2%; 3.5 MWh/t; 4,500 t/quarter cap), topped up with supplier 2 ($130/t fixed, 4 MWh/t). Supplier 2 is used in 35 of 40 quarters because quarterly output (~15,000–18,900 MWh) needs ~4,000–5,400 t, exceeding supplier 1's capacity in most quarters.\n\n**Fixed costs** — $75,000/month × 3 per quarter, indexed at 1.5%.\n\n**Valuation** — quarter-end cashflows, discounted actual/365 from 31 Dec 2016 at 10%, multiplied by the 20% stake, no terminal value:\n\n| Item | Total ($) |\n|---|---|\n| Revenue | 45,176,687 |\n| Wood chip | (22,898,661) |\n| Fixed costs | (9,632,449) |\n| **Project FCF** | **12,645,576** |\n| 20% undiscounted | 2,529,115 |\n| **PV @10% (offer price)** | **1,646,109** |\n\n### Verification\n- Rebuilt the entire calculation from scratch in a second, independent implementation: agreed to **$0.00** on every one of the 40 quarters.\n- Tested assigning the April–March market price vintages/inflation by period-start date, by period-end date, and by day-level vintage splitting: all give the identical PV of $1,646,109.20.\n- Cross-checked shutdown day counts (104 in both implementations) and confirmed the only loss-making quarter is 2025 Q2, where the 21-day shutdown coincides with a floored price.\n\nTherefore the highest price your company can offer for the 20% stake and still earn its 10% required return is **$1,646,109**.",
+  "startedAt": "2026-12-25T14:45:04.279Z",
+  "finishedAt": "2026-12-25T14:46:04.054Z",
+  "durationMs": 58001,
+  "runDurationMs": 57152,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

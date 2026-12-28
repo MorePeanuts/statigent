@@ -1,0 +1,35 @@
+{
+  "taskId": "00000022/question37",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 64,
+    "toolCalls": 64,
+    "tokens": {
+      "input": 28440,
+      "output": 28043,
+      "cacheRead": 2152960,
+      "cacheWrite": 0,
+      "total": 2209443
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1736,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1195,
+      "total": 1217
+    }
+  },
+  "answer": "## Answer: **B. 18.5%**\n\n### How the model works (Q37 configuration)\n\n**Operating cash flows** (built from the case tables, verified against the workbook's Assumptions sheet):\n\n| | Q1 | … | Q7 | Q12 | Q13 | Q16 |\n|---|---|---|---|---|---|---|\n| Construction cost | – | | 30.7 | 20.5 | – | – |\n| Sales revenue | – | | 10.0 | 84.9 | 88.4 | 4.2 |\n| Other costs (land 80, earthworks 67.5, pre-constr. 24, other 18) | 105.0 | | 1.0 | 1.0 | – | – |\n| **Operating CF ($m)** | **–105.0** | | **–21.7** | **+63.4** | **+88.4** | **+4.2** |\n\nTotal operating cash flow = **$72.11m** (revenue $520.25m – construction $258.64m – costs $189.5m).\n\n**Financing (Q35–37 regime + Q37's 6.5% rate):** 2% arranging fee on the maximum facility, 1.25% p.a. commitment fee on the undrawn facility, 7%/6.5% interest on the *opening* balance using days-in-quarter/days-in-year, fixed $10m equity for Q1–Q4, and a full cash sweep — surplus cash repays debt first, then distributes.\n\nBecause the facility size feeds the fee, the model is solved iteratively (converged in 11 passes, well within the $0.1 tolerance; results identical for tolerances from 1e-6 to 0.5):\n\n- **Maximum facility size = $240.57m** → arranging fee = 2% × 240.57 = **$4.81m**\n- Total interest $34.3m, commitment fees $4.0m, total distributions **$67.02m**\n- The funds-flow identity reconciles to the quarter (max residual 1.3e-8)\n\n**Equity cash flow stream** ($m, at quarter-end dates): –10.0 in each of Q1–Q4, then nothing until the facility clears in Q14, when distributions begin: **+28.46 (Q14), +35.14 (Q15), +3.42 (Q16)**.\n\n**XIRR of that stream = 18.5136% → 18.5%**\n\n### Cross-checks\n- Earlier question outputs under the corrected model: max facility Q31–33 = $239.36m, Q34 = $239.11m, Q35–36 = $241.79m — all sensible and moving in the expected direction as each fee is layered in.\n- IRR is insensitive to the date-timing convention (18.51% period-end, 18.52% period-start) and to iteration tolerance, so the rounding to 18.5% is robust.\n\nOne modelling note worth flagging: my first pass had a transcription slip (Q4 earthworks of $15m dropped), which produced an implausibly high 32% IRR far outside the answer range. Rebuilding the cost lines directly from the workbook's Assumptions sheet fixed this and brought the result into the offered range — a reminder that the facility size and IRR are highly sensitive to the land/earthworks profile in Q1–Q4.\n\nSupporting output saved to `Q37_model_6.5pct.xlsx` (quarterly cash flow schedule plus an answer sheet). The interest rate is reset to 7% for subsequent questions.",
+  "startedAt": "2026-12-25T16:27:15.378Z",
+  "finishedAt": "2026-12-25T16:29:51.138Z",
+  "durationMs": 154414,
+  "runDurationMs": 152677,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

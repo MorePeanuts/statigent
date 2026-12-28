@@ -1,0 +1,35 @@
+{
+  "taskId": "00000011/question3",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 15,
+    "toolCalls": 14,
+    "tokens": {
+      "input": 13197,
+      "output": 4566,
+      "cacheRead": 165248,
+      "cacheWrite": 0,
+      "total": 183011
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1749,
+    "tokens": {
+      "input": 812,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 831
+    }
+  },
+  "answer": "## Answer: **b. $632,499**\n\n**Model built**\n\n| Element | Value |\n|---|---|\n| Teams | 24 (from Teams list) |\n| Cities | 12 (cost matrix is symmetric, given as a lower-triangular block) |\n| Games | 67 (60 pool + 7 finals) |\n| Squad size | 21 per team (cell E29) |\n| Flight legs charged | 119 |\n| Per-person route cost total | $30,119 |\n| **Total cost (× 21) = $632,499** | 30,119 × 21 |\n\n**Method**\n\n1. Extracted the symmetric per-person fare matrix from the block F14:R24 (row labels = destination, columns = origin) and filled both directions.\n2. For each team, built an itinerary from the game list in date order (both Team A and Team B travel to the game's Location).\n3. Each team starts at **Purple City** (international airport) and ends there. A fare is charged only when the team's next venue differs from its current location (37 such \"stay put\" occurrences → no flight charged); a final leg back to Purple City is charged for every team whose last game was elsewhere.\n4. Summed per-person fares across all teams and multiplied by the squad size of 21 (the whole squad flies whenever the team travels).\n\n**Headline breakdown**\n\n- Teams with the biggest travel bills: Tigers $47,250, Anteaters $35,322, Eagles $34,272, Badgers/Giraffes $34,104 (deep final runs plus venue-hopping).\n- Top departure cities: Purple City $153,510, Grey City $69,363, Blue City $61,803.\n- Top arrival cities: Purple City $144,879, Blue City $65,205, Grey City $60,900.\n\n**Robustness checks**\n- Departure-city and arrival-city totals both sum to exactly $632,499 (legs reconcile).\n- Excluding the return-to-Purple legs gives $530,166 — not an option, confirming the return legs must be included.\n- Charging a full round trip for every game (no \"stay put\" logic) gives $1,192,968 — clearly wrong, confirming the location-continuity logic.\n\nSupporting outputs saved: `model.py` (the calculation) and `flight_cost_summary.txt` (full cost-by-team / by-departure / by-arrival tables).",
+  "startedAt": "2026-12-25T19:55:01.023Z",
+  "finishedAt": "2026-12-25T19:55:50.400Z",
+  "durationMs": 49255,
+  "runDurationMs": 47504,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

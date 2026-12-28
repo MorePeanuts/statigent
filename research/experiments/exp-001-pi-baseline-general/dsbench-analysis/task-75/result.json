@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question4",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 45,
+    "toolCalls": 46,
+    "tokens": {
+      "input": 23078,
+      "output": 16313,
+      "cacheRead": 1088896,
+      "cacheWrite": 0,
+      "total": 1128287
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1821,
+    "tokens": {
+      "input": 827,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 846
+    }
+  },
+  "answer": "The boundary is clean: first repayment index 49 (2029-12-31) is the latest feasible date.\n\n## Answer\n\n**Question 4 — Scenario 2 First Repayment Date: 31 December 2029**\n\n### How this was derived\n\nI rebuilt the quarterly financing model from the inputs:\n\n| Input (Scenario 2) | Value |\n|---|---|\n| Purchase/Drawdown Date | 31 Dec 2017 |\n| Asset Expiration Date | 31 Dec 2047 |\n| Latest Allowed Debt Maturity Date | 31 Dec 2046 |\n| Debt Drawdown | $50,000k |\n| Equity Investment | $20,000k |\n| All-In Interest Rate | 5.22% p.a. |\n| Refinancing fee | 0% (Scenario 2) |\n| Sculpted DSCR (given) | 1.35 |\n| **First Repayment Date** | **Solve** |\n| Operating Scenario | 2 (CFADS row 2 of Operations) |\n\nModel logic per the case details (quarterly, 134 periods; interest = opening balance × rate × days/365; Net Interest Expense = debt interest less cash interest earned; principal sculpted so DSCR = CFADS / (Net Interest Expense + Principal) is held at exactly 1.35 in every repayment quarter except the final one; all cash distributed each June and at expiry).\n\n**Result of scanning every permitted first repayment date (must be ≥ 1 quarter after the 31 Dec 2017 drawdown):**\n\n| First Repayment Date | Final Repayment | Debt at Maturity Date | Feasible? |\n|---|---|---|---|\n| 30 Sep 2029 | 30 Sep 2046 | 0 | Yes |\n| **31 Dec 2029** | **31 Dec 2046** | **0** | **Yes (latest)** |\n| 31 Mar 2030 | 31 Mar 2047 | $196k outstanding | No |\n| 30 Jun 2030 | 31 Mar 2047 | $1,134k outstanding | No |\n\nAt the 31 Dec 2029 start date the debt is fully repaid exactly on the Latest Allowed Debt Maturity Date (31 Dec 2046), with the minimum DSCR equal to 1.35000, positive cash at expiry, and the final-quarter DSCR above 1.35 (permitted exception). Any later start date would push the final repayment past the maturity limit, so 31 December 2029 is the **latest possible First Repayment Date** — i.e. the optimal value.",
+  "startedAt": "2026-12-25T14:58:05.142Z",
+  "finishedAt": "2026-12-25T15:00:44.152Z",
+  "durationMs": 158868,
+  "runDurationMs": 157047,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

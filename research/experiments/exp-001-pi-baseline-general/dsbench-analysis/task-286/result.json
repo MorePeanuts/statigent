@@ -1,0 +1,35 @@
+{
+  "taskId": "00000029/question3",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 240,
+    "toolCalls": 239,
+    "tokens": {
+      "input": 113236,
+      "output": 87177,
+      "cacheRead": 24037248,
+      "cacheWrite": 0,
+      "total": 24237661
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1980,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1136,
+      "total": 1158
+    }
+  },
+  "answer": "## Answer: **c. 18,517.37**\n\n## What I did\n\nI rebuilt the workbook's formula chain in Python (`/workspace/engine.py` — a recursive evaluator for the `Calculations`/`Inputs`/`Outputs` sheets incl. `SUMIF`, `INDEX`, `EOMONTH`, scenario `IF`s, `ModelHeader` spill range) so I could test candidate fixes and read off the corrected outputs.\n\n## Errors found in the model (all inside `Calculations!52:65`, the Expense Schedule + its drivers)\n\n| # | Where | Problem | Fix |\n|---|---|---|---|\n| 1 | `Calculations!F63:T63` (Other costs) | Every year compounds off `Inputs!$F$28` — the **FY2016 4% CPI hard-anchored**. Cost inflation therefore never steps down to 3% from FY2019 (with `E63 = Inputs!E$77 = 750`). This is exactly \"OK in year one, overstated further on\". | Make the CPI column-relative: `=E63*(1+Inputs!F$28)`, `=F63*(1+Inputs!G$28)` … |\n| 2 | `Calculations!26:28` (price drivers used for revenue, which feeds marketing % of sales) | The `IF` compares to `\"Base \"` (trailing space) in `D` and `F:T`, so those columns always fell through to the **Growth** price rows — overstating revenue (and hence the 7% marketing expense). | Compare to `\"Base\"` across the whole row |\n| 3 | `Calculations!C18:C20` (volume SUMIF criteria) | Criteria pointed at `Inputs!C$60:C$62` (the 2000/3000/4000 price tags) which never match the categories in `D8:D15` → category volumes = 0. | Use the category labels (`Low value` / `Mid value` / `High value`) |\n| 4 | `Calculations!26:28` price-tier **mapping** | With (3) fixed, the categories pair with the price rows backwards — the **Low value** widgets ($ = \"low value\") were taking the **$150/unit** row and **High value** the **$60/unit** row. Base prices must step *down* with value: `60 / 110 / 150`. | (Low→`Inputs!62`, Mid→`61`, High→`60`), i.e. invert rows 26–28 |\n\n## Result\n\nCorrected model, Base scenario, year ending 30-Jun-2025 (column O):\n\n| Line | $m |\n|---|---|\n| Sales expense (`F55`) = 14 × 1.04³×1.03⁷ per unit × 634.34m units | 12,285.96 |\n| Marketing (`F60`) = 7% × sales | 5,193.83 |\n| Other costs (`F63`) = 750 inflated at 4%,4%,4%,3%… | 1,037.58 |\n| **Total expenses (`Calculations!O65`)** | **18,517.37** |\n\nThis matches **option c** to the cent (hand-verified: 12,285.9568 + 5,193.8312 + 1,037.5806 = 18,517.3686), so the answer is **c. 18,517.37**.",
+  "startedAt": "2026-12-25T22:34:40.231Z",
+  "finishedAt": "2026-12-25T22:50:42.475Z",
+  "durationMs": 962099,
+  "runDurationMs": 960118,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

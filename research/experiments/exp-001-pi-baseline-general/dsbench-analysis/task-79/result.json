@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question8",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 39,
+    "toolCalls": 38,
+    "tokens": {
+      "input": 40604,
+      "output": 13585,
+      "cacheRead": 1517312,
+      "cacheWrite": 0,
+      "total": 1571501
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1541,
+    "tokens": {
+      "input": 772,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 791
+    }
+  },
+  "answer": "## Answer\n\n**Scenario 4 Equity IRR = 10.024%**\n\n### How I got there\n\n**Scenario 4 inputs** (from the Inputs sheet, scenario column 4): All-In rate 5.30% p.a., refi fee 0% at each of the three refi dates, Debt Drawdown 50,000 ($'000), Equity Investment 20,000 ($'000), **First repayment date = 31-Mar-2023 (given)**, **Sculpted DSCR = \"Solve\"**, Required Rate of Return = \"Solve\".\n\nBecause the Required Rate of Return is *not* given, rule (i) applies: solve the missing item so as to **maximise the Equity IRR**.\n\n**Step 1 — Solve the Sculpted DSCR** (largest DSCR that still lets debt be repaid by the Latest Allowed Debt Maturity Date of 31-Dec-2046, with DSCR never below the sculpted value). Using a quarter-by-quarter model on the 132 quarterly periods (interest = opening balance × rate × days/365; refinancing fee capitalised on the post-principal balance; principal per quarter = CFADS ÷ DSCR − interest, capped at the opening balance; the final quarter simply clears the remaining balance):\n\n- Repayments run 31-Mar-2023 → 31-Dec-2046 (82 quarters)\n- **Solved Sculpted DSCR = 1.54173** (debt exactly repaid at 31-Dec-2046; any higher DSCR leaves a residual balance)\n- Minimum modelled DSCR = 1.54173 (= sculpted), final-quarter DSCR 1.5459 (the allowed higher final payment)\n\n**Step 2 — Cash flow waterfall and equity IRR.** CFADS less interest, minus principal, plus interest earned on the positive cash balance (2% deposit rate; no overdraft arises), with all cash distributed every June quarter-end and at the Asset Expiration Date (31-Dec-2047, when the remaining 2 years of tail cash is swept). Equity cash flows: −20,000 at 31-Dec-2017, then 34 quarterly..annual distributions through 30-Jun-2050.\n\nXIRR-equivalent result: **IRR = 10.02378% → 10.024%** (this becomes the Required Rate of Return for scenario 4).",
+  "startedAt": "2026-12-25T15:06:06.140Z",
+  "finishedAt": "2026-12-25T15:08:31.765Z",
+  "durationMs": 145522,
+  "runDurationMs": 143980,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question20",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 185,
+    "toolCalls": 184,
+    "tokens": {
+      "input": 69573,
+      "output": 51751,
+      "cacheRead": 11583232,
+      "cacheWrite": 0,
+      "total": 11704556
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1809,
+    "tokens": {
+      "input": 990,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1009
+    }
+  },
+  "answer": "I built the full financing model from the workbook and solved Scenario 10 end-to-end.\n\n## Model built (per the case Details)\n\n- **Timing/dates**: 132 quarterly periods (2017‑09‑30 → 2050‑06‑30) taken from the Operations/Calcs sheets; purchase 31‑Dec‑2017 (period 1), asset expiration 31‑Dec‑2047, latest allowed debt maturity 31‑Dec‑2046 (4 quarters before expiration).\n- **CFADS**: 10 operating scenarios read from the Operations sheet; Scenario 10 uses operating scenario 10 (CFADS ≈ 1,060 → 1,751 per quarter, `[$'000]`).\n- **Interest**: `Opening Balance × Rate × Days in Qtr / 365` on both debt (5.44% p.a. in S10) and the cash account (2% earned / 7% overdraft).\n- **Refinancing**: at 31‑Dec‑2022, 31‑Dec‑2027, 31‑Dec‑2032 a 1.5% fee is charged on the balance *after* that quarter's principal repayment and capitalised (no fee-on-fee).\n- **Principal**: `Prin = CFADS / Sculpted DSCR − Net Interest Expense`, capped at the opening balance → constant DSCR in every repayment quarter (final quarter may be higher, but at the optimum it is exactly 1.39).\n- **Equity**: distributions each June quarter and at the asset expiration date (31 dates, matching the workbook's cached flags); Equity IRR via XIRR from the purchase date (equity outflow = equity investment only — the debt drawdown is not an equity flow).\n\n## Scenario 10 solution\n\nGiven: Sculpted DSCR = 1.39, first repayment date = 31‑Dec‑2023, Required Rate of Return = 10%. Unknowns to solve: **Debt Drawdown** and **Equity Investment**, objective = maximise Purchase Price subject to Equity IRR ≥ 10%.\n\n- The DSCR=1.39 sculpting caps the debt at the level that clears the loan exactly on the latest allowed maturity: **Debt Drawdown = 52,481** (last payment 31‑Dec‑2046, closing balance 0, min DSCR 1.390000).\n- Purchase price is increasing in debt (each extra $1 of debt displaces less than $1 of required equity), so the optimum sits at that cap.\n- With that debt schedule, equity distributions total 56,301; the largest equity keeping IRR ≥ 10% is **16,416**, which sets IRR to exactly 10.000%.\n- Resulting Purchase Price = 68,897; all \"Requirements of a Solved Model\" verified (IRR = 10.0000%, DSCR ≥ 1.39000 in all 93 repayment quarters, fully repaid by 31‑Dec‑2046, no negative cash at expiration, repayments start ≥3 months after drawdown).\n\n## Answer to Question 20\n\n**Scenario 10 Equity Investment Amount = 16,416 `[$'000]` (i.e. $16,416 thousand), with Debt Drawdown 52,481, Purchase Price 68,897 and Equity IRR 10.000%.**",
+  "startedAt": "2026-12-25T15:16:59.949Z",
+  "finishedAt": "2026-12-25T15:22:37.855Z",
+  "durationMs": 336787,
+  "runDurationMs": 334978,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

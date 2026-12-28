@@ -1,0 +1,35 @@
+{
+  "taskId": "00000010/question18",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 13,
+    "toolCalls": 12,
+    "tokens": {
+      "input": 7102,
+      "output": 2949,
+      "cacheRead": 98048,
+      "cacheWrite": 0,
+      "total": 108099
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1672,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1083,
+      "total": 1105
+    }
+  },
+  "answer": "## Answer\n\n**Check Sum for Question 18 = 115,497**\n\n### Method\n\n1. **Data**: 380 games, 10 fields. Verified `Player_HG`/`Player_AG` counts match `Score_H`/`Score_A` for all 380 rows (743 home + 567 away goals) — no parsing anomalies.\n2. **Filter (Q18)**: removed every goal whose scorer's jersey number was `15`. Jersey number 15 scored 18 goals across 18 games. Games were then **re-scored** with those goals stripped (a game could flip from win to draw/loss); all 380 games remain in the ladder, and points/GD/GF are recomputed from the amended scorelines.\n3. **Ladder rules**: 3 pts win / 1 draw / 0 loss; rank by Points → Goal Difference → Goals For → equal rank for still-tied teams (ties broken alphabetically for display only, with the next team taking rank N+M).\n4. **Check Sum**: `SUMPRODUCT(CS_Rank, CS_ID, CS_Primes)` = Σ(rank × teamID × prime) using the primes in `Check_Sum!H3:H22` (2,3,5,…,71) and IDs from the team list order.\n\n### Resulting ladder (after removing #15 goals)\n\n| Rank | Team | Pts | GF | GA | GD |\n|---|---|---|---|---|---|\n| 1 | Ani | 78 | 79 | 51 | +28 |\n| 2 | Naissus | 76 | 123 | 61 | +62 |\n| 3 | Nicomedia | 67 | 96 | 66 | +30 |\n| 4 | Antioch | 67 | 74 | 58 | +16 |\n| 5 | Sardica | 66 | 77 | 55 | +22 |\n| 6 | Cherson | 64 | 92 | 63 | +29 |\n| 7 | Iconium | 63 | 77 | 64 | +13 |\n| 8 | Edessa | 58 | 67 | 71 | −4 |\n| 9 | Constantinople | 55 | 55 | 60 | −5 |\n| 10 | Kars | 53 | 57 | 60 | −3 |\n| 11 | Adrianople | 51 | 53 | 60 | −7 |\n| 12 | Nicaea | 49 | 51 | 67 | −16 |\n| 13 | Chalcedon | 46 | 64 | 66 | −2 |\n| 14 | Samosata | 46 | 58 | 70 | −12 |\n| 15 | Dyrrachium | 46 | 45 | 57 | −12 |\n| 16 | Trebizond | 45 | 65 | 74 | −9 |\n| 17 | Ohrid | 41 | 59 | 75 | −16 |\n| 18 | Prilep | 37 | 41 | 81 | −40 |\n| 19 | Varna | 29 | 27 | 69 | −42 |\n| 20 | Bari | 28 | 32 | 64 | −32 |\n\nNo teams remained tied after all three criteria (each of the 20 rows has a unique Pts/GD/GF triple), so all ranks are distinct 1–20. Check-sum arithmetic was verified two independent ways (vectorised and element-wise).",
+  "startedAt": "2026-12-25T15:50:33.680Z",
+  "finishedAt": "2026-12-25T15:51:28.878Z",
+  "durationMs": 53884,
+  "runDurationMs": 52211,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

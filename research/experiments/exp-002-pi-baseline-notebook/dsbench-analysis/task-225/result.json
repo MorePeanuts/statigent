@@ -1,0 +1,35 @@
+{
+  "taskId": "00000020/question35",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 14,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 11874,
+      "output": 3753,
+      "cacheRead": 147200,
+      "cacheWrite": 0,
+      "total": 162827
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 893,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1123,
+      "total": 1145
+    }
+  },
+  "answer": "## Answer: **D — Sum of the years, Declining balance, Units of production, Straight line**\n\n### How the ranking was built\n\n**Inputs used** (from the `Inputs` sheet): real capex by class for 2017–2036, inflated 2% p.a. from 1 Jan 2018 (year 1 factor = 1.000, year 2 = 1.0404 … year 20 = 1.4859); DB rates (A 40%, B 5%, C 15%, D 20%, E 15%); useful lives 12/9/7/15/24 years (straight line & SOYD); UoP profiles per class summing to 100%. Tax 32%, discount rate 11%, discount factors 1/1.11ⁿ with depreciation/tax flows at period end. Total nominal capex = **$5,278.98m**.\n\n**Depreciation by method (each vintage depreciated on its own cost; horizon = 20 years):**\n- *Declining balance* — pool based: dep = rate × (opening pool + additions), continues indefinitely (never fully written off).\n- *Straight line / Sum of the years* — per-vintage over the class useful life; the SOYD weights are L, L−1, …, 1 divided by L(L+1)/2.\n- *UoP* — per-vintage % profile of initial cost.\n\n**Present value of the tax deduction (=$m, charged at 32%)**\n\n| Rank | Method | PV of depreciation (2017–2036) | PV of tax benefit |\n|---|---|---|---|\n| 1 | **Sum of the years** | 1,320.7 | **422.6** |\n| 2 | **Declining balance** | 1,179.3 | **377.4** |\n| 3 | **Units of production** | 1,166.4 | **373.2** |\n| 4 | **Straight line** | 1,084.5 | **347.0** |\n\n**Why:** SOYD front-loads the largest share of every vintage's cost (L/total-yrs in year 1) and, unlike straight line, completes the write-off sooner, so it captures the most depreciation inside the 20-year window (depreciation outside the window: SOYD $1,112m vs UoP $1,390m vs SL $1,618m) at the highest discount factors. Declining balance is very fast in 2017–2019 (large early capex, especially Class A at 40% and Class D at 20%) and thus edges out UoP; straight line spreads cost evenly and most slowly, giving the smallest PV. SOYD beats DB by ~$45m PV because DB's pool never fully writes off ($5,150m of $5,279m ever depreciated) while SOYD does.\n\nRobustness check: even if depreciation profiles were allowed to run beyond the 20-year forecast window, SOYD remains 1st, UoP 2nd and straight line last.\n\n**⇒ Option D.**",
+  "startedAt": "2026-12-25T16:24:04.167Z",
+  "finishedAt": "2026-12-25T16:25:02.577Z",
+  "durationMs": 56816,
+  "runDurationMs": 55922,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

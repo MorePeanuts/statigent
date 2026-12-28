@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question1",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 71,
+    "toolCalls": 70,
+    "tokens": {
+      "input": 39942,
+      "output": 28091,
+      "cacheRead": 2553984,
+      "cacheWrite": 0,
+      "total": 2622017
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2397,
+    "tokens": {
+      "input": 828,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 847
+    }
+  },
+  "answer": "## Answer\n\n**A — 31 Dec 2044**\n\n### How I got there\n\nScenario 1 inputs (col 13): First repayment date **30 Jun 2026**, Sculpted DSCR **1.400**, Debt Drawdown 50,000, Equity 20,000 (the \"Solve\" item for Scenario 1 is only the Required Rate of Return — it does not affect the debt amortisation). Latest allowed maturity is 31 Dec 2046 (2046‑12‑31), asset expiration 31 Dec 2047.\n\nI rebuilt the quarterly waterfall (133 model quarters) following the case Details:\n\n- Interest on the opening debt balance each quarter end: `balance × rate × days-in-quarter / 365` (days-in-quarter = calendar days in the quarter, i.e. QE − QS + 1, which sums to 365 days a year — the 361‑day variant from QE − QS was rejected as it's not a genuine \"days in quarter\"). Same convention for the cash account (2% deposit / 7% overdraft).\n- Refinancing at the three dates (31 Dec 2022, 2027, 2032): fee of 1.5% charged on the balance **after** that date's principal repayment and capitalised.\n- Sculpted repayment: in every quarter from the first repayment date to asset expiry, principal = CFADS/DSCR − Net Interest Expense (interest on debt less interest earned/charged on the cash account), so DSCR = 1.400 exactly; the final quarter repays the residual balance.\n- Cash waterfall: CFADS + cash interest − debt interest − principal, with all positive cash distributed at each June quarter end and at asset expiration.\n\nSolving the fixed point (cash balance ↔ interest revenue ↔ repayment schedule) gives a constant DSCR of 1.400 from 30 Jun 2026, with a small residual of ~94 (’000) left after the Sep‑2044 payment and the loan extinguished on **31 Dec 2044** (final quarter DSCR ≈ 17.2). Strictly this is well before the latest allowed maturity of 31 Dec 2046, and the DSCR never drops below 1.400.\n\nSo the date of the final debt repayment for Scenario 1 is **31 December 2044 → Option A**.",
+  "startedAt": "2026-12-25T14:54:44.321Z",
+  "finishedAt": "2026-12-27T13:36:09.244Z",
+  "durationMs": 222137,
+  "runDurationMs": 214690,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

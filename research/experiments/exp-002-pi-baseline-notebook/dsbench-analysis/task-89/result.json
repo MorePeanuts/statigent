@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question18",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 200,
+    "toolCalls": 199,
+    "tokens": {
+      "input": 58976,
+      "output": 61341,
+      "cacheRead": 10582912,
+      "cacheWrite": 0,
+      "total": 10703229
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1529,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1075,
+      "total": 1097
+    }
+  },
+  "answer": "## Answer\n\n**Question 18 — Scenario 9 Debt Drawdown Amount: 45,285 (in $'000)**\n\n### How I got there\n\n**The Scenario 9 inputs (from the Inputs sheet, row 53/54/63/64/66):**\n\n| Item | Value |\n|---|---|\n| First repayment date | 45,199 → 2023-09-30 (given) |\n| Sculpted DSCR | **Solve** |\n| Debt Drawdown | **Solve** |\n| Equity Investment | 20,000 (given) |\n| Required Rate of Return | 10% (given) |\n\nAll scenarios share: drawdown 43,100 (31-Dec-2017), rate 6.0% p.a. (Sc. 9), refinancing at 44,926 / 46,752 / 48,579 with a 1.5% capitalised fee, latest debt maturity 53,692 (31-Dec-2046), asset expiration 54,057 (31-Dec-2047), deposit 2% / overdraft 7%.\n\n**Model built (mirroring the case details):**\n- 132 quarterly periods; interest = opening balance × rate × days/365, for both debt and the cash account.\n- Refinance fee charged on the post-repayment balance and capitalised (no fee on the fee).\n- **Sculpted repayments**: with a constant DSCR, principalₜ = CFADSₜ / DSCR − Net Interestₜ (Net Interest = debt interest + overdraft interest − cash interest earned), capped at the opening balance, iterated to convergence since cash interest feeds back.\n- Cash waterfall: CFADS → cash interest → debt interest → principal → equity distributions (June + asset expiration), all cash swept out on distribution dates.\n- Equity IRR via XIRR on flows from 31-Dec-2017 to 31-Dec-2047.\n\n**Solving the two unknowns jointly** (they are coupled):\n- For any DSCR, the *largest* drawdown that still repays the debt by 31-Dec-2046 is the debt capacity — a monotonically decreasing function of DSCR.\n- Since the RoR is given, the Purchase Price (= Debt + 20,000 Equity) is maximised by taking the debt at that capacity, subject to Equity IRR ≥ 10%.\n- Because higher DSCR → lower capacity → lower IRR, the uniquely tight solution is where the equilibrium is exact.\n\n**Solved values for Scenario 9:**\n- **Sculpted DSCR = 1.519**\n- **Debt Drawdown = 45,285 ($'000)**\n- Purchase Price = 65,285 ($'000)\n\n**Verification against every \"Requirement of a Solved Model\":**\n\n| Condition | Result |\n|---|---|\n| Equity IRR ≥ Required RoR | 10.0000% ≥ 10.000% ✓ |\n| DSCR ≥ Sculpted DSCR in every quarter | min achieved = 1.5193 = sculpted exactly (constant over all 94 repayment quarters) ✓ |\n| Debt fully repaid by 31-Dec-2046 | final balance = 0.00; principal 47,185.04 = drawdown 45,284.82 + capitalised fees 1,900.22 ✓ |\n| No negative cash at asset expiration | cash at 31-Dec-2047 ≥ 0 ✓ |\n| Repayments start ≥ 3 months after drawdown | 2023-09-30, well after 31-Dec-2017 ✓ |\n\n**Answer: Debt Drawdown Amount = 45,285**",
+  "startedAt": "2026-12-25T15:14:59.037Z",
+  "finishedAt": "2026-12-25T15:31:32.368Z",
+  "durationMs": 992226,
+  "runDurationMs": 990696,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

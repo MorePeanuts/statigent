@@ -1,0 +1,35 @@
+{
+  "taskId": "00000012/question9",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 37,
+    "toolCalls": 36,
+    "tokens": {
+      "input": 43649,
+      "output": 19484,
+      "cacheRead": 1484288,
+      "cacheWrite": 0,
+      "total": 1547421
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1585,
+    "tokens": {
+      "input": 952,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 971
+    }
+  },
+  "answer": "## Answer: **b. 133**\n\n**Result:** the Part B drawdown is ≈ **$15,249,133** — final three digits **133**.\n\n### How it was derived\n\n**Project cashflow (unchanged by the refinancing)** — from the model's Workings: revenue $5m p.a. and opex $2m p.a. indexed at 2% (2015 base), less lifecycle costs of $1m p.a. in real terms (scaled by indexation), pro-rated for days in operation (project end 30 June 2038).\n\n**Refinancing debt mechanics (drawn 31 Dec 2016; no repayment for 2016; maturity 30 Jun 2036):**\n\n| Component | Formula |\n|---|---|\n| Days active in year N (Rₙ) | 1 Jan N → min(31 Dec N, 30 Jun 2036), inclusive: 365/366 for 2017–2035, **182 in 2036** (7121 days total) |\n| Interest | Opening balance × 6% × Rₙ/365 |\n| DSCR numerator | Project cashflow × Rₙ / days in year (days in year = 365/366, 366 in 2036) |\n| DSCR requirement | Exactly 1.80 in **every** active year 2017–2036 |\n\n**Solving for the maximum drawdown:** With the 2017–2035 repayment set so DSCR = 1.80 (repayment = CF·frac/1.80 − interest), the balance rolls forward:\n\n*B*ₙ = *B*ₙ₋₁·(1 + 1.8 × 6% × Rₙ/365) − 0.8 × CFₙ·Rₙ/daysₙ\n\nRolling forward to 2036 requires the 2036 DSCR to also equal 1.80 (final repayment = remaining balance, so DSCR₂₀₃₆ = CF₃₆·182/366 ÷ (B·6%·182/365 + B) = 1.80), which fixes the required opening 2036 balance at $813,109. Solving backwards/iteratively gives:\n\n**Drawdown = $15,249,133.18 → rounded $15,249,133 → last 3 digits = 133 → option b.**\n\nChecks: fee = 2% × draw = $304,983; $9,000,000 (senior debt balance after the 31 Dec 2016 repayment: 9,500,000 − 500,000) is repaid plus the fee, and the excess ≈ $5,944,151 is distributed immediately to shareholders. Every year 2017–2036 produces a DSCR of exactly 1.8000 and the balance is fully repaid on 30 June 2036.",
+  "startedAt": "2026-12-25T20:10:15.345Z",
+  "finishedAt": "2026-12-25T20:11:58.651Z",
+  "durationMs": 103199,
+  "runDurationMs": 101613,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

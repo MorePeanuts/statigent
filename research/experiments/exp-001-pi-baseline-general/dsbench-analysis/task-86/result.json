@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question15",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 67,
+    "toolCalls": 66,
+    "tokens": {
+      "input": 24701,
+      "output": 28147,
+      "cacheRead": 1802112,
+      "cacheWrite": 0,
+      "total": 1854960
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1443,
+    "tokens": {
+      "input": 713,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 732
+    }
+  },
+  "answer": "## Question 15 — Scenario 8 Sculpted DSCR\n\n**Answer: 1.493**\n\n### How it was derived\n\n**Scenario 8 inputs (active values):**\n- Purchase/drawdown: 43100 (31-Dec-2017), debt drawdown $50,000k, equity $20,000k\n- First debt repayment date: 46022 (31-Dec-2025) — *given*\n- All-in rate 4.75%; refinancing dates 44926 / 46752 / 48579 with 1.5% capitalised fee\n- Latest allowed maturity 53692; asset expiry 54057; deposit 2%, overdraft 7%\n- **Sculpted DSCR: \"Solve\"**\n\n**Model built per the case rules:**\n- Interest each quarter = opening balance × rate × days/365 (debt and cash account), Net Interest = debt interest + overdraft interest − deposit interest.\n- Principal each repayment quarter = CFADS/DSCR − Net Interest (sculpted so DSCR is constant), capped at opening balance; fees capitalised on the post-repayment balance at the three refinancing dates.\n- Cash waterfall: CFADS + cash interest − debt interest − principal; all cash distributed at June quarter-ends and at expiry (so the cash balance is swept, affecting interest income as per the stated waterfall).\n- CFADS from the Operations sheet, Scenario 8.\n\n**Optimisation:** the DSCR is the *largest* value such that the debt is still fully repaid on or before the latest allowed maturity (53692), with the modelled DSCR never falling below it. Since a higher sculpted DSCR means smaller quarterly principal, the constraint binds exactly at the maturity date.\n\nSolving the balance-at-maturity = 0 condition gives **DSCR = 1.492957**, i.e. debt amortises exactly to zero on 31-Dec-2036 (index 117) with DSCR = 1.49296 in every repayment quarter (final quarter equal, no DSCR breach).\n\n**Sculpted DSCR (Scenario 8) = 1.493**",
+  "startedAt": "2026-12-25T15:18:02.861Z",
+  "finishedAt": "2026-12-25T15:21:04.738Z",
+  "durationMs": 181721,
+  "runDurationMs": 180275,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

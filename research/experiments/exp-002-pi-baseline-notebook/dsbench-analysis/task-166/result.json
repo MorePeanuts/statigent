@@ -1,0 +1,35 @@
+{
+  "taskId": "00000013/question23",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 26,
+    "toolCalls": 25,
+    "tokens": {
+      "input": 15087,
+      "output": 5015,
+      "cacheRead": 337536,
+      "cacheWrite": 0,
+      "total": 357638
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1467,
+    "tokens": {
+      "input": 838,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 857
+    }
+  },
+  "answer": "## Answer to Question 23\n\n**285 departures/arrivals were exactly on schedule over the 5 days.**\n\n### How I got there\n\n**1. Built the full daily schedule (840 stops)**\nFrom the `Schedule` sheet I reconstructed every trip: for each line/direction/period, the listed times give the station offsets relative to the period-start departure (07:00 AM, 09:00 AM, 05:00 PM, 07:00 PM), plus the single Final service run. Departures repeat within a period at the stated frequency, up to the next period's start (AM 20/30/40/60 → 7:00–9:00, Mid → 9:00–17:00, PM → 17:00–19:00, Evening → 19:00–23:00, then the 11:00 PM final service). This yields exactly **840 stops per day** (Red Inbound 180, Red Outbound 180, Yellow 150+150, Blue 90+90), and **each of the 28 line-direction-station codes appears exactly 30 times per day** (5 periods × 6 runs × stations). This is confirmed by the data: all 28 codes appear exactly 30 times on each of the 5 dates (30 × 28 = 840/day, 4,200 total).\n\n**2. Cleaned the 4,200 raw data points**\nEach cell split into three space-separated fields (date, time, code in arbitrary order). Dates parsed from both `6-Nov` and `6/Nov` forms (840 records per date, 6–10 Nov); times parsed to minutes; codes normalized by stripping `-`, `/`, `:` separators (`R:I:K`, `R-I-K`, `R/I/K`, `RIK` → `RIK`). All 4,200 parsed cleanly into 28 valid codes.\n\n**3. Compared actual vs scheduled**\nEach actual stop was matched to the scheduled time for its code/direction (stops are ≤30 min apart and lateness is bounded, so the nearest scheduled time is unambiguous — verified via non-crossing assignment per date/code). Lateness distribution: 1,183 early, 2,732 late, and **285 with zero difference**.\n\n| Date | Exactly on schedule |\n|---|---|\n| 6-Nov | 49 |\n| 7-Nov | 62 |\n| 8-Nov | 57 |\n| 9-Nov | 61 |\n| 10-Nov | 56 |\n| **Total** | **285** |\n\n**285** (≈6.8% of the 4,200 recorded stop events).",
+  "startedAt": "2026-12-25T16:02:12.175Z",
+  "finishedAt": "2026-12-25T16:03:37.786Z",
+  "durationMs": 83737,
+  "runDurationMs": 82269,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000032/question2",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 8,
+    "toolCalls": 7,
+    "tokens": {
+      "input": 1995,
+      "output": 1874,
+      "cacheRead": 31488,
+      "cacheWrite": 0,
+      "total": 35357
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1488,
+    "tokens": {
+      "input": 764,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 783
+    }
+  },
+  "answer": "## Answer: **d. 0.833 kWh**\n\n### How I got there\n\n**Cleaning the \"Usage\" sheet** — the single column of 8,760 free-text strings was parsed with regex for four components:\n\n| Component | Pattern found | Result |\n|---|---|---|\n| Hour | `\\<n\\>(AM/PM)` with optional space (\"5AM\", \"7 AM\", \"12PM\") | 0 failures |\n| Day | ordinal with suffix or plain (`24th-Mar`, `01-Apr`, `15-Aug`) | 0 failures |\n| Month | 3-letter name, with/without full name (`Friday`, `Feb`) | 0 failures |\n| Usage | `\\<decimal\\> kwh`, sometimes glued (\"2.052kwh\") | 0 failures |\n\nAll 8,760 strings parsed cleanly, all in 2014, with AM/PM handled correctly (12AM → hour 0, 12PM → hour 12).\n\n**Validation**\n- 8,760 records → **8,760 unique (date, hour) keys**: no duplicates, no missing hours, no gaps. Month counts match a non-leap calendar exactly (Jan 744 … Feb 672 … Sep 720).\n- 4,459 rows included a weekday name; recalculating each date's weekday matched the stated name in **100%** of cases — confirming day/month parsing is correct and not scrambled.\n- Usage is plausible: 0.048–5.141 kWh/h, median 0.523, mean 0.782.\n\n**February calculation**\n- February 2014 rows: **672** (28 days × 24 hours)\n- Total usage: **559.719 kWh**\n- Average per hour: 559.719 / 672 = **0.8329 kWh** → **0.833 kWh**\n\nNotably February is by far the heaviest month (0.833 kWh/h vs. 0.566 in March and 0.782 overall), which is consistent with winter heating load — a further sanity check on the parsing.\n\n**Answer choice: (d) 0.833 kWh.**",
+  "startedAt": "2026-12-25T17:13:16.420Z",
+  "finishedAt": "2026-12-25T17:14:03.420Z",
+  "durationMs": 45684,
+  "runDurationMs": 44196,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000026/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 9,
+    "toolCalls": 8,
+    "tokens": {
+      "input": 6663,
+      "output": 3006,
+      "cacheRead": 60288,
+      "cacheWrite": 0,
+      "total": 69957
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1305,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1165,
+      "total": 1187
+    }
+  },
+  "answer": "## Answer: **a. $23,100,000**\n\n### Model build\n\n**Indexation factors** (60 quarters, 2016Q1 → 2030Q4):\n\n| Factor | Base | Step date | Escalation |\n|---|---|---|---|\n| IF1 | 1.00 @1 Jan 2016 | every 1 Jan | 2.2% |\n| IF2 | 1.00 @1 Jan 2016 | every 1 Jan | 4.0% |\n| IF3 | 1.00 @1 Jan 2016 | every 1 Jul | 4.8% |\n| IF4 | 1.00 @1 Jan 2016 | every 1 Jan | 2.5% |\n| IF5 | 1.00 @1 Jan 2016 | every 1 Jul | 2.0% |\n\nIF3/IF5 therefore step up on 1 Jul 2016, 1 Jul 2017 … (first mid-year step in Q3 2016); IF1/IF2/IF4 step on 1 Jan 2017 onward.\n\n**Quarterly expenses**\n\n- Labour = 2.5m × IF3; Materials = 1.75m × IF4; Other = 0.75m × IF5\n- Profit margin = 9% × (Labour + Materials + Other)\n- Lifecycle: $10m on 31 Dec 2021, $5m on 30 Jun 2028 (un-escalated, no margin earned)\n\nTotal 15-year cash expense = **$446,192,980** (incl. margin and lifecycle).\n\n**Cash-flow waterfall** (start $5m float, 3%/qtr interest on opening debt, sweep excess cash, return $5m float at end).\n\n### Solving for BP1 with BP2 = 2.5 × BP1 and closing cash = 0\n\n```python\nBP1 = 6,600,053.05   BP2 = 16,500,132.62   → BP1 + BP2 = 23,100,185.67\n```\n\nBecause the bid is sized so that the facility is **never drawn** (check: max closing debt = $0.00 across all 60 quarters; minimum cash balance = $1.18m just after the Dec-2021 lifecycle payment), interest is zero and the sizing collapses to the closed-form linear solution, which confirms the numerical root-find exactly:\n\n```\nTotal cost × 1.09  = 446,192,980.25\nΣ(0.25·IF1) = 17.5455   Σ(0.25·IF2) = 20.0236\nBP1 = 446,192,980.25 / (17.5455 + 2.5 × 20.0236) = 6,600,053   (sum = 23,100,186)\n```\n\n### Verification\n\n- Sum of all quarterly D (Revenue − Expenses − Lifecycle) = −$0.00 → closing cash = $5,000,000 = exactly the float returned → post-return balance **$0**.\n- Year-1 quarterly revenue = $5,775,046 (×4 = $23.10m, i.e. the bid expressed in Jan-2016 dollars).\n- Total 15-year revenue = total 15-year expense = $446,192,980.\n- Rounded to the nearest $10,000: **$23,100,000** → **option (a)**.\n\n(Both conditions hold: BP1 > 0 and BP2 > 0; neither is negative.)",
+  "startedAt": "2026-12-25T16:34:05.106Z",
+  "finishedAt": "2026-12-25T16:34:56.796Z",
+  "durationMs": 50501,
+  "runDurationMs": 49196,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

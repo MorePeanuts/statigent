@@ -1,0 +1,35 @@
+{
+  "taskId": "00000031/question5",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 14,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 7193,
+      "output": 4867,
+      "cacheRead": 123264,
+      "cacheWrite": 0,
+      "total": 135324
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1625,
+    "tokens": {
+      "input": 946,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 965
+    }
+  },
+  "answer": "## Answer: **a. 42.5%**\n\n### Setup (from the board and case text)\n- Board: Start = 0, Finish = 34; exact roll not required.\n- Ladders: 1→12, 5→16, 11→22, 15→23, 20→31\n- Snakes: 7→4, 10→2, 21→13, 24→6, 33→19\n- Player 1 moves first; reaching/exceeding 34 on your own turn immediately wins.\n\n### Method\nI solved the game **exactly** with a Markov chain, then confirmed it with 5,000-game Monte Carlo runs (the simulation repeats between 41.96% and 42.76%).\n\nEach player's game is independent until someone finishes, so I computed `p(k)` = probability a player finishes on their k-th turn, then\nP(Player 1 wins) = Σₖ p₁(k) · P(T₂ ≥ k) (ties go to Player 1, since Player 1 finishes before Player 2 takes that turn).\n\n**Baseline (no change):** E[turns to finish] = 10.99, and P(Player 1 wins) = **53.2%** — consistent with the usual first-mover advantage (the tie advantage alone is worth 3.2 points since P(T₁=T₂) ≈ 6.4%).\n\n**With Player 2 immune to the first snake:** I modelled immunity as a state flag — the first time Player 2 lands on a snake head (7, 10, 21, 24 or 33) they simply **stay on that square** and the immunity is consumed. This makes Player 2 much faster: E[turns] drops from 10.99 to **8.93**. Player 1's win probability falls sharply:\n\n| Quantity | Value |\n|---|---|\n| Exact P(Player 1 wins) | **42.44%** |\n| Monte Carlo, 1,000,000 games | 42.38% ± 0.05% |\n| 5,000-game runs (5 seeds) | 41.96 – 42.76% |\n\nNote why the drop is so large: the immunity also makes square 33 survivable — normally the snake at 33 means you can *never* stand on it and must reach 34 in one roll from 29 or lower; with immunity used up there, Player 2 can sit on 33 and finish on the next roll with certainty.\n\n**Closest option: a. 42.5%** (42.44% exact; simulation reproduces it within sampling error, so it is not an outlier).",
+  "startedAt": "2026-12-25T17:11:37.385Z",
+  "finishedAt": "2026-12-25T17:14:46.380Z",
+  "durationMs": 188027,
+  "runDurationMs": 186401,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

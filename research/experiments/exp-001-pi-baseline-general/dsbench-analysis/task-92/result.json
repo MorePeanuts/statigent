@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question21",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 107,
+    "toolCalls": 106,
+    "tokens": {
+      "input": 41859,
+      "output": 47261,
+      "cacheRead": 5117056,
+      "cacheWrite": 0,
+      "total": 5206176
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1792,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1194,
+      "total": 1216
+    }
+  },
+  "answer": "# Question 21 — Answer\n\n**Operating Scenario: 4**\n**Equity Investment Amount: 18,916** (in $'000 → the required rounding answer is **19,000**)\n\n## How the answer was derived\n\nI rebuilt the financing model from scratch in Python (since the workbook ships with the model sheets \"empty\" — the Inputs, Operations and Calcs data is there but the calculating engine is \"your turn!\"). The engine implements the case Details:\n\n- **Timeline**: 132 quarters from 2017‑09‑30; purchase/drawdown at 2017‑12‑31 (period 1); three refinancings at 2022/2027/2032 (fee capitalised on the post‑principal balance); latest maturity 2046‑12‑31 (117); asset expiry 2047‑12‑31 (121).\n- **Interest** = opening balance × rate × days/365; **net interest expense** includes deposit/overdraft interest on the cash account (used in the DSCR).\n- **Sculpted repayment**: principal = CFADS/DSCR − net interest, so the DSCR is held at the sculpted value until the final quarter, which clears whatever remains (its DSCR is allowed to be higher).\n- **Waterfall + distributions**: all positive cash distributed each June quarter‑end and at asset expiry; equity IRR by XIRR from purchase to expiry.\n\n**Scenario 5** has these inputs: interest rate 5.6%, refi fee 1.5%, Sculpted DSCR 1.4 (given), Debt Drawdown 50,000 (given), RRR 10% (given), and **First repayment date** and **Equity Investment** both to be solved. Applying the solve rules:\n1. First repayment date = *latest* quarter that still repays the debt by 2046‑12‑31 with DSCR ≥ 1.4 → found by search (depends on the CFADS path, hence on the Operating Scenario).\n2. Equity Investment = *largest* equity keeping IRR ≥ the 10% required return (D is fixed at 50,000, so this is the purchase‑price maximisation).\n\nSweeping the Operating Scenario in use (Inputs row 24) 1→10:\n\n| Operating Scenario | First repayment (latest) | Equity Investment ($'000) |\n|---|---|---|\n| 4 | 2025‑09‑30 | **18,916** |\n| 10 | 2026‑03‑31 | 18,818 |\n| 9 | 2025‑09‑30 | 18,649 |\n| 8 | 2025‑06‑30 | 18,565 |\n| 3 | 2025‑03‑31 | 18,464 |\n| 6 | 2025‑09‑30 | 18,434 |\n| 1 | 2025‑12‑31 | 18,261 |\n| 5 | 2025‑06‑30 | 18,187 |\n| 7 | 2025‑06‑30 | 17,945 |\n| 2 | 2024‑12‑31 | 17,943 |\n\nAll requirements check out for the winning case (Ops Scenario 4): IRR = 10.0000% (≥ RRR), minimum DSCR = 1.40000, debt fully repaid at 2046‑12‑31, no negative cash at expiry, and repayment starts well beyond 3 months after drawdown.\n\n**Operating Scenario: 4**\n**Equity Investment Amount: 19,000** (unrounded 18,916 → rounded to the nearest thousand as required)",
+  "startedAt": "2026-12-25T15:28:23.885Z",
+  "finishedAt": "2026-12-27T13:36:11.038Z",
+  "durationMs": 530038,
+  "runDurationMs": 523200,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

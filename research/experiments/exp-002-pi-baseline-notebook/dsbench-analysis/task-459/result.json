@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question13",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 10,
+    "toolCalls": 9,
+    "tokens": {
+      "input": 15131,
+      "output": 1871,
+      "cacheRead": 90752,
+      "cacheWrite": 0,
+      "total": 107754
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1660,
+    "tokens": {
+      "input": 979,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 998
+    }
+  },
+  "answer": "## Answer: **c. =Assumptions!F29*IncState!F7**\n\n### Reasoning\n\n**What the model's driver actually is.** On the Assumptions tab, row 29 is explicitly labelled *\"Deferred income tax assets % of total sales\"*, and its historical columns are hard-linked to the balance sheet:\n\n- `Assumptions!C29 = BalSheet!C12/IncState!C7` → 382 / 14,538 = 2.63%\n- `Assumptions!D29 = BalSheet!D12/IncState!D7` → 283 / 13,406 = 2.11%\n- Projection years are forecast flat at **2.2%** (E29:I29)\n\nSo the correct formula must multiply that ratio by **total sales** (`IncState!F7`), the same denominator used to build the ratio historically — i.e. the same pattern as receivables (`Assumptions!F23*IncState!F7`), other current assets (row 25), other current liabilities (row 34) and post-employment liabilities (row 36).\n\n**Checking the three options for Year 2:**\n\n| Option | Formula | Value | Verdict |\n|---|---|---|---|\n| a | `Assumptions!F17*BalSheet!F4` | 0.376 × 2,650.31 = **996.52** | Marginal tax rate × **receivables** — mismatched driver and mismatched denominator; also ignores that DITA is a separate balance-sheet line |\n| b | `Assumptions!F17*IncState!F7` | 0.376 × 14,097.38 = **5,300.61** | Marginal tax rate × **total sales** — wrong driver; booking DITA at 37.6% of revenue would inflate assets ~17× and break the balance sheet |\n| c | `Assumptions!F29*IncState!F7` | 0.022 × 14,097.38 = **310.14** | Correct: ratio (DITA % of sales) × the same base used to derive the ratio |\n\n**Consistency check.** Option c reproduces the model's own Year 2 value (`BalSheet!F12 = 310.14`), keeps DITA at 2.2% of sales — continuous with Year 0's 2.11% and Year 1's 2.2% — and, importantly, the balance sheet check (`BalSheet!F30 = Total assets − Total L&SE`) only closes when DITA is driven off the 2.2%-of-sales ratio.\n\nNote on the other errors to be fixed in this section: the Cash Flow statement's `E8:I8` \"dec/(inc) in deferred income tax assets\" wrongly pulls `BalSheet!D13/E13…` (Total assets) instead of `BalSheet!D12/E12` (Deferred income tax assets) — confirming that `BalSheet!F12` is indeed the standalone DITA line that must be forecast correctly.",
+  "startedAt": "2026-12-25T17:43:23.135Z",
+  "finishedAt": "2026-12-25T17:44:03.057Z",
+  "durationMs": 38906,
+  "runDurationMs": 37245,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

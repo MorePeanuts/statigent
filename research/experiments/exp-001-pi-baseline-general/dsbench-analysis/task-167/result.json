@@ -1,0 +1,35 @@
+{
+  "taskId": "00000013/question24",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 17,
+    "toolCalls": 16,
+    "tokens": {
+      "input": 14273,
+      "output": 4847,
+      "cacheRead": 190848,
+      "cacheWrite": 0,
+      "total": 209968
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 790,
+    "tokens": {
+      "input": 739,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 758
+    }
+  },
+  "answer": "**Question 24 — Answer: 42 minutes**\n\n**How I got there**\n\n1. **Schedule (Part 1).** Expanded the Excel *Schedule* sheet the same way as in Q14: each period runs from its first departure up to the next period's first departure at the stated frequency (Red Inbound AM: 7:00–8:40 → 6 trains, Mid 9:00–16:30 → 16 trains, PM 5:00–6:20 → 3, Evening 7:00–10:00 → 4, plus the 11:00 PM final service). That gives exactly **840 scheduled stops per day** (e.g. Yellow Inbound: 30 trips × 5 stations = 150; Yellow Outbound: 150; Red 300; Blue 150).\n\n2. **Cleaning (Part 2).** Parsed all 4,200 cells (date in both `6-Nov` and `6/Nov` forms, time with AM/PM, and the 3-letter line/direction/station code in any order with optional separators) into date / time / line / direction / station — 4,200 clean records, 840 per day.\n\n3. **Trip reconstruction.** For the Yellow line, on each of the 5 days and in each direction I sorted the 30 actual times per station and aligned them in order to form the 30 Yellow trips per direction per day (300 trips in total). Trip duration = |actual arrival at the far terminus (Z for H→Z outbound, H for Z→H inbound) − actual departure at the origin terminus|.\n\n4. **Result.** The longest Yellow trip across the 5 days is **42 minutes** — the Yellow Outbound (H→Z) trip on **8 November**: departed H at 6:23 PM (1103 min), Z at 6:28 (1108), X at 6:37 (1117), Y at 6:49 (1129), arrived Z at 7:05 PM (1145), i.e. 1145 − 1103 = 42 minutes (the scheduled duration is 28 minutes).",
+  "startedAt": "2026-12-25T20:30:17.851Z",
+  "finishedAt": "2026-12-27T13:36:12.471Z",
+  "durationMs": 91157,
+  "runDurationMs": 85316,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question11",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 9,
+    "toolCalls": 8,
+    "tokens": {
+      "input": 13508,
+      "output": 1679,
+      "cacheRead": 67072,
+      "cacheWrite": 0,
+      "total": 82259
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1452,
+    "tokens": {
+      "input": 866,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 885
+    }
+  },
+  "answer": "## Answer: **a. Yes**\n\nThe 'Dividends per share' row (IncState row 32) is calculated correctly as **Dividends ÷ Weighted average shares** for every year:\n\n| Cell | Formula | Logic |\n|---|---|---|\n| C32 (Year −1) | `=C29/C30` = 577 / 327.4 | ✓ |\n| D32 (Year 0) | `=D29/D30` = 570 / 323.3 | ✓ |\n| E32:Yr 5 | `=(1+Assumptions!E18)*IncState!D32` and dragged consistently to I32 | ✓ |\n\nKey verifications:\n\n- **Definition is right**: DPS = total dividends / weighted average shares outstanding (the same shares base used for EPS in row 31, `=C27/C30`, so the model is internally consistent).\n- **Projected DPS is driven off the correct assumption**: the dividend-per-share growth rate (Assumptions row 18, 3.0%) is applied to the *prior year's* DPS, with E32 → F32 → … → I32 referencing one column back each time, so no dragging/lag error.\n- **The growth-rate input itself is derived correctly**: `D18 = IncState!D32/IncState!C32-1` gives 0.04% (570/323.3 vs 577/327.4), consistent with the historical DPS row.\n- **Dividends (row 29) are the correct base**: E29:I29 = `=E30*E32` (shares × DPS of the *same* year), which is the proper build and reconciles with the DPS row — no off-by-one-year circularity or mis-link.\n- **Result check**: DPS grows exactly 3.0% p.a. from Year 0's 1.7631 to Year 5's 2.0439, and dividends fall 570 → 587.1 (×1.03), which is coherent. DPS is also below EPS in every year (payout ratio 47.5% → 51.1%), so the figure passes sanity checks and units/bounds are sensible.\n\nNote (for context, not affecting the answer): the sheet *does* contain other errors nearby — e.g. IncState row 24 (`=E21+E23` should subtract tax), row 21 non-recurring sign/insert-row issues, CashFlow E4/E5/E6 links and the year lag in CashFlow E15, the extra row-insert shift in Assumptions (row 26 blank), and hard-coded interest income/expense in IncState row 19/20. None of these change the correctness of the DPS formula itself.",
+  "startedAt": "2026-12-26T02:49:20.123Z",
+  "finishedAt": "2026-12-26T02:49:47.978Z",
+  "durationMs": 27729,
+  "runDurationMs": 26276,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

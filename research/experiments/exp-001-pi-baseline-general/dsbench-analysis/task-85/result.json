@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question14",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 116,
+    "toolCalls": 115,
+    "tokens": {
+      "input": 66526,
+      "output": 40221,
+      "cacheRead": 7622272,
+      "cacheWrite": 0,
+      "total": 7729019
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1510,
+    "tokens": {
+      "input": 725,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 744
+    }
+  },
+  "answer": "## Answer\n\n**Question 14 — Scenario 7 Equity IRR: 53.552%**\n\n### How I got there\n\nI rebuilt the financing model in Python from the Inputs / Operations / Calcs sheet specs (the spreadsheet's Calcs sheet is an empty \"Your turn!\" template, so all logic had to be constructed):\n\n1. **Scenario 7 inputs**: Sculpted DSCR = 1.37, Debt = 50,000, Equity = 20,000, all-in rate = 5.1%, refinancing fee = 1.5% (×1 at each of the 3 refinancing dates), deposit 2% / overdraft 7%; **First repayment date and Required Rate of Return were \"Solve\"**.\n2. **Solve the first repayment date (optimal = latest feasible)**: the latest quarter-end that keeps DSCR ≥ 1.37 in every quarter while getting the loan fully repaid by the Latest Allowed Debt Maturity Date (31 Dec 2046) is **31 Mar 2028**. One quarter later (30 Jun 2028) forces the final-quarter DSCR down to ~1.27, violating the constraint.\n3. **Cash-flow waterfall** built per spec: CFADS (masked by the Asset-Life flag, which reproduces the workbook's active \"CFADS for Quarter\" row exactly), cash interest, debt interest on opening balances (days/365), sculpted principal = CFADS/DSCR − Net Interest Expense, refinancing fees capitalised after principal, and all available cash distributed each June quarter-end plus at the Asset Expiration Date (31 Dec 2047).\n4. **Check**: min modelled DSCR = 1.3700, debt fully repaid, cash at expiry = 0 — all \"Solved Model\" requirements met.\n5. **Equity IRR** = XIRR of −20,000 at 31 Dec 2017 plus 31 distributions to 31 Dec 2047 → **53.552%** (independently confirmed with a Brent solver). Since RRR was \"Solve\", this IRR *becomes* the Required Rate of Return.",
+  "startedAt": "2026-12-25T15:16:30.075Z",
+  "finishedAt": "2026-12-25T15:21:53.362Z",
+  "durationMs": 323131,
+  "runDurationMs": 321620,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

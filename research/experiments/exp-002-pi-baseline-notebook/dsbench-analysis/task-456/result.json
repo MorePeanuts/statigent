@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question10",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 12,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 13765,
+      "output": 3926,
+      "cacheRead": 116096,
+      "cacheWrite": 0,
+      "total": 133787
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1514,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1256,
+      "total": 1278
+    }
+  },
+  "answer": "## Answer: **a. Yes** — the \"Earnings after taxes\" *formula itself* is correct\n\n**Evidence (IncState row 24):**\n\n| | Year −1 | Year 0 | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |\n|---|---|---|---|---|---|---|---|\n| Formula | `=C21-C23` | `=D21-D23` | `=E21+E23` | `=F21+F23` | `=G21+G23` | `=H21+H23` | `=I21+I23` |\n| EBT (row 21) | 65 | 2,121 | 2,650.20 | 2,731.59 | 2,816.50 | 2,900.87 | 2,984.93 |\n| Tax expense (row 23) | 48 | 716 | 901.07 | 928.74 | 957.61 | 986.29 | 1,014.88 |\n| Earnings after tax | 17 | 1,405 | 3,551.26 | 3,660.32 | 3,774.10 | 3,887.16 | 3,999.81 |\n\nEarnings after tax = Earnings before taxes − Tax expense, which is the correct definition (matching the historical columns, `=C21-C23` and `=D21-D23`). All seven years correctly take EBT in row 21 and subtract tax expense in row 23 (`+E23` is a plus followed by a positive tax *expense* cell, so it still subtracts — no sign/logic error).\n\n**Why the numbers still look wrong (the error sits upstream, not in row 24):**\n\n- **Row 21 \"Earnings before taxes\" drag error** — Year −1 and Year 0 use `=C12-C18+C19-C20` (correct: EBIT − non-recurring + interest income − interest expense), but Year 1–5 were dragged to `=E16-E18+E19-E20`, i.e. they start from **EBITDA (row 16)** instead of **EBIT (row 12)**. That omits the −908/−957/−1,003/−1,047/−1,089 of depreciation and amortization, overstating EBT.\n- Row 23 (tax) then uses the inflated EBT, so tax is also overstated at 34% of it.\n\n**Corrected rebuild:**\n\n| | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |\n|---|---|---|---|---|---|\n| EBIT − non-recurring + int inc − int exp = EBT | 1,741.72 | 1,774.57 | 1,813.49 | 1,853.98 | 1,895.88 |\n| Tax @ 34% | 592.19 | 603.35 | 616.59 | 630.35 | 644.60 |\n| **Earnings after tax (correct)** | **1,149.54** | **1,171.21** | **1,196.91** | **1,223.63** | **1,251.28** |\n| Model as built (wrong) | 3,551.26 | 3,660.32 | 3,774.10 | 3,887.16 | 3,999.81 |\n\nThe model overstates Earnings after tax by **2,401.7 / 2,489.1 / 2,577.2 / 2,663.5 / 2,748.5** in Years 1–5, and that inflated figure also flows through `Calcs!E12:I12` net income → equity roll-forward (`Calcs` row 15) and Recurring EPS (13.1% → ~3.6–3.9 corrected).\n\nSo the *question's target* — the formula in the \"Earnings after taxes\" row — is **correct (a. Yes)**; the faulty figure is caused by the EBIT/EBITDA reference error in the \"Earnings before taxes\" row above it (plus a separate drag error in row 26, where `Assumptions!J17`/`K17` are blank — those should be `I17`), which must be fixed before the final questions can be answered.",
+  "startedAt": "2026-12-25T17:42:30.843Z",
+  "finishedAt": "2026-12-25T17:43:10.621Z",
+  "durationMs": 38861,
+  "runDurationMs": 37347,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

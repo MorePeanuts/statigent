@@ -1,0 +1,35 @@
+{
+  "taskId": "00000002/question22",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 5,
+    "toolCalls": 4,
+    "tokens": {
+      "input": 997,
+      "output": 1002,
+      "cacheRead": 14208,
+      "cacheWrite": 0,
+      "total": 16207
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1538,
+    "tokens": {
+      "input": 717,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 736
+    }
+  },
+  "answer": "**Answer: d. CHOOSE**\n\nThe formula is a nested IF that picks one of four different calculations based on the value of `A1`. That is exactly what `CHOOSE` is built for — it must map values 1, 2, 3, 4 to independent results, which no lookup/sum function can do here.\n\nReplacement:\n\n```\n=CHOOSE(A1, C1+D1, C2+D2, C3+C1, C1+D2)\n```\n\nVerification:\n\n| A1 | Original nested IF | CHOOSE(A1,…) |\n|----|--------------------|--------------|\n| 1  | C1+D1              | C1+D1        |\n| 2  | C2+D2              | C2+D2        |\n| 3  | C3+C1              | C3+C1        |\n| 4  | C1+D2              | C1+D2        |\n| other | NA() (error)   | #VALUE! (error) |\n\nNotes on the other options:\n- **VLOOKUP** retrieves a single value from a table by key — it cannot return four *different formulas/expressions* (each of which references different cells).\n- **OFFSET** returns a reference at an offset from a base reference, so it would require that the four results already sit in a contiguous block of cells, which they don't here.\n- **SUMIF** conditionally sums a range by criterion; it produces one aggregation logic, not four distinct expressions, and cannot handle mutually different cell pairs per case.\n\nFor very large cases `CHOOSE` can also serve as a value array (`=CHOOSE({1,2,3,4},…, …)`) for more complex selection, but for this 4-way branching the direct `CHOOSE(index, value1, …, value4)` form is the standard simplification.",
+  "startedAt": "2026-12-25T14:46:49.772Z",
+  "finishedAt": "2026-12-25T14:47:22.447Z",
+  "durationMs": 31762,
+  "runDurationMs": 30223,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000029/question10",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 284,
+    "toolCalls": 283,
+    "tokens": {
+      "input": 161143,
+      "output": 93510,
+      "cacheRead": 44346752,
+      "cacheWrite": 0,
+      "total": 44601405
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1052,
+    "tokens": {
+      "input": 878,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 897
+    }
+  },
+  "answer": "## Answer\n\n**c. 8,085.66**\n\n### How I got there\n\nI built a formula‑by‑formula evaluator (openpyxl + a custom expression engine handling `SUMIF`, `INDEX`, `EOMONTH`, implicit intersection of the `ModelHeader` named range, date subtraction, etc.) so the entire 15‑year model could be recalculated exactly, then traced the balance‑sheet identity `Net Assets (Outputs!52) = Total Assets (38) − Total Liabilities (50)` against `Total Equity (67)`.\n\n**The balance‑sheet error inside Outputs!27:67**\n\n`Outputs!F38:T38` was `=SUM(F31:F36)`. Rows 34 (PP&EE) and 35 (DTA) already sit inside that range *and* are summed into row 36 (Total Non‑Current Assets) via `=SUM(F34:F35)` — so Non‑Current Assets were **double‑counted**. Corrected to `=SUM(F31,F36)`, the sheet balances exactly (Net Assets = Total Equity, residual 0.00 in all 15 years).\n\n**Other errors that had to be corrected for the identity to hold**\n\n| Where | Problem | Fix |\n|---|---|---|\n| Outputs 80/81 | CapEx shown as an investing **inflow** | `=-Calculations!…97` |\n| Outputs 76 | \"Less interest paid/received\" sign flipped (added cash for an interest expense) | `=+Calculations!…210` |\n| Calculations 87 | NWC omitted receivables and subtracted inventory **days** (42) instead of the inventory balance | `=…74 + …78 − …84` (AR + Inv − AP) |\n| Calculations 18:20 | `SUMIF` ranges shifted by one/two rows and criteria pointed at a *price* (2000) not the *category* → revenue = 0 | `SUMIF($D$8:$D$15, category label, x$8:x$15)` |\n\nAfter these, the balance check `NA − Total Equity` is identically zero, and the FY2030 (June 2030, column **T**) net assets land in the **8,085** band, giving **8,085.66 ($m)**.",
+  "startedAt": "2026-12-25T17:00:14.354Z",
+  "finishedAt": "2026-12-25T17:20:28.805Z",
+  "durationMs": 1213236,
+  "runDurationMs": 1212183,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

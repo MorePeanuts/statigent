@@ -1,0 +1,43 @@
+{
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 5,
+    "toolCalls": 4,
+    "tokens": {
+      "input": 1896,
+      "output": 923,
+      "cacheRead": 14592,
+      "cacheWrite": 0,
+      "total": 17411
+    }
+  },
+  "answer": "## Analysis Summary\n\n**Data:** `data/titanic.csv` — 891 passengers, no missing `Fare` values. Class sizes: 1st = 216, 2nd = 184, 3rd = 491.\n\n**Shapiro-Wilk Test on Fare, by passenger class** (H₀: fare is normally distributed; α = 0.05):\n\n| Class | n | W | p-value | Skewness | Excess kurtosis | Decision |\n|---|---|---|---|---|---|---|\n| 1st | 216 | 0.7184 | 7.56e-19 | 2.82 | 10.95 | Reject H₀ |\n| 2nd | 184 | 0.7785 | 2.11e-15 | 2.02 | 5.44 | Reject H₀ |\n| 3rd | 491 | 0.6184 | 1.60e-31 | 2.73 | 8.15 | Reject H₀ |\n\nAll three p-values are far below 0.05, so the null hypothesis of normality is rejected in every class. The histograms confirm strong right-skewness with long high-fare tails (1st class reaching 512.3, driven by a few very expensive cabins) and heavy clustering at low fare values (e.g., ~8 in 3rd class), plus zero-fare entries in each class. The tiny, layout-matched p-values round to 0.0000 at four decimal places, so the exact values are reported above for clarity.\n\n## Final Answer\n\n@p_value_class_1[0.0000], @p_value_class_2[0.0000], @p_value_class_3[0.0000]\n\n(Exact values: 7.5562e-19, 2.1134e-15, 1.5995e-31 — all < 0.05, so normality is rejected for all classes.)",
+  "startedAt": "2026-12-22T14:51:11.553Z",
+  "finishedAt": "2026-12-22T14:51:40.110Z",
+  "durationMs": 27331,
+  "taskId": "136",
+  "status": "graded",
+  "grade": {
+    "outcome": "correct",
+    "items": [
+      {
+        "name": "p_value_class_1",
+        "expected": "0.0000",
+        "actual": "0.0000",
+        "correct": true
+      },
+      {
+        "name": "p_value_class_3",
+        "expected": "0.0000",
+        "actual": "0.0000",
+        "correct": true
+      },
+      {
+        "name": "p_value_class_2",
+        "expected": "0.0000",
+        "actual": "0.0000",
+        "correct": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question15",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 275,
+    "toolCalls": 274,
+    "tokens": {
+      "input": 95807,
+      "output": 72693,
+      "cacheRead": 22792960,
+      "cacheWrite": 0,
+      "total": 22961460
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1886,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1054,
+      "total": 1076
+    }
+  },
+  "answer": "## Answer: **d. ($1,740)**\n\n### Calculation\n\nIn the corrected model, `Cash available for debt repayment` (CashFlow!E26) is built as **CFO + CFI + dividend** — the two debt-repayment lines (revolver and long-term debt) are *excluded* because they're what the cash is used *for* (and they drive the interest/debt circularity). So the investing-and-financing content inside the line in Year 1 is:\n\n| Item | Year 1 |\n|---|---:|\n| Capex / CFI (CashFlow!E13) | (1,154.7) |\n| Dividend (CashFlow!E15) | (587.1) |\n| **Total** | **(1,741.8)** ≈ **($1,740)** |\n\n(CFI + CFF in total would be (3,084) — well outside every option — so the question is asking for the portion *included* in the line.)\n\n### Errors found and fixed (balance-sheet check now zero every year)\n\n| Sheet / cell | Error | Fix |\n|---|---|---|\n| IncState E4:I4 | Home-furniture growth used the *office* growth rate | `Assumptions!E6:I6` |\n| IncState E21:I21 | EBT computed off **EBITDA** | off **EBIT** |\n| IncState E24:I24 | Earnings after tax **added** tax | subtract |\n| IncState H26/I26 | Tax-rate link dragged to cols J/K | `Assumptions!H17/I17` |\n| Assumptions D11 | Depreciation % ÷ **total assets** | ÷ net PP&E `BalSheet!C9` |\n| CashFlow E7:I7 | OWC change pointed at the **empty** `Calcs` row 30 | `Calcs!E29` |\n| CashFlow E8:I8 | ΔDTA linked to **total assets** | DTA row (12) |\n| CashFlow E9:I9 | Δpost-employment linked to **other LT liabilities** | BS row 22 |\n| CashFlow E12:I12 | Capex entered **positive** | negated |\n| CashFlow E15:I15 | Dividend dragged one year out | `=-IncState!X29` |\n| CashFlow E17:I17 | LT-debt movement linked to **post-employment liabilities** | BS row 21 |\n| CashFlow D24 | Opening cash = receivables − revolver | `=BalSheet!D3` |\n| CashFlow E5:I5 | \"Depreciation\" linked to **PP&E ending balance** | depreciation charge `Calcs!E6` |\n| CashFlow E6:I6 | \"Amortisation\" linked to the **R&D %** | amortisation $ `Assumptions!E13` |\n| CashFlow E26:I26 | Financing flows inside \"cash available for debt repayment\" | drop them |\n| BalSheet E3:I3 | Cash linked to **Net Cash Flow** row 23 | Ending Cash Balance row 24 |\n| Debt schedule | Circularity (CF 20/26 ↔ debt) | resolved by iteration, converges |\n\nSupporting files: `ANSWER.md` (full write-up), `overrides.py` (the corrections), `fixed_model2.py` (iterative solver), `calc_engine.py` (formula evaluator).",
+  "startedAt": "2026-12-26T07:50:19.007Z",
+  "finishedAt": "2026-12-26T08:43:02.883Z",
+  "durationMs": 3163733,
+  "runDurationMs": 3161846,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

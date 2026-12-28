@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question3",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 176,
+    "toolCalls": 175,
+    "tokens": {
+      "input": 58445,
+      "output": 42897,
+      "cacheRead": 9233408,
+      "cacheWrite": 0,
+      "total": 9334750
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 763,
+    "tokens": {
+      "input": 918,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 937
+    }
+  },
+  "answer": "**Question 3 — Scenario 1 Equity IRR = 9.389% → Answer D**\n\nHow it was solved:\n\n**Model built for Scenario 1** (all inputs from `Inputs` col. for Case 1, CFADS from `Operations` row for Operating Scenario 1, calendar from `Calcs`):\n\n| Item | Value |\n|---|---|\n| Purchase / drawdown / equity | 2017‑12‑31; debt 50,000; equity 20,000 (net purchase CF = 0) |\n| All‑in debt rate | 5.00% p.a., interest on opening balance × days in qtr / 365 |\n| Refinancings (fee 1.5% capitalised on post‑principal balance) | 2022‑12‑31, 2027‑12‑31, 2032‑12‑31 |\n| First repayment | 2026‑06‑30 (idx 35), Sculpted DSCR 1.40 |\n| Latest allowed maturity | 2046‑12‑31; debt actually cleared **2045‑12‑31** (residual 3.38 repaid, final‑quarter DSCR ≥ 1.40) |\n| Min DSCR in repayment term | 1.40000 (never below the sculpted level) |\n| Cash distributions | every 30 June + at Asset Expiration (2047‑12‑31); total 66,949 |\n| **Equity IRR (XIRR, 2017‑12‑31 → 2047‑12‑31)** | **9.388619% → 9.389%** |\n\nKey modelling points that drive the number:\n- Principal each quarter is set so `DSCR = CFADS / (Net Interest Expense + Principal) = 1.40` exactly, where Net Interest Expense nets off interest earned on the positive cash balance — this is what makes the DSCR constant (not merely \"≥ 1.40\") and is confirmed by the requirement that the DSCR never fall below the sculpted value.\n- Distributions sweep all available cash on distribution dates; cash is never negative at expiration, debt is fully repaid well before the latest maturity.\n\nThe result sits in the answer list only for option **D (9.389%)** (0.1 bp deviation from C). The computation was reproduced by an independent single‑pass implementation and is insensitive to the days‑in‑quarter convention (inclusive vs. quarter‑to‑quarter roll), both giving 9.3886%.\n\nOutput saved: `outputs/q3_scenario1_equity_irr.json`",
+  "startedAt": "2026-12-25T14:56:45.287Z",
+  "finishedAt": "2026-12-25T15:03:57.955Z",
+  "durationMs": 431222,
+  "runDurationMs": 430459,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

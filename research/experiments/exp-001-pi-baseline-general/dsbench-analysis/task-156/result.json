@@ -1,0 +1,35 @@
+{
+  "taskId": "00000012/question10",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 79,
+    "toolCalls": 79,
+    "tokens": {
+      "input": 49434,
+      "output": 61488,
+      "cacheRead": 4952064,
+      "cacheWrite": 0,
+      "total": 5062986
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1464,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1040,
+      "total": 1062
+    }
+  },
+  "answer": "## Answer: **b. $6,819,000**\n\n### How the number is derived\n\n**1. Starting point (from the workbook)**\n- Senior debt closing balance after the scheduled 31‑Dec‑2016 repayment = **$9,000,000** (10,000,000 at end‑2014, less 500,000 p.a. in 2015 and 2016).\n- Project cashflow 2015 = $2,000,000, indexed 2% p.a. (2016 = $2,040,000; 2017 = $2,080,800; …), full operation until 30‑Jun‑2038.\n- Refinancing debt is \"active\" from 31‑Dec‑2016 to 30‑Jun‑2036 → **7,122 days**.\n\n**2. Solving Part B for the maximum drawdown**\nSetting DSCR = 1.80 in *every* year of the term (numerator = project cashflow apportioned by days debt active / days in year; denominator = interest at 6% actual/365 on the opening balance + principal repaid), with the balance cleared on 30‑Jun‑2036, gives 20 equations in 21 unknowns plus the terminal condition — a uniquely determined solution:\n\n| | |\n|---|---|\n| Maximum drawdown **X** | **$15,249,133.18** |\n| Arrangement fee (2% of amount drawn) | $304,982.66 |\n| Repay existing senior debt | $9,000,000.00 |\n| **Excess distributed to shareholders (31‑12‑2016)** | **$5,944,150.52** |\n\nThe sculpted repayments run from $241,052 (2017) to $1,511,572 (2035) plus a $813,109 balloon on 30‑Jun‑2036 — minimum, maximum and average DSCR are all exactly **1.8000**, and the balance is zero at maturity.\n\n**3. The 2016 dividend on the amended Cash Flow Statement**\nThe model's dividend convention (dividends = –MAX(Project CF + financing + opening cash, 0)) gives for 2016:\n\n```\nProject cashflow                      2,040,000\nsenior debt principal repayment        (500,000)\nsenior debt interest (7% × 9,500,000)  (665,000)\narrangement fee                        (304,983)\nrefinancing drawdown                 15,249,133\nrepayment of refinanced senior debt   (9,000,000)\n------------------------------------------------\nDividend, 31 December 2016            6,819,151\n```\n\nThis equals the ordinary 2016 operating surplus of $875,000 **plus** the $5,944,151 excess drawdown paid straight out to shareholders.\n\n**Rounded to the nearest $1,000 → $6,819,000 → option (b).**\n\nDeliverables saved: `amended_partB_model.xlsx` (workings with the refinancing debt schedule, DSCR row and solved drawdown) and `verify_final.py` (independent re‑computation; balance sheet check = 0.000).",
+  "startedAt": "2026-12-25T20:11:58.652Z",
+  "finishedAt": "2026-12-25T20:16:27.009Z",
+  "durationMs": 268223,
+  "runDurationMs": 266757,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

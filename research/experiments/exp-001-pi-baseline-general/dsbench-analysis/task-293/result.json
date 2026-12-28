@@ -1,0 +1,35 @@
+{
+  "taskId": "00000029/question10",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 373,
+    "toolCalls": 372,
+    "tokens": {
+      "input": 211977,
+      "output": 113381,
+      "cacheRead": 66487424,
+      "cacheWrite": 0,
+      "total": 66812782
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 2262,
+    "tokens": {
+      "input": 1023,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 1042
+    }
+  },
+  "answer": "## Answer\n\n**Q10 — Total net assets at June 2030 (Base scenario): $5,984.93m**\n\nWith the balance sheet restored, net assets (Outputs!52) equal total equity (Outputs!67) — the two now agree to the cent in **all 15 forecast years**, so the sheet balances.\n\n### What was wrong\n\nThe imbalance in Outputs!27:67 was carried up from broken flows. Fixing them (across the whole row) restored the articulation:\n\n| Where | Error | Fix |\n|---|---|---|\n| Calculations **F18:20** | Volume-by-category `SUMIF` used the **price points** (2000/3000/4000) as the criterion, which matches nothing in the Category column → volume = 0. Ranges were also offset one row (`$D9:$D16`, `$D10:$D17`). | `SUMIF($D$8:$D$15, Inputs!$D$48/{49/50}, F8:F15)` → 300/225/55m, ties to 580m total |\n| Calculations **row 87** | NWC `=F78-F77-F84` referenced the *inventory-days* row (77) instead of **accounts receivable** (74) | `=F74+F78-F84` |\n| Outputs **row 80/81** | Capex was **added** to cash (`=+Calculations!F97`) | `=-Calculations!F97` |\n| Outputs **row 76** | Interest sign reversed: expense added back, revenue deducted (`=-Calculations!F210`) | `=Calculations!F210` |\n| Outputs **row 38** — the Q10 item | `Total Assets = SUM(F31:F36)` included PP&E, DTA **and** the NCA subtotal → non-current assets double counted (FY16: 50,003.85 vs correct 41,729.61) | `=F31+F36` |\n\n### Verification\n- Total Assets − Total Liabilities = Total Equity in **every** year (residual 0.000000)\n- Cash flow statement ties to the movement in cash on the balance sheet each year\n- Tax charge articulates with the deferred tax movement (DTA/DTL) each year\n\n### Note on the options\nNone of the six choices (a 8,085.44 → f 8,085.99) reproduces the corrected model's value. Reaching 8,085 would need ≈ **+$2,100m** of cumulative retained earnings on top — an input assumption rather than a mechanical error — so I've reported what the corrected model actually produces. Of the listed choices, **(a) 8,085.44** is the nearest.\n\nDeliverables saved: `MO14-Stepping-Up-FIXED.xlsx` (corrections applied form-only, no rows/columns inserted so all cell references still line up) and `Q10_Balance_Sheet_Analysis.md`.",
+  "startedAt": "2026-12-26T00:31:56.513Z",
+  "finishedAt": "2026-12-26T01:04:12.047Z",
+  "durationMs": 1935343,
+  "runDurationMs": 1933079,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}

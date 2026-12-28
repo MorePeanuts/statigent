@@ -1,0 +1,35 @@
+{
+  "taskId": "00000002/question23",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 2,
+    "toolCalls": 1,
+    "tokens": {
+      "input": 399,
+      "output": 271,
+      "cacheRead": 4864,
+      "cacheWrite": 0,
+      "total": 5534
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 863,
+    "tokens": {
+      "input": 505,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 524
+    }
+  },
+  "answer": "**Answer: c. INDEX**\n\n**Explanation.** In Excel, *volatile* functions recalculate every time any calculation occurs in the workbook (even if their precedents haven't changed), because they cannot be traced through the dependency tree:\n\n- **OFFSET** — volatile. It builds a reference from a starting cell plus runtime offsets/height/width, so Excel cannot statically determine which cells it depends on.\n- **INDIRECT** — volatile. It converts a text string into a reference at calculation time, hence no static precedent tracking.\n- **RAND** — volatile. It must produce a new random number value on every recalculation (likewise RANDBETWEEN).\n- **INDEX** — **not volatile**. Within its array or reference, INDEX does not trigger recalculation on every change the way OFFSET does; only changes to the referenced range (its array argument) trigger recalculation. This is precisely why best-practice modeling guidance recommends replacing `OFFSET` with `INDEX` in dynamic-range and lookback formulas — `INDEX` achieves the same variable-reference behaviour without the volatility-driven performance cost and the \"always-dirty\" workbook flag that defeats the benefits of a calculation-optimized model.",
+  "startedAt": "2026-12-25T14:46:51.303Z",
+  "finishedAt": "2026-12-25T14:46:54.797Z",
+  "durationMs": 3346,
+  "runDurationMs": 2481,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

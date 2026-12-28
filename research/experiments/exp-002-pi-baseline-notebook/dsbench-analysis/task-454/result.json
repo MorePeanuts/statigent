@@ -1,0 +1,35 @@
+{
+  "taskId": "00000043/question8",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 38,
+    "toolCalls": 37,
+    "tokens": {
+      "input": 26878,
+      "output": 8308,
+      "cacheRead": 810752,
+      "cacheWrite": 0,
+      "total": 845938
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1055,
+    "tokens": {
+      "input": 3,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 1329,
+      "total": 1351
+    }
+  },
+  "answer": "## Answer: **a. Yes**\n\n### How I verified it\n\nThe EBIT row (`IncState` row 12) is built as:\n\n| Cell | Formula |\n|---|---|\n| C12 | `=C7-C9-C10-C11` |\n| D12 | `=D7-D9-D10-D11` |\n| E12:I12 | `=E7-E9-E10-E11` (drag-filled one column at a time, correct row refs in each of the 7 columns) |\n\nChecks performed:\n\n1. **Complete cost capture** – Total sales (row 7 = `SUM(row3:row6)`, all four furniture segments) minus the only three operating cost lines in the P&L: COGS (row 9), SG&A (row 10) and R&D (row 11). No operating line between sales and EBIT is skipped or double-counted. There is no \"other operating expense/income\" line in the statement.\n2. **Correct definitional treatment of D&A** – Depreciation (row 14) and Amortization (row 15) are correctly *excluded* from EBIT and added back in row 16. This ties exactly in every column: `EBIT + Deprec + Amort = EBITDA` (e.g. 1,420 + 748 + 80 = 2,248; 1,855.83 + 792.476 + 116 = 2,764.31). So EBIT = EBITDA − D&A, the standard definition; including D&A would double-count.\n3. **Signs and magnitudes** – All three cost lines are positive and subtracted; recomputed EBIT matches the stored values in all 7 columns.\n4. **Inputs are correctly linked** – E9/E10/E11 pull `Assumptions` rows 10 (COGS % of sales), 12 (SG&A % of sales) and 14 (R&D % of sales) — the right line-item labels — times `IncState` row 7. No drag/off-by-one link inside the EBIT row.\n\n### Errors I did find (downstream of EBIT — they do **not** affect the EBIT formula):\n\n- **IncState E21:I21** – \"Earnings before taxes\" uses `E16` (**EBITDA**) instead of `E12` (EBIT), so Depreciation & Amortization are never deducted in the projection years (EBT is overstated by ~908 in Year 1). Historical C21/D21 correctly use row 12. This is the error triggered by this question's row.\n- **IncState E24:I24** – Earnings after tax = `E21+E23` (adds tax rather than subtracting it).\n- **IncState H26/I26** – use `Assumptions!J17`/`K17` (blank offset cells) instead of H17/I17 for the marginal tax rate.\n- **IncState row 4** – Home furniture sales driven off `Assumptions!E5` (Office growth) instead of row 6 (Home growth) — a dragging error (numerically harmless here as both are 2%).\n- **CashFlow row 5** – \"Depreciation\" points at `Calcs!E7` (ending PP&E balance) instead of `Calcs!E6` (depreciation).\n- **CashFlow row 6** – \"Amortisation\" points at `Assumptions!E14` (the R&D %) instead of `E13` (the $116 amortization).\n- **CashFlow row 8 / row 9** – working-capital lines point at `BalSheet` row 13 (total assets) and row 23 (other long-term liabilities) instead of row 12 (deferred tax assets) and row 22 (post-employment liabilities).\n- **CashFlow row 15** – dividend uses the prior year's dividend (`IncState!D29`), a one-year lag.\n- **CashFlow row 17** – debt issuance/repayment points at `BalSheet` row 22 (post-employment) instead of row 21 (long-term debt).\n- **CashFlow D24** – \"Beginning cash\" = `BalSheet!D4-BalSheet!D15` (receivables less revolver) — nonsensical.\n- **CashFlow row 26** – \"Cash available for debt repayment\" mixes in financing outflows (dividends, revolver and LT debt), creating a circular reference (workbook still carries the broken `circ` / `circswitch` named ranges and a host of #REF! values).\n- **Calcs row 19** – `C19` = `BalSheet!B4` (blank) while `D19` starts the series.\n\nNone of these are in the EBIT row itself, so the answer to Question 8 is **Yes (a)**.",
+  "startedAt": "2026-12-25T17:41:31.877Z",
+  "finishedAt": "2026-12-28T01:54:22.038Z",
+  "durationMs": 72854,
+  "runDurationMs": 66752,
+  "status": "graded",
+  "grade": {
+    "correct": true
+  }
+}

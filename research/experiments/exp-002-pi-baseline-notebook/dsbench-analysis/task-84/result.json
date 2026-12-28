@@ -1,0 +1,35 @@
+{
+  "taskId": "00000007/question13",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 84,
+    "toolCalls": 83,
+    "tokens": {
+      "input": 29045,
+      "output": 20113,
+      "cacheRead": 2230656,
+      "cacheWrite": 0,
+      "total": 2279814
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 1,
+    "durationMs": 1450,
+    "tokens": {
+      "input": 856,
+      "output": 19,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 875
+    }
+  },
+  "answer": "## Answer — Question 13 (Scenario 7: First Repayment Date)\n\n**31 December 2025** (Excel serial 46022).\n\n### How this was established\n\nI rebuilt the financing model from the Inputs/Operations/Calcs sheets and solved the missing assumption for Scenario 7.\n\n**Scenario 7 inputs (Inputs sheet, scenario column 7):**\n\n| Item | Value |\n|---|---|\n| Purchase / Drawdown date | 43100 = 31-Dec-2017 |\n| Asset Expiration | 54057 = 31-Dec-2047 |\n| Operating scenario in force | 8 |\n| All-in Interest rate | 4.75% |\n| Refi dates / fee | 44926, 46752, 48579 / 1.5% |\n| Debt tail | 4 quarters → **Latest allowed maturity = 2046-12-31** (period 117) |\n| **First repayment date** | **46022 = 31-Dec-2025 → given** |\n| Sculpted DSCR | **Solve** |\n| Debt 50,000 / Equity 20,000 | given |\n| Required Rate of Return | **Solve** |\n\n**Solver results for Scenario 7 (consistency check):**\n- Because the first repayment date is supplied (46022), the item to solve is the **Sculpted DSCR**. The largest DSCR that still repays the facility in full by 2046-12-31 is **1.494774** (≈ **1.495** to 3 dp). Every quarter's DSCR equals or exceeds this value (min 1.494774, last-quarter payoff DSCR 1.498589 — permitted, as the only exception is the final repayment quarter), the balance amortises to exactly zero at period 117, no repayment exceeds the opening balance, and no redraws occur.\n- Equity IRR solved = **12.242%** (that becomes the Required Rate of Return for this scenario), with distributions in every June plus at Asset Expiration and no negative cash balance at expiration.\n\n**Sanity check of the date logic:** repayment period runs 2025-12-31 → 2046-12-31 = 85 quarterly repayments (periods 33–117), which is also consistent with the 3-month minimum gap after drawdown and with the given DSCR-constrained dates in other scenarios (e.g., Scenario 4's supplied first repayment of 45016 = 31-Mar-2023 also reproduces a clean payoff).\n\nChart (`scenario7_first_repayment.png`) shows the sculpted amortisation from 31-Dec-2025 to full payoff at 2046-12-31 and the quarterly DSCR tracking the sculpted level of 1.4948.",
+  "startedAt": "2026-12-25T15:08:22.951Z",
+  "finishedAt": "2026-12-25T15:10:42.807Z",
+  "durationMs": 138226,
+  "runDurationMs": 136776,
+  "status": "graded",
+  "grade": {
+    "correct": false
+  }
+}
