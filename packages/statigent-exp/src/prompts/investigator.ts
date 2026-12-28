@@ -109,6 +109,10 @@ const workflows: Record<Toolset, string> = {
 - Use notebook_status only to recover needed source or outputs. Page omitted text by cell_id and output_offset. Cite cell IDs when helpful. Use display for images in batches of up to five. Cells default to 300 seconds (timeout 1–1800). An automatic restart loses variables. Explicit restart_kernel replays by default unless run_all:false.`,
 };
 
+// 长调查中提醒调查员判断新增证据的价值。必要的计算和独立核验仍可继续。
+export const notebookProgress =
+  "Notebook progress check: compare the evidence now available with the current request. If it suffices or the last few steps did not resolve the same discrepancy, reply now with the decisive figures, sources and remaining uncertainty. Do not search parameters to fit a choice. Continue only for a specific missing computation or independent check that could change the result.";
+
 export function investigatorPrompt(toolset: Toolset) {
   return [role, workflows[toolset]].join("\n\n");
 }

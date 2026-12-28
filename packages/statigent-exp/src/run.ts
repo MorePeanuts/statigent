@@ -4,7 +4,6 @@ import type { AgentSession } from "@earendil-works/pi-coding-agent";
 import {
   checkThinkingLevel,
   createAnalysisSession,
-  createAnalysisTools,
   createFileTools,
   getSessionUsage,
   sumUsage,
@@ -19,6 +18,7 @@ import { analystPrompt } from "./prompts/analyst.js";
 import { investigatorPrompt } from "./prompts/investigator.js";
 import { promptSession } from "./session.js";
 import { createCalculateTool } from "./tools/calculate.js";
+import { createInvestigationTools } from "./tools/investigation-tools.js";
 import { createInvestigateTool } from "./tools/investigate.js";
 
 export type RoleUsage = { analyst: SessionUsage; investigator: SessionUsage };
@@ -67,7 +67,7 @@ async function runInEnvironment(
   directory?: string,
 ) {
   const toolset = options.toolset ?? "general";
-  const tools = createAnalysisTools(environment, toolset);
+  const tools = createInvestigationTools(environment, toolset);
   let sessions: string | undefined;
   if (directory) {
     // SessionManager.open 会续接已有记录，禁止新任务复用旧会话。
