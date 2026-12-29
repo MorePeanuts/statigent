@@ -22,8 +22,9 @@ import { cacheDirOption } from "./prepare.js";
 
 type EvaluationOptions = Pick<
   RunPlan,
-  "benchmark" | "agent" | "toolset" | "environment" | "cacheDir"
+  "benchmark" | "agent" | "environment" | "cacheDir"
 > & {
+  toolset?: RunPlan["toolset"];
   thinkingLevel?: string;
   concurrency: number;
   model?: string;
@@ -96,10 +97,8 @@ export const evaluate = new Command("run")
   .addOption(
     new Option(
       "--toolset <name>",
-      "工具集：通用文件与 Bash 工具，或 notebook 单元格工具",
-    )
-      .choices(toolsets)
-      .default("general"),
+      "工具集：默认 general，data-interpreter 仅支持 notebook",
+    ).choices(toolsets),
   )
   .option(
     "--thinking-level <level>",
@@ -118,6 +117,12 @@ export const evaluate = new Command("run")
   .action(async (args: EvaluationOptions) => {
     const dataset = datasets.get(args.benchmark);
     if (!dataset) throw new Error(`未知 benchmark：${args.benchmark}`);
+    const agent = getAgent(args.agent);
+    const toolset = args.toolset ?? agent.requiredToolset ?? "general";
+    if (agent.requiredToolset && toolset !== agent.requiredToolset)
+      throw new Error(
+        `${args.agent} 仅支持 --toolset ${agent.requiredToolset}`,
+      );
     const model = resolveModelOption(args.model, "--model");
     const thinkingLevel = await resolveThinkingLevel(model, args.thinkingLevel);
     const cacheDir = resolve(args.cacheDir);
@@ -159,14 +164,14 @@ export const evaluate = new Command("run")
         throw new Error("输出目录已有评测文件；请使用新目录或 eval resume");
       const plan: RunPlan = {
         ...revision,
-        trajectoryVersion: getAgent(args.agent).trajectoryVersion,
+        trajectoryVersion: agent.trajectoryVersion,
         benchmark: benchmark.id,
         revision: dataset.revision,
         judgeModel,
         cacheDir,
         agent: args.agent,
         environment: args.environment,
-        toolset: args.toolset,
+        toolset,
         requestedModel: args.model ?? null,
         model,
         thinkingLevel,

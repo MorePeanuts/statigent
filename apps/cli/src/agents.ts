@@ -1,10 +1,12 @@
 import type { SessionUsage, ThinkingLevel, Toolset } from "agent-runtime";
 import type { TrajectoryEntry } from "benchmarks";
 import type { TaskEnvironment } from "environment";
+import * as dataInterpreter from "baseline-data-interpreter";
 import * as baseline from "pi-baseline";
 import * as statigent from "statigent-exp";
 
 interface Agent {
+  requiredToolset?: Toolset;
   trajectoryVersion: number;
   runAnalysis(
     task: string,
@@ -27,6 +29,10 @@ interface Agent {
 
 export const agents = new Map<string, Agent>([
   ["pi-baseline", { ...baseline, trajectoryVersion: 1 }],
+  [
+    "data-interpreter",
+    { ...dataInterpreter, requiredToolset: "notebook", trajectoryVersion: 1 },
+  ],
   ["statigent-exp", { ...statigent, trajectoryVersion: 1 }],
 ]);
 
