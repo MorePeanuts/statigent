@@ -15,7 +15,7 @@ def _send(**message):
 
 
 def request(kind, **payload):
-    # 两个智能体都串行交替请求模型和内核，一次只有一个未完成的请求。
+    # 每个进程串行发送请求，一次只有一个未完成的请求。
     seq = next(ids)
     _send(type=kind, id=seq, **payload)
     reply = json.loads(sys.stdin.readline())

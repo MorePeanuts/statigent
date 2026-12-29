@@ -3,6 +3,7 @@ import type { TrajectoryEntry } from "benchmarks";
 import type { TaskEnvironment } from "environment";
 import * as autogen from "baseline-autogen";
 import * as dataInterpreter from "baseline-data-interpreter";
+import * as datawise from "baseline-datawiseagent";
 import * as baseline from "pi-baseline";
 import * as statigent from "statigent-exp";
 
@@ -13,6 +14,7 @@ interface Agent {
     task: string,
     options: {
       environment: TaskEnvironment;
+      benchmark: string;
       runDirectory: string;
       model: string;
       thinkingLevel?: ThinkingLevel;
@@ -37,6 +39,10 @@ export const agents = new Map<string, Agent>([
   [
     "data-interpreter",
     { ...dataInterpreter, requiredToolset: "notebook", trajectoryVersion: 1 },
+  ],
+  [
+    "datawiseagent",
+    { ...datawise, requiredToolset: "notebook", trajectoryVersion: 1 },
   ],
   ["statigent-exp", { ...statigent, trajectoryVersion: 1 }],
 ]);

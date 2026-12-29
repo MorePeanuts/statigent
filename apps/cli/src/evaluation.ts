@@ -120,6 +120,7 @@ async function runAttempt(
             exclusive: true,
           });
     session.answer = await getAgent(plan.agent).runAnalysis(task.input.prompt, {
+      benchmark: plan.benchmark,
       runDirectory: dir,
       environment,
       model: plan.model,

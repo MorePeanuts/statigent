@@ -11,11 +11,14 @@ const launcher = fileURLToPath(new URL("../python/launch.py", import.meta.url));
 export interface PythonAgent {
   root: URL;
   sessionFile: string;
+  setup?: string;
+  workspaceScript?: URL;
   prepare?(home: string, model: string): Promise<Record<string, string>>;
 }
 
 type Request =
   | ModelRequest
+  | { type: "workspace"; action: "list" | "reset" }
   | { type: "execute"; code: string; timeout?: number; textOnly?: boolean }
   | { type: "restart" };
 type Event =
@@ -25,14 +28,22 @@ type Event =
 export async function runProcess(
   agent: PythonAgent,
   dir: string,
-  task: { prompt: string; model: string; contextWindow: number },
+  task: {
+    prompt: string;
+    model: string;
+    contextWindow: number;
+    cwd: string;
+    benchmark?: string;
+  },
   signal: AbortSignal,
   handle: (request: Request, signal: AbortSignal) => Promise<unknown>,
 ) {
   const root = fileURLToPath(agent.root);
   const python = join(root, ".venv/bin/python");
   await access(python).catch(() => {
-    throw new Error(`请先运行 uv sync --locked --project "${root}"`);
+    throw new Error(
+      `请先运行 ${agent.setup ?? `uv sync --locked --project "${root}"`}`,
+    );
   });
   // 每个尝试都有独立的 HOME，不继承宿主机的模型密钥或任务工作区。
   const home = await mkdtemp(join(dir, "python-"));

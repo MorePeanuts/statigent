@@ -14,6 +14,7 @@ export interface ModelRequest {
   type: "model";
   messages: { role: "system" | "user" | "assistant"; content: string }[];
   temperature?: number;
+  maxRetries?: number;
   maxTokens?: number;
   timeout: number;
 }
@@ -73,6 +74,7 @@ export async function createModelClient(
         // 推理模型可能拒绝 temperature 参数，保留提供商的默认采样设置。
         temperature:
           model.reasoning && level !== "off" ? undefined : request.temperature,
+        maxRetries: request.maxRetries,
         maxTokens: request.maxTokens,
         timeoutMs,
         signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),

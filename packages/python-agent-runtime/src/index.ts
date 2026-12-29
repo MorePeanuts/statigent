@@ -13,6 +13,7 @@ import { runProcess, type PythonAgent } from "./process.js";
 
 interface Options {
   environment: TaskEnvironment;
+  benchmark?: string;
   runDirectory: string;
   model: string;
   thinkingLevel?: ThinkingLevel;
@@ -42,9 +43,30 @@ export function createPythonAgent(agent: PythonAgent) {
       const finish = await runProcess(
         agent,
         dir,
-        { prompt: task, model, contextWindow },
+        {
+          prompt: task,
+          model,
+          contextWindow,
+          cwd: environment.cwd,
+          benchmark: options.benchmark,
+        },
         notebook.failure,
         async (request, signal) => {
+          if (request.type === "workspace" && agent.workspaceScript) {
+            // 只运行适配器随包提供的固定脚本，在任务环境内查询或恢复工作区。
+            const script = await readFile(agent.workspaceScript, "utf8");
+            const chunks: Uint8Array[] = [];
+            const { exitCode } = await environment.exec(
+              {
+                executable: "python",
+                args: ["-I", "-c", script, request.action],
+              },
+              { signal, onData: (chunk) => chunks.push(chunk) },
+            );
+            const output = Buffer.concat(chunks).toString("utf8");
+            if (exitCode !== 0) throw new Error(`工作区操作失败：${output}`);
+            return output;
+          }
           if (request.type === "model") {
             const reply = await complete(request, signal);
             await record({ type: "assistant", text: reply.text });

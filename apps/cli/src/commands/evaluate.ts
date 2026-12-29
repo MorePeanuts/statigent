@@ -97,7 +97,7 @@ export const evaluate = new Command("run")
   .addOption(
     new Option(
       "--toolset <name>",
-      "工具集：默认 general，autogen 和 data-interpreter 仅支持 notebook",
+      "工具集：默认 general，autogen、data-interpreter 和 datawiseagent 仅支持 notebook",
     ).choices(toolsets),
   )
   .option(
