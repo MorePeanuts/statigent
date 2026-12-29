@@ -13,12 +13,12 @@ import {
 export interface ModelRequest {
   type: "model";
   messages: { role: "system" | "user" | "assistant"; content: string }[];
-  temperature: number;
-  maxTokens: number;
+  temperature?: number;
+  maxTokens?: number;
   timeout: number;
 }
 
-// MetaGPT 会在重试时重新组织历史，助手消息可能只保留生成的代码。
+// 每次使用上游框架重建的完整历史，避免重复追加执行反馈。
 function contextFor(
   model: Model<Api>,
   messages: ModelRequest["messages"],
@@ -26,13 +26,13 @@ function contextFor(
   const context: Context = { messages: [] };
   for (const { role, content } of messages) {
     if (typeof content !== "string")
-      throw new Error("Data Interpreter 仅支持文本消息");
+      throw new Error("Python 智能体仅支持文本消息");
     const timestamp = Date.now();
     if (role === "system" && context.messages.length === 0) {
       context.systemPrompt = [context.systemPrompt, content]
         .filter(Boolean)
         .join("\n\n");
-    } else if (role === "user") {
+    } else if (role === "user" || role === "system") {
       context.messages.push({ role, content, timestamp });
     } else if (role === "assistant") {
       context.messages.push({
@@ -52,7 +52,7 @@ function contextFor(
           cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
         },
       });
-    } else throw new Error(`不支持的 MetaGPT 消息角色：${role}`);
+    } else throw new Error(`不支持的消息角色：${role}`);
   }
   return context;
 }
@@ -63,7 +63,7 @@ export async function createModelClient(
   usage: SessionUsage,
 ) {
   const { model, runtime } = await loadModel(name);
-  return async (request: ModelRequest, signal: AbortSignal) => {
+  const complete = async (request: ModelRequest, signal: AbortSignal) => {
     const timeoutMs = request.timeout * 1000;
     const reply = await runtime.completeSimple(
       model,
@@ -87,6 +87,12 @@ export async function createModelClient(
     usage.tokens.total += totalTokens;
     if (reply.stopReason === "error" || reply.stopReason === "aborted")
       throw new Error(reply.errorMessage || reply.stopReason);
-    return contentText(reply.content);
+    return {
+      text: contentText(reply.content),
+      promptTokens: input + cacheRead + cacheWrite,
+      completionTokens: output,
+      stopReason: reply.stopReason,
+    };
   };
+  return { complete, contextWindow: model.contextWindow };
 }

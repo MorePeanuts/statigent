@@ -1,36 +1,14 @@
-"""每道题一个进程。stdin 接收回复，fd 3 发送请求，stdout/stderr 只记录日志。"""
-
 import asyncio
 import inspect
-import itertools
-import json
-import os
 import re
-import sys
 from textwrap import indent
 
+from bridge import finish, request, task
 from metagpt.actions.di.execute_nb_code import ExecuteNbCode
 from metagpt.configs.llm_config import LLMType
 from metagpt.provider.llm_provider_registry import LLM_REGISTRY
 from metagpt.provider.openai_api import OpenAILLM
 from metagpt.roles.di.data_interpreter import DataInterpreter
-
-channel = os.fdopen(3, "w", encoding="utf-8")
-ids = itertools.count(1)
-
-
-def send(**message):
-    print(json.dumps(message, ensure_ascii=False), file=channel, flush=True)
-
-
-def request(kind, **payload):
-    # 默认 plan_and_act 串行调用模型和执行器，一次只有一个未完成的请求。
-    seq = next(ids)
-    send(type=kind, id=seq, **payload)
-    reply = json.loads(sys.stdin.readline())
-    if reply["id"] != seq:
-        raise RuntimeError("Unexpected response ID")
-    return reply["result"]
 
 
 class PiLLM(OpenAILLM):
@@ -44,7 +22,7 @@ class PiLLM(OpenAILLM):
             temperature=self.config.temperature,
             maxTokens=self.config.max_token,
             timeout=self.get_timeout(timeout),
-        )
+        )["text"]
 
 
 def notebook_code(source):
@@ -93,7 +71,6 @@ class TaskExecutor(ExecuteNbCode):
 
 
 async def main():
-    task = json.loads(sys.stdin.readline())
     # Planner 和 CheckData 会自己创建 Action，必须在构造角色前统一注册。
     LLM_REGISTRY.register(LLMType.OPENAI, PiLLM)
     # plan_and_act 默认仅给规划器传入原题，代码生成也需要数据路径与输出格式。
@@ -102,11 +79,7 @@ async def main():
     plan = agent.planner.plan
     if not plan.tasks or not all(t.is_finished and t.is_success for t in plan.tasks):
         raise RuntimeError("Data Interpreter did not complete its plan")
-    send(
-        type="finish",
-        plan=plan.model_dump(mode="json"),
-        answer=plan.tasks[-1].result.strip(),
-    )
+    finish(plan.tasks[-1].result.strip(), plan.model_dump(mode="json"))
 
 
 if __name__ == "__main__":
