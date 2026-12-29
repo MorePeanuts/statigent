@@ -28,6 +28,12 @@ pnpm statigent eval --benchmark infiagent-dabench --task-id 0
 
 CLI 启动评测时会打印本次运行的目录，结束时输出 JSON 汇总。各子命令均可追加 `--help` 查看参数，例如 `pnpm statigent eval resume --help`。
 
+### 使用自定义裁判模型
+
+要通过兼容 OpenAI Responses API 的中转服务评分，可将 [模型配置示例](../../config/models.example.json) 复制为 `config/models.json`。如果已有该文件，合并 `providers` 中的条目即可。Git 会忽略本地的 `config/models.json`。
+
+将 `baseUrl` 改为服务的 API 基础地址（不含末尾的 `/responses`），将 `your-model-id` 换成实际模型 ID，并按模型能力调整 `reasoning` 和 `input`。示例从环境变量 `RELAY_API_KEY` 读取密钥。评测时用 `--judge-model custom/your-model-id` 指定裁判，作答模型保持不变。
+
 ## 准备与检查数据
 
 | 命令                                            | 用途                                                                   |
