@@ -1,0 +1,370 @@
+{
+  "taskId": "dacomp-093",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 100,
+    "toolCalls": 97,
+    "tokens": {
+      "input": 92965,
+      "output": 58318,
+      "cacheRead": 5332224,
+      "cacheWrite": 0,
+      "total": 5483507
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 200686,
+    "tokens": {
+      "input": 371056,
+      "output": 5844,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 376900
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 21,
+      "toolCalls": 20,
+      "tokens": {
+        "input": 26983,
+        "output": 10307,
+        "cacheRead": 507648,
+        "cacheWrite": 0,
+        "total": 544938
+      }
+    },
+    "investigator": {
+      "modelCalls": 79,
+      "toolCalls": 77,
+      "tokens": {
+        "input": 65982,
+        "output": 48011,
+        "cacheRead": 4824576,
+        "cacheWrite": 0,
+        "total": 4938569
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "The report is complete. Summary of what was produced:\n\n**Deliverable:** `/workspace/final_result.md` (English), with supporting artifacts in `report/` — `results.json`, `tables.md`, `campaign_level_derived.csv`, and seven charts.\n\n**Key findings**\n\n| Finding | Evidence |\n|---|---|\n| Pre-holiday afternoon is the best window | 36.5% open / 5.4% click vs 28.1%/3.6% weekday afternoon; ANOVA p=3.9e-21, η²=0.44 (open) |\n| Copy > timing | discount 34.0% > new 32.4% > storytelling 27.5% open; click η²=0.59 vs 0.36 for window |\n| **No interaction** | window×subject p=0.64 (open) / 0.45 (click); daypart×subject p=0.17/0.07; weekend×subject p=0.87/0.97 — copy ranking identical in all 6 windows |\n| No weekday/weekend or daypart effect | calendar weekend p=0.47; daypart p=0.17 after adjustment (η²≤0.04) |\n| variation_id flat | single/A/B p=0.90; 46 A/B pairs paired-t p=0.69 |\n| is_archived confounded | archived 100% discount, 3 of 6 windows; sign reverses within discount (32.95 vs 35.01, p=0.007) |\n| Audience size is a moderate confounder | r=+0.44 open (p=2.8e-10); ANCOVA leaves ranking intact (pre-holiday 35.8%, weekday PM 28.4%) |\n| **De-noising flags 0 of 184** | receive ratio ∈ [0.893, 0.957]; MAD rule flags none; p5–p95 flags 20 sawtooth edge rows, max mean shift 0.33 pp |\n| Retention is brand-level only | zero campaign↔person key overlap; 30-day window gives 0–10 same-brand persons and r=0.998 with brand mean |\n\nTwo caveats carried through the report: the campaign-name window label matches the actual calendar day only 59.8% of the time, and outcomes are near-deterministic within (window × copy) cells (within-cell SD 3.9e-5 vs 0.039 overall), so effect sizes rather than F statistics carry the evidence.",
+  "startedAt": "2026-12-31T00:27:04.033Z",
+  "finishedAt": "2026-12-31T00:39:30.489Z",
+  "durationMs": 744688,
+  "runDurationMs": 528732,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Field mapping",
+        "dimension": "completeness",
+        "reason": "The report and schema investigation cover the campaign dimensions and outcome counts, the shared variation key, and the person-level engagement, retention, and timezone fields. The final report is less explicit than the investigation about the roles of the person-level engagement and timezone fields.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — SQLite anchors",
+        "dimension": "accuracy",
+        "reason": "The report and executed queries together verify the 184 rows, exact send dates, archive and variant counts, all three email totals, and the audience-size and delivery-ratio summaries within tolerance.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.A.3 — Analytical grain",
+        "dimension": "insightfulness",
+        "reason": "Clearly distinguishes campaign performance from person-level retention context and explains why neither brand matching nor a date window establishes recipient exposure.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.1 — Rule-based dimensions",
+        "dimension": "completeness",
+        "reason": "Derives calendar weekdays/weekends and hour-based bands, maps subject prefixes with an OTHER fallback in code, and retains archive and variant. The bands do not separate overnight from morning.",
+        "score": 0.75
+      },
+      {
+        "criterion": "1.2.A.2 — Dictionary and cell counts",
+        "dimension": "accuracy",
+        "reason": "The three subject counts match exactly. The calendar daypart counts can be recovered from the notebook's date-by-label and hour-by-label tables, but are not stated together; the specified English/pinyin dictionary and explicit zero overnight count are missing.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.3 — Interpretation of derived windows",
+        "dimension": "insightfulness",
+        "reason": "Explains how the time and subject dimensions support the interaction analysis and usefully separates labels from actual days, but does not flag the absence of overnight evidence.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.1 — Weighted metric definitions",
+        "dimension": "completeness",
+        "reason": "Defines open, CTR and CTOR at campaign level and computes orders per thousand, but averages campaign ratios rather than pooling counts. Reports GMV per campaign, not per thousand delivered.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.2 — Subject anchors",
+        "dimension": "accuracy",
+        "reason": "All nine reported open, CTR and CTOR means are numerically within tolerance. Orders per thousand are calculated with the wrong aggregation and miss the anchors; GMV per thousand is missing.",
+        "score": 2.5
+      },
+      {
+        "criterion": "2.1.A.3 — Subject performance gradient",
+        "dimension": "insightfulness",
+        "reason": "Correctly identifies discount > new > story and supports it with the same ordering in orders per thousand and reported GMV, although GMV is not normalized by deliveries.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Interaction cross-tab",
+        "dimension": "completeness",
+        "reason": "Provides open and click cross-tabs and counts for campaign-name windows, plus separate calendar daypart and weekend cuts. It does not provide the complete weighted subject × calendar day type × daypart table or cell CTOR; the Markdown CTR table also misaligns some rows.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.2 — Interaction anchors",
+        "dimension": "accuracy",
+        "reason": "Some pooled daypart figures are near the benchmark values, but they are not the requested calendar cells, and weekend-afternoon anchors and CTR/CTOR comparisons are not verified. The unrestricted permutation also breaks main effects, so it does not establish an interaction-specific null.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.3 — Interaction takeaways",
+        "dimension": "insightfulness",
+        "reason": "The daypart results show the afternoon preference for discount/new and the morning-over-evening pattern for storytelling. The report instead makes the unverified pre-holiday label central and overstates additivity: stable rankings do not rule out interaction.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.3.B.1 — Audience-size quartiles (closest path)",
+        "dimension": "completeness",
+        "reason": "Controls for log audience size using ANCOVA, but does not form NTILE(4) groups or report 46 campaigns per group. The alternative high-send-day classification is also absent.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.2 — Audience-size quartile anchors",
+        "dimension": "accuracy",
+        "reason": "Reports correlations, slopes and adjusted window means, not quartile-specific open rates, CTRs or mean audience sizes.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.3 — Scale takeaway",
+        "dimension": "insightfulness",
+        "reason": "Shows a positive scale–performance association and raises audience composition as a possible explanation, although no quartile trend or brand-maturity comparison is established.",
+        "score": 0.75
+      },
+      {
+        "criterion": "3.1.A.1 — Person-level correlation (closest path)",
+        "dimension": "completeness",
+        "reason": "Uses Pearson at the brand level, not across individual records using email_open_rate and count_clicked_email. The notebook derives person engagement metrics but does not pair them with person retention in this test.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Individual correlation anchors",
+        "dimension": "accuracy",
+        "reason": "None of the four individual-level correlations are reported. The six-brand ecological correlations are different estimands.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Individual association conclusion",
+        "dimension": "insightfulness",
+        "reason": "Correctly avoids causal retention attribution but does not establish the strong individual-level association or propose an experiment to validate it.",
+        "score": 0.25
+      },
+      {
+        "criterion": "3.2.B.1 — Approximate campaign retention",
+        "dimension": "completeness",
+        "reason": "Maps brand-person retention means to campaigns and separately examines pooled and same-brand 30-day last-event windows.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.2 — Proxy construction and evidence",
+        "dimension": "accuracy",
+        "reason": "Documents the matching keys, aggregation, cohort sizes, and correlations. Does not check the person-level frequency trend or explain empirically how the proxy differs from it, and incorrectly pairs the same-brand correlation of 0.998 with the 0.17% variance share from the all-brand window.",
+        "score": 2.5
+      },
+      {
+        "criterion": "3.2.B.3 — Limits of approximate retention",
+        "dimension": "insightfulness",
+        "reason": "Explicitly rejects campaign attribution from the proxies and identifies recipient-level exposure data as necessary follow-up.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.1 — Variant split",
+        "dimension": "completeness",
+        "reason": "Groups single versus variant and reports open, CTR and CTOR in the supporting results, but uses campaign means and omits the corresponding orders and GMV densities.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.B.2 — Variant anchors",
+        "dimension": "accuracy",
+        "reason": "The single and pooled-variant open, CTR and CTOR estimates are all within 0.005 of the numerical anchors, despite the use of unweighted campaign means.",
+        "score": 4
+      },
+      {
+        "criterion": "4.1.B.3 — Variant conclusion",
+        "dimension": "insightfulness",
+        "reason": "Recognizes negligible observed differences and redirects attention to copy and timing. The categorical 'no effect' language is stronger than the tests support.",
+        "score": 0.75
+      },
+      {
+        "criterion": "4.2.A.1 — Discount archive split",
+        "dimension": "completeness",
+        "reason": "Compares open and CTR within discount by archive status in the notebook, but uses unweighted campaign means rather than pooled delivery-weighted rates.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.A.2 — Discount archive anchors",
+        "dimension": "accuracy",
+        "reason": "The observed non-archived open/CTR (0.3501/0.0525) and archived open/CTR (0.3295/0.0487) all fall within the stated tolerance.",
+        "score": 4
+      },
+      {
+        "criterion": "4.2.A.3 — Discount archive takeaway",
+        "dimension": "insightfulness",
+        "reason": "Identifies the reversal within discount and appropriately cautions that archive status is confounded with the window. Does not recommend retaining high-performing discount templates as candidates for validation.",
+        "score": 0.75
+      },
+      {
+        "criterion": "5.1.A.1 — Combination strategy coverage",
+        "dimension": "completeness",
+        "reason": "Offers promotional and launch strategies, separate storytelling KPIs, and advice for the labelled pre-holiday slot. Omits post-holiday strategy, frequency caps, and list-health actions.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.1.A.2 — Strategy anchors and thresholds",
+        "dimension": "accuracy",
+        "reason": "Does not use the required calendar weekend-afternoon, weekday-morning story, pre-high-send, or high-frequency retention anchors. The labelled pre-holiday recommendation uses a different comparison, and no experimental uplift thresholds are specified.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Priorities and validation",
+        "dimension": "insightfulness",
+        "reason": "Prioritizes copy and timing decisions and calls for better exposure data and a balanced design, but offers no staged pilot, holdout, or decision rule for validating the recommendations.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.2.A.1 — Risks and limitations",
+        "dimension": "completeness",
+        "reason": "Identifies limited observed variant lift, seasonality, scheduling-label errors, nonrandom assignment, and retention attribution limits. It does not directly discuss discount dependence, crowding fatigue, subject classification errors, or timezone localization in the risk assessment.",
+        "score": 0.75
+      },
+      {
+        "criterion": "5.2.A.2 — Evidence-linked mitigations",
+        "dimension": "accuracy",
+        "reason": "Links the variant warning to observed parity and proposes relabelling and better exposure data. The timezone counts are inspected but not used to recommend localization; the pre-high-send and frequency-retention anchors, staggering, and frequency thresholds are absent.",
+        "score": 1
+      },
+      {
+        "criterion": "5.2.A.3 — Follow-up data and experiments",
+        "dimension": "insightfulness",
+        "reason": "Calls for a recipient exposure pipeline and balanced future comparisons. Does not specify stronger randomized validation or a holiday/timezone calendar.",
+        "score": 0.5
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate's labeled tables, explicit rate denominators, and bold comparisons make a much broader analysis navigable; the baseline is easier to scan but blurs click-through and click-to-open terminology. Flow (+1/3): The candidate moves logically from findings and definitions through checks, recommendations, and limits, although its nine-item opening is dense compared with the baseline's short summary. Emphasis (+1/2): The candidate makes the retention limitation and the distinction between campaign labels and actual send dates hard to miss; both reports make their recommendations easy to find. Economy (−1/1): The baseline is tighter. The candidate repeats the same headline numbers and caveats in the summary, captions, body, and recommendations.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The baseline examines three dayparts in a restricted subset; the candidate compares labeled windows with calendar timing, distinguishes clicks per delivery from CTOR, and adds audience adjustment, variant pairing, archive checks, outlier sensitivity, and retention-linkage checks. Reasoning and evidence (+2/3): Counts, effect sizes, adjusted means, and the archive reversal offer substantially stronger support than the baseline's inference of a timing-by-copy interaction from cell peaks. Still, non-crossing ranks and nonsignificant tests do not establish additivity, and the report does not explain why its permutation scheme is valid for the near-deterministic design. Practical grounding (+1/2): The candidate gives useful taxonomy and exposure-tracking fixes and appropriately declines to attribute retention to campaigns, but its advice to move sends is too categorical given seasonality and audience selection. It also mislabels storytelling's 3.4% click rate as CTOR and understates discount's morning competitiveness less clearly than the baseline's explicit morning–afternoon comparison. Impact anticipation (0/1): The candidate quantifies observed engagement and GMV contrasts, but these are not estimates of rollout impact; the baseline's controlled-test proposal and fatigue monitoring are stronger safeguards against assuming the gains will transfer.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s readable typography, labeled color scale, percentage annotations, and cell counts make its heatmap easier to scan than the baseline’s smaller type, rotated category labels, and unlabeled blank cells. The baseline is more compact, and some candidate legends and annotations sit on top of bars or other plot content. Chart appropriateness & accuracy (+1/3): Both use suitable heatmaps, but the candidate also uses zero-based bars for group comparisons, line panels for comparing interaction profiles, and a labeled scatterplot for the brand-level relationship. The shared open/click axis compresses click differences, the interaction error bars are undefined, and the open-rate weekend panel’s caption cites the click-rate interaction p-value. Text–visual synergy (+2/3): The baseline’s adjacent bullets make the two heatmaps easy to follow but mostly restate cell values and sometimes call CTOR a click rate. The candidate’s captions explain what to notice and why it matters, notably the stable ranking after audience adjustment and the limits of the retention scatterplot. The heatmap caption nevertheless overstates what stable rankings show: lines need not cross for an interaction to exist. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s tables, bold contrasts, and explicit metric definitions make complex comparisons easier to scan than the baseline’s nested bullets, though the nine-item opening is dense with test statistics. Flow (+2/3): Moving from headline findings through methods and evidence to recommendations is easier to navigate than the baseline’s results, strategy, next steps, and late executive summary. Takeaway emphasis (+1/2): The candidate foregrounds what to change and what not to infer, particularly for calendar rules and retention; the baseline also provides clear action sections. Economy (0/1): Both repeat findings across summaries, captions, and recommendations, and the candidate’s extra detail is not always needed in the main narrative.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Coverage (+3/4): The candidate uses Chinese subject prefixes to recover three measurable copy groups, distinguishes singles from variants, analyzes paired sends and interactions, and checks archive composition and filtering sensitivity. The baseline retains useful calendar-defined holiday cohorts and person-level retention bins that the candidate does not replicate; the pre-holiday label is not equivalent to calendar proximity. Reasoning (+2/3): Audience-size adjustment is more informative about confounding than audience weighting alone, and the archive reversal and lack of an exposure key sharpen interpretation. But non-crossing lines and nonsignificant tests do not establish additivity, and the permutation scheme is not explained well enough to assess its validity for near-deterministic cells and paired campaigns. Grounded decisions (0/2): Taxonomy QA and exposure logging are well supported, but making the labelled pre-holiday slot a default and promising gains from moving sends overstate observational evidence; the baseline is more cautious about holiday pilots. The candidate also calls 0.034 click-to-open when it is click per delivery, and its claimed 1.5 percentage-point gain for a 10% larger list is inconsistent with the stated slope. Impact (+1/1): The candidate better separates plausible engagement gains from unmeasured brand-building and retention outcomes, whereas the baseline extrapolates from personal open propensity to a likely campaign-driven retention lift.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses consistent colors for opens and clicks, labeled units, direct values and sample counts, and compact paired panels. The baseline is legible, but its mostly empty heatmaps and wide diagnostic axis make poor use of space. The candidate still has legends and annotations over plotting areas, including a legend that hides the final timing-group count. Chart appropriateness & accuracy (+2/3): The candidate’s annotated heatmap, zero-based grouped bars, and labeled retention scatter make comparisons easier than the baseline’s single-populated-column heatmaps, overlapping holiday bars, and dual-axis retention overlay with uneven time intervals shown at equal spacing. The candidate’s interaction panels use different vertical ranges and do not define their error bars. Text–visual synergy & insightfulness (+2/3): The candidate’s captions point to specific evidence, such as the lack of observations beyond the MAD bounds and the small shifts after audience adjustment. The baseline also interprets its figures, but its archived-open caption highlights afternoons even though neither afternoon cell is populated, and its diagnostic plots a 1.5× threshold where the text specifies 1.2×. The candidate is not fully consistent either: its open-rate interaction caption cites the click interaction p-value (0.97). Total: +7.",
+          "score": 7
+        },
+        "readability": 5,
+        "analyticalDepth": 6,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate’s tables, denominators, and percentage-point contrasts make the results easier to interpret without relying on figures; the baseline is quicker to skim but leaves more of the evidence in chart summaries. Flow (+1/3): The candidate connects findings, methods, evidence, and limits more clearly, though its nine-item opening is closer to a technical digest than an executive summary. Emphasis (+1/2): Bold findings and numbered recommendations make decisions and the retention caveat easy to find, while the baseline offers a clearer phased roadmap. Concision (−1/1): The candidate repeats results across headlines, captions, tables, and recommendations, and the full list of flagged campaign IDs interrupts the narrative. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes substantially beyond the baseline by distinguishing labeled windows from calendar timing, comparing open and click outcomes, checking paired variants and archive composition, adjusting for audience size, and testing sensitivity to filtering and retention linkage. Reasoning and evidence (+1/3): Explicit metric definitions, sample sizes, and effect sizes improve auditability, including by exposing the unexplained 184-versus-162 campaign-count discrepancy. But stable rankings and nonsignificant interaction tests do not establish additivity, and the permutation procedure is not described well enough to judge whether it preserves main effects or paired dependence. Grounded decisions (+1/2): Taxonomy QA and collecting person-level exposure data are better supported than the baseline’s inbox-competition and retention claims, but the candidate turns observational slot differences into prescriptive scheduling rules and labels a 3.4% delivered-email click rate as click-to-open. Anticipated impact (+1/1): Observed gaps and the discussion of seasonality are a better basis for directional expectations than the baseline’s unsupported percentage forecasts, though the gaps should not be treated as expected lift. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s focused one- and two-panel figures, restrained colors, direct value labels, and sample counts are easier to scan than the baseline’s dense, repetitive dashboards with rotated field names and legends covering several bars. The candidate still has some clutter: the timing chart places a statistical annotation across the bars, and its legend obscures the final sample count.\n\nChart appropriateness & accuracy (+2): The annotated timing-by-copy heatmap, interaction lines, and paired scatterplot and histogram each suit the comparison they are meant to show. The baseline has useful zero-based bars and a weekday/weekend heatmap, but its executive dashboard puts rates and active days on the same axis, compressing the rate comparisons, and its retention panel is empty. The candidate loses some credit because the interaction panels use different y-axis ranges, leave the error bars undefined, and cite the click interaction p-value in the caption of an open-rate plot.\n\nText–visual synergy & insightfulness (+2): The candidate places figures beside the relevant discussion and explains what to look for, such as the pre-holiday gap, the small shifts after audience adjustment, and the spread across the six labeled brands. The baseline’s summaries identify some real patterns but often leave readers to locate the supporting panel; the first calls a grouped-bar figure a heatmap. The candidate’s heatmap caption also overstates what the visual shows: consistent rank order is visible, but it is not by itself evidence of additivity. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate makes comparisons easier to interpret with explicit denominators, sample sizes, percentage-point gaps, and compact tables. The baseline is quicker to scan but gives few magnitudes in the text. Organization (+1/3): The candidate separates definitions, findings, recommendations, and limitations and provides useful cross-references, though its nine-item opening is dense compared with the baseline’s short findings section. Emphasis (+1/2): Both use bold takeaways and numbered actions, but the candidate better surfaces decision-critical distinctions such as campaign labels versus actual send dates and brand-level versus campaign-level retention. Wording (−1/1): The baseline is tighter; the candidate repeats several results across the summary, captions, body, and recommendations. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes substantially beyond the baseline’s timing, copy, and campaign-status cuts by distinguishing labeled windows from calendar timing, examining timing-by-copy interactions, analyzing paired variants and archive composition, checking audience size and outlier sensitivity, and testing whether retention can be linked at all. Reasoning and evidence (+2/3): Explicit definitions, cell counts, effect sizes, adjusted means, and caveats give the reader a much stronger basis for judging the claims than the baseline’s largely qualitative chart interpretations. However, stable rankings and nonsignificant interaction tests do not establish additivity, and the candidate does not explain whether its permutation scheme preserves main effects and campaign pairing under the relevant null. Practical grounding (+1/2): The taxonomy QA and exposure-data recommendations are better supported than the baseline’s blanket afternoon rule and slot-specific copy prescriptions, but recommending immediate scheduling changes overstates what observational comparisons can support given unmodeled seasonality. There is also a concrete metric error: 0.034 is storytelling’s click rate, not its click-to-open rate (about 0.122). Anticipated impact (+1/1): The candidate quantifies observed engagement and revenue differences and distinguishes commerce goals from unmeasured brand-building outcomes, whereas the baseline mainly promises improvement without sizing it. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses larger, more legible typography, consistent metric colors, clear percentage axes, and useful value and sample-size labels. Its annotated heatmap is particularly easy to scan. The baseline has clean zero-based bars, but smaller type, steeply rotated labels, a clipped subject-chart heading, and a Night legend entry with no corresponding bars. The candidate still has legends and statistical annotations that intrude on the plotting area. Chart appropriateness & accuracy (+2): The candidate adds a heatmap for timing-by-copy comparisons, interaction lines for comparing slopes, and scatterplots for relationships, rather than relying almost entirely on grouped bars. Separate open and click scales in the adjusted-means figure make small click differences easier to see. Its interaction panels would benefit from matching y-scales and defined error bars; the archive/variation figure also reports an ANOVA p-value of 0.86 where the caption gives 0.90. Text–visual synergy & insightfulness (+2): Panel-specific captions explain what to look for, such as the pre-holiday gap, the small shifts after audience adjustment, and the brand-level scope of the retention scatterplot. The baseline also directly references its figures, but its claim that storytelling leads on opens contradicts the subject bars, and its weekend-afternoon storytelling recommendation does not match the interaction chart. The candidate is more consistent overall, though its heatmap caption overstates what unchanged rank order alone says about additivity.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s labeled tables, explicit denominators, and percentage-point comparisons make the evidence easier to interpret than the baseline’s mostly qualitative bullets, although the nine-item opening is dense. Organization (+2/3): The candidate offers a traceable path from findings and methods to results, recommendations, and limits; the baseline is easy to scan but provides little bridge from observations to decisions. Emphasis (+1/2): Both reports highlight actions, but the candidate better distinguishes the scheduling and copy priorities from the labeling and retention caveats. Economy (−1/1): The baseline is notably tighter; the candidate repeats several statistics across the headline findings, captions, and recommendations, and could move the long outlier-ID list to an appendix. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle coverage (+4/4): The candidate goes substantially beyond the baseline’s daypart, copy, archive, and variation comparisons by separating operational labels from calendar timing, examining interactions and paired variants, adjusting for list size, checking outlier sensitivity, and showing what the person and campaign tables can actually support about retention. Evidence and reasoning (+2/3): Sample sizes, effect sizes, and the archive-status reversal make the conclusions more auditable than the baseline’s unsupported directional claims. However, stable rankings and nonsignificant interaction tests do not establish additivity, especially with near-deterministic cells and insufficient detail about the permutation scheme. Decision usefulness (+1/2): Fixing the taxonomy and recording campaign-level exposure are more grounded actions than routinely archiving underperformers or favoring variations, but prescribing a pre-holiday default goes beyond observational evidence with unmodeled seasonality. Impact anticipation (0/1): The candidate quantifies observed gaps the baseline leaves vague, but it mislabels storytelling’s roughly 3.4% delivered-email click rate as click-to-open (about 12.2%) in a recommendation and overstates the relative click loss. The observed gaps are better used to frame validation tests than to forecast lift from switching slots or copy. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s two plots are uncluttered and labeled, but the candidate makes comparisons easier to scan with consistent colors, readable percentage labels, and an annotated heatmap. The candidate still has some crowding: text runs across the timing bars, and in-plot legends cover bars or crowd data annotations. Chart appropriateness & accuracy (+2/3): The candidate uses zero-based bars for group comparisons, a heatmap for timing-by-copy cells, and scatterplots for relationships. The baseline plots only ‘Other’ and ‘Unarchived, Variation Send,’ so neither figure can show the segment comparisons promised by the narrative. The candidate’s shared scale makes click-rate differences harder to see in the timing chart, its interaction error bars are undefined, and the archive/variation figure reports an ANOVA p-value of 0.86 versus 0.90 in the text. Text–visual synergy & insightfulness (+3/3): The candidate places figures next to the relevant discussion and explains what to look for, including the pre-holiday lead, the consistent copy ranking, and how little the timing means move after audience adjustment. The baseline relegates its figures to an end section; both plotted lines rise toward evening rather than supporting the morning advantage described in the text. The candidate’s heatmap caption does overstate what consistent rank order alone can establish about interaction. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 7
+      }
+    ],
+    "completeness": 60,
+    "accuracy": 51.25,
+    "insightfulness": 75,
+    "rubric": 56.666666666666664,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 68
+  }
+}

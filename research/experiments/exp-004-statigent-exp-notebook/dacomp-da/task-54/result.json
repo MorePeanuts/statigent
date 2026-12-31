@@ -1,0 +1,298 @@
+{
+  "taskId": "dacomp-054",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 86,
+    "toolCalls": 85,
+    "tokens": {
+      "input": 63992,
+      "output": 46743,
+      "cacheRead": 3245952,
+      "cacheWrite": 0,
+      "total": 3356687
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 156344,
+    "tokens": {
+      "input": 279832,
+      "output": 5429,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 285261
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 10,
+      "toolCalls": 13,
+      "tokens": {
+        "input": 17023,
+        "output": 10863,
+        "cacheRead": 141696,
+        "cacheWrite": 0,
+        "total": 169582
+      }
+    },
+    "investigator": {
+      "modelCalls": 76,
+      "toolCalls": 72,
+      "tokens": {
+        "input": 46969,
+        "output": 35880,
+        "cacheRead": 3104256,
+        "cacheWrite": 0,
+        "total": 3187105
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "**`final_result.md` written to `/workspace`**, with 7 charts in `/workspace/report/` (all relative links verified) and a machine-readable `report/summary.json`.\n\n## Key numbers\n\n**Analytical basis.** The tables contain exact duplicate rows (funnel: 441,119 raw rows for 5,258 unique customers) and the cohort definition spans three tables, joined on `primary_email`. I row-deduplicated, then restricted to the **4,623 emails that are single-row in all three tables** (111 emails have 2–28 mutually inconsistent rows — disclosed and sensitivity-tested). Threshold: `composite_engagement_score` mean = **7.9257**.\n\n**Cohort: 932 customers (20.2%).** 919–932 across reasonable threshold choices; 774 if boundaries are read strictly; 950–962 if the conflicting emails are included.\n\n| Asked for | Result |\n|---|---|\n| RFM means | recency **2.957**, frequency **2.976**, monetary **2.955** (all medians 3) — within 0.05/5 of the rest of the base; most common segment is *At Risk* (28.1%), not Champions |\n| Within-tier LTV difference | positive in **10/10** tier comparisons: +$31 Basic → +$2,340 Platinum; tier-weighted **+$838** (unadjusted +$1,153 is mostly tier mix) |\n| `primary_engagement_channel` | flat across 6 digital channels (15.6–18.7% each) and **0% Sales Driven vs 31.9% non-cohort** — the sharpest structural difference |\n| `zendesk_active` | **26.4%** (246/932; 0 nulls) vs 29.1% non-cohort — not a discriminator |\n\n**Two findings that contradict the brief's premise:**\n- **Multi-platform engagement does *not* lift health in this cohort.** All 8 `in_marketo × in_stripe × in_zendesk` combos land in 69.5–73.4 (3.8-pt spread, no ordering, every cell n≥101). The strong penalty in the full population (marketo+stripe **26.1**, n=1,233) vanishes here — that's selection on the engagement score, not a platform effect.\n- **`activity_risk_level`/`engagement_velocity` cannot serve as risk stratifiers**: their label vocabulary nearly encodes group membership (High Activity Risk is 98% non-cohort, Stagnant 98.6%), and cohort health is flat (70.3–72.0) across every level — the only depressed cell is High Activity Risk × Stagnant (n=19, 59.7). The framework I built therefore uses value × engagement intensity × integration coverage as axes, with risk fields as exception flags.\n\n**Geography could not be delivered as asked:** the address table's `customer360_id` has zero overlap with any customer key, and its country/state columns are mislabeled (real country names in `country_code`; junk like `Painting` in `country`, `staff` as a state). I delivered a standalone, explicitly non-cohort profile (Fig 6) rather than a fabricated breakdown.\n\nThe report states source tables for every metric, since the three tables' `customer_health_score` (r≈0.08–0.11), `estimated_customer_ltv` (r=0.003) and `customer_tier` (23% agreement) disagree sharply for the same customer — the LTV premium is 2.2× larger on the funnel basis, so it's quoted as a range.",
+  "startedAt": "2026-12-30T20:32:35.815Z",
+  "finishedAt": "2026-12-30T20:43:59.214Z",
+  "durationMs": 514523,
+  "runDurationMs": 357567,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Customer-level deduplication",
+        "dimension": "completeness",
+        "reason": "Documents deduplicating before joining on primary_email and tests a first-record-per-email alternative. It identifies conflicting records but does not acknowledge specifically that first-record selection can retain stale snapshots.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.B.2 — Customer-level deduplication validation",
+        "dimension": "accuracy",
+        "reason": "The executed first-record sensitivity matches both anchors (7.9466 and 953), preserves the inclusive bounds and strict comparisons, and shows how duplicate weighting and record selection change the results. The primary analysis instead excludes 111 emails and reports 7.9257 and 932; the sensitivity uses column-wise first non-null values rather than a deterministically selected whole row, and no latest-snapshot comparison was run.",
+        "score": 3
+      },
+      {
+        "criterion": "1.1.B.3 — Customer-level deduplication conclusion",
+        "dimension": "insightfulness",
+        "reason": "Explains the effect of deduplication choices on cohort size, but does not discuss refresh frequency or recommend latest snapshots for frequently refreshed data.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Average of latest RFM records",
+        "dimension": "completeness",
+        "reason": "Joins the value table and averages all three RFM dimensions, but uses the 932-member single-record intersection rather than retaining the latest value snapshot and verifying full coverage for all 959 members.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — RFM numerical anchors",
+        "dimension": "accuracy",
+        "reason": "Recency (2.9571) is within tolerance. Frequency (2.9764) and monetary (2.9549) are outside tolerance, and the sample size is 932 rather than 959.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.3 — RFM interpretation",
+        "dimension": "insightfulness",
+        "reason": "Interprets scores near 3 on the 1–5 scale as a mid-value profile with ordinary purchase history and little separation from peers. That is useful, but does not establish an upper-middle profile or stable monetary value over time.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Tier-by-tier LTV comparison",
+        "dimension": "completeness",
+        "reason": "Uses value-table tier and LTV, aggregates cohort and non-cohort customers by tier, and subtracts their means. It does not perform the latest-snapshot step required by this path.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Tier-level LTV anchors",
+        "dimension": "accuracy",
+        "reason": "Basic's absolute and relative premiums are within tolerance, but its count is off. The other four absolute premiums are outside tolerance and all five tier counts differ from the anchors. The table remains a valid descriptive comparison for the restricted sample.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.3 — Tier-level LTV implications",
+        "dimension": "insightfulness",
+        "reason": "Recognizes positive premiums across tiers and larger absolute gains for Gold and Platinum, but offers no tier-specific allocation or upsell recommendation tied to those results.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Comprehensive channel/platform summary",
+        "dimension": "completeness",
+        "reason": "Connects the long handoff to channel mix, distinguishes Zendesk activity from platform linkage, relates platform patterns and risk labels to screening, and summarizes operational next steps.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Numerical support for summary",
+        "dimension": "accuracy",
+        "reason": "Provides several close numerical anchors from its alternate cohort: 78.44 days, 26.39% Zendesk active, 73.35 all-platform health, and 10.3% funnel Sales Driven. The trajectory also reports 10.84% Content Marketing. These support the discussion, though they are not exact reproductions for the specified cohort.",
+        "score": 3
+      },
+      {
+        "criterion": "2.2.A.3 — Actionable channel/platform recommendations",
+        "dimension": "insightfulness",
+        "reason": "Proposes automated handoff triggers and targeted outreach to shorten delays, and limits platform combinations to screening rather than treating them as a health intervention.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — Source-system address mapping method",
+        "dimension": "completeness",
+        "reason": "Identifies the missing bridge between source identifiers and customer360_id, but does not specify a source_system-aware mapping with ROW_NUMBER ordered by priority and rank.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Address join implementation and test",
+        "dimension": "accuracy",
+        "reason": "Reports zero direct matches for all three platform IDs and correctly separates standalone address counts from cohort geography. The visible checks are uneven across IDs and do not include the required UNION and address-ranking implementation.",
+        "score": 2
+      },
+      {
+        "criterion": "3.1.A.3 — Geography remediation",
+        "dimension": "insightfulness",
+        "reason": "Identifies the missing identity linkage and contaminated fields, and prioritizes a resolvable customer–address link and corrected field mappings before targeting. It does not specify an address backfill plan.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.1 — Eight platform-combination analysis",
+        "dimension": "completeness",
+        "reason": "Labels all eight combinations and reports counts, mean health and medians, explicitly using the activity-table health score.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.2 — Platform-combination anchors",
+        "dimension": "accuracy",
+        "reason": "All four named mean scores and the overall mean (71.152) fall within tolerance, as do three of the four named counts. Stripe-only has 101 members rather than 104, missing the ±2 tolerance.",
+        "score": 3
+      },
+      {
+        "criterion": "3.2.A.3 — Platform health implications",
+        "dimension": "insightfulness",
+        "reason": "Identifies all-three and Zendesk-only as the highest observed means, but does not recommend closing integration gaps as specified. Avoiding a causal claim from the cross-tab is appropriate, although the report goes too far in asserting that no effect exists.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.1 — Rule-triggered risk framework",
+        "dimension": "completeness",
+        "reason": "Builds the risk-by-velocity matrix and defines explicit escalation and secondary flags, including a Stagnant-plus-high-risk rule, support-delay threshold and Zendesk condition. These are narrower and differently structured than the exemplar red-alert rule.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.2 — Alert validation and false-positive controls",
+        "dimension": "accuracy",
+        "reason": "The 19 members at 59.73 validate a narrower cell, not the specified 54-member alert population at 57.50. The report does not apply the health cutoff or specify an operational false-positive downgrade or exception.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.3 — Alert execution and feedback loop",
+        "dimension": "insightfulness",
+        "reason": "Suggests escalation, outbound rescue and automated handoff triggers, but no timed or owned follow-up process, measured feedback loop, or coordination with CVI/CRI.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s side-by-side tables, labeled denominators, and bold deltas make detailed comparisons easier to interpret than the baseline’s isolated bullets and qualitative descriptions. Organization (0/3): The candidate’s headline table and numbered sections support reference use, but a long methods section delays the findings and the baseline is easier to read straight through. Emphasis (+1/2): The candidate links prioritized actions to specific evidence, making the decision points easier to find than in the baseline’s recommendation list. Concision (−1/1): Headlines, captions, interpretations, the recommendation table, and the appendix repeat several of the same findings. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds cohort-definition sensitivity checks, peer comparisons within tiers on two source bases, all eight platform combinations, and empirical checks on the proposed risk labels. The baseline covers similar topics but rarely tests alternatives or quantifies comparisons. Reasoning and evidence (+2/3): The candidate documents the customer grain, duplicate handling, source disagreement, and missing geographic linkage, making its conclusions more auditable than the baseline’s customer count and geographic assertions. It still misstates 4,623 of 4,734 as 99.98% (about 97.7%), calls distinct funnel rows unique customers, and treats stability of cohort size as evidence that substantive findings are stable. Practical grounding (+1/2): Rejecting regional targeting and distinguishing a descriptive health screen from a validated churn model improve on the baseline. However, the candidate’s scorecard does not demonstrate that its low-engagement cells are usable within an above-threshold cohort, and a channel label does not establish that no salesperson was involved. Anticipated impact (0/1): The candidate gives a clearer rationale for testing a handoff trigger, but neither report establishes the likely effect of its proposed interventions; the candidate’s prediction that disengaging customers will migrate into a particular risk cell is not supported by longitudinal evidence. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses consistent cohort colors, numbered figures, clear legends, and direct labels. Its geography ranking is readable and explicitly scoped, unlike the baseline’s empty geography panel. The baseline’s other charts are clean but use small, angled labels and cryptic platform codes. The candidate still has crowded annotations in the LTV and platform charts, plus figures that appear out of numerical order. Chart appropriateness & accuracy (+3/3): Boxplots show distributions, zero-based grouped bars compare within-group percentages, and the risk–velocity matrix encodes both cell size and health. The baseline’s channel axis shows counts far exceeding its stated cohort size, and its platform bar-top numbers are not identified as counts. The candidate’s independent LTV panel scales make cross-panel height comparisons less direct, but the labeled values and deltas help. Text–visual synergy & insightfulness (+3/3): The candidate’s captions direct readers to the Sales Driven gap, the narrow health range across platform combinations, and the Stagnant outlier. The baseline emphasizes Paid Search without explaining the much taller Social Media bar, claims geographic concentration beside an empty plot, and calls the all-platform group healthiest even though its chart shows otherwise. Total: +9.",
+          "score": 9
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 9
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s side-by-side tables make cohort comparisons, denominators, and source differences easier to scan than the baseline’s lists, though the raw-row versus customer wording obscures the unit of analysis. Logical flow (+1/3): The methods-to-findings-to-actions structure is stronger than the baseline’s topic-by-topic sequence, but the dense opening and incorrect risk-section reference interrupt navigation. Takeaway emphasis (+1/2): The headline findings and prioritized recommendations put the main decisions in clearer view. Concision (−1/1): Repeated conclusions across headlines, captions, and recommendations, plus a long standalone geography ranking that cannot describe the cohort, make the candidate less economical. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate substantially extends the baseline’s cohort-only summaries with definition sensitivities, non-cohort comparisons, tier-specific LTV estimates on two source bases, and platform and risk breakdowns with cell sizes. Evidence and reasoning (+2/3): The deduplication rationale and cross-table disagreement checks are major improvements, but 4,623 of 4,734 is 97.7%, not 99.98%; 5,258 counts distinct rows, not customers; and stable counts do not establish stable findings. The tier adjustment reduces the raw LTV gap by roughly 27%, so ‘largely a tier-mix artifact’ overstates the result. Practical grounding (+1/2): Both reports correctly withhold cohort geography. The candidate improves on the baseline’s arbitrary composite weights and Zendesk prescription by distinguishing descriptive signals from validated churn predictors, but its proposed scorecard lacks defined customer-level cutoffs and cell counts, and a primary-channel label does not establish that no salesperson was involved. Impact anticipation (0/1): Both suggest ways to shorten handoffs, but neither establishes that the intervention will improve health or retention; the candidate offers no clear test of the expected impact. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s single bar chart is clean, but its rotated M/S/Z codes take effort to decode. The candidate uses consistent cohort colors, plain-language platform labels, clear legends, and readable direct annotations across a much broader set of figures. Crowded labels in Figures 4 and 7 and out-of-order figure placement keep it from feeling fully polished. Chart appropriateness & accuracy (+2/3): Boxplots show distributions, zero-based grouped bars support comparisons, and the bubble matrix makes the joint risk–velocity outlier visible. The baseline’s zero-based bar chart is appropriate in principle, but its tallest bar is labeled All Three, contradicting the text’s claim that Zendesk Only ranks first. The candidate still loses some comparability from different LTV panel scales and duplicates the platform means in bars and a heatmap. Text–visual synergy & insightfulness (+3/3): The baseline discusses its chart, but the label mismatch undermines the main takeaway. The candidate’s captions and surrounding text direct readers to specific evidence: zero Sales Driven share on the activity-table basis, the narrow cohort health band across platforms, and the isolated High Activity Risk × Stagnant cell. The geography figure also explicitly says that it counts address rows, not cohort members. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate's side-by-side tables, descriptive headings, and bold comparisons make complex results easier to interpret than the baseline's short lists, although the opening is dense. Flow (0/3): The candidate proceeds logically from cohort construction to findings and decisions, but the baseline gets to its executive summary faster, and the candidate's incorrect risk-section cross-reference interrupts navigation. Emphasis (+1/2): The headline and priority tables tie key findings to evidence more explicitly than the baseline, though both make recommendations easy to find. Economy (−1/1): Repeating findings in the headline table, body, captions, and recommendations makes the candidate substantially less concise. Net: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds cohort-definition sensitivity, comparison groups, alternate-source checks, all eight platform combinations, and an explicit geography feasibility assessment; the baseline largely reports one view per metric and omits geography. Evidence (+2/3): The candidate documents deduplication and customer grain, making its 932-customer estimate more credible than the baseline's unexplained 341,911. It also shows tier-adjusted comparisons and missingness, but 4,623/4,734 is 97.66%, not 99.98%, the non-cohort Zendesk denominator needs clarification, and count sensitivity does not establish robustness of downstream findings. Decision usefulness (+1/2): Advising against geographic targeting and unvalidated risk rankings is better grounded than the baseline's Gold-tier, Zendesk, and triple-platform prescriptions. However, the proposed scorecard does not show the promised cell counts or define its engagement split, and tier-average LTV deltas do not rank individuals within a tier. Impact (0/1): The candidate correctly warns that its framework does not predict churn, but, like the baseline, it overreaches when translating descriptive patterns into expected intervention effects: a channel label does not establish the absence of human outreach or that adding outreach will shorten the handoff. Net: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses a consistent teal/gray palette for group comparisons, descriptive category labels, clear legends, and direct annotations. The baseline’s single bar chart is clean and labeled, but its rotated binary codes take more effort to decode. Dense annotations and out-of-order figure numbering keep the candidate from full marks. Chart appropriateness & accuracy (+2/3): The candidate uses box plots for distributions, zero-based grouped bars for comparisons, and sorted horizontal bars for geography, explicitly labeling those counts as address rows rather than cohort customers. The baseline’s bar chart is appropriate, but the candidate makes more comparisons directly visible. Different y-axis scales in the candidate’s two LTV panels make cross-panel bar heights harder to compare, and the platform heatmap partly duplicates the bars. Text–visual synergy & insightfulness (+3/3): The candidate’s captions and prose direct readers to concrete contrasts, including 0% versus 31.9% Sales Driven in Figure 3 and the 59.7 health-score outlier in Figure 7. The baseline explicitly references its chart, but its claim that triple-platform customers score highest contradicts the image: 0-0-1 is the tallest bar, not 1-1-1.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s side-by-side tables, explicit denominators, and source labels make complex comparisons easier to interpret than the baseline’s selective bullets, though the technical detail can be dense. Flow (0/3): The baseline gets to the findings faster; the candidate earns back some ground with a clear section structure and appendix, but leads with a long methods block and incorrectly sends readers to §7 for the risk findings in §9. Takeaways (+1/2): The candidate pairs headline findings and ranked recommendations with specific evidence; the baseline also provides a clear action list, but the supporting evidence is less visible. Concision (−1/1): The candidate repeats several findings in the headline table, body, captions, and recommendations; the baseline is more economical.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Coverage (+4/4): Compared with the baseline’s selected examples, the candidate tests cohort definitions, compares RFM with non-members, quantifies every tier and platform combination, and checks whether conclusions hold across source tables. Reasoning (+2/3): The documented join, deduplication, denominators, and source disagreements make the results much more auditable than the baseline’s unexplained count and high-value characterization. However, 4,623 of 4,734 is 97.7%, not 99.98%, and stability of the count does not establish stability of downstream findings. Practical grounding (+1/2): The candidate better explains why geography and the risk labels should not drive targeting, and explicitly distinguishes prioritization from churn prediction. Its replacement scorecard remains underspecified: low engagement is not defined within an above-threshold cohort, and group-level tier premiums do not rank individual accounts. Impact (0/1): Neither report establishes intervention effects. The candidate offers a concrete handoff intervention but treats an activity-table channel label as proof that no salesperson was involved, despite conflicting funnel data; the baseline similarly assumes that scaling the journey or contacting risk-labeled customers will improve outcomes.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered figures, consistent teal/gray group colors, and direct annotations make comparisons easier to scan. The baseline’s horizontal bars are clean and compact, but its risk heatmap overlays segment names on cell counts, obscuring both. The candidate still has crowded labels in Figures 4 and 7 and several long, technical titles.\n\nChart appropriateness & accuracy (+2): The candidate uses box plots to show distributions and zero-based grouped percentage bars to compare channels across unequal group sizes. Figure 7 shows both cell size and mean health, whereas the baseline heatmap shows counts only. The baseline’s delta-only LTV bars are more direct for comparing premiums; the candidate’s two LTV panels use different vertical scales, making bar heights harder to compare across sources. Figure 4 also repeats the same means in bars and a heatmap.\n\nText–visual synergy & insightfulness (+3): The candidate’s captions point readers to specific visual evidence: the 0% versus 31.9% Sales Driven contrast, the narrow cohort health band across platform combinations, and the 19-customer risk–velocity outlier. The baseline ties its LTV and channel charts to clear takeaways, but some of its heatmap labels conflict with the segment definitions in the prose. The candidate also puts the geography caveat directly on the chart, so the address-row ranking cannot easily be mistaken for a cohort breakdown.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s labeled tables, explicit comparison groups, and informative captions make the results easier to interpret than the baseline’s sparse lists and unlabeled image references, although some tables are denser than necessary. Organization (+1/3): The candidate connects methodology, findings, and recommendations more clearly, but the long methodological opening delays the headline, and the risk finding points readers to §7 rather than §9. Takeaway emphasis (+2/2): The candidate pairs its headline findings with evidence and closes with prioritized actions; the baseline is easy to skim but gives readers less help distinguishing key results from generic recommendations. Concision (−1/1): The baseline is markedly tighter. The candidate repeats findings across the headline table, captions, section conclusions, and recommendation summary.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate adds cohort-definition sensitivity checks, actual RFM comparisons, alternate source-table estimates, and fuller platform and risk breakdowns. The baseline covers many of the same topics but mostly reports isolated figures. Reasoning (+2/3): The candidate distinguishes distinct rows from customers in its methodology, documents the join and exclusions, and shows why the cohort count is sensitive to boundary choices. The baseline does not establish that its 341,895 figure counts unique customers, and its claim of higher LTV across tiers contradicts its own Gold row. The candidate still misstates coverage (4,623 of 4,734 is 97.7%, not 99.98%) and overstates the tier-mix explanation: its reported adjustment removes about 27% of the raw LTV gap, not most of it. Practical grounding (+1/2): Withholding geographic targeting without a join key and distinguishing a prioritization scheme from a validated churn model improve on the baseline. However, the low-engagement matrix cells are not clearly defined or sized within an above-threshold cohort, and a channel label does not establish that no salesperson was involved. Impact anticipation (0/1): Both reports suggest interventions without establishing their likely effects. The candidate offers a more specific handoff hypothesis, but it does not show that outreach, automation, or a handoff cap would improve outcomes.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s consistent teal–gray palette, descriptive legends, and direct labels are easier to read than the baseline’s small type, coded platform labels, and overlapping pie labels. The candidate still has crowded annotations in Figures 4 and 7 and several long, angled category labels. Chart appropriateness & accuracy (+2): Boxplots show distribution differences, and zero-based grouped percentage bars make channel comparisons and absent categories easier to see than the baseline’s cohort-only pie. The LTV panels use a sensible tier order and label the gaps, but their different vertical scales hinder comparison across panels. The baseline’s risk heatmap is simpler to scan than the candidate’s bubble matrix, though it does not show cell counts. Text–visual synergy & insightfulness (+2): The candidate’s numbered captions point readers to specific contrasts, including the Sales Driven gap, the narrow health range across platform combinations, and the isolated stagnant-risk cell. The baseline identifies notable cells, but its LTV narrative overlooks the Gold reversal visible in its own chart. The candidate’s Figure 1 caption also blurs the distinction between means and medians. Overall: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 7
+      }
+    ],
+    "completeness": 42.857142857142854,
+    "accuracy": 46.42857142857143,
+    "insightfulness": 42.857142857142854,
+    "rubric": 45.23809523809524,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 59.142857142857146
+  }
+}

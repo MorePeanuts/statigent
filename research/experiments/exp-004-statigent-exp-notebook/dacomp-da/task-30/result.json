@@ -1,0 +1,268 @@
+{
+  "taskId": "dacomp-030",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 78,
+    "toolCalls": 78,
+    "tokens": {
+      "input": 89224,
+      "output": 55204,
+      "cacheRead": 3615744,
+      "cacheWrite": 0,
+      "total": 3760172
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 173397,
+    "tokens": {
+      "input": 341927,
+      "output": 5006,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 346933
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 14,
+      "toolCalls": 18,
+      "tokens": {
+        "input": 34204,
+        "output": 10492,
+        "cacheRead": 359040,
+        "cacheWrite": 0,
+        "total": 403736
+      }
+    },
+    "investigator": {
+      "modelCalls": 64,
+      "toolCalls": 60,
+      "tokens": {
+        "input": 55020,
+        "output": 44712,
+        "cacheRead": 3256704,
+        "cacheWrite": 0,
+        "total": 3356436
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "All 8 charts and both CSVs are in place, every embedded link resolves, and the report is complete.\n\n**Deliverable:** `final_result.md` in the working directory, with 8 supporting charts under `report/charts/` and two machine-readable CSVs under `report/`.\n\n## The recommendation\n\n| Tier | Outlet Types | Combined score |\n|---|---|---|\n| **INCREASE** | Specialty store, Shopping Center, Department Store, Supermarket, Gas station | +0.435 → +0.158 |\n| **MAINTAIN** | Convenience Store | −0.082 |\n| **REDUCE** | Food Store, Beverage Shop, Restaurant, Retail Store | −0.228 → −0.455 |\n\n## How it was built\n\nOutlet Type only exists in the POS table, so the 583 POS outlets are the base and every other table was joined onto it (assessment 373, appeals 268, management 582, contracts 577, devices 500, photos 326, expenses 577). I pooled 22 indicators — the three you named (Target Achievement Rate, complaint issues, Sales) plus the commercial controls a signing decision needs — z-scored across the 10 types with lower-is-better indicators sign-flipped, into a PERFORMANCE index (0.6) and a RISK index (0.4).\n\n## What actually drives the verdict\n\n- **Cost per case** is the decisive metric and it isn't close: the five INCREASE types cost 0.84–1.18 CNY per case to sign (Gas station 2.03), the four REDUCE types 2.20–2.56. A 2–3× efficiency gap on the signing budget.\n- **Scale** separates the same way: 617–691 cases/outlet vs 260–300. This is one of only three type-level tests that are statistically significant (ANOVA p ≈ 2e−30).\n- **Complaint and compliance metrics are not statistically distinguishable across types** (complaint rate χ² p = 0.78, assessment score p = 0.11, TAR p = 0.28). I've stated this explicitly rather than presenting those differences as type effects — they act as tie-breakers and, for Department Store, as the condition on the increase.\n\n## Two things worth your attention\n\n**Department Store is the one contested verdict.** It's the biggest prize (44,232 cases, 17.3% of all POS cases, best attainment ratio 1.68) and simultaneously the worst compliance record (76.6% complaint rate, 33 appeals, 73.6% devices normal). It's the only type whose tier flips — to REDUCE — under a risk-heavy weighting, so I've recommended the increase **conditional on a remediation plan**.\n\n**The overspending alert can never fire.** Thresholds sit at 110–130% of budget against a maximum observed utilisation of 99.7%, and all 577 outlets still have unspent budget. Budget headroom isn't the binding constraint on signing more — where the money converts is.\n\nRobustness holds: the ranking is stable under valid-data-only TAR (ρ = 0.915), contract-holders-only (ρ = 1.00), and three alternative weightings for Shopping Center, Supermarket, Convenience Store and Retail Store.",
+  "startedAt": "2026-12-30T19:02:52.183Z",
+  "finishedAt": "2026-12-30T19:12:27.406Z",
+  "durationMs": 574275,
+  "runDurationMs": 394313,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Descriptive achievement rate: definition and coverage",
+        "dimension": "completeness",
+        "reason": "Defines the POS attainment ratio as actual cases divided by sales target, computes the ratio of totals for all 10 types, and distinguishes it from the recorded customer-level TAR.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Descriptive achievement rate: numerical accuracy",
+        "dimension": "accuracy",
+        "reason": "The aggregate POS calculations agree with the reference within tolerance, including Convenience Store at 169.9%, Department Store at 167.5%, and Retail Store at 152.1%.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.3 — Descriptive achievement rate: comparative findings",
+        "dimension": "insightfulness",
+        "reason": "Identifies Specialty store and Beverage Shop as the descriptive extremes on recorded TAR and explains that all types exceed their POS targets in aggregate. The claim that Department Store has the best POS ratio is incorrect, but the table correctly shows Convenience Store leading.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.D.1 — Complaint summation: coverage",
+        "dimension": "completeness",
+        "reason": "The delivered scorecard CSV tabulates recorded appeals for every outlet type. This is the best match for the delivered complaint analysis: its warning and appeals-per-assessed-outlet measures are not complaints per order, and the exploratory reason matrix was not developed into targeted rectification in the report.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.D.2 — Complaint summation: numerical accuracy",
+        "dimension": "accuracy",
+        "reason": "The CSV's appeal counts match all ten reference counts, including 33 for Department Store, 32 for Food Store, and 15 for Specialty store. This validates the counts, not the report's separate rates or its claims about appeal-handling quality.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.1 — Sales structure and trend: coverage",
+        "dimension": "completeness",
+        "reason": "Reports average POS cases, average sales value, and average recorded YoY growth for all ten outlet types. The analysis also computes MoM and Valid-only growth by type.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.2 — Sales structure and trend: numerical accuracy",
+        "dimension": "accuracy",
+        "reason": "The Valid-only figures computed in the analysis match the rubric's growth anchors exactly, including 24.32% for Supermarket and 8.56% for Food Store. The source identifies these as YoY, not MoM. The delivered report presents the distinct all-record YoY series, whose values are supported by the computation.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.3 — Sales structure and trend: comparative findings",
+        "dimension": "insightfulness",
+        "reason": "Identifies the high-volume channels and Supermarket's leading average YoY growth, and distinguishes clear differences in case volume from weaker growth-rate evidence. Shopping Center is lowest in the all-record series used in the report; Food Store is lowest in the Valid-only series.",
+        "score": 1
+      },
+      {
+        "criterion": "1.4 fallback — Other business metrics: coverage (no inventory or promotion path fits)",
+        "dimension": "completeness",
+        "reason": "Provides substantive outlet-level coverage of other relevant metrics: device health, photo compliance, budget use, signing amounts, and renewal flags. It does not analyze inventory turnover or sell-through, or test price and promotion effectiveness.",
+        "score": 1
+      },
+      {
+        "criterion": "1.4 fallback — Other business metrics: methodological accuracy (no inventory or promotion path fits)",
+        "dimension": "accuracy",
+        "reason": "Several descriptive measures are reproducible, but key interpretations are not supported: historical underspend does not establish spare signing capacity, and the signing-amount-to-cases ratio is not marginal acquisition cost or ROI. The report also misstates some operational rankings, including the highest exclusion share.",
+        "score": 0
+      },
+      {
+        "criterion": "1.4 fallback — Other business metrics: decision implications (no inventory or promotion path fits)",
+        "dimension": "insightfulness",
+        "reason": "Uses signing amount per recorded case and renewal flags to distinguish channels, and uses device and compliance indicators to condition Department Store expansion. These are useful screening signals, though they do not establish profitability or the resources available for expansion.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Multi-indicator weighted scoring: coverage",
+        "dimension": "completeness",
+        "reason": "Combines achievement, sales, and complaint-related indicators into a documented 60/40 weighted scorecard with explicit increase, maintain, and reduce thresholds for all ten types.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Multi-indicator weighted scoring: contracting decisions",
+        "dimension": "insightfulness",
+        "reason": "Recommends increasing all three qualifying types—Specialty store, Gas Station, and Department Store, the last subject to remediation—and reducing Food Store, Retail Store, and Beverage Shop. Neither tier includes any types prohibited by this path.",
+        "score": 2
+      },
+      {
+        "criterion": "2.2.A.1 — Multi-scenario sensitivity: design coverage",
+        "dimension": "completeness",
+        "reason": "Tests baseline and three alternative weighting schemes, but does not design the required optimistic and pessimistic shocks to achievement and complaints, the specified ±20% weight perturbations, or a decision tree.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Multi-scenario sensitivity: analytical accuracy",
+        "dimension": "accuracy",
+        "reason": "Calculates deterministic scores and ranks under alternate weights, but does not run the required Monte Carlo simulation or produce rank dispersion, robustness scores, or a risk matrix. The sample checks compare individual metric ranks, not recomputed contract-signing tiers.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Multi-scenario sensitivity: decision implications",
+        "dimension": "insightfulness",
+        "reason": "Earns partial credit for identifying Department Store's downside under heavier risk weighting, conditioning its expansion on remediation, and reporting several stable tiers. The report incorrectly calls Food Store, Beverage Shop, and Restaurant stable reductions even though they move to Maintain in the risk-heavy case. It also lacks robustness grades, scenario triggers, and a regular review mechanism.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+1/4): The opening tier table and cost and volume contrasts are easier to scan than the baseline’s scattered bullets, but the 22-column master table is difficult to read. Flow (+2/3): The candidate answers first, then moves through methods, evidence, sensitivity, and implementation; the baseline delays the decision and leaves two outlet types out of its tiers. Takeaway emphasis (+1/2): Conditional expansion for Department Stores and a capped increase for Gas Stations make the actions clearer than the baseline’s broader categories. Wording (−1/1): The candidate repeats the same outlet-level evidence in the opening, metric discussion, and closing; the baseline is appreciably tighter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate covers all ten types, adds signing economics, renewal and operational risk, and tests alternative weights and sample definitions. The baseline offers a useful complaint-category breakdown that the candidate does not replicate, but otherwise considers fewer trade-offs. Reasoning and evidence (+1/3): Explicit denominators, separation of TAR from POS attainment, and coverage and significance caveats improve on the baseline. But the stated 22 indicators are not reconciled with the 19 listed, performance weights sum to 1.10 as written, and the narrative contradicts its own tables on several rankings and tier changes. The inference of complementarity from a non-significant correlation is also too strong. Practical grounding (+1/2): Signing cost per case, remediation conditions, and a capped Gas Station increase are more useful than the baseline’s unsupported 20–30% expansion target. However, historical average costs do not establish marginal economics, and neither the proposed 80% alert nor the claim that the current threshold can never fire follows from observed utilization. Anticipated impact (+1/1): The candidate explains why shifting budget toward lower-cost types could improve cases per signing yuan and why compliance should constrain expansion, whereas the baseline largely asserts better returns; the gain remains directional, not forecast. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s ranked tier chart is easier to scan than the baseline’s paired bar charts: it uses horizontal labels, direct scores, and clearly marked thresholds. Consistent outlet ordering and colors help across figures. The baseline is simpler and generally readable, though its repeated single-series legends add little. The candidate’s dense heatmap, crowded annotations, and overlapping bubbles limit the improvement in polish.\nChart appropriateness & accuracy (0): The candidate’s diverging tier bars, grouped sales bars, and confidence intervals suit their tasks. But the TAR bars start around 0.73, exaggerating differences in bar length; the cost/renewal chart uses two axes and connects discrete outlet types; and the performance–risk scatter reverses the risk quadrant labels relative to its own y-axis. The baseline’s zero-based bars are less expressive but sound for category comparisons.\nText–visual synergy & insightfulness (+2): Unlike the baseline, which places figures near metric summaries without explicitly guiding the reader through them, the candidate’s numbered captions explain what to notice and why it matters, especially how the thresholds produce the signing tiers and how the sales and compliance panels show the Department Store trade-off. Some captions undermine that strength: the budget chart places Specialty Store to the right of the utilisation benchmark, not in the upper-left as claimed, and the heatmap shows more unfavorable Specialty Store cells than the caption acknowledges. Total: +3.",
+          "score": 3
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 3
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+1/4): The candidate’s opening tier table, bold labels, and outlet-by-outlet evidence make the decision easier to scan than the baseline’s quadrant narrative, but the 22-column master table is hard to read. Organization (+2/3): The candidate gives the answer first and separates the method, evidence, robustness checks, and implementation; the baseline is shorter and orderly but distributes the decision across several action bullets. Takeaways (+2/2): The candidate gives all ten types explicit decisions and makes the Department Store remediation and Gas station cap easy to find. Concision (−1/1): It repeats the recommendations and supporting figures across the opening, chart commentary, and closing. Net: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds cases per outlet, signing cost, renewal, coverage-adjusted appeals, other compliance measures, and sensitivity checks to the baseline’s attainment-versus-raw-appeals comparison. Reasoning and evidence (+1/3): It distinguishes customer TAR from POS actual/target and reports denominators and tests, whereas the baseline leaves metric construction unclear. But it claims 22 scored indicators while listing 19, calls Department Store the only tier flip despite reporting flips for Gas station and Specialty store, and contradicts its own table on Retail Store renewal (53.6%, not below half). Practical grounding (+1/2): Prioritizing inexpensive channels and conditioning Department Store growth on remediation is more decision-ready than the baseline’s broad prescriptions, but the 80% alert threshold is unsupported, and unused expense budget is not shown to be available for signing. Anticipated impact (0/1): Reallocation has a clearer rationale than the baseline’s generic promises, but historical signing spend per observed case does not establish incremental sales or savings, particularly with mismatched time windows. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s ranked tier chart makes the decision easy to scan with direct labels and marked cutoffs, and consistent outlet colors and ordering help readers compare its metric panels. The baseline’s sorted, single-color bars are clean and less crowded, however; the candidate’s dense heatmap, wide table, and overlapping annotations reduce readability. Chart appropriateness & accuracy (+1/3): The candidate usefully separates sales volume from attainment, shows confidence intervals, and distinguishes complaint rates from appeals per assessed outlet. The baseline uses sensible zero-based bars, but its scatter lacks the quadrant boundaries discussed in the text. The candidate’s advantage is limited by truncated TAR bars, a dual-axis line connecting discrete outlet categories, and reversed risk labels on the performance–risk quadrants. Text–visual synergy & insightfulness (+1/3): The candidate’s numbered captions connect the charts to the signing tiers, uncertainty, and specific trade-offs. The baseline’s achievement text quotes 135.09% and 132.88% where its chart shows 169.90% and 167.55%, and describes some outlets as missing targets even though every plotted value exceeds 100%. The candidate also has consequential mismatches: its budget caption places Specialty in the upper-left when the bubble is right of the utilization benchmark, and its cost caption identifies the four reduction outlets as the four most expensive even though Convenience costs more than Beverage Shop and Restaurant. Overall: +4.",
+          "score": 4
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+1): The candidate’s opening tier table and one-row-per-type evidence table make comparisons easier than the baseline’s ten separate profiles, although the 22-column master table is hard to scan. Flow (+1): The candidate moves from decision to method, evidence, and sensitivity; the baseline’s repeated profile format is predictable, but its opening and closing summaries differ on Retail Stores. Emphasis (+1): The candidate makes the Department Store remediation condition and Gas station cap visible at the point of decision, whereas the baseline leaves much of the implementation detail to the end. Concision (−1): The candidate repeats the rankings and cost-per-case argument across the opening, chart captions, and conclusion; the baseline is shorter despite its repetitive profile template.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3): Both reports cover all ten types and combine sales with quality signals, but the candidate adds signing cost per case, renewals, coverage, and alternative weightings. Evidentiary reasoning (+1): The candidate distinguishes customer TAR from POS attainment and warnings from appeals, and reports uncertainty rather than relying on the baseline’s speculative root causes. However, its method says 22 indicators but lists 19, its risk weights sum to 1.05, and its own sensitivity results contradict the claim that only Department Store changes tier; these issues limit confidence in the ranking. Practical grounding (+1): Benefit from explicit trade-offs, capped Gas station expansion, and conditional Department Store signing, but the baseline offers more concrete QA steps. The candidate also misstates Retail Store renewal (53.6% in its own table), and neither historical cost per case nor unused expense budget establishes marginal returns or signing capacity. Anticipated impact (0): The candidate explains why reallocation might improve signing efficiency, and the baseline similarly explains the expected direction of its allocation and quality controls; neither establishes the likely incremental effect.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s ranked tier chart is easier to scan than the baseline’s compact two-panel dashboard: it directly labels scores and decisions and marks both cutoffs. Consistent outlet colors and ordering help across several candidate figures, but the dense heatmap, rotated labels, and overlapping annotations reduce polish. Chart appropriateness & accuracy (+1): The candidate’s diverging bars, grouped sales bars, and separate compliance panels are better suited to comparison than the baseline’s categorical lines and shared axis for contracts per outlet and complaints per 100 outlets. However, the candidate truncates the TAR bar axis, uses a dual-axis cost/renewal chart, and reverses the risk quadrant labels relative to the stated y-axis direction. Text–visual synergy (+1): The baseline’s visual summary identifies the attainment leaders and Specialty Store’s low complaint incidence. The candidate goes further with numbered captions that explain what to look for and connect the tier cutoffs, sales split, and TAR uncertainty to the narrative. That advantage is tempered by inaccurate chart readings: Specialty is to the right of the budget-utilization benchmark, not in the upper-left quadrant as claimed.",
+          "score": 4
+        },
+        "readability": 2,
+        "analyticalDepth": 5,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s decision table, per-type evidence, and explicit distinction between TAR and POS attainment make a more complex comparison usable, although the 22-column master table is hard to scan. Organization (+1/3): The answer-first structure separates recommendations, methods, and robustness; the baseline is also logically organized and easier to read end to end. Takeaway emphasis (+1/2): The candidate makes the Department Store condition and Gas station cap visible alongside the signing tiers; the baseline also highlights actions clearly. Concision (−1/1): The candidate repeats the same cost and volume comparisons across the opening, chart captions, and closing, while the baseline is tighter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares ten POS outlet types rather than three customer categories and adds signing economics, compliance, renewal, coverage, and weighting sensitivity to the baseline’s sales and operational comparisons. Reasoning and evidence (+1/3): It distinguishes TAR from actual/target sales and discloses denominators and statistical uncertainty, unlike the baseline’s blanket target-shortfall claim. But the scorecard is not fully reproducible from the prose: it claims 22 indicators while listing 19, the listed risk weights sum to 1.10, and several best/worst claims conflict with the table. Practical grounding (+1/2): Conditional expansion, capped increments, and a review cycle are better supported than the baseline’s prescribed 25–30% expansion and bottom-decile terminations, but historical signing cost per case is not marginal ROI, and unused expense budget does not establish signing capacity. Impact anticipation (+1/1): The candidate gives a more credible directional rationale for reallocating budget and identifies the compliance downside, rather than promising 20%+ growth without adequate support. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The baseline’s compact 2×2 dashboard is easy to scan, though its category colors change between panels and a legend covers part of the operational bars. The candidate’s numbered charts, consistent outlet ordering across comparison panels, and directly labeled tier bars make the decision easier to find. Dense heatmap and table layouts, overlapping annotations, and a busy palette limit the improvement.\n\nChart appropriateness & accuracy (0): The candidate’s zero-centered ranking bars and labeled thresholds fit the tier decision, and its TAR intervals add context the baseline lacks. Both reports truncate the TAR bar axis, however. The candidate also connects unordered outlet types on a dual-axis chart and reverses the risk quadrant labels relative to the scatterplot’s stated axis direction. These issues offset the gains over the baseline’s mostly straightforward bar comparisons.\n\nText–visual synergy (+1): The baseline’s findings follow its dashboard topics but rarely point readers to a specific panel. The candidate’s numbered captions explain how the tier cutoffs yield the recommendation and why the overlapping TAR intervals temper the ranking. Several captions undermine that advantage: Chart 8 places Specialty to the right of the average-utilization line, not in the upper-left, and Chart 7 shows Retail Store renewing about 54%, not less than half. The candidate is modestly stronger overall.",
+          "score": 2
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 2
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The opening tier table and per-outlet evidence make the decision easier to scan than the baseline’s scattered metric bullets, although the 22-column master table is hard to read. Flow (−1/3): The baseline moves cleanly from findings to recommendations; the candidate starts well but then interrupts the decision narrative with methods and a dense table before returning to the evidence. Takeaways (+1/2): The candidate makes priorities and conditions explicit, notably remediation for Department Stores and a cap for Gas Stations, whereas the baseline largely gives increase/reduce labels. Concision (−1/1): The closing recommendations repeat much of the opening, and some captions repeat the surrounding prose. The candidate is more useful at a glance but no clearer end to end.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The baseline relies on mean sales value and TAR; the candidate covers all ten types, separates POS attainment from customer-level TAR, and adds signing economics, renewal, compliance, coverage, and sensitivity to alternative weights. Evidence and reasoning (+2/3): Denominators, statistical tests, and explicit limitations materially improve on the baseline’s unsupported rankings, but the scoring is not fully reproducible from the text: it claims 22 indicators and lists 19. The sensitivity narrative also calls Department Store the only scheme-dependent verdict despite reporting tier changes for Gas Station and Specialty Store. Decision grounding (+1/2): Conditional expansion, a capped increase, and a hold-and-review option are more actionable than the baseline’s broad recommendations. However, historical signing cost per case does not show what incremental contracts will deliver, and the expense-budget figures do not establish that unused funds can be moved into signing. Impact (0/1): The candidate makes the expected direction of the budget shift clearer, but neither report establishes the likely incremental sales or compliance effect; the historical efficiency gap should not be read as a forecast.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s two sorted bar charts are clean but sparse, with small rotated labels and no direct values. The candidate’s consistent outlet colors, labeled benchmarks, and directly annotated tier chart make comparisons easier to scan. Saturated colors, overlapping annotations, and a dense heatmap limit the improvement. Chart appropriateness & accuracy (+1): The candidate’s zero-centered tier bars and grouped actual-versus-target bars fit their tasks, and the TAR intervals add useful context that the baseline lacks. However, the TAR bars start above zero, the dual-axis renewal line connects unordered categories, and Chart 4’s quadrant labels reverse the risk direction stated on its y-axis. Text–visual synergy & insightfulness (+2): The candidate’s numbered captions explain what to look for and why it matters, especially the signing thresholds and the separation in sales volume. The baseline mostly lists values and contradicts its own sales chart by naming Supermarket the leader. The candidate also has mismatches: Chart 8’s caption places Specialty in the upper-left even though it plots to the right of the utilization benchmark, and Chart 4’s caption conflicts with the plotted risk scores. Total: +5.",
+          "score": 5
+        },
+        "readability": 0,
+        "analyticalDepth": 7,
+        "visualization": 5
+      }
+    ],
+    "completeness": 83.33333333333333,
+    "accuracy": 50,
+    "insightfulness": 50,
+    "rubric": 58.333333333333336,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 60,
+    "score": 59
+  }
+}

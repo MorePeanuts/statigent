@@ -1,0 +1,298 @@
+{
+  "taskId": "dacomp-086",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 58,
+    "toolCalls": 58,
+    "tokens": {
+      "input": 57457,
+      "output": 36340,
+      "cacheRead": 1870080,
+      "cacheWrite": 0,
+      "total": 1963877
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 156129,
+    "tokens": {
+      "input": 291295,
+      "output": 5306,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 296601
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 15,
+      "toolCalls": 19,
+      "tokens": {
+        "input": 22769,
+        "output": 3775,
+        "cacheRead": 257536,
+        "cacheWrite": 0,
+        "total": 284080
+      }
+    },
+    "investigator": {
+      "modelCalls": 43,
+      "toolCalls": 39,
+      "tokens": {
+        "input": 34688,
+        "output": 32565,
+        "cacheRead": 1612544,
+        "cacheWrite": 0,
+        "total": 1679797
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "The report is complete and verified. Deliverables in `/workspace`:\n\n- **`final_result.md`** (251 lines) — full analysis: methodology & weights, score distribution, industry×size risk matrix, 6‑month revenue contribution model and tiering, and band×size customer‑success strategies, with 5 embedded charts, all links resolving.\n- **`customer_health_and_contribution.csv`** (10,000 accounts: score, band, sub‑scores, expected 6‑month contribution, tier, inputs), **`customer_health_scores.csv`**, **`risk_matrix.csv`**.\n- **`report/a…e_*.png`** — distribution, risk heatmap, low‑health profile, tier×band stack, concentration curve (all English-labelled, inspected).\n\nKey results:\n\n**1. Health score** — `0.40·activity + 0.30·contact + 0.20·value + 0.10·scale` on the denormalised `salesforce__customer_360_view` (no rows dropped). Mean 68.3, sd 11.6; **<50: 600 (6.0%) · 50–79: 7,763 (77.6%) · 80+: 1,637 (16.4%)**. Pearson 0.51 with the pre‑existing `customer_health_score` column — a different construct, disclosed.\n\n**2. Risk matrix** — low health is confined to four cells: Healthcare×Small Business 50.0% (300/600), Manufacturing×Small Business 50.0% (100/200), Manufacturing×Mid‑Market 25.0% (100/400), Technology×Small Business 16.7% (100/600); zero Large/Enterprise accounts. Low‑health profile: 66 vs 16 days inactive, 0.5 vs 34.2 activities/30d, median revenue $10.4M vs $205.5M, 83% Cool, 100% Weak relationship — and *better* email coverage (98.3%), so the deficit is activity and scale, not contact data.\n\n**3. Contribution model** — no future outcome exists, so the 6‑month figure is a transparent expected value: `(0.40·won_run‑rate/2 + 0.60·pipeline·win_rate) × (0.5 + health/100)`; total **$381.5B**. T0 (top 1,000) = 74.1%; the health multiplier is bounded (±25%), so pipeline (r=0.94) and won amount (r=0.88) dominate (log–log standardised weights 30.5% / 67.8% / health 1.8%). Low‑health accounts hold 0.1% of pipeline — recovery is a coverage play, not a revenue save; the real exposure is the 100 Enterprise accounts at 50–79 (median pipeline $284M, $14.3B expected).\n\n**4. Strategies** — differentiated retention/expansion/recovery actions per band and per size, with the Small Business recovery focus, Mid‑Market engagement‑uplift, Large expansion, and Enterprise protection plans tied to the quantified segment numbers.",
+  "startedAt": "2026-12-30T23:36:31.278Z",
+  "finishedAt": "2026-12-31T01:29:33.620Z",
+  "durationMs": 1085991,
+  "runDurationMs": 218280,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Min–Max: field mapping",
+        "dimension": "completeness",
+        "reason": "Maps all four dimensions to the correct source fields. Does not declare the zero-denominator rule and uses the stored health score for comparison and export, although not as a model input.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.1.A.2 — Min–Max: normalization",
+        "dimension": "accuracy",
+        "reason": "Code uses all 10,000 accounts, confirms the raw recency and activity extrema, and verifies the contact ratio is bounded. It clips recency at 90 days, log-transforms volume, money and employees, and uses a different segment mapping and blend. Missing/zero contact handling is absent.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.3 — Min–Max: normalized distributions",
+        "dimension": "insightfulness",
+        "reason": "Reports the correct contact mean of 0.919, explains the business meaning of the dimensions, and shows strong size separation. Does not report the required normalized activity and commercial means.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.1 — Linear combination: sub-score composition",
+        "dimension": "completeness",
+        "reason": "Documents the correct 50/50 activity split. Commercial uses 60/40 rather than 50/50, and scale uses a 50/50 log-based blend instead of the required 70/30 square-root blend.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.2 — Linear combination: composite and verification",
+        "dimension": "accuracy",
+        "reason": "The 40/30/20/10 outer weights and 0–100 scaling are correct and all 10,000 accounts are tiered. No explicit composite clipping or LIMIT/OFFSET median is shown. The range, mean, median and all three tier counts differ from the benchmarks; the stored score is analyzed separately.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.3 — Linear combination: distribution interpretation",
+        "dimension": "insightfulness",
+        "reason": "Discusses the distribution for the alternative index, but does not establish the required 50–65 peak, 33.9% low-health share, or activity's 18.1-point average and 0.050 contribution SD.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Row-column aggregation: matrix coverage",
+        "dimension": "completeness",
+        "reason": "Groups by the requested industry and size fields and supplies cell totals, low-health counts and rates. The profiling cross-tab explicitly verifies all industry and size margins.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Row-column aggregation: matrix accuracy",
+        "dimension": "accuracy",
+        "reason": "All 19 populated cells and their denominators are present, with internal reconciliation to the submitted model. None of the eight benchmark low-health cells matches, and the matrix reconciles to 600 rather than 3,391 low-health accounts.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.3 — Row-column aggregation: risk segments",
+        "dimension": "insightfulness",
+        "reason": "Identifies the four intended segments by name and notes concentration in smaller accounts. The rates differ materially from the benchmark, and the report does not substantiate industry-specific pain points.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.B.1 — Non-low-health comparison: control coverage",
+        "dimension": "completeness",
+        "reason": "Uses accounts scoring at least 50 as the control and covers all eight requested metrics, but substitutes medians for means on revenue, won amount, pipeline and employees.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.B.2 — Non-low-health comparison: control accuracy",
+        "dimension": "accuracy",
+        "reason": "The alternate score produces a different control group. Its reported control means do not match the benchmark, and four median comparisons cannot verify the requested means or the 13.9% revenue comparison.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.3 — Non-low-health comparison: operational priorities",
+        "dimension": "insightfulness",
+        "reason": "Quantifies the activity gap and makes re-engagement the first lever, with commercial actions differentiated by value and little emphasis on contact cleanup. It offers limited expansion follow-through for the low-health group itself.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.A.1 — Weighted linear model: formula definition",
+        "dimension": "completeness",
+        "reason": "Uses all three requested inputs and a 40/60 split summing to one, with greater emphasis on pipeline. It substitutes an age-adjusted won run rate, win-rate-adjusted pipeline and a shifted health multiplier for the specified raw-input formula.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.A.2 — Weighted linear model: prediction verification",
+        "dimension": "accuracy",
+        "reason": "Produces a reproducible per-account estimate and exports the three inputs alongside it; the alternative formula is nondecreasing in those inputs with other factors fixed. It does not show the required SQL, and its $381.5B total and other statistics do not match the benchmark.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — Weighted linear model: health effect",
+        "dimension": "insightfulness",
+        "reason": "Explains health as a bounded adjustment and shows strong value concentration by health band, but does not establish the benchmark $708.56M versus $8.22M mean predictions or isolate the multiplier's effect from differences in the monetary inputs.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2.B.1 — Threshold tiering: health linkage",
+        "dimension": "completeness",
+        "reason": "Cross-tabulates all three health bands against contribution tiers and reports predicted contribution totals and shares by health band.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.2 — Threshold tiering: validation",
+        "dimension": "accuracy",
+        "reason": "Correctly identifies concentration in medium-to-high health under the submitted model, but none of the three band counts or contribution totals matches the benchmark, and the report does not tabulate all three mean predictions.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.3 — Threshold tiering: recovery watchlist",
+        "dimension": "insightfulness",
+        "reason": "Proposes named ownership and monthly review for 100 medium-health Strategic accounts, but denies the benchmark low-health/high-contribution overlap and does not provide an escalation plan for it.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Health × scale matrix: action coverage",
+        "dimension": "completeness",
+        "reason": "Provides separate health-band and size playbooks with some combined examples and quantitative targets, but not a 12-cell action matrix with three actions and KPIs per cell.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.2 — Health × scale matrix: data anchoring",
+        "dimension": "accuracy",
+        "reason": "Uses account counts and predicted amounts from its own model, proposes automated outreach for small accounts, and includes Enterprise expansion and executive engagement. It misses the benchmark segment figures and the specified Manufacturing field play, Healthcare KPIs, Technology Large recovery plan, and Enterprise upsell conversion targets.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.3 — Health × scale matrix: prioritization and follow-up",
+        "dimension": "insightfulness",
+        "reason": "Prioritizes Healthcare and Manufacturing small-business outreach and reserves high-touch coverage for a value watchlist. It omits Technology Large from recovery priorities and does not specify tracking health improvement or comparing realized revenue with predictions.",
+        "score": 0.5
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): the candidate’s formula table, risk matrix with counts and denominators, and tier cross-tab make the evidence easier to scan than the baseline’s largely qualitative summaries. Flow (+1/3): the candidate builds from scoring to diagnosis to prioritization and separates tactics by health and size, though the baseline’s short, closing recommendations are easier to find. Takeaways (+1/2): bold callouts distinguish the strategic watchlist from the low-health recovery pool more clearly than the baseline’s broad priorities, but an upfront decision summary would help. Concision (−1/1): the candidate repeats the same counts and concentration figures across tables, captions, and strategy prose. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate goes well beyond the baseline’s industry/size highlights and three revenue tiers, profiling low-health accounts across behavioral and lifecycle segments and crossing contribution tiers with health bands. Reasoning and evidence (+2/3): explicit transformations, denominators, and a reproducible contribution rule improve on the baseline’s unspecified model; the candidate also distinguishes the rule from a validated forecast. However, regression against the constructed output is not validation, and figures conflict internally (500 versus 900 Critical accounts outside the low band; 500 of 900 Cool accounts is not 64.3%). Practical grounding (+1/2): a named strategic watchlist and low-touch reactivation are more decision-ready than the baseline’s generic playbook, but the claim that 30 activities alone would lift medium accounts into the high band is not supported by the scoring formula. Impact anticipation (+1/1): the candidate explains why weakening engagement among high-contribution accounts merits more attention than the raw low-health count suggests, while the baseline recommends monitoring without quantifying that exposure. The exposure is modeled, not a demonstrated loss. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s descriptive titles, labeled scales, horizontal industry labels, and direct annotations make its figures easier to scan than the baseline’s rotated heatmap labels and scientific-notation revenue axis. The baseline is otherwise clean. The candidate still has crowded ‘no accounts’ labels, excess whitespace in the heatmap, and slight legend overlap. Chart appropriateness & accuracy (+2/3): The candidate’s rate heatmap shows cell denominators and distinguishes empty cells from zero-risk cells, making segment prevalence easier to compare than the baseline’s raw-count heatmap. Its stacked counts and concentration curve answer distinct questions about tier composition and value concentration. The baseline box plot is appropriate for showing distributions, but its linear scale compresses the lower tiers and it cannot support the claim that tier populations are balanced. The candidate’s operating-metrics panel also puts days, counts, percentages, and log-transformed values on one axis, making comparisons across metrics unreliable. Text–visual synergy & insightfulness (+3/3): The candidate’s captions identify specific visual evidence, notably the 100 medium-health Strategic accounts and the top decile’s 74% contribution share. The baseline’s risk commentary points to broad segments, but its revenue commentary neither explains the visible spread and outliers nor shows visual evidence for balanced tier sizes. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s formula table, risk rates with denominators, and tier-by-health cross-tab make comparisons easier to scan than the baseline’s nested bullets. Flow (+1/3): Its numbered sections build from score construction to resource allocation, although the baseline’s opening summary gives readers a faster entry point. Takeaway emphasis (−1/2): The candidate does highlight the 100 medium-health Strategic accounts, but buries that decision several sections in; the baseline gives readers a summary up front and a distinct monitoring section. Concision (−1/1): The candidate repeats the same concentration and risk figures across tables, captions, and strategy sections. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds cell counts, low-health versus remaining-account comparisons, lifecycle and relationship breakdowns, and a tier-by-health cross-tab. These distinguish widespread low engagement from concentrated revenue exposure more effectively than the baseline. Reasoning and evidence (0/3): Log scaling, an age-adjusted historical run rate, and use of observed win rates rather than health as a close probability are improvements. But regressing the constructed output on its own inputs does not validate the estimate, and contradictions undermine confidence: 500 of 900 is 55.6%, not 64.3%, and the strategy cites 900 medium-health Critical accounts after the report says only 500 Critical accounts score 50 or above. Grounded decisions (+1/2): Prioritizing the 100 medium-health Strategic accounts and using scaled outreach for low-value accounts ties coverage more directly to the reported data; the baseline is stronger on explicit owners, cadences, and monitoring. Impact anticipation (0/1): The candidate quantifies exposure, not preventable loss, and does not demonstrate that 30 activities per month would move medium-health accounts above 80. Neither report substantiates the expected effects of its interventions. Net: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline heatmap is clean and uses its canvas better than the candidate heatmap, which leaves considerable blank space and crowds the “no accounts” labels. Across the full report, however, the candidate presents a readable set of figures with clear titles, axes, legends, and direct labels. Its heatmap also adds sample sizes and explicitly distinguishes missing segments from observed zero-risk segments.\n\nChart appropriateness & accuracy (+2/3): Both reports use a suitable heatmap for industry-by-size risk. The candidate also uses a threshold-marked histogram for the score distribution, zero-based stacked counts for tier composition, and a cumulative curve for contribution concentration. These make patterns that the baseline leaves in prose easier to verify. The main design flaw is the operating-metrics panel: days, counts, percentages, and log-transformed dollars and employee counts share a single axis, so bar heights are not comparable across metrics.\n\nText–visual synergy & insightfulness (+3/3): The baseline ties its heatmap to a useful list of high-risk segments, but leaves the other findings unvisualized. The candidate captions explain what to notice, including that contact quality is not a low-health weakness, that 100 Strategic accounts sit in the medium-health band, and that the top 10% account for roughly 74% of predicted contribution. The figures make those contrasts easier to grasp rather than simply illustrating the surrounding text. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 1,
+        "analyticalDepth": 4,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s labeled tables and formulas make segment denominators, score inputs, and tier comparisons easier to find than the baseline’s scattered bullets, though some tables are dense. Flow (0/3): The candidate moves logically from method to diagnosis to strategy, but the baseline’s executive summary and phased roadmap make it easier to enter and exit the report. Takeaways (0/2): The candidate clearly identifies the 100 Strategic accounts at medium health as a watchlist, but buries this finding; the baseline surfaces its priorities immediately. Economy (−1/1): The candidate repeats the same concentration and low-health findings across tables, captions, and strategy sections. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds industry-by-size denominators, health-by-value cross-tabs, and comparisons with stored scores and flags. These distinguish low-health account volume from revenue exposure more effectively than the baseline’s separate segment summaries. Reasoning and evidence (+2/3): Explicit formulas, source and join constraints, and the lack of future outcomes make the candidate’s approach more auditable than the baseline’s unspecified forecast. However, regression on a constructed output does not validate it, shared inputs partly explain the health–value alignment, and internal inconsistencies remain (500 Critical accounts at health ≥50 versus 900 in the medium band alone; 500 of 900 is not 64.3%). Practical grounding (+1/2): Automated outreach for low-value dormant accounts and named coverage for medium-health Strategic accounts are better tied to portfolio evidence than the baseline’s blanket escalation and unsupported ROI targets. But 30 activities per month does not by itself move a typical medium-health account above 80, and expected contribution is not revenue demonstrably at risk. Impact (+1/1): The candidate explains why protection should focus on concentrated value and recovery should stay low-cost, rather than promising lifts in retention or revenue without evidence. Net: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s five figures are easier to scan, with readable axes, direct labels, and focused layouts. The baseline has some clear individual charts, notably the horizontal industry bars, but its dashboard uses crowded, rotated, or truncated labels, and its top-risk chart has a large blank area with percentages detached from the plot. The candidate still has cramped ‘no accounts’ labels in the heatmap and a legend that crowds a value label in the sub-score panel.\n\nChart appropriateness & accuracy (+3/3): The candidate uses a threshold-marked histogram for the score distribution, an annotated heatmap that distinguishes empty segments from 0% risk, stacked counts for tier composition, and a ranked cumulative curve for contribution concentration. The baseline’s scatterplot and bar charts are reasonable choices in principle, but its risk heatmap shows 0% in every populated cell despite the stated nonzero rates, and its Tier 1 count bar shows about 5,400 accounts versus 89 in the text. The candidate’s main encoding weakness is using one axis for days, counts, percentages, and log-transformed values in its operating-metrics panel.\n\nText–visual synergy & insightfulness (+3/3): The candidate’s captions explain what to notice and why: contact quality is not lower in the low-health group, the Strategic tier contains 100 medium-health accounts, and the top decile accounts for roughly 74% of predicted contribution. The baseline supplies more panels but rarely guides readers to a specific mark or comparison; some headline claims are directly contradicted by the visuals, such as 17.4% low health in the summary versus 1.0% in the dashboard pie. Total: +9.",
+          "score": 9
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 9
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s labeled tables, denominators, and formula block make the evidence easier to inspect than the baseline’s mostly qualitative findings. Flow (+1/3): The sequence from score construction to risk, contribution, and action is logical, though the baseline’s executive summary gets readers to the decision faster. Takeaways (+1/2): The candidate makes the distinction between scaled reactivation and the 100-account Strategic watchlist concrete, but buries it deep in the report. Concision (−1/1): Captions, tables, and strategy sections repeat several of the same counts and concentration findings; the baseline is tighter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds cell-level rates and counts, low-versus-rest comparisons, a comparison with stored flags, and a health-by-value cross-tab; the baseline offers broad hotspots and tier definitions without comparable evidence. Reasoning (+2/3): The score is reproducible, and annualizing won history and weighting pipeline by win rate are better aligned with a six-month estimate than multiplying lifetime won amounts and full pipeline by health. The candidate correctly disclaims outcome validation, but regression on a constructed output does not validate the model, and the built-in size and value inputs partly explain the observed segmentation. Internal errors also matter: 500 of 900 is 55.6%, not 64.3%, and the stated total of 500 Critical accounts scoring at least 50 conflicts with the claim of 900 Critical accounts in the medium band alone. Decision grounding (+1/2): A named Strategic watchlist and low-touch recovery are better supported than the baseline’s generic escalation play, but low modeled health is not observed churn and $14.3B in modeled contribution is not a quantified loss exposure. Impact (0/1): The candidate gives a clearer rationale for prioritization, but does not establish that 30 activities will move medium accounts into the high band or that recovery will be inexpensive. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline heatmap is clean and readable, though its industry labels are rotated and its colorbar lacks a unit label. The candidate uses clear titles, labeled axes, and direct annotations across five figures. Its heatmap has excess left whitespace and cramped “no accounts” labels, and a few legends crowd nearby values. Chart appropriateness & accuracy (+2): The baseline’s count heatmap is useful for showing the volume of at-risk accounts, but it does not show how prevalent low health is within each segment. The candidate’s rate heatmap includes segment sizes and distinguishes empty cells from zero rates. Its threshold histogram, stacked tier counts, and concentration curve suit their respective questions. The main weakness is the operating-metrics panel, where days, counts, percentages, and log-transformed values share one axis, making comparisons across metrics misleading. Text–visual synergy & insightfulness (+3): The candidate’s captions explain what to notice, from the activity gap and stronger contact completeness to the 100 medium-health Strategic accounts and the top decile’s 74% contribution share. The baseline follows its heatmap with findings, but refers to IT & Services and Enterprise, neither of which appears in the figure, and provides no chart for the revenue-tier discussion.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s labeled tables, denominators, and formulas make complex results easier to interpret and audit than the baseline’s standalone percentages and chart references, although the technical detail makes it less quick to scan. Flow (+2/3): The candidate moves from score construction to risk, contribution, and strategy; the baseline is easy to navigate but starts with findings before explaining how they were derived. Takeaways (+1/2): The candidate makes the distinction between a broad reactivation queue and a small strategic watchlist explicit, whereas the baseline offers more generic priorities. An executive summary would bring that distinction forward. Concision (−1/1): The candidate repeats several counts, concentration figures, and recommendations across tables, prose, and captions; the baseline is more economical.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s industry highlights and tier shares by crossing industry with size and health with contribution, comparing low-health accounts with the rest, and checking disagreement with existing flags. Reasoning and evidence (+2/3): The candidate specifies a reproducible scoring and contribution rule and acknowledges the lack of outcome validation; the baseline does not explain its calculations. However, regressions on an output constructed from the same inputs do not validate the model, and conflicting figures (500 versus 900 Critical accounts scoring at least 50; 500 of 900 Cool accounts reported as 64.3%) weaken confidence. Decision usefulness (+1/2): The quantified strategic watchlist and low-touch recovery plan are more actionable than the baseline’s broad recommendations, but no low-score Large or Enterprise accounts does not establish that none are at risk. Impact (0/1): The candidate explains why deterioration among strategic accounts could matter more financially, but neither report establishes intervention effects; the candidate’s claim that 30 monthly activities would move medium-health accounts into the high band is not supported by the scoring formula alone.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s readable axis labels, direct annotations, and restrained palette make the figures much easier to scan than the baseline’s blank risk matrix and strategy chart with category labels detached from the bars. The candidate still has some layout issues: excess whitespace in the heatmap, crowded ‘no accounts’ labels, and low-contrast white labels on orange bars. Chart appropriateness & accuracy (+2/3): The threshold-marked histogram, rate heatmap with sample sizes, stacked counts, and concentration curve are well suited to their respective tasks. The baseline’s tier bars visibly contradict the percentages in its text, and its blank matrix cannot support the stated industry comparisons. The candidate loses a point for plotting days, counts, percentages, and log-transformed values on one shared bar axis, where bar heights are not comparable across metrics. Text–visual synergy & insightfulness (+3/3): The candidate’s captions explain what to look for and why it matters, notably the 100 medium-health Strategic accounts in the stack and the top decile’s 74% share on the concentration curve. The baseline references its figures, but the missing matrix data and mismatched bars prevent readers from verifying its main claims. Total: +8.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 8
+      }
+    ],
+    "completeness": 64.28571428571429,
+    "accuracy": 21.428571428571427,
+    "insightfulness": 35.714285714285715,
+    "rubric": 30.952380952380953,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 50.57142857142857
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "taskId": "dacomp-097",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 23,
+    "toolCalls": 21,
+    "tokens": {
+      "input": 33716,
+      "output": 11913,
+      "cacheRead": 351603,
+      "cacheWrite": 0,
+      "total": 397232
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 152951,
+    "tokens": {
+      "input": 156885,
+      "output": 5332,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 162217
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 4486,
+        "output": 295,
+        "cacheRead": 6292,
+        "cacheWrite": 0,
+        "total": 11073
+      }
+    },
+    "investigator": {
+      "modelCalls": 20,
+      "toolCalls": 19,
+      "tokens": {
+        "input": 29230,
+        "output": 11618,
+        "cacheRead": 345311,
+        "cacheWrite": 0,
+        "total": 386159
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "Completed the analysis and reproducible dashboard:\n\n- [Final report](final_result.md)\n- [Reproduction script](report/reproduce.py)\n- [Supporting charts and metric tables](report/)\n\nThe database supports a qualified conversation analysis, but it does **not** contain dated feature events or a core-feature taxonomy. The report therefore identifies conversion, retention, and feature-path metrics as unavailable rather than treating them as zero.",
+  "startedAt": "2026-12-30T16:41:57.312Z",
+  "finishedAt": "2026-12-30T16:49:22.986Z",
+  "durationMs": 444787,
+  "runDurationMs": 286637,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Fixed calendar month: window and timezone",
+        "dimension": "completeness",
+        "reason": "The report and code use January 1 inclusive through July 1 exclusive, interpreting offset-naive timestamps as UTC and disclosing that assumption.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.2 — Fixed calendar month: monthly volume validation",
+        "dimension": "accuracy",
+        "reason": "The executed export gives 992, 1,218, 1,302, 1,260, 1,302, and 629, exactly 6,703 in total and the same count as the rolling-window benchmark. All computed conversation metrics use the fixed window; no event outcomes were calculated.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.B.3 — Fixed calendar month: calendar versus rolling interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report flags incomplete January and June coverage and explains follow-up censoring, but does not compare financial or OKR reconciliation with real-time rolling monitoring or discuss the specified July-data delay.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Tag-first, closest path: paying and size definitions",
+        "dimension": "completeness",
+        "reason": "Uses monthly_spend > 0 and parses segment and seat tags, but deliberately calculates spend bands rather than using the required ARR tags for segmentation.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Tag-first, closest path: numerical fallback and coverage checks",
+        "dimension": "accuracy",
+        "reason": "Exploration confirms the raw tag frequencies, but the dashboard does not implement the specified seat and ARR tertile fallbacks or validate the required post-fallback dashboard coverage.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Tag-first, closest path: semantics and duplicate handling",
+        "dimension": "insightfulness",
+        "reason": "The report identifies the duplicate-name problem and explains its alternative domain join, but does not apply the higher-spend tie-break or explain the prescribed tag-first fallback.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.B.1 — Contact-driven mapping, fallback: mapping implementation",
+        "dimension": "completeness",
+        "reason": "The reproducible code implements a contact-driven variant using first_contact_author_id and validated unique domains, and cross-checks both company name fields. It does not parse all_conversation_contacts or use company name as its join key.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.B.2 — Contact-driven mapping: exact benchmark coverage",
+        "dimension": "accuracy",
+        "reason": "All 6,703 conversations map exactly once, but the domain-based join returns 2,324 companies rather than the required 2,323; the criterion specifies zero tolerance.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.B.3 — Contact-driven mapping: benefits, risks, and reuse",
+        "dimension": "insightfulness",
+        "reason": "Explains how domains resolve the observed duplicate and flags shared-domain and multi-contact attribution risks, but does not propose retaining deduplication logs for incremental reuse.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Direct field retrieval: response and bot definitions",
+        "dimension": "completeness",
+        "reason": "The script verifies exact row-level equality to time_to_first_response_minutes. The report also establishes that its bot tag is identical across all rows to the author and initiation flags, so its classification is equivalent to the specified OR rule on this extract.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Direct field retrieval: cleaned statistics and slice anchors",
+        "dimension": "accuracy",
+        "reason": "The delay bounds and median agree and the reported scoped bot rate is 33.20%, but the required cleaned population of 6,578 and the three joint-slice checks are not reproduced.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Direct field retrieval: response and bot baseline",
+        "dimension": "insightfulness",
+        "reason": "Reports identical 25-minute medians, narrowly varying means across the displayed slices, and bot-tag shares near one third, with an appropriate warning about initiation confounding.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Last-activity proxy, closest path: company-level conversion",
+        "dimension": "completeness",
+        "reason": "Defines a sound future event-based conversion and discusses the denominator, but does not implement last_activity_ts matching or report the prescribed 2,311-company base.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Last-activity proxy, closest path: binary conversion and anchors",
+        "dimension": "accuracy",
+        "reason": "Explains that companies should count once, but does not calculate company flags or any required slice conversion anchors.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Last-activity proxy, closest path: conversion differences",
+        "dimension": "insightfulness",
+        "reason": "Reports conversion as unavailable and consequently does not establish the prescribed activation contrast between high-value new contracts and large churn-watch accounts.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.1 — Event-set overlap: active definition and censoring",
+        "dimension": "completeness",
+        "reason": "Defines activity as at least one core event and retention as activity in both adjacent periods; requires complete consecutive UTC weeks or months and excludes cohorts lacking full next-period observation.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.B.2 — Event-set overlap: deduplicated formula",
+        "dimension": "accuracy",
+        "reason": "The written formula counts accounts active in both periods over accounts active in the starting period, rather than counting events. This is a correct company-level set-overlap specification, although no event data were available to run it.",
+        "score": 4
+      },
+      {
+        "criterion": "2.3.B.3 — Event-set overlap: feature-level value",
+        "dimension": "insightfulness",
+        "reason": "Contrasts aggregate retention fields that lack a core-event definition with named, ordered events needed to evaluate feature paths in time-aligned cohorts.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.1 — Two-dimensional panel: exported fields and detail",
+        "dimension": "completeness",
+        "reason": "Exports separate segment-by-seat and segment-by-spend conversation tables, but neither supplies the conversion or retention fields or an appendix crossing both size dimensions.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.2 — Two-dimensional panel: consistency with benchmark metrics",
+        "dimension": "accuracy",
+        "reason": "The exported counts and conversation indicators are reproducible under the chosen definitions, but no conversion or retention summaries are available to check against the required benchmark metrics.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.3 — Two-dimensional panel: interpretation and drill-down",
+        "dimension": "insightfulness",
+        "reason": "Notes that segment, plan, and value are confounded, but does not distinguish the two-dimensional panels' review role from a three-dimensional descriptive drill-down.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.1 — Topic mapping: extraction method",
+        "dimension": "completeness",
+        "reason": "The saved script extracts topic values from pipe-delimited conversation tags using a reproducible regular expression and documents the high-value filter.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.2 — Topic mapping: comparison table",
+        "dimension": "accuracy",
+        "reason": "The exported high-value topic CSV compares ten tags by conversation and account counts, response delay, duration, and bot-tag share. It appropriately does not present these as feature usage outcomes.",
+        "score": 4
+      },
+      {
+        "criterion": "3.2.B.3 — Topic mapping: high- and low-conversion topics",
+        "dimension": "insightfulness",
+        "reason": "Identifies topics for a data-quality review and flags tag–subject disagreements, but does not establish which topics have high or low conversion.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.1 — High/low comparison, closest path: grouping and outcomes",
+        "dimension": "completeness",
+        "reason": "Compares bot- and human-tagged conversations, not company-level bot-share or delay tertiles, and does not compare conversion or retention outcomes.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.2 — High/low comparison, closest path: quantitative anchors",
+        "dimension": "accuracy",
+        "reason": "No tertile-level conversion, retention, or benchmark group sample sizes are supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.3 — High/low comparison, closest path: operational trade-offs",
+        "dimension": "insightfulness",
+        "reason": "The caution about bot versus inbound confounding is justified, but the comparison does not establish the required segment-specific activation and retention trade-offs.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.1 — Limitations and data improvement: disclosure",
+        "dimension": "completeness",
+        "reason": "Discloses the bot proxy, alternative domain mapping, missing event history, and actual post-cleaning counts, but does not use or qualify last_activity_ts as a conversion proxy or reproduce the specified 6,578-row sample.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.2 — Limitations and data improvement: infrastructure proposals",
+        "dimension": "accuracy",
+        "reason": "Recommends actual first-response actor and timestamp, immutable core-feature events, reliable account IDs and user-to-account history, and a complete-period event retention model. These address the proxy attribution, identity, and censoring problems, though no literal foreign-key DDL is specified.",
+        "score": 4
+      },
+      {
+        "criterion": "4.2.B.3 — Limitations and data improvement: future use",
+        "dimension": "insightfulness",
+        "reason": "Recommends time-aligned cohorts and warns that causal claims require a defensible design, but does not explain how the changes would support rolling reports and bot experiments.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+1/4): the candidate's tables make definitions, denominators, and segment slices easier to compare, although its scope table is dense and the baseline is much quicker to scan. Flow (0/3): both progress logically from summary to findings and next steps; the candidate's long methodology section delays the dashboard, while the baseline has a smoother narrative. Takeaway emphasis (+1/2): both foreground conclusions and actions, but the candidate makes the distinction between measured proxies and unavailable outcomes especially visible in its executive assessment and metric-status table. Concision (-1/1): the baseline is tighter; the candidate repeats some caveats about bot tags and missing activity data and could move several audit details to an appendix. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate extends the baseline's aggregate segment comparison with seat and spend slices, a high-value review, bot-tag and topic breakdowns, and an outlier-threshold sensitivity check. It also identifies where plan, segment, and value cannot be disentangled. Evidence and reasoning (+3/3): explicit join and filter checks, denominators, and timestamp definitions support the candidate's findings. Its audit of the snapshot flags shows why the baseline's supposedly reliable 7-day figure does not establish the requested retention metric. The candidate also avoids the baseline's unsupported inference that similar response times rule out a role for response speed in churn. Practical grounding (+2/2): both recommend richer event and response data, but the candidate specifies observation coverage, identity history, and validation prerequisites and treats suspect topic tags as a review queue rather than a basis for intervention. Anticipated impact (0/1): the candidate explains why full follow-up matters for measurement, but neither report establishes a defensible direction of impact for a proposed retention intervention. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate has readable typography, direct value labels, and well-aligned panels with consistent segment colors. The baseline’s response labels collide with its title, and its retention legend overlaps a bar. The candidate still leaves little headroom above some labels. Chart appropriateness & accuracy (+2/3): Both use sensible zero-based bars, but the candidate separates minutes from percentages, labels the bot measure as a tag rate, and matches the three segments discussed in the text; the baseline adds an unexplained ‘Other’ category and titles its snapshot-flag chart as customer retention. Text–visual synergy & insightfulness (+2/3): The candidate’s numbered captions explain why lower January and June counts should not be read as a trend and direct readers to the identical response medians and near-one-third tag rates. The baseline also explains the segment uniformity and flags the 100% anomaly, but that caveat appears only in the prose, not on the chart. Total: +7.",
+          "score": 7
+        },
+        "readability": 1,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): Compact tables put definitions, counts, and denominators next to the metrics they qualify, making comparisons easier than the baseline’s nested bullets, though the methodology table is dense. Flow (+1/3): Both reports have useful headings, but the candidate leads with the decision-critical limitation and then moves from scope to findings to next steps; the baseline leaves important proxy assumptions until after its recommendations. Emphasis (+2/2): The candidate clearly distinguishes what was measured, what is unavailable, and what evidence to obtain next. The baseline’s action items are easy to find, but the limitations that govern their interpretation are less prominent. Concision (−1/1): The candidate repeats some caveats and lets audit detail interrupt the main narrative; the baseline is quicker to skim. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The baseline covers an additional segment and reports p90 latency, but the candidate adds explicit account and conversation denominators, seat and spend slices, high-value accounts with overlapping response groups, and a threshold sensitivity check. It also identifies where plan, segment, and value cannot be disentangled. Reasoning and evidence (+3/3): The candidate separates first-admin delay from actual first response, shows that bot tagging is confounded with who initiated the conversation, and explains why a last-activity timestamp and identical active/retained flags cannot establish 72-hour feature conversion or next-period retention. The baseline uses those proxies to support outcome and effectiveness claims they cannot substantiate. Practical grounding (+2/2): The candidate ties next steps to specific data and validation gaps instead of recommending routing changes and SLA targets on unsupported assumptions. Impact anticipation (0/1): The baseline offers directional lift estimates without a defensible basis; the candidate appropriately avoids forecasting lift, but stops short of specifying a testable intervention and how to judge its impact. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable segment names, direct value labels, consistent colors across the two segment panels, and clearly labeled axes. The baseline has recognizable panels and legends, but some legends overlap the bars, the heatmaps use raw tag labels, and one title contains broken glyphs. The candidate’s segment labels above the bars could use more headroom. Chart appropriateness & accuracy (+2): The candidate uses zero-based bars and separates minutes from percentages, whereas the baseline groups both units on one generic “Value” axis. Heatmaps are appropriate for seat-by-segment comparisons, but the baseline’s conversion scale runs from 0 to 1 for values around 1–3%, leaving populated cells nearly indistinguishable from blanks. The candidate’s plots agree with its tables at the displayed precision, though its size slices are only tabulated. Text–visual synergy & insightfulness (+2): The baseline discusses patterns shown in both figures, but the candidate’s numbered captions make the connection more immediate: Figure 1 explains why the endpoint months should not be compared as full months, and Figure 2 calls out the identical 25-minute medians and small spread in bot-tag rates. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s tables make counts, denominators, units, and proxy definitions easier to compare than the baseline’s scattered bullets, though the methods table is dense. Organization (+1/3): The candidate progresses from scope to results, unavailable metrics, and next steps; the baseline is also well structured, with numbered findings and a phased action plan. Takeaway emphasis (+1/2): The candidate leads with what can and cannot be measured and foregrounds the shared 25-minute median; the baseline’s at-a-glance summary and action headings are also effective. Concision (-1/1): The candidate repeats some limitations and embeds a long artifact inventory that would be easier to scan in an appendix. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The baseline covers lifecycle, seat size, ratings, and response patterns; the candidate adds spend-by-segment slices, high-value account comparisons, coverage checks, and sensitivity to the threshold population. It does not independently assess satisfaction, so the gain is not across every angle. Reasoning and evidence (+3/3): The candidate reports join checks, filter bounds and attrition, and explicit denominators; it distinguishes admin latency from actual first response and shows why bot initiation and responder tags cannot be disentangled. The baseline supplies little support for its significance, correlation, distribution, and optimal-bot-mix claims. Practical grounding (+2/2): The candidate gives concrete data requirements and reproducible checks rather than prescribing bot quotas, SLAs, and escalation cutoffs that the baseline does not justify. Impact anticipation (+1/1): It explains the direction of a concrete sensitivity—the narrower threshold population admits three more conversations without changing segment medians—and declines to forecast retention gains without outcome data, unlike the baseline’s broad promises. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3): The candidate’s compact layout, horizontal category labels, consistent segment colors, and direct value labels are easier to scan. The baseline has five empty panels, rotated raw field labels, and annotations that touch or cross plot borders. The candidate’s segment labels could still use more headroom. Chart appropriateness and accuracy (+2): The candidate uses zero-based bars suited to monthly counts and segment comparisons, and the plotted values agree with the accompanying text and tables. The baseline offers useful distribution detail through its boxplots, but its rating bars start at 3.5, exaggerating differences, and its scatterplot uses a continuous color scale for categorical segments. Text–visual synergy (+2): The candidate’s numbered captions explain why partial months should not be read as a trend and highlight the shared 25-minute median and small spread in bot-tag rates. The baseline’s prose summarizes some charts effectively, but the account-size narrative sits beside empty panels, and the correlation heatmap shows −0.21 where the text reports −0.15.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate’s tables make definitions, denominators, and unavailable metrics easier to verify than the baseline’s broad prose and heatmap references, although the scope table is dense. Flow (+1/3): The candidate leads with what the data can support and progresses from scope to results to next steps; the baseline has a smoother, shorter executive narrative. Takeaways (0/2): The candidate makes the measurement limits and evidence priorities unmistakable, while the baseline makes its proposed actions easier to scan. Economy (−1/1): The candidate repeats some caveats and puts detailed validation and artifact inventories in the main narrative. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Beyond the baseline’s segment and ARR comparisons, the candidate separates seat and spend proxies, distinguishes account from conversation counts, examines the high-value subset, and tests sensitivity to the outlier population. Reasoning and evidence (+3/3): It documents joins, coverage, denominators, and timing definitions, and demonstrates confounding that undermines the baseline’s unsupported claims of no significant differences and successful bot deployment. Practical grounding (+2/2): It specifies the event, contract, and response data needed to make decisions rather than recommending tiered SLAs or fewer bots on evidence that cannot establish a retention benefit. Impact anticipation (0/1): The baseline offers a plausible direction for intervention effects but does not substantiate it; the candidate appropriately withholds an effect forecast but offers little directional framing for a future test. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned bar panels, readable horizontal labels, and direct value annotations are easier to scan than the baseline’s sparse heatmaps with rotated segment labels and unexplained blank cells. The baseline still has clear titles and useful cell annotations. Chart appropriateness & accuracy (+1): Zero-based bars give an honest view of the equal 25-minute medians and the small spread in bot-tag rates, and chronological bars suit monthly record counts. The baseline’s tight color scales visually amplify small differences, and its bot legend uses fractions while cells use percentages. However, its heatmaps directly show segment-by-value comparisons that the candidate relegates to tables. Text–visual synergy & insightfulness (+1): The baseline explicitly introduces both heatmaps, but the candidate’s numbered captions more precisely explain what to take away: January and June are coverage limitations, not evidence of a volume trend, and segment medians are identical while bot-tag shares cluster near one-third. Figure 2 largely repeats its adjacent table, limiting the gain.",
+          "score": 4
+        },
+        "readability": 2,
+        "analyticalDepth": 9,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s tables make segment comparisons, denominators, and unavailable metrics easier to check than the baseline’s isolated chart captions and headline percentages, though the scope table is dense. Flow (+2/3): The executive assessment leads logically into definitions, results, missing measures, and next steps; the baseline is easy to scan by metric but does less to connect its sections. Emphasis (+1/2): The candidate foregrounds what can be measured and identifies what evidence to collect next, while the baseline also makes its recommendations easy to locate. Economy (−1/1): The baseline is materially shorter, and the candidate repeats limitations that could be stated once and moves some audit detail into the main narrative.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate compares segments, seat and spend proxies, and high-value accounts, and tests sensitivity to the outlier population; the baseline presents mostly aggregate headlines despite promising segment and size comparisons. Reasoning and evidence (+3/3): The candidate documents joins, thresholds, denominators, and checks on timestamps and snapshot flags. It distinguishes admin response from actual first response and identifies confounding; the baseline supplies no comparable validation for its bot estimate or for conversion and retention figures that the described data cannot support. Grounded decisions (+2/2): The candidate turns inconsistencies into a validation queue and specifies the evidence needed before changing playbooks; the baseline recommends interventions without showing that the data identify those levers. Impact (0/1): The baseline offers plausible but untested directions for staffing, automation, and follow-up; the candidate appropriately declines to predict retention gains, but provides little directional assessment beyond the measurement consequences of missing coverage and confounding.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable titles, explicit units, direct value labels, and consistent colors across aligned segment panels. The baseline has titled axes, but two plots are empty and the delay chart uses a hard-to-read scientific-offset conversation-ID axis. The candidate’s segment labels above the bars could use more headroom. Chart appropriateness & accuracy (+3): The candidate’s zero-based bars suit monthly record counts and segment comparisons, and the plotted values agree with the accompanying text and tables. The baseline’s delay plot shows a mark near 42 minutes rather than the stated 140-minute maximum, and its retention bars show roughly 31% weekly and 100% monthly, reversing the ordering stated in the prose. Text–visual synergy & insightfulness (+3): The candidate’s numbered captions explain why partial months should not be read as a usage trend and highlight the equal 25-minute medians and tightly clustered bot-tag rates. The baseline references its figures, but the empty ratio and conversion plots cannot support the cited percentages, and the retention figure contradicts the takeaway. Total: +9.",
+          "score": 9
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 9
+      }
+    ],
+    "completeness": 83.33333333333333,
+    "accuracy": 66.66666666666667,
+    "insightfulness": 33.333333333333336,
+    "rubric": 63.888888888888886,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 72.33333333333333
+  }
+}

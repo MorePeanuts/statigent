@@ -1,0 +1,292 @@
+{
+  "taskId": "dacomp-046",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 42,
+    "toolCalls": 41,
+    "tokens": {
+      "input": 43498,
+      "output": 29140,
+      "cacheRead": 985088,
+      "cacheWrite": 0,
+      "total": 1057726
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 167999,
+    "tokens": {
+      "input": 246446,
+      "output": 4827,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 251273
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 9,
+      "toolCalls": 11,
+      "tokens": {
+        "input": 13828,
+        "output": 7708,
+        "cacheRead": 111488,
+        "cacheWrite": 0,
+        "total": 133024
+      }
+    },
+    "investigator": {
+      "modelCalls": 33,
+      "toolCalls": 30,
+      "tokens": {
+        "input": 29670,
+        "output": 21432,
+        "cacheRead": 873600,
+        "cacheWrite": 0,
+        "total": 924702
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "The report is complete and verified.\n\n## Summary\n\nI analyzed the SQLite database (337 users, 6 tables, 1 row per user for user-level tables), computed the three requested metrics by age segment, ran statistical tests, produced 6 English-language charts in `report/`, and wrote the analysis to `final_result.md`.\n\n**Key findings (all age differences statistically non-significant at n=337 — presented as prioritization hypotheses, not proven effects):**\n\n| Metric | <25 | 25-35 | 36-50 | 50+ | Test |\n|---|---|---|---|---|---|\n| At-risk flag % | 62.5 | 53.6 | 49.1 | 47.2 | χ²=3.88, p=0.274 |\n| Median days since login | 386 | 256 | 352 | 501 | KW p=0.052 |\n| Mean share rate | 1.55% | 2.50% | 3.55% | 2.95% | KW p=0.202 |\n| Mean feedback rating | 2.33 | 2.46 | 2.55 | 2.49 | KW p=0.841 |\n\n**Three consequential nuances the analysis surfaced:**\n- The two churn-risk definitions **disagree in direction**: the at-risk tag peaks at `<25`, while behavioral dormancy peaks at `50+` (pairwise p=0.006, BH 0.033). They are statistically independent, so both triggers are needed — a tag-only program misses the sleeping `50+` cohort.\n- **Share rate is denominator-driven** (ρ with participants = −0.618) because of small events; medians are flat (0.71–1.07%) and a trimmed test still gives p=0.260.\n- **Feedback rating is not an age discriminator**, but blocked events rate 1.43 vs 2.50 (p=0.031, n=9) — an execution defect, not a demographic one.\n\n**Strategy:** one play per band — `<25` low-friction conversion plus checkout fix, `25-35` referral/momentum, `36-50` advocacy (best share rate and rating, but weakest checkout at 39.8%), `50+` recency-based reactivation with simplified UI.\n\nFiles: `final_result.md` (189 lines, 6 embedded images, all links verified) and `report/fig1…fig6*.png`. Because effect sizes are tiny (ε² ≤ 0.015), the report recommends A/B-testing each segment play rather than rolling out on the observed deltas.",
+  "startedAt": "2026-12-30T20:04:04.486Z",
+  "finishedAt": "2026-12-30T20:12:21.125Z",
+  "durationMs": 495258,
+  "runDurationMs": 320417,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Four age segments and sample sizes",
+        "dimension": "completeness",
+        "reason": "Uses all four requested age bands and reports the number of users in each.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Sample-size accuracy",
+        "dimension": "accuracy",
+        "reason": "The verified counts match the reference: 56 under 25, 69 aged 25–35, 106 aged 36–50, and 106 aged 50+.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2 — Fallback, closest to C.1: Churn-risk coverage",
+        "dimension": "completeness",
+        "reason": "Reports the proportion of users with the explicit at-risk tag and summarizes login recency by age. This covers basic churn-risk comparison, but does not define a days-since-login threshold or fit a weighted model.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2 — Fallback, closest to C.2: Churn-risk calculation",
+        "dimension": "accuracy",
+        "reason": "The code correctly computes tag prevalence and elapsed days from the latest campaign timestamp. These are descriptive signals, not validated churn probabilities. The cited correlation between recency and login count does not establish independence between recency and the at-risk tag.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3 — Fallback, closest to C.1: Observed sharing coverage",
+        "dimension": "completeness",
+        "reason": "Compares observed sharing across all four age groups using shares per participant, with means, medians, and share counts. It does not count unique users who shared or build a propensity index.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3 — Fallback, closest to C.2: Observed sharing calculation",
+        "dimension": "accuracy",
+        "reason": "The code correctly averages campaign-row shares divided by participants within each age group, and checks sensitivity to small denominators. This is an event-level ratio, not the percentage of distinct participants who shared.",
+        "score": 2
+      },
+      {
+        "criterion": "1.4 — Fallback: Direct feedback-rating coverage",
+        "dimension": "completeness",
+        "reason": "Uses the recorded 0–5 event feedback rating for each user and compares all four age groups. Direct ratings are more appropriate here than the rubric’s proxy models.",
+        "score": 1
+      },
+      {
+        "criterion": "1.4 — Fallback: Direct feedback-rating calculation",
+        "dimension": "accuracy",
+        "reason": "The verified one-to-one join and age-group aggregation correctly produce means of 2.329, 2.455, 2.546, and 2.487. The recorded ratings require neither proxy weighting nor random noise.",
+        "score": 3
+      },
+      {
+        "criterion": "2.1.A.1 — Multi-dimensional product strategy",
+        "dimension": "completeness",
+        "reason": "Differentiates product recommendations using multiple measures, including risk, login recency, sharing, ratings, and checkout performance.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2(1) — Product strategy for ages 25–35",
+        "dimension": "insightfulness",
+        "reason": "Proposes a loyalty-tier upgrade path and member-only early access, providing a membership product enhancement.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2(2) — Product strategy for ages 36–50",
+        "dimension": "insightfulness",
+        "reason": "Proposes generic higher-value bundles and checkout improvements, but does not specify family accounts, family bundles, or long-term plans.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2(3) — Product strategy for users under 25",
+        "dimension": "insightfulness",
+        "reason": "First-purchase incentives and low spend thresholds are proposed, but no student-priced, student-exclusive, or new-user-exclusive product is specified.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2(4) — Product strategy for ages 50+",
+        "dimension": "insightfulness",
+        "reason": "Recommends a simplified, large-type interface and phone-assisted ordering.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Multi-dimensional campaign strategy",
+        "dimension": "completeness",
+        "reason": "Uses recency, sharing, ratings, and conversion or checkout indicators to differentiate campaigns, and supplies KPIs and test designs.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2(1) — Campaign for ages 25–35",
+        "dimension": "insightfulness",
+        "reason": "Includes member-only early access as a benefit in the referral campaign.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2(2) — Campaign for ages 36–50",
+        "dimension": "insightfulness",
+        "reason": "Focuses on advocacy, user-generated content, and checkout recovery rather than recalling churned or dormant users.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2(3) — Campaign for users under 25",
+        "dimension": "insightfulness",
+        "reason": "Explicitly proposes social-share incentives and low-threshold discounts.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2(4) — Campaign for ages 50+",
+        "dimension": "insightfulness",
+        "reason": "Includes assisted ordering in the reactivation play and specifies phone assistance in the corresponding product plan, providing a dedicated support option.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.1 — Resource-allocation priorities",
+        "dimension": "completeness",
+        "reason": "Lists operational priorities, but does not translate segment size, activity, and conversion potential into a clear allocation of campaign resources across age groups.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Priority for ages 36–50 and 25–35",
+        "dimension": "insightfulness",
+        "reason": "The priority list puts base-wide fixes first and then highlights ages 50+ and under 25; it does not give ages 36–50 and 25–35 higher placement priority.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s side-by-side tables and explicit metric labels make comparisons easier, especially the distinction between share counts and share rates that the baseline blurs. Some recommendation tables are dense. Organization (0/3): The candidate follows a sound evidence-to-action progression, but its ten sections and separate figure walkthroughs are harder to navigate than the baseline’s compact, repeated segment structure. Emphasis (+2/2): The executive summary makes the main decision clear—test the age differences rather than assume they are real—and the ranked priorities tell readers what to do first. Concision (−1/1): The same headline findings and caveats recur in the summary, figure discussions, recommendations, and limitations. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s age profiles by separating the risk tag from login recency, comparing raw share counts with mean and median rates, and examining campaign mix, cart coverage, and operational factors. Reasoning and evidence (+2/3): Definitions, uncertainty intervals, effect sizes, multiplicity correction, and sensitivity checks materially improve on the baseline’s unsupported claim of significant age variation. But the reported recency–login-count correlation does not establish independence between recency and the at-risk tag, and Brand-Day is described as weak on sharing despite ranking near the top on the reported share-rate measure. Practical grounding (+1/2): Controlled pilots with outcome metrics are more actionable than the baseline’s stereotype-driven rollout, but the candidate mislabels under-25 checkout as the lowest, and n=106 alone does not establish adequate test power. Likely impact (0/1): The candidate offers clearer mechanisms and largely frames numerical goals as test targets, unlike the baseline’s unsupported forecasts, but it still treats an exploratory blocked-event association from nine observations as evidence of a cheap fix that will lift satisfaction across all ages. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s compact four-panel dashboard is readable and directly labels most values, but age groups change order and color across panels. The candidate uses consistent age ordering, clearer panel hierarchy, explicit units, and useful legends and annotations. Its advantage is tempered by small footnotes and a dense heatmap with angled labels and low-contrast text on dark cells.\n\nChart appropriateness & accuracy (+2/3): The baseline’s zero-based bars work for comparing averages and spending categories. The candidate’s confidence intervals, benchmark line, and boxplots better show uncertainty and distribution, and its aligned campaign bars make the two metrics easy to compare. However, Figure 2B stops at 12% despite being described as the full distribution, hiding the upper tail up to 75%. The heatmap’s rounded share-rate fractions also obscure differences between segments.\n\nText–visual synergy & insightfulness (+2/3): The baseline mainly lists segment values before presenting the dashboard, and its prose calls average share counts a sharing rate. The candidate explicitly walks readers through panels and explains what to notice, especially the contrast between risk flags and inactivity and the gap between share-rate means and medians. The integration is not flawless: the Figure 5 discussion calls Brand-Day weak on both metrics even though its share-rate bar ranks third. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s metric definitions and side-by-side tables make age comparisons easier to interpret than the baseline’s scattered figures, though the 20-row profile is dense. Flow (+1/3): The progression from methods to findings to recommendations makes the candidate easier to audit, but the baseline offers a faster read with its shorter thematic structure. Takeaways (+2/2): The candidate foregrounds uncertainty and gives readers a concrete priority order; the baseline highlights findings and objectives but does not prioritize actions. Concision (−1/1): The candidate repeats the same headline figures and caveats in the summary, figure commentary, recommendations, and limitations. Net: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate examines the reported source age bands, distinguishes the risk tag from login recency, and checks share counts, medians, campaign mix, and denominator sensitivity. The baseline relies on a few averages and uses different age bands without explaining their provenance. Evidence and reasoning (+2/3): Sample sizes, effect sizes, robustness checks, and multiplicity correction make the candidate substantially more rigorous than the baseline’s unsupported claims of significance. However, a recency–login-count correlation does not establish independence between recency and the risk tag, and the blocked-event association is exploratory (nine blocked cases and multiple driver checks). Practical grounding (+1/2): The candidate links tactics to KPIs and proposes controlled tests, unlike the baseline’s largely generic demographic advice. But it mislabels the under-25 checkout rate as the lowest, gives numerical goals without a stated basis, and assumes 106 users are enough for a clean A/B read without a power calculation. Impact (+1/1): The candidate explains why recency-based outreach could reach dormant users missed by tag-only targeting and specifies how to measure reactivation; the baseline mostly promises broad gains. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s three bar charts are clean and readable, but the candidate has a stronger visual hierarchy, numbered figures, direct value labels, and consistently ordered age bands. Small gray footnotes and low-contrast text on dark heatmap cells weaken readability. Chart appropriateness & accuracy (+2/3): The baseline’s zero-based bars suit simple comparisons, but its sharing chart shows counts rather than rates and none of its charts show uncertainty. The candidate uses confidence intervals, a churn benchmark, and boxplots to show what averages alone conceal. However, Figure 2’s boxplot stops at 12% despite being described as the full distribution, and Figure 4’s standardized colors can make small absolute gaps look large. Text–visual synergy & insightfulness (+2/3): The candidate explains specific panels and draws attention to the contrast between churn flags and inactivity and between mean and median share rates. The baseline refers to its charts, but the prose cites age bands and values not shown and reverses the plotted sharing pattern. The candidate still has a notable mismatch: it calls Brand-Day weak on both metrics even though Figure 5 ranks it third in share rate. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate's labeled tables, explicit metric definitions, and figure explanations make a more complex analysis navigable, though the large profile table and statistic-heavy executive summary slow scanning compared with the baseline. Organization (+1/3): The progression from methods to findings to prioritized tests is clearer, but the baseline's repeated observation-to-recommendation template is easier to skim by segment. Takeaways (0/2): Both foreground segment actions; the candidate adds a useful priority order, but its six-point summary gives the main decision more competition. Concision (−1/1): The candidate repeats the same findings and caveats across the summary, chart commentary, recommendations, and limitations. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes substantially beyond the baseline's age and tag summaries by examining recency, campaign mix, checkout coverage, and the sensitivity of the share ratio to its denominator. It does omit the baseline's useful share-participation measure (the fraction of users who shared at least once), which answers a different question from shares per participant. Evidence and reasoning (+2/3): Effect sizes, uncertainty, corrected pairwise comparisons, and robustness checks are a material improvement over the baseline's descriptive rankings and asserted root causes. However, the reported correlation is between recency and login count, not recency and the at-risk flag, so it cannot establish independence between the proposed triggers. The blocked-event result is exploratory given nine cases and the number of checks. Practical grounding (0/2): The candidate's test designs and KPI guardrails improve on the baseline's rollout-oriented advice, but the youngest cohort does not have the lowest checkout rate, and n=106 alone does not demonstrate adequate test power. Both reports propose numerical targets without a supporting basis. Anticipated impact (0/1): Both link interventions to directional outcomes; the candidate makes some outcomes easier to measure but does not establish that fixing event blocks will raise ratings across all age groups. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered figures, clear units, restrained palette, and direct labels create a stronger visual hierarchy. The baseline’s compact 2×2 overview is easy to scan, but the 100% share-participation label collides with its panel title. The candidate still has small footnotes and hard-to-read black labels on dark heatmap cells. Chart appropriateness & accuracy (+1): The baseline’s zero-based bars work well for simple comparisons. The candidate adds useful confidence intervals, a reference line, and boxplots that show variation hidden by the baseline’s averages. However, the share-rate boxplot stops at 12% despite being described as the full distribution, omitting the tail that reaches 75%; the heatmap’s within-metric z-scores also do not convey absolute effect size. Text–visual synergy & insightfulness (+2): The baseline’s takeaways mostly recap the bar labels, while the candidate explicitly walks readers through panels and explains contrasts such as declining risk flags versus high inactivity among users aged 50+ and wider gaps in mean than median share rates. Some text contradicts the visuals, notably calling Brand-Day weak on both outcomes when Figure 5 ranks it third in share rate. Total: +5.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s side-by-side tables, explicit metric definitions, and bold highlights make comparisons easier, especially shares versus share rate; dense driver summaries and wide tables still slow reading. Organization (+1/3): The progression from methods to findings to test plans is easier to audit, though the baseline’s shorter segment profiles and phased roadmap are easier to navigate quickly. Emphasis (+1/2): The candidate foregrounds the uncertainty, the distinction between flagging and dormancy, and the order of action; the baseline already highlights its recommendations effectively. Economy (−1/1): The candidate repeats headline figures and caveats across the summary, figure commentary, recommendations, and limitations more than necessary. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Beyond the baseline’s age profiles and purchase preferences, the candidate compares tag-based risk with login recency, checks campaign mix and operational factors, and tests sensitivity to small share-rate denominators. Reasoning and evidence (+2/3): Definitions, effect sizes, intervals, and corrected comparisons strengthen the evidence substantially, but the recency–login-count correlation does not establish independence between recency and the at-risk flag, and unadjusted campaign comparisons do not establish drivers. Practical grounding (+1/2): Separate reactivation and engagement pilots with measurable outcomes are better grounded than the baseline’s largely assumed channel choices, but the candidate mislabels under-25 checkout as lowest (36–50 is lower), assumes n=106 is adequate for an A/B test without a power calculation, and gives unsupported KPI targets. Anticipated impact (+1/1): Recency-triggered outreach has a clearer link to the intended reactivation outcome than the baseline’s precise but unsupported business forecasts; the blocked-event comparison nonetheless does not establish the benefit of a fix. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered figures, clear panel hierarchy, muted palette, and direct labels look more polished than the baseline’s brighter dashboard. The baseline’s consistent age colors and directly labeled composition pie are easy to scan, though, and the candidate’s long footnotes, angled heatmap headings, and dark text on dark cells reduce readability. Chart appropriateness & accuracy (+2): The candidate’s zero-based comparison bars, confidence intervals, and boxplots show variation that the baseline’s mean-only bars miss. It also defines share rate explicitly, whereas the baseline labels average share counts as a rate and plots normalized scores beside raw percentages on one axis. The candidate still clips the share-rate boxplot at 12% without marking it as a zoom, despite describing it as the full distribution and reporting values up to 75%. Text–visual synergy & insightfulness (+2): The candidate’s panel-specific explanations show why the falling risk-flag rate and high inactivity among users aged 50+ tell different stories, and why the share-rate means separate more than the medians. The baseline’s callouts communicate the main gaps and segment sizes quickly but do less to explain what the charts reveal. The candidate is not fully consistent either: its Figure 5 commentary calls Brand-Day weak on both metrics even though the chart ranks it third in share rate.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): the candidate’s labeled comparison tables and explicit metric definitions make counts, rates, and cohort sizes easier to distinguish than in the baseline, though the large profile and recommendation tables are dense. Organization (+1/3): the candidate progresses from findings to methods, interpretation, and decisions, but the baseline’s shorter metric-by-metric structure is easier to scan. Takeaways (+2/2): the candidate foregrounds uncertainty and ranks actions, whereas the baseline’s executive summary mostly states the report’s purpose. Concision (−1/1): the candidate repeats figures and caveats across the summary, metric sections, guardrails, and limitations. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate goes beyond the baseline’s three descriptive age comparisons by examining recency, campaign mix, secondary outcomes, and sensitivity to small denominators. Reasoning and evidence (+2/3): it defines metrics, distinguishes share counts from rates (the baseline labels counts as rates), and adds uncertainty, effect sizes, and multiplicity checks. However, the reported recency–login-count correlation cannot establish independence between recency and the risk flag, and the blocked-event finding is exploratory given nine cases and numerous checks. Decision support (+1/2): prioritized pilots, KPIs, and coverage caveats improve on the baseline’s generic recommendations, but numerical targets are unsupported, n=106 alone does not establish test power, and the under-25 checkout claim contradicts the table. Anticipated impact (0/1): the candidate gives more explicit mechanisms for referral and win-back, but the data do not establish those effects or a satisfaction lift from fixing blocked events; the baseline likewise asserts benefits without substantiating them. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline’s three bar charts are clean but use small typography, sparse annotations, and place <25 last. The candidate uses natural age ordering, clearer units and value labels, and well-aligned panels. Dense footnotes and low-contrast numbers on dark heatmap cells keep it from full marks. Chart appropriateness & accuracy (+2): The candidate distinguishes share counts from a percentage rate, which the baseline labels ambiguously, and uses confidence intervals and boxplots to show uncertainty and spread. However, Figure 2 caps the distribution panel at 12% without marking the clipping, despite the text calling it the full distribution and reporting values up to 75%. Text–visual synergy & insightfulness (+2): The baseline’s prose mostly repeats rankings and quotes feedback values that do not match its bars. The candidate’s panel-by-panel explanations make the contrast between flagged risk and inactivity, and between mean and median share rates, easy to see. Some claims still contradict the visuals: Figure 5 places Brand-Day third in share rate, yet the text calls it weak on both measures. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 7
+      }
+    ],
+    "completeness": 85.71428571428571,
+    "accuracy": 100,
+    "insightfulness": 100,
+    "rubric": 100,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 94
+  }
+}

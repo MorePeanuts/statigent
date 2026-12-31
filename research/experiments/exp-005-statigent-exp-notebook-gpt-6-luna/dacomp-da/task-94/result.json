@@ -1,0 +1,301 @@
+{
+  "taskId": "dacomp-094",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 13,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 39,
+      "output": 2885,
+      "cacheRead": 83820,
+      "cacheWrite": 17433,
+      "total": 104177
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 6,
+    "durationMs": 83733,
+    "tokens": {
+      "input": 36343,
+      "output": 3550,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 39893
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 9,
+        "output": 299,
+        "cacheRead": 4499,
+        "cacheWrite": 3667,
+        "total": 8474
+      }
+    },
+    "investigator": {
+      "modelCalls": 10,
+      "toolCalls": 9,
+      "tokens": {
+        "input": 30,
+        "output": 2586,
+        "cacheRead": 79321,
+        "cacheWrite": 13766,
+        "total": 95703
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The analysis is saved to [final_result.md](final_result.md).\n\nThe report documents why the requested timing-by-subject comparisons cannot be estimated from the supplied database: it lacks `klaviyo__campaigns`, send timestamps and delivery denominators, and enough event records to calculate the requested rates. It also explains why no charts are included: the available data do not support those comparisons without inventing cohorts or implying unsupported precision.",
+  "startedAt": "2026-12-30T12:49:50.923Z",
+  "finishedAt": "2026-12-30T12:51:57.902Z",
+  "durationMs": 126449,
+  "runDurationMs": 42655,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Three-table mapping and composite key",
+        "dimension": "completeness",
+        "reason": "The schema inspection identifies the relevant fields, but the report does not specify the required person_id + last_touch_campaign_id + variation_id join key.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Touchpoint proxy, join verification, and CMP0002 check",
+        "dimension": "accuracy",
+        "reason": "The inspection exposes the CMP0002 counts, but the response rejects occurrence times as delivery timestamps without defining an exploratory touchpoint proxy. It does not execute the events → flow → persons join, verify four joined rows, or calculate and check all three rates.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Suitability and limitations",
+        "dimension": "insightfulness",
+        "reason": "The report correctly identifies two opens, two orders, and no detailed delivery or click events, but does not conclude that the structure can support exploratory proxy analysis.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.C.1 — Sample coverage counts",
+        "dimension": "completeness",
+        "reason": "The report counts opens, people, campaigns, and observed subject strings, but does not tally classified subject themes and time-window cells or explicitly enumerate their unclassifiable counts.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.C.2 — Sample audit anchors",
+        "dimension": "accuracy",
+        "reason": "The inspection verifies four events (two opens and two orders), the exact minimum and maximum timestamps, four flow rows showing four distinct campaign IDs, and 1,192 persons. The report's three-campaign count refers to the event table, not the flow table.",
+        "score": 4
+      },
+      {
+        "criterion": "1.2.C.3 — Sparse coverage and augmentation",
+        "dimension": "insightfulness",
+        "reason": "The report clearly explains that two linked people cannot support the requested interaction contrasts and recommends adding recipient-level sends, deliveries, and linked behavioral events.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Event-level duration and payment fields",
+        "dimension": "completeness",
+        "reason": "The event-level route is the closest available match because the report identifies opens and orders, but it does not define open-to-order duration or the required active-month and payment metrics.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Duration logic and numerical checks",
+        "dimension": "accuracy",
+        "reason": "No same-person open-to-order calculation or check of the 73.4- and 305.3-day anchors and corresponding payment figures is provided.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Interpretation of duration",
+        "dimension": "insightfulness",
+        "reason": "The general warning about sparse data does not interpret the duration results as directional or discuss the limited evidentiary value of gaps beyond 90 days.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Retention and payment by timing × theme",
+        "dimension": "completeness",
+        "reason": "Weekly and monthly retention fields are identified, but the response neither aggregates retention by timing × theme nor includes paid-retained month counts and rates at that level.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Retention baseline and cell checks",
+        "dimension": "accuracy",
+        "reason": "The response does not calculate the overall retention baselines or verify any theme-by-timing retention anchors.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Above-baseline retention and causal caveat",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately cautions against causal attribution but does not identify any above-baseline combination or quantify a difference.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.C.1 — True-denominator plan and interim alternative",
+        "dimension": "completeness",
+        "reason": "The response explicitly identifies the missing delivery denominator and requests recipient-send data, but does not specify future CTO or an interim weighted touchpoint-rate plan.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.C.2 — Reproducible true-rate logic",
+        "dimension": "accuracy",
+        "reason": "It correctly explains why true rates cannot be computed and proposes linking opens and clicks to recipient-sends, but stops short of reproducible numerator, denominator, and deduplication rules.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.C.3 — True-rate versus proxy interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report distinguishes aggregate touch measures from true send-cohort rates, but declines to present interim proxy metrics.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Person-level sequence frequencies",
+        "dimension": "completeness",
+        "reason": "The response inventories event types but does not construct capped person-level sequences or count first and last touch types.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Sequence anchor and generation method",
+        "dimension": "accuracy",
+        "reason": "The displayed events make the two email-to-order sequences observable, but the response does not aggregate them, report their frequency, or show the required time ordering and window-function method.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Sequence performance and validation needs",
+        "dimension": "insightfulness",
+        "reason": "The response requests additional behavioral events generally but does not report or interpret the sequence-specific 90-day conversion outcomes.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Structured timing × theme findings",
+        "dimension": "completeness",
+        "reason": "The report gives a feasibility conclusion, not three combination-level findings supported by engagement, retention, and conversion metrics.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Insight anchors and baseline differences",
+        "dimension": "accuracy",
+        "reason": "No combination-level metrics or baseline differences are calculated or used to support findings.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Priority ranking and sample caveats",
+        "dimension": "insightfulness",
+        "reason": "The response appropriately warns against selecting a best cohort on this evidence, but does not provide the rubric's exploratory priority ranking or applicable scenarios.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.1 — Data enhancement recommendations",
+        "dimension": "completeness",
+        "reason": "The report recommends recipient-send records with delivery status and linked clicks, a geographically scoped holiday calendar, and time-zone information for local time classification. It does not explicitly name persons.timezone as the implementation source.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.B.2 — Benefits and workflow integration",
+        "dimension": "accuracy",
+        "reason": "The benefits of a delivery denominator and localized timing are apparent, and the report proposes recipient-to-person linkage. It does not specify how to integrate a localized holiday table or validate and apply persons.timezone in the existing workflow.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.3 — Monitoring targets, cadence, and owners",
+        "dimension": "insightfulness",
+        "reason": "No monitoring targets, quarterly review cadence, or responsible owners are specified.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s source inventory table and outcome bullets make the distinction between observed records and missing inputs easier to scan than the baseline’s prose and illustrative percentages, though catalog details add density. Flow (+1/3): Both have a clear executive summary and recommendations; the candidate adds a useful progression from source inspection to cohort feasibility to outcome availability. Takeaway emphasis (0/2): Both foreground the no-conclusion message, and the baseline’s bold recommendation and numbered actions are at least as prominent as the candidate’s closing paragraph. Concision (-1/1): The candidate repeats the four-row count and missing send-data limitations across several sections. Net +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle coverage (+3/4): Unlike the baseline’s simplified one-factor comparisons, the candidate covers the holiday window, the joint timing-by-theme cells, and the distinct feasibility of each engagement and retention outcome. Evidence and reasoning (+3/3): The candidate distinguishes event occurrence from send time, identifies the missing delivery denominator, and checks actual subject strings against the proposed taxonomy. This is stronger than reporting 100%/0% rates and a discount-only finding with caveats: sparsity is not the only issue when the rates themselves are not identifiable. Grounded actionability (+2/2): The baseline’s tagging and pipeline-audit advice is useful, but identifiers alone cannot recover valid rates; the candidate specifies recipient-send records, delivery status, linked outcomes, and retention attribution. Anticipated impact (0/1): Both explain that better measurement would enable reanalysis, and neither has evidence for the direction of marketing effects. Net +8.",
+            "score": 8
+          }
+        },
+        "visual": null,
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": null
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s compact source-inventory table makes the evidence and its limits easier to scan than the baseline’s scattered lists and qualitative snapshots, although its opening paragraph is dense. Logical flow (+2/3): It moves from source inspection to cohort feasibility, outcome availability, and next steps; the baseline is well headed but revisits its findings across several sections before a long code appendix. Emphasis (+1/2): Both lead with a takeaway, but the candidate more clearly singles out the data the reader needs to provide next. Concision (+1/1): It removes much of the baseline’s repetition, though it still restates the denominator and feasibility limitations. Total: +6.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The candidate checks all available tables, timing contrasts, theme coverage, and outcomes against the requested interaction. The baseline offers useful keyword rules and a crossed-test proposal, but its actual comparisons are separate one-record summaries, not an interaction analysis. Reasoning and evidence (+3/3): The candidate distinguishes event time from delivery time, touch aggregates from delivered-send rates, and person retention from campaign-attributable outcomes. The baseline acknowledges the tiny sample but still reports directional effects; its stated pre-holiday classification also does not reconcile with the supplied dates and its own calendar code. The candidate could improve reproducibility by including its audit queries and clarifying exact-day versus within-three-days windows. Practicality (+2/2): Recipient-send linkage, delivered status, market calendars, and attribution windows are grounded prerequisites; the baseline’s testing ideas are useful, but its advice to prioritize pre-holiday discounts is not supported. Anticipated impact (0/1): The baseline gives plausible marketing hypotheses without evidence for their direction here; the candidate appropriately avoids a forecast but does not add conditional impact hypotheses for a future test. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": null,
+        "readability": 6,
+        "analyticalDepth": 7,
+        "visualization": null
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s source inventory table and outcome bullets make it easier to distinguish what exists from what can be measured. The baseline’s bold figures and segment lists are also easy to scan, but its findings and recommendations are spread across more sections. Logical flow (+2/3): The candidate leads with the answer and moves from source evidence to feasibility and next steps; the baseline does not fully explain why it pivoted away from the requested analysis until late in the report. Takeaways (0/2): Both foreground a finding and identify next actions; the candidate’s data request is clear, while the baseline’s numbered action list is equally visible. Concision (0/1): The candidate repeats the missing-denominator and timestamp limitations, while the baseline restates its engagement–retention message. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+1/4): The candidate checks each requested timing contrast, theme coverage, and engagement and retention outcomes separately. The baseline provides more numerical segmentation by engagement and volume, but those comparisons answer a different question. Reasoning and evidence (+3/3): The candidate substantiates non-estimability with a table inventory, row counts, the distinction between event and send timestamps, and the lack of delivery denominators and representative exposure linkage. The baseline reports descriptive differences and correlations but treats them as predictive and potentially causal without demonstrating temporal ordering, controlling for confounding, or validating prediction. Practical grounding (+2/2): The candidate specifies the records and definitions needed to proceed; the baseline’s targeting and frequency recommendations outstrip its evidence. Anticipated impact (0/1): The baseline offers directional expectations, but its proposed 68.2% improvement is an observed relative gap, not an intervention estimate. The candidate appropriately leaves the direction unknown rather than supplying an unsupported forecast. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": null,
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": null
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s source-and-limitations table and outcome bullets make the feasibility findings easy to scan. The baseline’s compact KPI table and bold labels are also effective as presentation. Logical flow (+1/3): The candidate moves from verdict to source audit, cohort definitions, outcome feasibility, and next steps; the baseline follows a clear summary–findings–recommendations sequence but repeats the same comparisons across sections. Takeaway emphasis (0/2): Both lead with their central message and identify actions. The candidate clearly names the missing send data, while the baseline makes its recommendations more visually prominent. Concision (-1/1): The candidate repeats the missing timestamp and denominator across several sections and includes exact event details that could be moved to an appendix. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate checks weekday/weekend, time of day, holiday proximity, and theme coverage, and separates engagement from retention feasibility. The baseline provides a focused weekday/weekend comparison and acknowledges narrower coverage, but does not establish that even this fallback is identifiable. Professional reasoning (+3/3): The candidate documents the source inventory, distinguishes event occurrence from delivery time, and shows why send-based rates and retention attribution are unsupported. The baseline gives precise rates and calls the open-rate difference significant without reporting denominators, cohort sizes, or uncertainty. The candidate’s description of a two-person comparison as ‘ecological’ is imprecise; selection and attribution are the central problems. Practical insight (+2/2): The candidate specifies recipient-send records, engagement linkage, coding rules, and retention windows needed before making a scheduling decision. The baseline reasonably suggests broader testing, but its immediate weekday recommendation and weekend loyalty claim outrun the evidence. Impact anticipation (0/1): The baseline offers directional engagement and retention expectations without enough support; the candidate appropriately withholds a directional forecast and explains how future comparisons could support one. Neither establishes a credible directional impact from the available evidence. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": null,
+        "readability": 1,
+        "analyticalDepth": 8,
+        "visualization": null
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+1/4): Both reports use readable tables and clear labels. The candidate’s source inventory makes the evidence gaps easy to scan, although the surrounding schema and record details are dense. Organization (+1/3): The candidate leads with the bottom line and moves from source inventory to cohort feasibility and next steps; the baseline’s comparison-by-comparison structure is also easy to follow. Takeaway emphasis (+1/2): The candidate immediately highlights the blocker and closes with a concrete data request, while the baseline presents its recommendations clearly but only after the comparisons. Concision (-1/1): The candidate repeats the missing-denominator and missing-send-time points across several sections; the baseline is tighter. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The baseline covers weekday/weekend, time of day, and theme separately, but omits holiday timing and never tests the interactions. The candidate addresses feasibility across all requested timing windows, themes, and outcomes, though it does not estimate effects. Evidence and reasoning (+3/3): The candidate distinguishes event timestamps from send timestamps, checks available records and linkage, and explains why neither engagement rates nor retention comparisons can be supported. The baseline reports precise rates and calls differences significant without showing denominators, sample sizes, or tests. Practical grounding (+2/2): The candidate specifies the recipient-send data, coding rules, and retention attribution needed before making decisions. The baseline recommends weekend afternoons from separate marginal comparisons that do not establish how that combination performs. Impact anticipation (0/1): The baseline predicts a benefit without supporting the direction, while the candidate appropriately leaves direction unknown and proposes reporting uncertainty. Neither establishes a defensible likely direction. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": null,
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": null
+      }
+    ],
+    "completeness": 16.666666666666668,
+    "accuracy": 16.666666666666668,
+    "insightfulness": 16.666666666666668,
+    "rubric": 16.666666666666668,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 0,
+    "score": 24
+  }
+}

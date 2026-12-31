@@ -1,0 +1,232 @@
+{
+  "taskId": "dacomp-036",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 59,
+    "toolCalls": 59,
+    "tokens": {
+      "input": 65411,
+      "output": 40580,
+      "cacheRead": 1935488,
+      "cacheWrite": 0,
+      "total": 2041479
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 183072,
+    "tokens": {
+      "input": 253869,
+      "output": 4578,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 258447
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 16,
+      "toolCalls": 20,
+      "tokens": {
+        "input": 24111,
+        "output": 6349,
+        "cacheRead": 273280,
+        "cacheWrite": 0,
+        "total": 303740
+      }
+    },
+    "investigator": {
+      "modelCalls": 43,
+      "toolCalls": 39,
+      "tokens": {
+        "input": 41300,
+        "output": 34231,
+        "cacheRead": 1662208,
+        "cacheWrite": 0,
+        "total": 1737739
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "The analysis is complete and written to `final_result.md`, with six charts in `report/` and intermediate tables in `workspace/`.\n\n**What the data supports.** Since `authentication_methods_table` cannot be joined to any login record, a \"scenario\" is the 2024 **Login Method × Two-Factor Authentication Method** pairing across the 12 combinations (177 records, n = 10–22 each), scored on a composite of failure rate, mean security-event Risk Score and mean anomaly Score.\n\n**Weakest points found:** Fingerprint authentication + SMS 2FA (failure 11/14 = 0.786, a security event on 100% of records, 7/14 Severe), SMS verification code + Email (event exposure 0.889, mean Risk 57.3), SMS + SMS (mean anomaly 58.3), Password + APP code (mean Risk 55.4). At login-method level, SMS verification code has the worst risk profile and Fingerprint the widest event exposure.\n\n**Recommendation:** adopt **Scan Code Login + SMS 2FA** — lowest failure rate (0.333), lowest composite (39.8), zero severe anomalies, lowest ERROR-log rate; fall back to Fingerprint + APP/Email (43.7–44.7) with 2FA enforced, and block Fingerprint + SMS. Enabling 2FA modestly lowers mean risk (45.3 vs 51.7) with no failure-rate cost and much higher High-weekness auth levels.\n\n**Caveat carried through the report:** all failure-rate confidence intervals overlap (χ² = 9.20, p = 0.60), so the ranking is descriptive rather than statistically established; coverage of the risk tables is partial and ~52% of anomalies are still pending confirmation.",
+  "startedAt": "2026-12-30T19:19:45.085Z",
+  "finishedAt": "2026-12-30T19:27:34.338Z",
+  "durationMs": 467443,
+  "runDurationMs": 272025,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Detailed login-method analysis: coverage",
+        "dimension": "completeness",
+        "reason": "The trajectory separately tallies successes and failures for all four methods, and the report gives the corresponding totals and failure rates. The success rates are recoverable as complements but are not explicitly presented alongside the failure rates.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Detailed login-method analysis: baseline accuracy",
+        "dimension": "accuracy",
+        "reason": "The 2024 cross-tab matches all four baseline count pairs exactly. The reported failure rates and the success rates implied by those counts agree with the baseline within tolerance.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.1 — Comprehensive 2FA analysis: coverage",
+        "dimension": "completeness",
+        "reason": "The supporting analysis reports enablement for all three channels and identifies APP as lowest. The report compares enabled and not-enabled outcomes and discusses their association with mean security-event risk. The channel enablement figures are not surfaced in the main report.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Comprehensive 2FA analysis: baseline accuracy",
+        "dimension": "accuracy",
+        "reason": "The supporting counts give enablement of 23/55 for APP (41.82%), 32/65 for SMS (49.23%), and 27/57 for Email (47.37%), all within one percentage point. The reported failure rates imply 48.78% success with 2FA enabled versus 47.37% without. The separate claim that uneven enrollment cannot explain differences is stronger than the nonsignificant test supports.",
+        "score": 2
+      },
+      {
+        "criterion": "1.3.A.1 — Detailed combination and event analysis: coverage",
+        "dimension": "completeness",
+        "reason": "The report compares all 12 pairings, flags the lowest-performing combinations, and the report and supporting analysis tally security events and severe outcomes by pairing. The main report emphasizes pooled pairings rather than authentication-level strata.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.2 — Detailed combination and event analysis: baseline accuracy",
+        "dimension": "accuracy",
+        "reason": "The status-split analysis correctly gives 11.11% success for Fingerprint + SMS with 2FA not enabled. The three authentication-level-specific baseline rates (0%, 0%, and 14.29%) are missing. The severe-anomaly totals of 9, 8, and 7 can be recovered from the supporting grouped rates and denominators, but are not explicitly tallied for the requested login-method-by-status groups.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Comprehensive login recommendations: coverage",
+        "dimension": "completeness",
+        "reason": "The report gives distinct recommendations for primary use, high-assurance fallback, and legacy accounts, with rationales based on observed failure, security events, and operational error or handling indicators. It does not directly measure user experience.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Comprehensive login recommendations: accuracy",
+        "dimension": "accuracy",
+        "reason": "Scan Code Login is a reasonable pilot candidate, but the recommendation to adopt it with SMS 2FA relies on a pooled 5/15 failure figure that includes eight records without 2FA enabled. The enabled-only evidence is just seven records. The high-assurance fallback likewise relies on pooled results and treats a recorded authentication level and VPN use as evidence of assurance. These limitations make the adoption and blocking recommendations stronger than the evidence warrants.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Comprehensive login recommendations: conclusiveness",
+        "dimension": "insightfulness",
+        "reason": "The adoption table makes the choices explicit: Scan Code + SMS for primary use, Fingerprint + APP or Email for high-assurance fallback, and Password + APP for limited legacy use. It also lists pairings to retire.",
+        "score": 2
+      },
+      {
+        "criterion": "2.2.B.1 — Simple 2FA strategy: accuracy",
+        "dimension": "accuracy",
+        "reason": "The report recommends enforcing 2FA for the fingerprint fallback and preferring app verification where users can support it. It does not provide operation-specific mandates, enrollment incentives, or a streamlined setup flow, so the simple strategy is the best fit.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s complete ranking table, sample sizes, and explicit score definition make cross-combination comparisons easier than the baseline’s scattered lists, although decimal failure rates are less immediately readable than percentages. Flow (+1/3): The candidate progresses from cohort and definitions to findings, actions, and limitations; the baseline has a more immediate executive summary, and the candidate’s run of figure captions slows the middle. Takeaways (+1/2): Both highlight the weakest pairing, but the candidate also identifies a preferred pairing in its headline findings and makes the priority order easy to scan. Concision (−1/1): The candidate repeats the headline numbers across the ranking, captions, and adoption table more often than the baseline. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate covers all 12 pairings, separates login-method and channel patterns, and examines enablement, events, anomalies, and logs; the baseline’s duration comparison is useful but does not offset its narrower coverage. Reasoning and evidence (+2/3): The candidate defines its composite, documents the unjoinable configuration table, and gives denominators and uncertainty checks. However, a nonsignificant enablement test does not rule out confounding, and the prose incorrectly calls SMS login highest on severe-event share when its own table puts Fingerprint higher. Practical grounding (+1/2): The candidate better connects priorities to observed outcomes rather than treating spoofing or SIM swapping as established causes, but small cells and registered rather than necessarily active channels support a pilot and validation more readily than adoption or blocking; VPN prevalence does not establish assurance. Impact (+1/1): The candidate gives a plausible direction for reliability and risk based on observed outcomes without the baseline’s unsupported percentage forecasts, though it does not estimate migration effects. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s two horizontal bar charts are readable, especially for long category names. The candidate adds clearer visual hierarchy through direct values, sample sizes, consistent metric colors across the ranking and small multiples, and callouts for the best and worst pairings. Crowded diagonal labels, some low-contrast heatmap values, and repeated log metrics keep it from being uniformly polished. Chart appropriateness & accuracy (+1): The baseline’s sorted failure bars and grouped duration bars are well suited to their comparisons. The candidate’s stacked bars show the composition of the score, while the heatmaps and small multiples make differences across metrics visible. However, the 2FA channel panel needlessly connects nominal categories on a secondary axis, and the component figure labels event exposure as a fourth component even though it is not part of the score. Text–visual synergy & insightfulness (+2): The baseline gives useful duration examples, but its text identifies only three combinations above 50% when the chart highlights five. The candidate’s captions explain what to look for and why it matters, such as Scan Code + Email having low mean risk but high mean anomaly, and the ranking directly highlights the preferred and weakest pairings. One notable mismatch remains: the login-method narrative calls SMS verification code highest in severe-event share, but the chart shows Fingerprint slightly higher. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The ranked table puts sample sizes, outcomes, and scores side by side, and the formula makes the ranking readable without the charts; the baseline is simpler but leaves the reader with selected counts rather than a comparable view. Organization (+1/3): The candidate progresses from definitions to findings, decisions, and limitations, though its technical opening delays the headline compared with the baseline. Takeaways (+1/2): The headline and priority table make the preferred pairing and remediation targets easy to find; the baseline also highlights its recommendations clearly. Concision (−1/1): The candidate repeats the winning and losing cells in the headline, captions, and action table, whereas the baseline is notably tighter.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares all 12 pairings using failure, risk, and anomaly measures, then examines login methods, 2FA channels, enrollment status, and operational signals. The baseline ranks pairings largely by raw anomaly counts without accounting for exposure. Reasoning and evidence (+2/3): The candidate defines the score, clarifies the unjoinable authentication catalog, and reports coverage, conditional denominators, and uncertainty. But a nonsignificant enrollment test does not rule out confounding; the prose also misidentifies the highest severe-event share, and the claimed robustness across weightings is not shown. The baseline makes a larger inferential leap from incident counts to vulnerability and attributes anomalies to SMS attack mechanisms without evidence. Practical grounding (+1/2): The candidate offers more targeted priorities, but small cells, incomplete coverage, and a channel field populated even when 2FA is disabled support a monitored pilot and investigation better than immediate adoption or blocking. Impact (0/1): Neither report credibly estimates what a rollout would change; the candidate documents observed trade-offs, while the baseline predicts a significant incident reduction without supporting evidence.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s single annotated heatmap is compact, legible, and uses a clear sequential palette. The candidate adds a stronger visual hierarchy: the ranked bars label both scores and sample sizes, and the diagnostic heatmaps use labeled scales and clear grouping. Dense rotated labels, repeated metrics, and some low-contrast heatmap labels keep the candidate from a larger gain. Chart appropriateness & accuracy (+2/3): The candidate’s zero-based stacked ranking shows how the composite is built, while the small multiples and rate heatmaps reveal differences that the baseline’s raw-count matrix cannot show without login volumes. The candidate’s dual-axis line across unordered 2FA channels is unnecessary, and the components figure presents event exposure as if it were part of the composite. Text–visual synergy & insightfulness (+2/3): The candidate’s captions explain which metrics distinguish the pairings, such as high ERROR-log rates for Scan Code | Email and high WARN-log rates for Fingerprint | APP code. The baseline explicitly introduces its heatmap but contradicts it: the plotted maximum is Password | SMS at 19, not Scan Code | APP at 17, and no cell shows the claimed minimum of 4. The candidate also has a mismatch: its prose credits SMS login with the highest severe-event share, while the chart shows Fingerprint higher (0.41 vs. 0.39). Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+2/4): the candidate’s full ranking and adoption tables make comparisons easier to scan than the baseline’s long metric bullets, although six figure captions add density. Organization (+1/3): the candidate progresses from definitions to findings, decisions, and limitations; the baseline also has a clear executive summary, but revisits the same combinations in several sections. Takeaways (+1/2): the bold best/worst callouts and priority labels make decisions easier to locate, though the opening methodology delays the headline. Economy (0/1): both repeat their main recommendation, and the candidate’s captions and tables sometimes restate the same figures.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle coverage (+3/4): the candidate covers all 12 pairings, separates composite components, and adds severity, operational indicators, and marginal comparisons. The baseline is better at showing actual enabled/disabled cells, notably the recommended enabled path (1 failure in 7), which the candidate pools with records where SMS may only be registered. Reasoning and evidence (+2/3): explicit score construction, Wilson intervals, coverage, and conditional denominators improve on the baseline’s speculative root causes. However, a nonsignificant enrollment test does not rule out confounding, and the candidate’s claim that SMS login has the highest severe-event share contradicts its own table. Practical grounding (0/2): targeted fingerprint remediation is better supported than a blanket sunset, but firm adoption and blocking recommendations outrun the small observational samples, and the baseline provides more concrete rollout and monitoring steps. Impact (0/1): the baseline gives clearer directions for expected friction and workload changes but overstates causality; the candidate is more cautious in its limitations without translating them into measurable pilot outcomes.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s labeled stacks, annotated heatmaps, and aligned panels make comparisons easier to scan than the baseline’s single bar chart, whose long labels and dense end annotations run across the plot border. The candidate still has some crowded rotated labels and low-contrast heatmap text. Chart appropriateness & accuracy (+1): Both reports use sensible zero-based ranking bars. The candidate adds useful views for comparing score contributions and finding metric-specific weak points, but its 2FA channel panel uses an unnecessary dual axis and connects unordered categories with a line. The component figure also presents event rate as a fourth component even though it is not part of the composite. Text–visual synergy & insightfulness (+2): The baseline discusses its ranking explicitly but leaves its recommended combination off the chart. The candidate marks both extremes directly and uses captions to explain contrasts such as Scan Code + Email’s low risk score but high anomaly score. One notable mismatch remains: the method-level prose calls SMS login highest on severe-event share, while the chart shows Fingerprint higher (0.41 vs. 0.39). Total: +6.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 5,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The ranked table, score definition, and sample sizes make comparisons easier to interpret than the baseline’s scattered figures, though the candidate's many captions add density and one incorrectly calls the event rate a fourth composite component. Organization (+1/3): The candidate moves logically from scope to results, recommendations, and limitations, while the baseline has a faster executive-summary entry point. Takeaways (0/2): Both clearly flag the preferred and weakest pairings; the candidate's priority table is easy to scan, but the baseline makes next steps more prominent. Concision (-1/1): The candidate repeats the leading and trailing results across the ranking, captions, and strategy table. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Unlike the baseline’s focus on a few pairings and pooled incidents, the candidate covers all 12 cells, separates login-method and 2FA summaries, and examines several distinct outcome measures. Evidence and reasoning (+2/3): It resolves the baseline’s 177,000-versus-cell-count scale error, defines the composite and conditional denominators, and replaces unsupported root-cause claims with mostly descriptive findings and uncertainty checks. However, p = 0.77 does not rule out confounding, and the narrative misstates which login method has the highest severe-event share relative to its own table. Practical grounding (+1/2): The priorities are better tied to observed counts than the baseline’s migration targets, but immediate adoption and blocking are too strong for small observational cells, especially when the recorded channel can be inactive. Anticipated impact (+1/1): The candidate provides a defensible directional rationale for testing the preferred pairing without promising the baseline’s unsupported success, incident-reduction, and cost gains, though rollout effects remain unmeasured. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s horizontal ranking is easier to scan than the baseline’s dashboard ranking: it uses readable short labels rather than ellipses, gives each bar a value and sample size, and calls out the endpoints. The baseline has a coherent dashboard layout and a readable annotated heatmap, but its saturated colors and overlay legend compete with the data. The candidate still has dense, angled labels in the small multiples and low-contrast text in some red–green heatmap cells. Chart appropriateness & accuracy (+2): The candidate’s zero-based stacked bars, component panels, and annotated heatmaps make it possible to compare both the overall ranking and the metrics behind it. The baseline’s sorted success-rate bars work well, but its ‘Weakest’ chart includes the highest-success pairing, its adjacent severity chart drops the 2FA labels and shows two indistinguishable SMS labels, and its four-point bubble chart redundantly encodes success by size and color. The candidate loses ground for connecting nominal 2FA channels with a line on an arbitrary secondary scale and for describing the login-method risk axis as 0–100 when the plotted axis stops at 70. Text–visual synergy & insightfulness (+2): The candidate’s captions explain what to notice, including why Scan Code + Email looks favorable on mean risk but unfavorable on anomaly score. The baseline prose matches several success-rate labels but does little to guide readers through the other panels, and its stated 177,000 attempts do not match the dashboard’s usage volumes, which total 177. The candidate also has a meaningful chart–text mismatch: the prose attributes the highest severe-event share to SMS login, but the bars show Fingerprint at 0.41 versus SMS at 0.39. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The ranked table makes all 12 pairings easy to compare, and the adoption table ties actions to evidence. The baseline’s two marginal tables are simpler to scan, and the candidate’s dense captions and inconsistent reference to four rather than three composite components add friction. Flow and organization (+1/3): The candidate progresses logically from definitions and results to diagnostic detail, actions, and limitations, but the baseline puts its executive summary first, whereas the candidate makes readers pass through methodology before reaching the answer. Takeaway emphasis (+1/2): Explicit best and worst labels and a prioritized action table make the decision clearer than the baseline’s separate method recommendations. Concision (−1/1): The candidate repeats the leading and trailing combinations and their key figures across the ranking, captions, and strategy. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The baseline reports only separate login-method and 2FA failure or success rates. The candidate compares all 12 pairings, examines marginal and 2FA-status patterns, and distinguishes failure, risk, anomaly, and operational signals. Reasoning and evidence (+2/3): The candidate defines its 177-record cohort, explains why the configuration catalog cannot be joined, discloses its scoring weights and denominators, and quantifies uncertainty. The baseline’s tables each total 487 attempts without reconciling that count to 2024, and its root causes are speculative. The candidate still overreads the nonsignificant enrollment test as ruling out confounding, and its prose names SMS login as having the highest severe-event share even though its table puts Fingerprint higher. Practical grounding (+1/2): Pair-specific priorities are more useful than blanket adoption of Fingerprint or reduced reliance on app codes, but small cells, incomplete coverage, and the fact that a registered channel need not have been used argue for a monitored pilot and targeted investigation rather than immediate adoption or blocking. Impact anticipation (0/1): Both reports suggest a favorable direction, but neither establishes that switching methods would improve outcomes in deployment. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s two bar charts are clean and easy to scan, but readers need the tables for exact values and sample sizes. The candidate’s horizontal ranking adds direct labels, sample sizes, and useful callouts, and its heat maps have clear scales and cell values. Repeated diagonal labels in the small multiples and low-contrast white text on some heat-map cells keep the presentation from feeling fully polished. Chart appropriateness & accuracy (+1): The baseline’s zero-based, sorted bars work well for comparing individual rates. The candidate’s stacked ranking and heat maps do more to show how combinations differ and what drives their scores. However, the 2FA channel panel uses an unnecessary dual axis and connects nominal categories with a line, and the small-multiples heading incorrectly treats event exposure as a fourth composite component. Text–visual synergy (+2): The baseline’s observations mostly restate which bar is highest. The candidate’s captions guide readers to specific contrasts, such as Scan Code + Email having low mean risk but high mean anomaly, and use the ranking and heat map to explain why weaknesses differ by pairing. One caption and its surrounding text misidentify the highest severe-event share: the chart shows Fingerprint at 0.41 versus SMS code at 0.39. Overall, the candidate makes the key comparisons easier to find and interpret. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 5
+      }
+    ],
+    "completeness": 60,
+    "accuracy": 66.66666666666667,
+    "insightfulness": 100,
+    "rubric": 68.75,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 73.25
+  }
+}

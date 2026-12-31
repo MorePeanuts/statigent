@@ -1,0 +1,334 @@
+{
+  "taskId": "dacomp-060",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 13,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 26697,
+      "output": 9353,
+      "cacheRead": 104550,
+      "cacheWrite": 0,
+      "total": 140600
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 180331,
+    "tokens": {
+      "input": 154692,
+      "output": 5340,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 160032
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 7056,
+        "output": 2579,
+        "cacheRead": 5941,
+        "cacheWrite": 0,
+        "total": 15576
+      }
+    },
+    "investigator": {
+      "modelCalls": 10,
+      "toolCalls": 9,
+      "tokens": {
+        "input": 19641,
+        "output": 6774,
+        "cacheRead": 98609,
+        "cacheWrite": 0,
+        "total": 125024
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "[Download the analysis report](final_result.md)",
+  "startedAt": "2026-12-30T15:09:09.199Z",
+  "finishedAt": "2026-12-30T15:19:00.325Z",
+  "durationMs": 586719,
+  "runDurationMs": 381838,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Path A: data scope and cleaning",
+        "dimension": "completeness",
+        "reason": "Uses the named table and full date range, and verifies all rows have positive impressions and clicks. The main analysis uses a composite observation key instead of aggregating by ad_group_id; the trajectory opens a relative SQLite path rather than the specified absolute path.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Path A: processing order and metric definitions",
+        "dimension": "accuracy",
+        "reason": "CTR and CVR are correctly defined, but the prescribed filter-then-sum workflow, distinct active-day calculation, CPC, CPA, and zero-denominator handling are not implemented together.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Path A: unified population",
+        "dimension": "insightfulness",
+        "reason": "The trajectory finds 4,324 IDs in a sensitivity check, but the report uses 10,000 composite observations for all subsequent calculations rather than adopting the 4,324-group population.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Path A: aggregate rates and zeros",
+        "dimension": "completeness",
+        "reason": "The ID-only sensitivity calculation derives CTR and CVR after summing clicks, impressions, and conversions, without dropping zero CVRs. The primary report instead presents observation-level rates.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Path A: exact percentile thresholds",
+        "dimension": "accuracy",
+        "reason": "The trajectory's ID-only recalculation obtains 0.0358762961 and 0.0384615385 using exact sample quantiles, both within tolerance. The report explains why its chosen composite grain yields different cutoffs, but does not surface the ID-only values.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.3 — Path A: problem cohort and weighted metrics",
+        "dimension": "insightfulness",
+        "reason": "The reported 616 observations come from a strict composite-key screen. The ID-only check also uses strict inequalities and returns 271. Neither confirms the inclusive 274-group cohort, its share, or its required weighted metrics and costs.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — Path A: problem and control cohorts",
+        "dimension": "completeness",
+        "reason": "A useful high-CTR comparator is shown, but it has 1,883 observations rather than 807 ad groups, and neither cohort has the specified click and conversion totals.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — Path A: weighted cohort metrics",
+        "dimension": "accuracy",
+        "reason": "The reported weighted rates describe different cohorts and are outside the required tolerances. Weighted CPA is omitted.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Path A: benchmark segmentation",
+        "dimension": "completeness",
+        "reason": "The analysis inspects the keyword and campaign sources and documents key conflicts, but does not build the channel × ad-group type × keyword match type benchmark or implement UNKNOWN channel handling.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Path A: empirical-Bayes expected CVR",
+        "dimension": "accuracy",
+        "reason": "The pooled 5.525434% rate is clearly labeled as a descriptive proxy. It does not use the required prior, smoothing formula, segment anchors, or fallback hierarchy.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Path A: IMR distribution and mismatch threshold",
+        "dimension": "insightfulness",
+        "reason": "IMR is correctly defined, but the report gives only selected summaries for the flagged observations under a different benchmark. It does not report the required overall distribution or coverage below 0.7.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Path A: IMR-tier coverage",
+        "dimension": "completeness",
+        "reason": "Group counts, clicks, and spend are not summarized for the three requested IMR tiers.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Path A: IMR-tier validation",
+        "dimension": "accuracy",
+        "reason": "The specified tier counts, click shares, and lowest-tier spend share are missing.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Path A: lowest-IMR priority",
+        "dimension": "insightfulness",
+        "reason": "The report prioritizes verified candidates with sufficient exposure, but does not quantify the share of problem groups below 0.5, report their required mean and P25, or designate that tier as the top priority.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Path A: keyword and query profiling coverage",
+        "dimension": "completeness",
+        "reason": "The report explains why reliable linkage is unavailable but does not provide the four-way comparison by keyword match, query match, term length, and dictionary-based intent.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Path A: weighted keyword and query metrics",
+        "dimension": "accuracy",
+        "reason": "No required click shares, weighted CVRs, term-length or intent shares, or search-term uniqueness figures are calculated for the two cohorts.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Path A: keyword and intent conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately treats campaign-name labels as unverified, but does not establish the rubric's requested findings about match type, transactional terms, or search-term uniqueness.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Path A not demonstrated: channel comparison coverage",
+        "dimension": "completeness",
+        "reason": "Campaign-name labels are compared by flag rate, not verified advertising_channel_type by clicks, spend, CVR, CPC, and CPA.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Path A not demonstrated: channel metric validation",
+        "dimension": "accuracy",
+        "reason": "The Shopping, Multi-channel, and Video metrics and the other-group cost ranges are not reported.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.1 — Path B: landing-page data gap",
+        "dimension": "insightfulness",
+        "reason": "The trajectory verifies two URL rows with unknown hosts and paths and zero conversions. The report correctly treats landing-page performance as unavailable and calls for obtaining linked data. It does not establish the rubric's non-problem-only classification; the composite-key check links neither row.",
+        "score": 1
+      },
+      {
+        "criterion": "3.3.A.1 — Path A: impact definition and benchmarks",
+        "dimension": "completeness",
+        "reason": "The pooled conversion gap is calculated, but the requested click-share-weighted segment impact formula and reference cohort CVRs are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Path A: top-three impact ranking",
+        "dimension": "accuracy",
+        "reason": "The examples rank individual observations by click count, not segments by impact. No segment impact values or waste costs are supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.3 — Path A: action priority by impact",
+        "dimension": "insightfulness",
+        "reason": "The report recommends validation first, but does not rank remarketing Shopping and broad Search ahead of multi-channel audiences or quantify the roughly 30% click coverage.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Path A: coordinated optimization coverage",
+        "dimension": "completeness",
+        "reason": "Covers keyword tightening and negatives, audience or bid tests, and landing-page and measurement tests. The actions are appropriately conditional on validating linkage and the observed post-click conversion gap.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Path A: quantitative actions and goals",
+        "dimension": "accuracy",
+        "reason": "The recommendations lack the required match-mix targets, query-cleanup threshold, bid and budget rules, timed landing-page tracking target, and IMR, CVR, and CPA goals.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Path A: phased adoption goals",
+        "dimension": "insightfulness",
+        "reason": "The report lists the three workstreams after data validation, but does not establish the required rollout sequence as priorities or set spend-share and high-intent-share goals.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Path A: monitoring and alerting loop",
+        "dimension": "completeness",
+        "reason": "Mature attribution windows and controlled tests are recommended, but there is no monitoring dashboard, alert thresholds, refresh schedule, or identify–assign–execute–review loop.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s summary table and highlighted figures make the central comparison easier to grasp than the baseline’s prose, though the long identifiers are hard to scan and “click-weighted CTR” is a misleading label for pooled clicks divided by impressions. Organization (+1/3): Both reports have clear headings, but the candidate separates the screening method, findings, limitations, and action plan more effectively. Takeaway emphasis (+2/2): The candidate makes the decision explicit up front—validate the records before changing campaigns—whereas the baseline lists optimizations without a clear first step. Concision (-1/1): The baseline is shorter and easier to skim; the candidate repeats its cautions about causation, intent, and actionability more often than necessary.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds a high-CTR peer comparison, campaign-label flag rates with denominators, click-exposure sensitivity, alternative CVR benchmarks, and cross-table linkage checks; the baseline names frequent campaigns without showing that their flag rates are elevated. Reasoning and evidence (+3/3): The candidate defines the dated observation unit, gives exact thresholds and benchmark inputs, and explains why the CVR-based screen cannot establish poor intent or its cause. The baseline treats the flags as distinct ad groups and infers traffic and landing-page problems without linked evidence. The reports disagree on the lower CVR cutoff (3.333333% versus 3.28%), which cannot be independently resolved from the reports alone. Grounded decisions (+2/2): The candidate ties recommendations to verified identifiers, mature conversion data, and controlled tests rather than recommending targeting or budget changes based on campaign names. Impact (0/1): Both explain how better relevance or less landing-page friction could help, but neither establishes the likely size of an intervention effect; the candidate correctly labels its conversion gap as descriptive, not recoverable upside.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses larger type, percentage axes, subtler grids, and a muted background series that makes flagged points easier to distinguish than in the baseline’s dense blue-and-red scatterplot. The two bar charts are clean and directly labeled. The baseline does place its legend in empty space and prints the cutoff values there; the candidate’s scatter legend overlaps the data cloud and omits the numeric cutoffs. Chart appropriateness & accuracy (+2): Both scatterplots suit the percentile screen, but the baseline’s CVR cutoff is 3.33% in the legend and 3.28% in the prose. The candidate adds zero-based bars that accurately show the near-identical CTRs, the CVR gap, and the counts by click range. The exposure chart’s headline would be more precise if it defined ‘limited’ rather than saying ‘most.’ Text–visual synergy & insightfulness (+3): The baseline explains the red cluster but leaves subsequent claims without visual support. The candidate connects each figure to a distinct takeaway: where the screen flags records, how conversion rates differ despite similar CTRs, and why sparse click exposure makes individual rates volatile. The prose also clarifies that the rate gap reflects a CVR-based selection rule, not independent evidence of a cause.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s side-by-side cohort table and explicit denominators make the comparisons easier to scan than the baseline’s nested bullets, although “click-weighted CTR” is mislabeled: the displayed CTRs are pooled clicks divided by impressions. Flow (+1/3): The candidate moves coherently from the screen to findings, limitations, and next steps; the baseline is also well signposted, but disperses the diagnosis across several sections. Emphasis (+1/2): The candidate puts the decision that matters—validate before changing campaigns—in the summary and at the start of the plan, while the baseline’s priorities compete with a long list of tactics. Concision (+0/1): The candidate avoids some repeated prescriptions, but repeats caveats and includes a dense limitations section, so the net gain in brevity is small.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The baseline offers more nominal segment cuts, but the candidate provides more interpretable comparisons: other high-CTR records, click-exposure sensitivity, label-level flag rates, and alternative reference CVRs. The linkage audit explains why most reported cross-table segments cannot be trusted. Reasoning (+3/3): The candidate defines the observation key, strict thresholds, weighting for CVR, and expected-CVR proxy, and gives concrete evidence for the linkage problem. It correctly treats the CVR contrast as partly a result of selection rather than proof of intent mismatch. The 616-versus-657 discrepancy is not independently resolved, but the candidate’s method is more auditable than the baseline’s NTILE description. Grounded decisions (+2/2): The candidate makes identity and measurement validation prerequisites and conditions interventions on verified evidence; the baseline is more operationally detailed, but pooled dollar economics across currencies and precise uplift and bidding targets lack adequate support. Impact (+0/1): The candidate properly distinguishes the descriptive conversion gap from recoverable upside, but offers less explicit discussion of how interventions might trade off reach, conversion volume, and cost. The baseline describes those directions more directly, though with unwarranted confidence.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3): The candidate uses readable labels, restrained colors, and direct bar annotations. Its muted scatterplot background makes the flagged points easier to distinguish than the baseline’s dense blue markers and overlapping identifiers, though the candidate’s legend still sits over the point cloud. The baseline’s CPC/ROAS panels are clean, but its IMR panel has repeated opaque labels and no visible bars. Chart appropriateness and accuracy (+2): Both threshold scatterplots and the baseline’s separate, zero-based CPC/ROAS panels are sensible. The candidate’s zero-based rate comparison and ordered click-count bins display the stated values, whereas the baseline’s comparison chart labels 616 flagged records against 657 in the prose, and its blank top-20 IMR panel cannot show the cohort-wide distribution described. Text–visual synergy (+2): The candidate explains what the shaded-by-color cohort represents, quantifies the 4.62-point CVR gap at nearly identical CTR, and connects the exposure counts to rate volatility. The baseline also explicitly discusses its figures, but asks readers to draw conclusions from the IMR panel that it does not support. The candidate’s exposure title could be more precise: fewer than half have under 20 clicks, so ‘limited’ needs a stated cutoff.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s side-by-side table and explicit metric definitions make the comparisons easier to follow than the baseline’s scattered bullets, though the wide identifier table is dense. Flow (+1/3): Both use clear headings, but the candidate progresses from method to findings, limitations, and action, while the baseline splits the IMR discussion across sections. Takeaways (+2/2): The candidate makes the main decision—validate the records before changing campaigns—clear in both the summary and the plan; the baseline’s priority list is easy to scan but competes with a much longer menu of actions. Concision (0/1): The candidate avoids some repetition but restates several caveats; its extra detail earns credit where it clarifies the analysis, not simply for being longer.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds a comparison with other high-CTR records, click-exposure sensitivity, and alternative benchmarks. The baseline covers more potential marketing levers, but does not tie them reliably to the flagged records. Evidence and reasoning (+3/3): The candidate defines the observation and screen, quantifies linkage failures, and explains why a CVR-selected group cannot establish intent mismatch. The baseline treats candidate records as confirmed problems and presents root causes and pooled dollar impact without adequate support. One candidate error remains: its ‘click-weighted CTR’ column actually reports pooled clicks divided by impressions (impression-weighted CTR). Practicality (+2/2): Reconciling IDs and tracking before testing verified queries, audiences, and landing pages is better grounded than immediately pausing keywords or excluding generic terms. Impact (+1/1): The candidate explains why the conversion gap is not recoverable upside and uses controlled tests to distinguish real improvement from tracking changes; the baseline gives precise 30- and 90-day gains without showing how they were estimated.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses calmer colors, smaller scatter markers, readable percentage axes, and directly labeled bars with sample sizes. The baseline has clear titles and legends and gives the exact scatter thresholds in the legend, but its saturated markers, rotated labels, and crowded four-panel summary are harder to scan. The candidate scatter legend still overlaps the point cloud. Chart appropriateness & accuracy (+2): The candidate’s zero-based rate comparison makes the CTR and CVR differences easy to judge, whereas the baseline compresses the rates by plotting them alongside cost and a score on one axis, then uses overlapping dual-axis bars for match types. The baseline’s distribution and IMR views add useful detail that the candidate does not replicate. The candidate’s exposure chart uses unequal ranges, but clearly labels them as categories and plots counts. Text–visual synergy (+2): The candidate explains the flagged region, highlights the 4.62-percentage-point CVR gap, and connects low click counts to rate volatility. The baseline’s figures are relevant, but the prose rarely guides readers through specific plotted patterns, and the comprehensive panel has no accompanying interpretation. The candidate’s exposure title is also imprecise: fewer than half of flagged observations have under 20 clicks, the cutoff emphasized in the text.",
+          "score": 6
+        },
+        "readability": 5,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate's executive summary and side-by-side table make the volume, rate, and benchmark comparisons easier to grasp than the baseline's separate bullets, though the long identifiers and dense limitations list slow scanning. The table also mislabels CTR as click-weighted: its values are pooled clicks divided by impressions. Flow (+1/3): Both reports have clear headings, but the candidate moves more logically from screening rules to findings, limitations, and actions. Takeaways (+2/2): The candidate leads with the performance gap and the decision to validate before acting; the baseline offers a clear action list but does not distinguish diagnosis from hypothesis. Wording (−1/1): The baseline is leaner, and the candidate repeats some cautions about linkage, causation, and recoverable conversions. Net: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds a comparison with other high-CTR records, checks campaign-label flag rates against denominators, and tests sensitivity to click exposure and benchmark choice. It also shows why SEARCH_STANDARD cannot distinguish flags when it describes the entire dataset. Reasoning and evidence (+3/3): It defines the observation unit and strict thresholds, makes the pooled CVR proxy explicit, and documents failed joins and one-date-per-key coverage. Unlike the baseline, it does not infer intent from IMR or treat a campaign's raw flag count as evidence of elevated risk. Practical grounding (+2/2): The candidate makes identifier and measurement validation prerequisites to live changes and conditions query, audience, and landing-page tests on linked, mature data. The baseline gives useful optimization ideas but treats the flagged records as ready for action. Impact (+0/1): The candidate better separates the arithmetic conversion gap from recoverable lift and proposes controlled tests, but neither report establishes a credible forecast of intervention impact. Net: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s larger type, percentage axes, muted background points, and directly labeled bars make it easier to scan than the baseline’s denser, more saturated scatterplot with small type and decimal axes. The baseline does put exact cutoffs in an unobtrusive legend; the candidate’s scatter legend overlaps the point cloud and omits the numeric cutoffs. Chart appropriateness & accuracy (+2/3): Both scatterplots appropriately show the percentile screen. The candidate adds a zero-based grouped bar chart for the rate comparison and ordered click-count categories for exposure, both consistent with the reported values. The exposure title is less precise than the chart: if ‘limited’ means fewer than 20 clicks, 288 of 616 is nearly half, not most. Text–visual synergy & insightfulness (+3/3): The baseline explains its scatterplot’s color key, but its subsequent findings are largely unsupported by additional visuals. The candidate’s adjacent prose explains the threshold region, highlights the 4.62-percentage-point CVR gap despite nearly identical CTRs, and connects low click counts to volatility in individual rates. Total: +8.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): the candidate’s comparison table, consistent percentage units, and explicit definition of expected CVR make the results easier to interpret than the baseline’s rounded decimal cutoffs and loosely connected keyword discussion. Logical flow (+1/3): the candidate moves from method to findings, limitations, and a validation-first plan; the baseline is easy to scan but jumps from an ad-group screen to keyword conclusions without explaining the link. Takeaway emphasis (+2/2): the candidate leads with the size and severity of the finding and clearly distinguishes a historical screening list from a list for immediate action. Concision (−1/1): the baseline is leaner, and the candidate repeats some caveats about linkage, causality, and historical status. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate compares flagged records with other high-CTR records and examines campaign labels, click exposure, and sensitivity to volume cutoffs and alternative benchmarks. The baseline offers a potentially useful match-type comparison but does not quantify or substantiate it. Reasoning and evidence (+3/3): the candidate defines the observation, strict cutoffs, and pooled expected-CVR proxy, then uses quantified linkage checks to explain why keyword-level or causal conclusions are not supported. The baseline neither establishes its expected CVR nor shows that its keyword findings apply to the flagged records. Practical grounding (+2/2): the candidate prioritizes ID and tracking validation, then conditions targeting and landing-page tests on linked, mature evidence; the baseline recommends match-type shifts and pauses before establishing that evidence. Anticipated impact (0/1): the candidate correctly distinguishes the descriptive conversion gap from recoverable upside, but it does not develop test-specific impact expectations much further than the baseline’s generic directional claims. One minor technical correction: the table’s aggregate CTR is impressions-weighted, not click-weighted. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): Both reports have readable, labeled charts. The candidate adds a cohesive palette, direct bar labels, and group sizes, making comparisons easier to scan than in the baseline’s plain histogram. Scatterplot overplotting and a legend positioned over the data limit the improvement. Chart appropriateness & accuracy (+2/3): The baseline histogram is appropriate for showing the IMR distribution but does not mark the parity benchmark of 1. The candidate uses a threshold scatterplot for the two-variable screen, zero-based grouped bars for rate comparisons, and ordered count bars for click exposure. The exposure chart’s title should define ‘limited’: fewer than 20 clicks describes 288 of 616 observations, not a majority. Text–visual synergy & insightfulness (+3/3): The candidate explains how to read the threshold region, quantifies the 4.62-percentage-point CVR gap despite nearly identical CTRs, and connects low click counts to rate volatility. The baseline references its histogram but focuses on values below 1 without discussing the prominent peak near 3, and the figure does not show the match-type differences discussed in the text. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 7
+      }
+    ],
+    "completeness": 22.22222222222222,
+    "accuracy": 14.285714285714286,
+    "insightfulness": 14.285714285714286,
+    "rubric": 16.666666666666668,
+    "readability": 100,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 50
+  }
+}

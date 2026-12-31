@@ -1,0 +1,316 @@
+{
+  "taskId": "dacomp-071",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 43,
+    "toolCalls": 40,
+    "tokens": {
+      "input": 38922,
+      "output": 22953,
+      "cacheRead": 786944,
+      "cacheWrite": 0,
+      "total": 848819
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 167195,
+    "tokens": {
+      "input": 232773,
+      "output": 5348,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 238121
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 12,
+      "toolCalls": 11,
+      "tokens": {
+        "input": 13831,
+        "output": 7821,
+        "cacheRead": 143232,
+        "cacheWrite": 0,
+        "total": 164884
+      }
+    },
+    "investigator": {
+      "modelCalls": 31,
+      "toolCalls": 29,
+      "tokens": {
+        "input": 25091,
+        "output": 15132,
+        "cacheRead": 643712,
+        "cacheWrite": 0,
+        "total": 683935
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "Analysis complete. `final_result.md` is written in the working directory with seven supporting charts in `report/`.\n\n**Key findings**\n\n- **Bottlenecks (avg days > 25 AND attrition > 40%):** **Technical Assessment** (44.1 days, 42.8% downstream attrition, n=1,342) and **Final Interview** (42.3 days, 62.9%, n=224). Reference Check is the slowest stage (63.5 days) but its 77% attrition is a label artifact — only 10.8% of its candidates actually fail to advance, so it is a speed problem, not an attrition problem.\n- **Efficiency index < 1.5:** Technical Assessment (0.008), Final Interview (0.021), Reference Check (0.360). Only the first two clear the 100-sample stability bar; the ranking is unchanged if attrition is measured by next-stage reach instead of `archive_reason` labels.\n- **Data caveat surfaced:** `archive_reason` is internally inconsistent at Technical Assessment (5 pass-labelled rows out of 1,342, yet 768 candidates reached First Interview) and Final Interview (2 of 224, yet 83 advanced). Both label-based and downstream-advance attrition are reported side by side, and the report flags the labelling fix as a prerequisite for reliable stage tracking.\n- **Recommendations are evidence-backed for the 6 stages with ≥100 samples:** enforce a turnaround SLA, pre-screen technical fit earlier and unify the rubric at Technical Assessment (98.7% of failures are 3 technical reasons, median itself is 44 days, so outlier capping recovers only ~2.5 days); structure the Final Interview scorecard, run the panel in one day and calibrate interviewers (66.1% \"cultural fit\" rejections); plus Second Interview (51.3% attrition, cause-dispersed → interviewer training). Team/location/source cuts confirm no segment drives the delay.\n- **Funnel headline:** 3,000 candidates → 74 offers → 51 hires, a 1.70% hire rate and 98.3% end-to-end attrition.",
+  "startedAt": "2026-12-30T22:22:03.290Z",
+  "finishedAt": "2026-12-30T22:27:01.446Z",
+  "durationMs": 297109,
+  "runDurationMs": 123354,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Business stage mapping: sources and order",
+        "dimension": "completeness",
+        "reason": "Identifies stage history as the primary source, reports all ten stages in the correct ranked order, and uses the enhanced table only as a supplementary validation check in the trajectory.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Business stage mapping: count and duration anchors",
+        "dimension": "accuracy",
+        "reason": "The executed stage aggregation and report match all ten sample counts and average durations within tolerance.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.A.3 — Business stage mapping: timestamp safeguard",
+        "dimension": "insightfulness",
+        "reason": "The trajectory demonstrates that ascending timestamps reverse the business sequence; the report uses the ranked stage chain for progression and explains why timestamps are unreliable for trend analysis.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.C.1 — Attribution category scope: metric definitions and table",
+        "dimension": "completeness",
+        "reason": "Defines the four pass tags, treats other labels as non-pass, and provides samples, average days, pass rate, drop rate, and efficiency for each stage.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.C.2 — Attribution category scope: metric accuracy",
+        "dimension": "accuracy",
+        "reason": "The executed tag-membership aggregation reproduces the Technical Assessment and Final Interview anchors, and most other stages match the progression baseline. Reference Check materially diverges from that baseline, and the label method treats Hired as a pass rather than a terminal stage without onward progression.",
+        "score": 3
+      },
+      {
+        "criterion": "1.2.C.3 — Attribution category scope: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Explains that failure-like labels sharply understate observed progression at key stages and explicitly compares them with downstream reach.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Business order bottlenecks: threshold filter",
+        "dimension": "completeness",
+        "reason": "Applies the strict greater-than thresholds for both average days and downstream attrition using the ranked funnel.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Business order bottlenecks: qualifying stages and anchors",
+        "dimension": "accuracy",
+        "reason": "Only Technical Assessment (44.11 days, 42.8%, 1,342) and Final Interview (42.28 days, 62.9%, 224) qualify on downstream metrics. Reference Check is explicitly excluded under this scope.",
+        "score": 4
+      },
+      {
+        "criterion": "2.1.A.3 — Business order bottlenecks: conclusion",
+        "dimension": "insightfulness",
+        "reason": "Names Technical Assessment and Final Interview as the genuine bottlenecks because both are slow and lose a high share of candidates.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Pass and attrition counts: coverage",
+        "dimension": "completeness",
+        "reason": "Gives entrant and advancement counts for both stages and explicitly states Technical Assessment's loss; Final Interview's loss is inferable from 224 entrants and 83 advances but is not explicitly listed as a count.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.2 — Pass and attrition counts: numerical accuracy",
+        "dimension": "accuracy",
+        "reason": "The reported transitions yield the correct counts: 768 advanced and 574 did not at Technical Assessment; 83 advanced and 141 did not at Final Interview.",
+        "score": 4
+      },
+      {
+        "criterion": "2.2.A.3 — Pass and attrition counts: downstream impact",
+        "dimension": "insightfulness",
+        "reason": "Quantifies downstream losses through the stage transitions and distinguishes Final Interview's higher proportional loss from Technical Assessment's larger loss among the two bottlenecks. The separate claim that Technical Assessment and Second Interview have the largest absolute losses funnel-wide is incorrect.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.B.1 — Attribution efficiency: threshold and sample filter",
+        "dimension": "completeness",
+        "reason": "Applies the index threshold of 1.5 and identifies which flagged stages meet the 100-sample cutoff for action.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.2 — Attribution efficiency: anchors and observation stage",
+        "dimension": "accuracy",
+        "reason": "Technical Assessment (0.0084 in the executed output) and Final Interview (0.0211) match the anchors. Reference Check (0.3603; n=83) is observation only, and the report explains the label-driven discrepancy.",
+        "score": 4
+      },
+      {
+        "criterion": "3.1.B.3 — Attribution efficiency: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Compares tag-based efficiency with observed progression and prioritizes the same two sufficiently sampled stages under either definition.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.1 — Percentiles and long tail: coverage",
+        "dimension": "completeness",
+        "reason": "Reports medians and P75 values, and the executed analysis also reports P90. It reports the share above 60 days instead of both required shares strictly above P75 and P90.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.B.2 — Percentiles and long tail: accuracy and method",
+        "dimension": "accuracy",
+        "reason": "The medians and executed P90 values match, as does Technical Assessment's P75. Final Interview's tabulated P75 uses interpolation (50.25), not nearest rank (50), and neither required strict-exceedance share is calculated.",
+        "score": 2
+      },
+      {
+        "criterion": "4.1.B.3 — Percentiles and long tail: conclusion",
+        "dimension": "insightfulness",
+        "reason": "Connects substantial tails to turnaround and scheduling changes, and uses the capping exercise to show why reducing outliers alone would not be enough.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.C.1 — Full attribution distribution: coverage",
+        "dimension": "completeness",
+        "reason": "Lists the top three archive-reason labels for each bottleneck from stage-wide records, not just from candidates who stopped there.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.C.2 — Full attribution distribution: counts",
+        "dimension": "accuracy",
+        "reason": "All six full-scope counts match: 758, 440, and 128 for Technical Assessment, and 148, 56, and 17 for Final Interview.",
+        "score": 4
+      },
+      {
+        "criterion": "4.2.C.3 — Full attribution distribution: actionable interpretation",
+        "dimension": "insightfulness",
+        "reason": "Uses the label patterns to recommend technical rubric calibration and structured final interviews with interviewer coaching. The labels support investigating those changes, but should not be presented as verified causes of terminal attrition.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.1 — Differentiated actions: coverage and sample eligibility",
+        "dimension": "completeness",
+        "reason": "Provides at least three actionable initiatives for each qualifying bottleneck. However, the watch list also proposes operational changes for stages below 100 samples rather than limiting those stages to observation.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.1.A.2 — Differentiated actions: data alignment and targets",
+        "dimension": "accuracy",
+        "reason": "Turnaround, screening, rubric, and panel changes are tied to observed stage delays and label patterns. The plan omits stage-level targets for average duration, pass rate, and efficiency, and incorrectly describes stage-wide label shares as shares of actual rejections.",
+        "score": 2
+      },
+      {
+        "criterion": "5.1.A.3 — Differentiated actions: benefits and monitoring",
+        "dimension": "insightfulness",
+        "reason": "Explains expected cycle-time and evaluation benefits and suggests tracking downstream attrition until labels are repaired, but does not set out a dashboard, review cadence, or a plan to monitor tail and stage-to-hire outcomes.",
+        "score": 0.5
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+3/4): The candidate’s definitions, labeled tables, and side-by-side attrition measures make the numbers and thresholds much easier to interpret than the baseline’s qualitative descriptions. Organization (+1/3): The progression from definitions to findings to prioritized actions is logical, but the baseline’s opening executive summary gets to the decision faster; the candidate puts its best synthesis at the end. Emphasis (+1/2): Bold verdicts and explicit priority tiers make actions easier to scan than the baseline’s unranked recommendations. Economy (−1/1): The same bottleneck findings recur in tables, captions, recommendations, and the closing summary, making the candidate less concise.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate goes well beyond the baseline’s six-stage screen with full-funnel coverage, a downstream cross-check, distribution and tail sensitivity analysis, and team, location, and source comparisons. Reasoning (+2/3): Explicit formulas and counts support the bottleneck conclusions and distinguish Reference Check’s delay from apparent attrition, whereas the baseline gives few numbers in the text. However, the claim about the two largest absolute losses is contradicted by the funnel counts: Application Review loses 1,038 and Phone Screening 620, both more than Technical Assessment’s 574 or Second Interview’s 236. Practical grounding (+1/2): The prioritized recommendations and reporting fix are more actionable, but the candidate treats unreliable archive labels as verified causes of rejection, confuses shares of all episodes with shares of failures, and proposes specific SLAs without feasibility evidence. Impact (+1/1): The tail-cap comparison usefully shows why addressing extreme waits alone would not bring either priority stage near 25 days, a more concrete account of likely impact than the baseline’s general promise of faster hiring.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s main charts are easier to scan, with wrapped stage labels, direct value and sample-size annotations, and labeled thresholds. The baseline is compact and uses color-matched axes, but its three scales and rotated labels make it harder to read. The candidate loses polish where sample counts overlap stage names on the box plots and where the outcome chart requires a long color legend.\n\nChart appropriateness & accuracy (+2/3): The candidate uses stage-ordered, zero-based bars for comparisons, box plots for distributions, and a threshold scatterplot for the joint bottleneck test. These are better suited to the tasks than connecting alphabetically ordered stages with lines on a three-axis chart. The candidate’s quadrant still plots label-based attrition, putting Reference Check in the upper-right without showing its corrected downstream position; the attrition bars also round away meaningful distinctions near 40% and 100%.\n\nText–visual synergy & insightfulness (+2/3): Numbered captions point readers to specific patterns, especially the difference between a broadly slow stage and a long tail, and the efficiency chart’s markers let readers compare both definitions. The baseline references its chart but mostly describes the outliers qualitatively. The candidate’s advantage is limited by two prominent caption mismatches: Chart 5 says only two stages occupy the upper-right although three are plotted there, and Chart 1 calls out the largest absolute losses while overlooking the larger drops at Application Review and Phone Screening.\n\nTotal: +6/10.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+1/4): Side-by-side label-based and downstream metrics, explicit denominators, and threshold tables make the candidate easier to audit than the baseline’s scattered bullets, although the tables are dense. Organization (−1/3): The candidate progresses logically from definitions to decisions, but the baseline’s executive summary gets readers to the answer faster. Takeaway emphasis (0/2): The candidate’s priority headings and closing summary make actions easy to find, while the baseline gives its conclusions more prominence up front. Concision (−1/1): The candidate repeats key figures and caveats across tables, captions, recommendations, and the summary more often than the baseline.",
+            "score": -1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds next-stage conversion, duration distributions, a 60-day sensitivity check, and segment comparisons; the baseline relies mainly on stage averages and coded outcomes. Reasoning and evidence (+2/3): The downstream cross-check materially changes the diagnosis: Reference Check is slow but not high-attrition on observed progression, while Technical Assessment and Final Interview meet both thresholds either way. However, the candidate misranks absolute losses: Application Review loses 1,038 candidates and Phone Screening 620, both more than Technical Assessment’s 574. It also treats suspect outcome labels as stronger root-cause evidence than warranted. Practicality (0/2): The candidate’s data-quality action is valuable, but its specific remedies are not always supported by the available evidence; the baseline offers a clearer pilot and monitoring plan. Expected impact (0/1): The candidate gives a better rationale for why addressing only extreme delays would yield limited gains, and avoids the baseline’s unsupported conversion targets, but neither report establishes the likely effect of the proposed interventions on conversion or hire quality.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1/4): The candidate’s wrapped stage labels, direct values, and sample counts are easier to scan than the baseline’s rotated labels and largely unlabeled bar values. The baseline is more compact, though, and the candidate has overlapping box-plot labels, crowded quadrant annotations, and a long outcome legend. Chart appropriateness & accuracy (+1/3): The baseline’s aligned, zero-based bars and threshold lines suit the core comparisons. The candidate adds useful encodings for funnel volume, duration distributions, and alternate efficiency estimates. The quadrant is well suited to the two-threshold test, but it plots label-based attrition and visibly places three stages in the upper right, contrary to its caption; the downstream rates that support the two-stage takeaway are not plotted there. Text–visual synergy & insightfulness (+2/3): Unlike the baseline’s two figures grouped in a separate section with brief pointers, the candidate places numbered captions alongside the findings and explains patterns such as typical delays versus slow tails. The quadrant mismatch and the funnel caption’s incorrect emphasis on the largest absolute losses weaken that integration. Total: +4/10.",
+          "score": 4
+        },
+        "readability": -1,
+        "analyticalDepth": 6,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2): The candidate’s definitions, side-by-side attrition figures, and threshold tables make the metrics easier to interpret than the baseline’s lists and generic captions, although some tables are dense. Organization (+1): The candidate builds from definitions through results to recommendations, making its conclusions easier to trace; the baseline has the advantage of opening with an executive summary. Emphasis (0): The candidate clearly marks the two priorities and separates them from the watch list, while the baseline makes its actions easier to locate through a phased plan and dated next steps. Concision (−1): The candidate repeats headline metrics and caveats across tables, captions, recommendations, and the closing summary; the baseline is more compact. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4): The candidate goes beyond the baseline’s stage averages with a downstream-versus-label sensitivity check, distribution and tail analysis, segment comparisons, and a timestamp caveat. Reasoning and evidence (+2): It distinguishes 8,019 stage episodes from 3,000 people, avoids treating Hired as a failed transition, and shows why only Technical Assessment and Final Interview satisfy both bottleneck thresholds on downstream evidence. It nevertheless misranks absolute losses (Application Review loses 1,038 and Phone Screening 620, both above Technical Assessment’s 574), and its aggregate next-stage comparison would be stronger with explicitly documented candidate-level transition checks. Grounded decisions (+1): Priorities and the low-volume watch list are better supported than the baseline’s targets, but unreliable reason labels cannot establish root causes or justify precise SLAs on their own; Reference Check’s label discrepancy also belongs in the data-quality action. Impact (+1): The 60-day cap sensitivity gives a concrete basis for expecting limited gains from addressing only the slowest cases, whereas the baseline’s cycle-time and savings forecasts lack support. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s focused panels, wrapped stage labels, and high-contrast threshold lines are generally easier to scan than the baseline’s denser dashboards and overlapping labels near 100% attrition. The baseline’s compact overview is useful, though, and the candidate’s box-plot sample counts collide with stage labels while its reason chart has a crowded legend.\n\nChart appropriateness & accuracy (+2): Both reports use sensible bars and a threshold scatterplot. The candidate makes funnel progression clearer with zero-based count bars in stage order, adds box plots to show spread beyond the mean, and overlays the alternate efficiency measure on the same scale. This avoids the baseline’s mixed-unit timeline, which divides attrition by five and adds a second axis. The candidate still rounds away distinctions near the 40% cutoff and leaves omitted reason shares unmarked in its stacks.\n\nText–visual synergy & insightfulness (+2): The candidate places charts beside the relevant discussion and uses captions to explain contrasts, such as typical delays versus tail effects and the label-based attrition spikes. The baseline’s captions mostly describe what each panel contains. Two mismatches limit the gain: Chart 1’s caption misidentifies the largest absolute drops, and Chart 5’s caption says only two points are in the upper-right quadrant even though the plotted label-based Reference Check point is there too. Total: +5.",
+          "score": 5
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): Defined metrics and side-by-side attrition figures make the candidate’s evidence easier to interpret than the baseline’s headline figures alone. Organization (+1/3): Numbered sections separate methodology, findings, and recommendations, though the baseline’s executive-summary-first structure gets to the point faster. Emphasis (0/2): Both highlight the same two priority stages; the candidate adds a useful priority order, but readers must work through more detail to reach it. Concision (−1/1): The candidate repeats figures and conclusions across tables, captions, recommendations, and the closing summary. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate goes beyond the baseline’s two-stage diagnosis with a full-funnel comparison, a downstream advancement check, a duration sensitivity test, and segment checks. Reasoning and evidence (+2/3): Next-stage counts show why the baseline’s near-total attrition claim is misleading and confirm that both stages still meet the bottleneck thresholds. However, the candidate misranks absolute losses: Application Review loses 1,038 candidates and Phone Screening 620, both more than Technical Assessment’s 574. Practicality (+1/2): The prioritized actions, low-volume watch list, and recommendation to track downstream advancement are more useful than the baseline’s broad redesign advice. But the candidate treats unreliable archive labels as confirmed rejection causes and proposes specific SLAs without establishing feasibility. Impact (0/1): The candidate quantifies how little capping long episodes changes the mean, but neither report establishes how much its interventions would improve hiring outcomes. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s wrapped stage labels, restrained styling, and direct annotations are generally easier to read than the baseline’s small, rotated labels and nearly invisible red bars. The candidate is not uniformly polished, however: sample counts overlap stage names in the box plots, and the reasons chart has a dense legend. Chart appropriateness & accuracy (+2/3): The baseline’s zero-based efficiency bars and 1.5 reference line are suitable for one metric. The candidate adds useful stage-ordered volume and duration bars, a joint-threshold scatterplot, box plots, and downstream efficiency markers. The main weakness is that the quadrant plots label-based attrition only, so it cannot visually distinguish Reference Check’s apparent bottleneck status from its downstream result. Text–visual synergy & insightfulness (+2/3): The baseline explains its red highlights and cutoff, but its sole figure does not show duration or attrition separately. The candidate’s numbered captions connect the figures to specific findings, particularly the distinction between broadly slow stages and a few long waits. Some captions overstate what the visuals show: the quadrant visibly contains three upper-right points, not two, and the funnel caption’s claim about the largest absolute losses conflicts with the plotted counts. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): Defined metrics, comparison tables, and bold thresholds make the candidate’s analysis easier to interpret than the baseline’s short list of isolated figures, though the two sets of rates and indices take work to track. Organization (+2/3): The progression from definitions to funnel evidence, threshold tests, and ranked recommendations is more useful than the baseline’s simple insights-to-conclusion structure, but the main answer arrives late. Takeaways (+1/2): Priority labels and the closing summary distinguish immediate actions from watch-list items more clearly than the baseline. Concision (−1/1): Tables, captions, recommendations, and the summary often repeat the same figures; the baseline is substantially more economical.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds full-funnel counts, a comparison of label-based and downstream metrics, duration distributions, an outlier sensitivity check, and segment comparisons; the baseline largely reports three stage averages or rates without cross-checks. Reasoning and evidence (+2/3): The candidate’s counts expose the baseline’s contradiction that no one passes Application Review while later stages contain candidates, and support Technical Assessment and Final Interview meeting both bottleneck thresholds. However, the candidate misranks absolute losses: Application Review loses 1,038 and Phone Screening 620, both more than Technical Assessment’s 574. It also treats unreliable archive labels as root-cause evidence and omits Reference Check from the label-remediation action despite flagging its discrepancy. Practical insights (+1/2): The duration evidence supports prioritizing process changes over simply trimming outliers, and the proposals are more actionable than the baseline’s generic optimization advice, but specific SLA targets and scheduling fixes are not validated. Impact (+1/1): The candidate explains how earlier screening and shorter late-stage waits could reduce assessment workload and time-to-fill, whereas the baseline only promises broad improvement; the magnitude of those benefits remains untested.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s readable titles, wrapped stage labels, direct annotations, and consistent layout are easier to scan than the baseline’s crowded dual-axis figure. The box plot’s sample counts overlap the stage labels, and the reasons chart has a dense legend. Chart appropriateness & accuracy (+2/3): Stage-ordered, zero-based bars, threshold lines, box plots, and a quadrant scatter suit the comparisons better than the baseline’s dual-axis bar-and-line chart, which shows only six stages and does not plot attrition despite discussing it. The candidate’s quadrant shows label-based attrition only, so readers cannot see how downstream attrition changes the classification; the stacked reasons chart also leaves unshown outcomes implicit. Text–visual synergy & insightfulness (+2/3): Numbered captions explain thresholds, distribution shifts, and differences across stages, while the baseline’s prose barely refers to its chart. However, Chart 1’s caption misidentifies the largest absolute losses despite the plotted counts, and Chart 5’s caption says only two stages occupy the upper-right quadrant when the plot shows three. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 7
+      }
+    ],
+    "completeness": 81.25,
+    "accuracy": 84.375,
+    "insightfulness": 87.5,
+    "rubric": 84.375,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 84.625
+  }
+}

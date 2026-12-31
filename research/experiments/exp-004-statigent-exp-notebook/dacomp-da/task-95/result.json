@@ -1,0 +1,280 @@
+{
+  "taskId": "dacomp-095",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 84,
+    "toolCalls": 81,
+    "tokens": {
+      "input": 79557,
+      "output": 54372,
+      "cacheRead": 4008704,
+      "cacheWrite": 0,
+      "total": 4142633
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 190099,
+    "tokens": {
+      "input": 370057,
+      "output": 5279,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 375336
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 12,
+      "toolCalls": 14,
+      "tokens": {
+        "input": 20819,
+        "output": 11662,
+        "cacheRead": 234368,
+        "cacheWrite": 0,
+        "total": 266849
+      }
+    },
+    "investigator": {
+      "modelCalls": 72,
+      "toolCalls": 67,
+      "tokens": {
+        "input": 58738,
+        "output": 42710,
+        "cacheRead": 3774336,
+        "cacheWrite": 0,
+        "total": 3875784
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "All deliverables verified. Summary of what was delivered:\n\n## Deliverables\n- **`final_result.md`** — full analysis, 10 embedded charts, 17 traceability CSVs in `report/`\n- **`report/*.png`** — 10 charts, English labels, ≥1500px wide, all links resolve\n\n## What the analysis found\n\n**Three requested inputs do not exist in the DB.** `marts.klaviyo__events` is absent (the DB holds 4 tables only), `touch_type` appears in no column, and `klaviyo__person_campaign_flow` has **4 rows for 1,192 persons** (with flow ids that don't resolve, and a 2024 clock that doesn't overlap the person history's 2023 max). Per-person touch *sequences* are therefore impossible to reconstruct — this is reported as a hard limit, not worked around silently. Two further traps were caught and disclosed: `paid_retained_month_count` ≡ `active_months` (r = 1.000), and `paid_retention_rate_month` ≡ `active_months/months_span`, so the DB has **no distinct paid-retention measure**.\n\n**Segmentation had to be rebuilt.** A literal \"90 days of inactivity\" win-back rule flags **0 of 1,192 persons** (`missing_day_count` max = 8, no gap timing recoverable). The usable proxy is recency vs the population maximum: 47 recently-active vs 1,145 dormant. Cold Start was proxied by `lag == 0` + bottom-quartile activity (67 persons). Primary segments were built on speed-to-ramp: Slow Ramp (active_months ≤ 3, n = 531) vs Fast Ramp (n = 661).\n\n**The headline result is a genuine tension.** Faster ramp ↔ far more revenue (orders 2.95 → 0.58 and $277 → $47 across `days_span` deciles) and higher open rate (r = −0.918) — but **no relationship with retention** (`paid_retention_rate_month` flat at ~0.955, uncorrelated with everything, |r| ≤ 0.154). So \"fast ramp predicts long-term retention\" is not supported; only the revenue link is.\n\n**Strongest actionable finding:** open rate falls 60.0% → 31.0% with email volume (r = −0.716) while revenue *rises* to $203 in the top bin. Volume is diluting attention without destroying value → cap frequency (open rate < 0.35, 26% of persons), don't cut volume. Paired with content mix: VIP is **47.8% of SENT GMV on 15.8% of recipients** ($3.67/recipient) vs WINBACK at 2.0% of GMV on 12.0% ($0.20/recipient). Cooling periods are presented as a **test design, not a finding** — there are zero re-activated users in this data to learn from.",
+  "startedAt": "2026-12-31T00:39:30.491Z",
+  "finishedAt": "2026-12-31T00:50:13.865Z",
+  "durationMs": 642237,
+  "runDurationMs": 441103,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Pandas sampling: field mapping and joins",
+        "dimension": "completeness",
+        "reason": "The notebook loads the three tables with pandas, maps the person, touch-window and campaign fields, and demonstrates the person-to-window join on person_id. It correctly uses last_touch_campaign_id for the campaign lookup. The report states that no extra cleaning was performed.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.2 — Pandas sampling: row counts, time ranges and field checks",
+        "dimension": "accuracy",
+        "reason": "The notebook verifies 1,192 persons, 4 touch windows and 184 campaigns. The person boundaries are 2021-01-01 and 2023-08-22; the four window starts span 2024-03-05 14:05 to 2024-05-02 10:05; campaign sends span 2023-01-05 10:20 to 2023-10-06 23:20. Sample rows, descriptive statistics and schema/type checks support the verification.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.B.3 — Pandas sampling: coverage and limitations",
+        "dimension": "insightfulness",
+        "reason": "The report confirms the missing events table and four-row touch sample, then explains why person-level aggregates are needed to assess behavioral intensity and why they cannot recover touch sequences.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Pearson: metric coverage",
+        "dimension": "completeness",
+        "reason": "The notebook uses all six required person fields to assess observed activity span, email response and the available retention measures. The report distinguishes actual order and revenue outcomes from the nominal paid-retention fields.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Pearson: six coefficients",
+        "dimension": "accuracy",
+        "reason": "The notebook explicitly uses Pearson correlation and supplies all six anchors within tolerance: −0.9185, −0.867, +0.077, +1.000, −0.7163 and +0.629 in rubric order.",
+        "score": 4
+      },
+      {
+        "criterion": "2.1.A.3 — Pearson: interpretation for segmentation and frequency",
+        "dimension": "insightfulness",
+        "reason": "The report links higher open rates to shorter spans and fewer active months and uses that contrast to motivate a frequency test. It correctly avoids treating the longer-span group's higher nominal paid-month count as deeper payment engagement, because that field duplicates active_months. The ramp labels themselves are inconsistent with the shorter-span interpretation.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.1 — Pandas baseline: window, audience bands and grouping",
+        "dimension": "completeness",
+        "reason": "The closest work is a pandas rollup by campaign type. It uses all-history or SENT-only cohorts, not the specified 180-day window, and does not construct audience bands or compute grouped population standard deviations.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.2 — Pandas baseline: overall and grouped anchors",
+        "dimension": "accuracy",
+        "reason": "The 121-campaign baseline, its overall rate means and standard deviations, the required type-by-band statistics, and the zero-variance safeguard are not reported. The 124 SENT campaigns are a different cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.3 — Pandas baseline: health and volatility interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report ranks types by descriptive performance but does not establish which recent type-by-audience groups are stable or volatile or use those findings to guide anomaly investigation.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — 2σ detection: method",
+        "dimension": "completeness",
+        "reason": "No campaign-to-baseline join, open or click-to-open z-score calculation, absolute 2σ flag, or zero-variance protection is implemented.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — 2σ detection: anomaly results",
+        "dimension": "accuracy",
+        "reason": "C000177 and its expected click-to-open z-score are not reported. The response does not establish that there are no open-rate anomalies or exclude the zero-variance BROWSE_ABANDON group from a z-score scan.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — 2σ detection: anomaly interpretation",
+        "dimension": "insightfulness",
+        "reason": "The creative suggestions concern campaign-type averages, not a detected anomaly. No interpretation or creative/audience review is tied to C000177.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Cadence and content: four comparison dimensions",
+        "dimension": "completeness",
+        "reason": "The notebook inventories relevant columns, but it does not compare Weekday/Weekend × AM/PM performance, rank templates by reuse, compare performance by source_relation, or measure consecutive updates less than 24 hours apart.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Cadence and content: quantitative findings",
+        "dimension": "accuracy",
+        "reason": "The specified send-slot means and sample sizes, TPL-WINBACK-1 share, source-level rates, and 60-of-184 rapid-update count are absent. Campaign-type averages and cumulative person email counts do not substitute for those measures.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Cadence and content: synthesis",
+        "dimension": "insightfulness",
+        "reason": "The report offers campaign-mix and frequency recommendations, but it does not synthesize Weekend PM performance, template concentration, inefficient sources, or rapid-update fatigue risk.",
+        "score": 0
+      },
+      {
+        "criterion": "6.1.A.1 — Improvement plan: diagnostic coverage",
+        "dimension": "completeness",
+        "reason": "The plan covers cooling, person-level frequency and campaign content mix. It omits the C000177 review, template governance, source_relation diagnosis, and the Weekend PM and rapid-update cadence issues.",
+        "score": 0
+      },
+      {
+        "criterion": "6.1.A.2 — Improvement plan: quantitative targets and controlled experiment",
+        "dimension": "accuracy",
+        "reason": "The 30/45/90-day cooling holdout with conversion and revenue measured at 90 days is a concrete experiment. However, the plan lacks the required campaign-level targets and impact hypotheses tied to send slots, rapid updates, templates and C000177. Its frequency recommendation also labels 516 of 1,192 people as 26%, when that count is 43.3%.",
+        "score": 0
+      },
+      {
+        "criterion": "6.1.A.3 — Improvement plan: risk, return and roadmap",
+        "dimension": "insightfulness",
+        "reason": "The plan prioritizes recommendations by evidence, flags the four-row touch sample and missing event history, and proposes instrumenting gaps before testing cooling. It also uses orders per person as a guardrail for frequency changes rather than optimizing opens alone.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+1/4): The candidate’s tables and selective bolding make comparisons more concrete and self-contained than the baseline’s chart-dependent prose, but dense captions and schema detail slow the reader. Organization (0/3): Leading with what the data can support and separating findings from recommendations is useful, but the baseline has a smoother progression; the candidate revisits touchpoint evidence in two sections and uses contradictory ramp labels (the shorter-span group is labeled Slow Ramp but described as faster). Takeaways (+1/2): The evidence/action format and prioritization make decisions easier to locate than in the baseline, though the report lacks a short executive summary. Brevity (−1/1): The candidate repeatedly restates the same retention, missing-data, and campaign findings, whereas the baseline is much leaner.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s revenue tiers and campaign-versus-flow split, examining span deciles, recency, email volume, campaign types, and flow triggers. Reasoning and evidence (+1/3): The schema audit, denominators, and distinction between activity retention and payment are material improvements over the baseline’s largely unquantified claims. But observed span and active-month counts do not measure time to peak; the displayed values also contradict the claimed monotone order/revenue decline and the 3× orders-per-thousand range (21.5 vs. 1.5 is about 14×). Practicality (+1/2): Instrumenting event gaps and using holdouts are more grounded than the baseline’s generic expansion advice, but the proposed cap is not validated, and 516 of 1,192 is 43%, not 26%; volume-bin averages do not establish who falls below the individual open-rate threshold. Impact (0/1): The candidate usefully names an orders guardrail for frequency tests, but its reallocation case assumes that VIP efficiency transfers to win-back recipients, just as the baseline speculates that automation explains greater flow revenue. Neither establishes incremental impact.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s aligned panels, restrained palette, direct value labels, and sample counts make comparisons easier to scan than the baseline’s small type and sparsely annotated dual-axis plots. The candidate is still dense: raw field names impede readability, figures appear out of numerical order, and Figure 5’s title is clipped. Chart appropriateness & accuracy (+2/3): The candidate uses well-matched encodings such as a scatterplot for association, a histogram for recency, and zero-based horizontal bars for category comparisons. The baseline’s charts omit the High Value and Flow categories that the text explicitly compares. The candidate still uses several hard-to-compare dual axes, including a panel that puts days and months on the same scale, and Figure 10’s horizontal reference line is not drawn at the stated $0.91. Text–visual synergy & insightfulness (+2/3): The candidate’s numbered captions and cross-references make contrasts such as VIP’s 47.8% GMV share versus its 15.8% recipient share easy to verify. The baseline explicitly references its charts, but neither chart shows all categories needed to support the accompanying takeaway. Some candidate captions also overstate the patterns: Figure 3 calls the orders and revenue declines monotonic despite visible rebounds and overlooks the 0.80 retention dip. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate's side-by-side tables and labeled metrics are much easier to compare than the baseline's nested lists, but some captions contradict their tables: orders and revenue do not decline monotonically, and one retention decile is 0.80, outside the caption's 0.92–1.00 range. Organization (0/3): The upfront scope audit and evidence-to-action structure help, but out-of-order figures, a stale section reference, and touchpoint findings split across sections offset that gain relative to the baseline's simpler progression. Takeaways (+1/2): Evidence and action labels make recommendations easier to scan, although the baseline has a better compact closing summary. Concision (−1/1): Repeating figures and caveats across tables, captions, recommendations, and limitations makes the candidate harder to skim. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds person-level duration, recency, and send-volume comparisons, plus campaign and flow benchmarks with normalized commercial outcomes. These are substantial additions to the baseline's two-cohort comparison and four-record channel breakdown, though they do not replace sequence analysis. Reasoning and evidence (+2/3): The candidate identifies that the supposed paid-retention metric duplicates activity retention, uses orders and revenue as separate monetization evidence, and checks both linkage and dates before interpreting touch records. This is a material improvement over the baseline's paid-retention and path conclusions. However, observed activity duration and active months do not measure time to peak, and the candidate inconsistently calls short spans both slow and fast. Practical grounding (+1/2): Frequency and cooling holdouts are better grounded than the baseline's prescriptive schedules, but the proposed cap is based on cumulative volume rather than a time-normalized send rate, and 516 of 1,192 is about 43%, not the stated 26%. Anticipated impact (0/1): The candidate usefully proposes monitoring orders when testing suppression, but its projected benefit from reallocating WINBACK sends assumes VIP performance transfers to a different audience; neither report establishes the expected lift. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s aligned campaign and flow panels, direct value labels, and visible sample sizes make comparisons easier than in the baseline’s compact two-panel figure, where the lifecycle groups largely overlap. The gain is modest because several candidate figures use dense field names, crowded annotations, or long titles; Figure 5’s title is visibly clipped.\nChart appropriateness & accuracy (+1): The candidate uses well-matched encodings, notably zero-based horizontal bars for category comparisons, a threshold-marked histogram for recency, and a diverging heatmap for correlations. The baseline’s scatter and grouped bars are also sensible, but its fitted retention lines exceed 100% and its empty ‘unknown’ category does not distinguish missing data from zero on the chart. The candidate loses ground with repeated dual axes, days and months sharing one scale in Figure 1, and a Figure 10 revenue threshold that is drawn above $1 despite being labeled $0.91.\nText–visual synergy & insightfulness (+2): The candidate places figures beside the relevant findings and explicitly refers back to them, particularly when showing VIP’s disproportionate GMV share and the divergence between opens and revenue across frequency bins. The baseline explains its panels and flags the four-row sample in prose, but integrates its figure less directly into the findings. Some candidate captions overstate what the charts show: Figure 3’s orders and revenue do not fall monotonically, and retention dips to 0.80. Total: +4.",
+          "score": 4
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+1/4): The candidate’s labeled tables, denominators, and evidence/action blocks make detailed comparisons easier to audit than the baseline’s summary bullets, although some wide tables are dense. Organization (0/3): The candidate sensibly starts with what the data can support, but out-of-order figures and touchpoint evidence split across sections interrupt the flow; the baseline offers a smoother executive-summary-to-roadmap progression. Takeaways (−1/2): The candidate highlights findings locally, but the baseline gives decision-makers a quicker overview of priorities and next steps. Concision (−1/1): Repeating the same retention caveats and campaign and frequency figures in captions, findings, and recommendations makes the candidate harder to skim. Total: −1.",
+            "score": -1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds span deciles, recency and volume buckets, and comparisons by sent campaign type and live flow trigger, going well beyond the baseline’s broad averages. Its four-person linkage audit usefully establishes why sequences cannot be measured. Professional reasoning (+1/3): The schema audit separates active-month retention from monetization and identifies missing event history, making the evidence easier to assess than the baseline’s undefined velocity metric. But observed span is not time to peak, and the shorter-span group is labeled Slow Ramp in the table and called fast elsewhere. Some captions also contradict their tables: orders and revenue do not fall monotonically by span decile, and 21.5 versus 1.5 orders per thousand is about 14×, not 3×. Grounded decisions (+1/2): Instrumentation and holdouts are better supported than the baseline’s exact 36% frequency cut and 22:00 schedule. Still, 516 of 1,192 is 43%, not 26%, and volume-bin averages do not establish how many individuals fall below the proposed open-rate threshold. Impact (0/1): The candidate better articulates the trade-off between engagement and revenue, but neither report establishes incremental lift; VIP efficiency on an existing audience is not a reliable forecast for reallocated Win-back sends. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s focused figures, restrained palette, direct labels, and aligned horizontal bars are easier to scan than the baseline’s dense dashboards, which repeat panels, change segment colors, and crowd some labels. The baseline’s simpler standalone bar panels are readable, while the candidate still has a clipped Fig. 5 title, technical field names, and some overlapping annotations. Chart appropriateness & accuracy (+1/3): The candidate’s sorted campaign comparisons, annotated correlation heatmap, and recency histogram with a marked cutoff suit their tasks better than the baseline’s indistinguishable top-ten campaign labels and two-point hourly line on a tightly zoomed scale. The gain is limited by repeated dual axes, mixed day/month units in Fig. 1, and Fig. 10’s revenue reference line appearing above its stated $0.91 level. Text–visual synergy & insightfulness (+2/3): Numbered captions and explicit references make the candidate’s visuals part of the argument: Fig. 6 highlights VIP’s revenue share against its recipient share, and Fig. 8 shows the trade-off between opens and revenue. The baseline generally places metric lists beside dashboards without guiding the reader to specific panels or marks. The candidate loses some credit because Fig. 3 calls a visibly uneven decline monotone and overlooks the 0.80 retention point, while Fig. 8’s monotonic claim misses the final uptick. Total: +5/10.",
+          "score": 5
+        },
+        "readability": -1,
+        "analyticalDepth": 5,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (−1/4): The candidate's labeled tables and bold figures make comparisons easy to scan, but dense captions and emphatic commentary obscure the main message more than the baseline's plain-language summaries. Flow (−1/3): The schema-first structure is useful for an analyst, but the baseline's executive summary and two findings give decision-makers a clearer route to the recommendations; the candidate also splits related touchpoint material across sections and has broken cross-references. Takeaways (+1/2): The candidate makes the actions and evidence limits easier to identify within each recommendation, especially what to test versus what not to infer. Concision (−1/1): It repeats schema limitations and headline figures across tables, captions, recommendations, and limitations.",
+            "score": -2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds person-level segment, span, recency, and frequency comparisons and evaluates sent campaigns and live flows using normalized metrics. The baseline relies on one tenure trend and one linked person per campaign type. Reasoning and evidence (+2/3): The candidate identifies duplicate retention measures, shows why sequence analysis is unsupported, and provides denominators and traceable summaries. But duration is not time to peak, and the claim of a monotonic decline in orders and revenue contradicts its own decile table. Practical grounding (+1/2): Instrumenting gap timing and using holdouts are better supported than the baseline's tenure-growth strategy, but the proposed cap conflates volume bins with an individual open-rate threshold and misstates 516 of 1,192 as 26% (about 43%). Impact (0/1): The candidate names useful holdout outcomes, but its reallocation argument assumes observed VIP efficiency transfers to a different audience. Neither report establishes incremental lift.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned small multiples, restrained palette, direct labels, and sample counts make comparisons easy to scan. The baseline’s single bar chart is clean and clearly labeled, but offers less context. The candidate loses polish where Figure 5’s title is clipped and raw field names and dense annotations crowd several panels. Chart appropriateness & accuracy (+1): The candidate uses well-matched encodings, notably zero-based horizontal bars for type comparisons, a scatterplot for association, and a histogram for recency. The baseline’s zero-based bar chart is also appropriate. The candidate’s advantage is limited by repeated dual axes, Figure 1’s shared scale for days and months, and Figure 10’s revenue threshold drawn near $1.12 despite being labeled $0.91. Text–visual synergy & insightfulness (+2): The candidate’s numbered captions and cross-references make contrasts such as VIP’s GMV share versus recipient share easy to verify. The baseline explicitly references its chart, but its claim of steadily rising revenue contradicts the visible bars, with month two highest and month five lowest. The candidate has smaller but meaningful mismatches of its own: Figure 3’s caption calls a visibly uneven decline monotone and overlooks the 0.80 retention point, while Figure 8’s caption misses the final open-rate uptick. Total: +5.",
+          "score": 5
+        },
+        "readability": -2,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s labeled tables, denominators, and bold comparisons make the quantitative evidence much easier to read than the baseline’s prose and image references alone. Organization (0/3): Putting the schema audit first and pairing evidence with actions helps, but out-of-order figures and incorrect section references interrupt the flow; the baseline is easier to scan end to end. Takeaways (+1/2): The candidate ranks its recommendations and distinguishes findings from proposed tests, though it lacks the baseline’s short opening summary. Concision (−1/1): Repeating the same caveats and figures in captions, recommendations, and limitations makes the candidate noticeably less economical.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate examines span, recency, send volume, campaign types, flow triggers, and linkage coverage, whereas the baseline makes largely unquantified comparisons between two purported lifecycle stages. Reasoning and evidence (+2/3): The schema audit, duplicate-field checks, explicit denominators, and separate order/revenue measures materially improve credibility. But observed duration and active-month counts do not measure time to peak or ramp speed, the ramp labels flip meaning, and the claimed monotonic trends contradict the tables. Practical grounding (+1/2): Instrumenting actual inactivity gaps and using holdouts are more defensible than prescribing cooling periods or path optimization outright. The proposed 0.35 cap is not validated, however, and 516 of 1,192 is 43%, not 26%; campaign averages also do not establish that win-back recipients can be moved to VIP at VIP yields. Impact (0/1): The candidate identifies a useful engagement-versus-revenue trade-off, but it does not credibly estimate the effect of intervention; claims that a blanket cap would destroy value or that a subject line is the binding constraint go beyond the observational evidence.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s simple bar charts are clean and readable, but they lack direct value labels and sample sizes, and the conversion chart reverses the category order used elsewhere. The candidate’s aligned campaign and flow panels, restrained palette, and direct labels make comparisons easier to scan. Dense field names, some crowded annotations, the clipped Figure 5 title, and out-of-order figure numbering limit the gain. Chart appropriateness & accuracy (+1): The candidate uses well-matched encodings, including ranked horizontal bars for efficiency, a scatterplot for association, and a threshold-marked histogram for recency. The baseline’s zero-based bars are appropriate for category comparisons, but some plots contradict the accompanying claims. The candidate also has notable design errors: Figure 1 puts days and months on the same scale, several figures use dual axes, and Figure 10’s horizontal reference line is visibly above $1 despite being labeled $0.91, putting Promotion below the line while the caption assigns it to the upper quadrant. Text–visual synergy & insightfulness (+2): The candidate’s captions and figure references explain contrasts readers can verify, such as VIP’s 47.8% GMV share versus its 15.8% recipient share. The baseline places charts near the prose, but claims a Cold Start majority where the chart shows equal Active and Win-back counts, and claims lower Win-back retention where both bars are equal. The candidate is better integrated overall, though Figure 3’s caption calls orders and revenue monotonic despite visible rebounds and overlooks the retention dip to 0.80.",
+          "score": 5
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 5
+      }
+    ],
+    "completeness": 33.333333333333336,
+    "accuracy": 33.333333333333336,
+    "insightfulness": 50,
+    "rubric": 36.111111111111114,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 51.66666666666667
+  }
+}

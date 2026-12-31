@@ -1,0 +1,304 @@
+{
+  "taskId": "dacomp-048",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 25,
+    "toolCalls": 24,
+    "tokens": {
+      "input": 43523,
+      "output": 10037,
+      "cacheRead": 377631,
+      "cacheWrite": 0,
+      "total": 431191
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 126817,
+    "tokens": {
+      "input": 165148,
+      "output": 4561,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 169709
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 4,
+      "toolCalls": 4,
+      "tokens": {
+        "input": 9106,
+        "output": 309,
+        "cacheRead": 9171,
+        "cacheWrite": 0,
+        "total": 18586
+      }
+    },
+    "investigator": {
+      "modelCalls": 21,
+      "toolCalls": 20,
+      "tokens": {
+        "input": 34417,
+        "output": 9728,
+        "cacheRead": 368460,
+        "cacheWrite": 0,
+        "total": 412605
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The analysis is complete: [Download the report](final_result.md).\n\nThe database contains job advertisements rather than graduates’ actual salaries, so the report uses explicitly fresh-graduate postings as a proxy and explains the limitations. The salary and benefits charts are embedded in the report.",
+  "startedAt": "2026-12-30T14:42:01.702Z",
+  "finishedAt": "2026-12-30T14:48:56.117Z",
+  "durationMs": 413360,
+  "runDurationMs": 280512,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Relevant field extraction",
+        "dimension": "completeness",
+        "reason": "The SQL query correctly extracts all 9,073 postings marked ‘Vocational school or above’ before the report narrows its primary analysis to fresh-graduate postings.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Relevant field extraction",
+        "dimension": "completeness",
+        "reason": "The analysis did not add postings using the vocational-school or technical-school terms in job descriptions or their English equivalents.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Relevant field extraction",
+        "dimension": "completeness",
+        "reason": "There is no trade-school description search with the specified education exclusions.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.4 — Relevant field extraction",
+        "dimension": "accuracy",
+        "reason": "Neither the 9,073 structured-field matches nor the 175-posting primary cohort is within 1% of the expected 11,838 rows.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Full parsing method",
+        "dimension": "completeness",
+        "reason": "The code extracts lower bounds and reports their mean and median, but bins and counts midpoints instead of lower bounds.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Full parsing method",
+        "dimension": "completeness",
+        "reason": "The salary analysis handles its 20 nulls separately from benefits. All non-null proxy salaries parsed, and the analysis checked range ordering without dropping records from the benefits analysis.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.3 — Full parsing method",
+        "dimension": "accuracy",
+        "reason": "The parsing and bin counts are correct for the disclosed midpoint proxy, but they do not compute the lower-bound distribution for the rubric's vocational-position population.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.4 — Full parsing method",
+        "dimension": "insightfulness",
+        "reason": "The chart presents interval counts and percentages, and the report identifies the RMB 4,000–<8,000 concentration and the upper tail for its stated midpoint proxy.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.1 — Multi-source merge and dictionary counting",
+        "dimension": "completeness",
+        "reason": "The report counts and reports percentages for selected Benefits phrases, but explicitly omits many benefit types, so it does not extract all benefits from the field.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — Multi-source merge and dictionary counting",
+        "dimension": "completeness",
+        "reason": "The benefit flags are based only on the Benefits column; no description-derived benefits were added.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.3 — Multi-source merge and dictionary counting",
+        "dimension": "completeness",
+        "reason": "Boolean flags deduplicate within a posting and some synonyms are merged case-insensitively, but there is no width normalization or systematic synonym handling, and the meals flag conflates allowances with meals provided.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.4 — Multi-source merge and dictionary counting",
+        "dimension": "accuracy",
+        "reason": "Code validates counts and percentages for most declared literal categories in the narrow subset. These are not prevalence estimates for the intended vocational population: the calculation uses only 157 non-null Benefits entries and omits description mentions.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.5 — Multi-source merge and dictionary counting",
+        "dimension": "insightfulness",
+        "reason": "The chart and text clearly identify social insurance, holiday benefits, and annual leave as leading mentions and distinguish mentions from actual entitlements.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Keyword extraction",
+        "dimension": "completeness",
+        "reason": "The notebook extracts structured experience labels for cohort and sensitivity comparisons and consolidates structured English wording into a single indicator, although it does not normalize years of experience into analytical bands.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Keyword extraction",
+        "dimension": "completeness",
+        "reason": "The description screen uses ten individual substrings, not a multidimensional dictionary with synonymous expressions for each skill.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Keyword extraction",
+        "dimension": "accuracy",
+        "reason": "More than three required categories lack four analyzed sub-items, including certificates, quality systems, language, and sales/customer service. The stated deductions exhaust the available points.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Mentioned vs not mentioned with robustness analysis",
+        "dimension": "completeness",
+        "reason": "The notebook computes both group means and absolute differences for all ten screened terms. Percentage lift is calculated only for two terms, and no minimum mention frequency is set.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Mentioned vs not mentioned with robustness analysis",
+        "dimension": "accuracy",
+        "reason": "The code correctly forms complementary groups and subtracts their means for the fresh-graduate midpoint estimand. It does not validate the rubric's broader starting-salary comparisons, and percentage calculations are incomplete.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.3 — Mentioned vs not mentioned with robustness analysis",
+        "dimension": "insightfulness",
+        "reason": "The report highlights two positive signals and addresses experience measurement, but does not give a descending list, separately interpret the foreign-language result, or identify evidence-backed skill-development priorities.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Threshold and statistical robustness",
+        "dimension": "completeness",
+        "reason": "The report explicitly uses a 5% BH false-discovery-rate cutoff, but does not set a minimum sample count or practically meaningful lift threshold for classifying significant increases.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Threshold and statistical robustness",
+        "dimension": "accuracy",
+        "reason": "The Welch tests, BH correction, and commission-adjusted sensitivity checks are implemented correctly for the stated proxy. Experience passes the exploratory screen and remains positive after adjustment; communication passes the initial screen but not the adjusted 5% check.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.3 — Threshold and statistical robustness",
+        "dimension": "insightfulness",
+        "reason": "The report accurately distinguishes posting-level associations from individual pay effects and gives practical advice on checking base pay, commission, hours, and benefits. It does not provide evidence-backed priorities for skills, certificates, or languages to develop.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+3/4): The candidate’s executive bullets and labeled tables make the pay measure, sample sizes, and benefit denominators easier to interpret than the baseline’s compact but underspecified figures. Flow (+1/3): Defining the population before presenting results gives the candidate a stronger progression, although the baseline’s shorter sections and audience-specific headings are easier to skim. Takeaways (+1/2): The candidate leads with the most consequential finding—that the ads cannot establish an individual skill premium—and ends the analysis with a concrete pay comparison; the baseline has the more prominent standalone recommendations section. Concision (−1/1): The candidate repeats several caveats about advertised pay, missing text, and keyword interpretation that could be consolidated. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate compares narrow and broader experience definitions, examines commission disclosure, and checks employer clustering and keyword misclassification. The baseline covers more employer and industry segments, which are useful descriptive angles that the candidate does not replace. Reasoning and evidence (+3/3): The candidate defines the unit and proxy, reports denominators and missingness, and distinguishes exploratory associations from causal effects; its effect sizes, intervals, and multiple-testing correction provide evidence absent from the baseline’s claims of significance. The keyword screen is still data-informed and residual confounding remains. Practical grounding (+2/2): Comparing guaranteed base pay, commission terms, hours, and actual benefits is better supported than steering graduates toward industries or employer types on the strength of unadjusted comparisons. Anticipating impact (+1/1): The candidate explains and quantifies how accounting for disclosed commission can shrink the apparent communication premium, whereas the baseline asserts drivers such as industry profit margins without supporting evidence. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): Both reports use readable, restrained bar charts, but the candidate has cleaner framing, clearer bin labels, and direct count-and-percentage annotations with sample-size footnotes. Its benefits chart puts the most common benefit first, making the ranking easier to scan. Chart appropriateness & accuracy (+2): Both use sensible zero-based bars, and both display unequal salary intervals as equally spaced categories. The candidate more clearly labels those bars as counts of advertised salary midpoints and explains why benefit shares do not sum to 100%. The baseline’s salary chart puts about 5% of plotted postings in the RMB 8,000-and-up bins, versus 15% in the prose, and its employment-type panel shows only full-time jobs despite the text comparing other types. Text–visual synergy (+2): The candidate’s narrative accurately combines bins to explain the salary concentration and upper tail, and uses the benefits ranking to highlight the gap between social insurance and other mentions. The baseline’s benefits bullets match the plotted counts, but several salary claims are not supported by the accompanying charts. The candidate’s keyword table makes uncertainty visible, though a chart comparing unadjusted and adjusted estimates would make that section easier to scan.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate's salary table, explicit denominators, and bold summaries make the estimates easier to interpret than the baseline's prose and captions, although the keyword and robustness sections are dense. Flow (+1/3): Both reports have clear headings; the candidate usefully defines the population before presenting results, but the baseline is faster to scan and has a dedicated recommendations section. Takeaways (+1/2): The candidate foregrounds the distinction between advertised and realized pay and ends the keyword analysis with a concrete comparison checklist; the baseline also makes its recommendations easy to find. Concision (−1/1): The candidate repeats several cautions about proxy eligibility, missing fields, and what advertised pay represents. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate compares narrow and broader eligibility definitions, reports several salary-distribution measures, and checks keyword results against commission disclosure, employer clustering, and ambiguous experience language. The baseline considers experience, English, and benefits, but does not show robustness checks; the candidate still does not establish how results vary by occupation, industry, or geography. Reasoning and evidence (+3/3): The candidate defines the unit of observation, shows sample sizes and missingness, explains parsing and testing, and distinguishes keyword associations from individual pay effects. The baseline calls experience and language significant drivers without showing a test or a comparable entry-level population. Decision usefulness (+2/2): Checking guaranteed base pay, commission terms, hours, and actual benefits is better supported than recommending language training or experience as a proven route to higher starting pay. Impact (+1/1): The candidate shows the direction and size of the communication estimate's attenuation after commission adjustment, explaining why higher advertised pay need not translate into higher guaranteed pay; the baseline predicts earnings gains without comparable support. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s two charts use restrained colors, readable labels, direct count and percentage annotations, and useful sample-size footnotes. The baseline’s histogram and horizontal bars are legible, but its experience chart clips many category labels; the candidate’s angled salary labels are a minor readability cost. Chart appropriateness & accuracy (+2/3): The candidate’s ranked, zero-based benefits bars compare whole benefit categories, unlike the baseline’s separate bars for fragments such as ‘five,’ ‘social,’ and ‘insurances.’ The baseline’s histogram better preserves the continuous salary scale: the candidate’s equal-width categorical bars represent unequal and open-ended pay intervals, so their heights show counts per band, not relative density. The baseline’s experience bars are sorted by pay rather than years, so their descending pattern does not demonstrate a progression by experience. Text–visual synergy & insightfulness (+2/3): The candidate explains the concentration and upper tail of advertised pay and interprets the gap between insurance and other benefit mentions, with denominators and missingness clearly stated. The baseline has useful numbered captions, but its benefits and experience takeaways are not fully supported by the plotted categories and ordering. The candidate’s keyword table gives effect sizes and intervals, though a comparison plot would make the change after commission adjustment easier to see. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+3/4): The candidate’s tables and highlighted figures make the salary measures and test results easier to interpret than the baseline’s qualitative summary and method bullets. Flow (+2/3): It moves from the population definition through pay, benefits, and associations to limitations, whereas the supplied baseline ends at an unfinished distribution heading. Takeaways (+2/2): The candidate leads with the benchmark and its limits, then tells readers what to verify in an offer; the baseline highlights findings but gives no comparable decision guidance. Concision (−1/1): The baseline is terser, and the candidate repeats its proxy, midpoint, and noncausal caveats more often than needed.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The baseline names several comparisons, including technical roles and foreign-language requirements, but the candidate actually reports results across alternative eligibility definitions and checks sensitivity to commission, employer clustering, and ambiguous experience wording. Evidence and reasoning (+3/3): The candidate distinguishes advertisements from graduate outcomes, reports denominators and missingness, and backs its conclusions with effect sizes, intervals, and multiple-testing adjustment. The supplied baseline names a test but gives no numerical support for its significance claims and treats a wider eligibility pool as evidence about starting pay. Decision usefulness (+2/2): The candidate offers a qualified advertised-pay benchmark and recommends verifying guaranteed pay and actual benefits rather than acting on unproven skill premiums. Impact (+1/1): It quantifies how accounting for commission attenuates the communication association, showing why a higher advertised range need not translate into higher guaranteed pay.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+4): The supplied baseline is text-only and ends at a distribution heading. The candidate provides two polished, readable charts with restrained colors, clear titles and axis labels, direct count and percentage labels, and sample-size notes. The angled salary labels are a minor readability cost. Chart appropriateness and accuracy (+2): The ranked, zero-based horizontal bars suit overlapping benefit categories, and the annotations agree with the surrounding text. The salary chart works as a count comparison across labeled bands, but equal visual widths for unequal and open-ended bands can mislead readers who interpret it as a histogram. Text–visual synergy (+3): Unlike the baseline’s unsupported visual summary, the candidate’s prose directs attention to the salary concentration and sparse upper tail, contrasts near-universal social insurance mentions with less common benefits, and explains the denominators and missing data needed to interpret both figures.",
+          "score": 9
+        },
+        "readability": 6,
+        "analyticalDepth": 9,
+        "visualization": 9
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): the candidate's tables, explicit units and denominators, and bold labels make the estimates easier to interpret correctly; the baseline is faster to scan but blurs postings, offers, and base pay. Organization (+1/3): the candidate defines the population before presenting results and puts the technical checks after the main comparisons, though the baseline's numbered findings are more compact. Takeaways (+1/2): the candidate gives readers a clear answer up front and a concrete checklist for comparing vacancies; the baseline also foregrounds its takeaways. Concision (−1/1): the candidate repeats several caveats about advertised versus realized pay, missing benefits, and keyword interpretation.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): the candidate compares narrow and broader eligibility definitions and checks commission, repeated employers, and ambiguous keyword matches. The baseline offers more industry and employer-type segmentation, which the candidate does not replace with comparable subgroup analysis. Reasoning and evidence (+3/3): the candidate defines the salary measure, reports missingness, gives effect sizes and intervals, and addresses multiple testing and exploratory term selection. It directly answers the candidate-qualities question without mistaking job-description language for applicant attributes. The baseline does not substantiate its bachelor’s pay-gap or annual-gain claims and presents advertised pay as starting base pay without documenting the calculation. Practical grounding (+2/2): separating guaranteed base from variable pay and distinguishing benefit mentions from actual entitlements support better decisions than the baseline's unqualified premium claims. Likely impact (+1/1): the candidate shows that accounting for explicit commission shrinks the communication association and explains why a higher advertised midpoint may not translate into higher guaranteed pay.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s two charts use restrained colors, readable typography, direct count and percentage labels, and concise notes. The baseline’s histogram and ranked bars are readable in principle and cover more comparisons, but the industry and company titles are clipped, and long employer labels squeeze the company plot into a narrow strip. The candidate’s angled salary-bin labels are a minor drawback. Chart appropriateness & accuracy (+2): Both reports use sensible basic chart types. The candidate’s zero-based, sorted benefits bars identify the denominator and make clear that categories overlap; the baseline splits attendance bonus across near-duplicate labels and gives percentages in the prose that are hard to reconcile with its count-only chart. The baseline’s equal-width salary histogram better preserves the shape of the distribution; the candidate’s equally spaced bars represent unequal and open-ended salary bands, so they work as counts by band, not as a density display. Text–visual synergy & insightfulness (+2): The candidate’s prose interprets the salary concentration and upper tail, highlights the gap between insurance and other benefit mentions, and explains what the figures do and do not measure. The baseline also pairs charts with concise takeaways, but some claims are not supported by the displayed figures: the company chart ranks private firms third, not joint ventures. The candidate’s keyword table is useful, though a confidence-interval plot would make the adjusted and unadjusted comparisons easier to grasp.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The executive summary, explicit denominators, and salary and test tables make the evidence easier to retrieve than the baseline’s chart-dependent claims, although the methods prose is dense and most benefit counts are not available in the text. Flow (+1/3): Defining the population before presenting results makes the narrative easier to interpret; the baseline’s repeated insights-and-impact structure is still quicker to scan. Takeaways (+1/2): The candidate foregrounds the advertised pay benchmark and what it cannot establish, then gives readers specific offer terms to check; the baseline’s recommendations are prominent but generic. Concision (−1/1): The candidate repeats the proxy, midpoint, and missing-data caveats more often than necessary; the baseline is substantially shorter.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares narrow and broader eligibility definitions, examines commission and missingness, and checks employer clustering and ambiguous keyword matches; the baseline provides headline summaries and proposes further analysis. Reasoning and evidence (+3/3): Explicit units, denominators, effect sizes, intervals, and multiple-testing correction support a much more defensible conclusion than the baseline’s unsubstantiated dollar bands and applicant-level claims. The keyword screen remains exploratory and reports full results for only two of ten terms, but the candidate does not mistake it for evidence of a causal pay premium. Grounded decision support (+2/2): Checking guaranteed base pay, commission terms, hours, and actual benefits follows from the observed limitations; the baseline’s training and compensation recommendations are not comparably supported. Anticipated impact (0/1): The candidate makes offer comparisons more actionable, but neither report establishes the likely effect of a change in compensation, benefits, or training on hiring, retention, or earnings.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+4): The candidate uses readable titles and axes, restrained colors, direct count and percentage labels, and useful sample notes. Horizontal benefits bars accommodate long labels; the baseline clips category labels on both charts and uses more intrusive gridlines. Chart appropriateness & accuracy (+2): The candidate’s ordered salary brackets and ranked, zero-based benefits bars fit the comparisons, and the units, plotted counts, and denominators agree with the text. The baseline labels the counted units as graduates rather than postings, and its frequency-ranked salary chart makes the distribution harder to read. The candidate’s equal-width bars represent unequal salary intervals, so their heights should be read as bracket counts, not density. Text–visual synergy & insightfulness (+3): The candidate explains the visible salary concentration and sparse upper tail, highlights the gap between social insurance and other benefits, and clarifies that benefit categories overlap. The baseline provides takeaways, but its dollar-denominated salary claims and benefit rankings cannot be reliably matched to the displayed bars.",
+          "score": 9
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 9
+      }
+    ],
+    "completeness": 30.76923076923077,
+    "accuracy": 36.36363636363637,
+    "insightfulness": 50,
+    "rubric": 36.666666666666664,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 58
+  }
+}

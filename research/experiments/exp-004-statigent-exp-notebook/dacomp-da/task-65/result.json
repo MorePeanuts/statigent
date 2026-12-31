@@ -1,0 +1,298 @@
+{
+  "taskId": "dacomp-065",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 132,
+    "toolCalls": 126,
+    "tokens": {
+      "input": 100477,
+      "output": 77830,
+      "cacheRead": 8012160,
+      "cacheWrite": 0,
+      "total": 8190467
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 182814,
+    "tokens": {
+      "input": 449833,
+      "output": 5397,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 455230
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 11,
+      "toolCalls": 10,
+      "tokens": {
+        "input": 18128,
+        "output": 12595,
+        "cacheRead": 185344,
+        "cacheWrite": 0,
+        "total": 216067
+      }
+    },
+    "investigator": {
+      "modelCalls": 121,
+      "toolCalls": 116,
+      "tokens": {
+        "input": 82349,
+        "output": 65235,
+        "cacheRead": 7826816,
+        "cacheWrite": 0,
+        "total": 7974400
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "The report is complete and verified. Final deliverables:\n\n**`final_result.md`** (29.6 KB) and **six charts in `report/`**.\n\n## What the analysis found\n\n**1. Company background → technical interview performance: significant but small.**\nFAANG candidates average 7.85 vs 7.20 for Traditional (a 1–10 scale) — **+0.65 points, 0.33 SD, Cohen's d 0.34**. ANOVA F(3,2871)=11.38, p=2.0e-07, Kruskal–Wallis p=3.2e-07. But the tier block explains only **1.17% of score variance**. Rater-controlled OLS at scorecard level: FAANG +0.621 (p=9.9e-08), with interviewer level/gender/type/difficulty held constant — so this isn't a rater-mix artefact.\n\n**2. The effect persists through every control — and that's the warning sign.**\nNested models M0→M3 (education, university tier, degree field, years of experience, skill count, GPA, GitHub, publications, startup) leave FAANG essentially unmoved: **+0.651 → +0.626 → +0.628 → +0.635** (p<5e-07), R² moving only 0.0117→0.0214. Credentials don't explain the gap — but neither does measured skill, because added skills barely explain anything. And on **hiring**, FAANG is −0.010 (p=0.47), while technical score itself doesn't predict being hired (p=0.50). The company that does carry a hiring edge is Big Tech non-FAANG (+3.2pp, p=0.012).\n\n**3. Bias: prestige halo is detectable; demographic bias is not, and cannot be.**\n\n- **Halo is the real finding.** All five score dimensions correlate 0.82–0.83, and FAANG's premium is uniform across them — technical +0.62, communication +0.64, problem-solving +0.65, **culture fit +0.58, leadership +0.70**. The rubric is recording one global impression, and employer prestige colours all of it.\n- **Interviewer leniency is unauditable**: 4,771 scorecards over 3,571 interviewers (mean 1.34), ICC=0.005 (F=1.01, p=0.45). We cannot detect an unfair interviewer — a governance gap, not a clean bill.\n- **No gender (p=0.66) or race (p=0.41) gap**, and no hire-rate gap — but on 32–34% of the data, with a minimum detectable effect of ~0.35–0.4 points. Those nulls cannot rule out bias of exactly the size we detected for company background.\n- **62% evening, 31% weekend interviews**, and scheduling differs by tier (χ² p≤0.0002) — a fairness exposure without a score effect.\n\nTwo data defects constrain everything: `status=='hired'` (24.3%) contradicts `stage_hired` (10.5%, only 273 overlap) and the two rank FAANG *last-but-one* vs *first*; and the two tables' `candidate_id` keys disagree on 4,770 of 4,771 rows. Also, `company_tier` is my derived classification of 85 raw firms — no tier field exists in the source, which I flag as the largest interpretive assumption.",
+  "startedAt": "2026-12-30T21:49:33.920Z",
+  "finishedAt": "2026-12-30T22:05:32.618Z",
+  "durationMs": 955465,
+  "runDurationMs": 759200,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Technical interview sample governance",
+        "dimension": "completeness",
+        "reason": "Joined the correct tables and averaged scores by application, but kept the first application row rather than the latest and analyzed scorecards across stages. The resulting 4,771 scorecards and 2,875 applications are not the required 2,512 and 964.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Company mapping",
+        "dimension": "accuracy",
+        "reason": "Implemented a four-group dictionary, but it differs materially from the specified mapping: Uber and ByteDance were assigned to Big Tech, LinkedIn to Unicorn, and PayPal to Traditional. Neither sample-size anchor was reproduced.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Sample counts and performance metrics",
+        "dimension": "insightfulness",
+        "reason": "Distinguished scorecard-level from application-level means and reported group counts for both, but the counts are for the wrong cohort and the application recommendation metric is an ordinal mean rather than the share of yes or strong_yes recommendations.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Parametric ANOVA and Welch tests",
+        "dimension": "completeness",
+        "reason": "The closest path is parametric: the report ran a four-group application-level ANOVA and calculated selected Cohen’s d contrasts. It used 2,875 applications rather than 964 and did not run the six required Welch comparisons.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Parametric numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The ANOVA was F=11.38, p=2.0e-07 instead of F=2.618, p=0.0498. The FAANG–Traditional gap was +0.651 with d=0.337 rather than the required FAANG–Other gap of +0.575 with d=0.282. The Welch statistics were not reported.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Interpretation of performance differences",
+        "dimension": "insightfulness",
+        "reason": "Identified a modest FAANG–Traditional score gap, but did not establish that it was the only significant pairwise contrast. The report instead described a strongly significant omnibus test and did not explain the borderline result or the potential influence of job composition and variance.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — OLS with robust errors",
+        "dimension": "completeness",
+        "reason": "The closest path is robust OLS. Education, experience, and skill controls were included in an application-level model, while interviewer controls were fit separately at scorecard level. Neither was the specified 2,512-row joint model with a BigTech reference, rare-category pooling, and HC3 errors.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Adjusted technical-score anchors",
+        "dimension": "accuracy",
+        "reason": "The alternative models do not reproduce the BigTech-referenced coefficients, the male-interviewer and Sunday estimates, or the R² and adjusted R² anchors. The reported +0.635 compares FAANG with Traditional on a different sample and model.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Interpretation of adjusted technical scores",
+        "dimension": "insightfulness",
+        "reason": "The report explains that its FAANG–Traditional estimate changes little with added controls, but does not establish the specified BigTech-referenced pattern or identify Sunday as an important adjusted correlate. It also treats stability under measured controls as stronger evidence than it is.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Stage-hired logit",
+        "dimension": "completeness",
+        "reason": "The closest path is the hiring logit. The report documents a useful discrepancy between hiring fields, but models status='hired' rather than stage_hired, uses 2,875 scored or 12,000 total applications rather than 964, and omits the required joint performance and demographic controls and rare-level pooling.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Hiring coefficients and model fit",
+        "dimension": "accuracy",
+        "reason": "The status-based models do not reproduce the stage_hired coefficients, odds ratios, p-values, or pseudo-R². The reported nonsignificant technical-score association is from a different outcome and model; the required communication-score estimate is missing.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Interpretation of hiring outcomes",
+        "dimension": "insightfulness",
+        "reason": "Flagging that the hiring fields reverse the group ranking is useful. However, the report does not estimate or interpret the borderline 2.52 hiring odds ratio for FAANG versus BigTech after performance adjustment, or the joint null findings for technical and communication scores.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.1 — Same-score recommendation bins",
+        "dimension": "completeness",
+        "reason": "Binning is the closest comparison path, but the report gives marginal recommendation distributions and same-score predictions for hiring, not interview-level positive recommendation rates in the five specified bins with Wilson intervals.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.2 — Same-score recommendation anchors",
+        "dimension": "accuracy",
+        "reason": "None of the required within-bin positive recommendation rates or Wilson intervals were computed. Overall strong_yes shares and hiring predictions are different quantities.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.3 — Recommendation threshold conclusion",
+        "dimension": "insightfulness",
+        "reason": "Did not identify the approximately 20-point BigTech–FAANG recommendation gap in the 4–6 score band, convergence at high scores, or the case for a unified low-score review threshold.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Process allocation contingency tables",
+        "dimension": "completeness",
+        "reason": "Constructed both requested types of contingency tables—company tier by difficulty and by time of day—and ran chi-squared tests. The tables use the alternative cohort and mapping, which prevents numerical replication.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.2 — Process allocation anchors",
+        "dimension": "accuracy",
+        "reason": "On the alternative cohort, difficulty gave χ²=11.85, p=0.0654 and time of day gave χ²=32.01, p=0.000198. These do not match the required χ²=19.81 and 12.22, associated p-values, or group distributions.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Process allocation conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report flags time-slot differences and does not establish significant difficulty allocation. The required cohort shows the opposite significance pattern. Reviewing evening and weekend scheduling does not substitute for recommending fairness constraints on difficulty allocation.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.1 — Interview-level recommendation logit",
+        "dimension": "completeness",
+        "reason": "This is the closest path given the report's demographic and interviewer analysis. It used unadjusted recommendation comparisons, technical-score regressions, and hiring logits, but never modeled positive recommendations jointly against the three scores, demographics, and interviewer controls.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Interviewer and demographic recommendation anchors",
+        "dimension": "accuracy",
+        "reason": "The required adjusted recommendation coefficients, odds ratios, and pseudo-R² are absent. The reported −0.19 for male interviewers is a technical-score difference, not a recommendation log-odds estimate. No alternative AIR or group-average hiring residuals were calculated.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.3 — Interviewer and demographic diagnosis",
+        "dimension": "insightfulness",
+        "reason": "Missingness caveats and the blind-review suggestion are useful, but the report did not identify the adjusted male and Native American recommendation disparities, director stringency, or separation risk. Its claim that the observed correlations establish a prestige halo goes beyond the evidence.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s tables make tier comparisons, model changes, and conflicting hiring definitions easy to inspect, but its dense seven-point executive summary is harder to scan than the baseline’s plain-language opening. Organization (+1/3): The question-led sections separate data quality, interview scores, hiring, and bias more effectively, though the baseline is quicker to navigate. Takeaways (+1/2): The candidate separates the practical importance of the score gap from its statistical significance and ties recommendations to findings; the baseline’s actions are more generic. Concision (−1/1): The candidate repeats the same estimates and caveats in the summary, body, verdict, and limitations. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s binary employer comparison, examining four tiers, two units of analysis, nested controls, alternative hiring outcomes, and several distinct bias risks. Reasoning and evidence (+2/3): Deduplication, effect sizes, confidence intervals, and model checks substantiate findings that the baseline largely asserts. However, correlated rubric scores and similar tier premiums do not establish pedigree bias; the clustering claim is broader than the reported methods support, the scheduling counts appear to use raw rows, and the conflicting hiring flags make the headline hiring verdict too categorical. Grounded decisions (+1/2): Reconciling hiring labels and improving rater coverage are more actionable than the baseline’s generic recommendations, but the proposed scorecard target and claims about what blinding or rubric redesign will fix are not validated. Anticipated impact (+1/1): The candidate explains why better rater coverage would improve auditability and why separating rubric judgments could reduce spillover, whereas the baseline largely assumes that continuing current practice will preserve fairness. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s numbered panels, descriptive axes, and direct labels convey more context than the baseline’s clean but plain bar charts, which change the colors assigned to company groups. The candidate is less easy to scan in places: long headlines, dense callouts, and overlapping labels in Figures 3 and 5 limit the gain. Chart appropriateness & accuracy (+1): Distribution plots, coefficient intervals, a correlation heatmap, and grouped funnel bars fit their respective comparisons and show more than the baseline’s mostly aggregate bars. However, Figure 1B’s truncated bar axis exaggerates the score gap, Figure 3B labels probability fractions as percentage points, and Figure 4’s interviewer counts conflict across panels without clarification. Text–visual synergy & insightfulness (+2): The baseline places relevant charts next to the prose but mostly repeats group averages. The candidate’s captions explain what to look for, notably the contrast between stable score estimates and near-zero hiring estimates in Figure 3 and the reversal in tier ranking under the two hiring definitions in Figure 2. Some captions undermine that strength: Figure 1 describes heavy confidence-interval overlap even though the FAANG and Traditional intervals are visibly separate.",
+          "score": 4
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate's tables make sample sizes, effect sizes, model changes, and conflicting outcome definitions easier to compare than the baseline's nested bullets. Flow (+1/3): The data-grain discussion and question-based sections give readers a clearer path from methods to findings, although the long bias section slows it down. Takeaways (+1/2): The one-line recommendation and evidence-linked actions are easier to locate, but the executive summary is crowded and does not foreground the outcome conflict. Concision (−1/1): The candidate repeats the same score gap, hiring result, and audit caveats across the summary, findings, verdicts, and limitations; the baseline's main narrative is leaner.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The candidate separates FAANG from other Big Tech and adds analyses of rating dimensions, rater coverage, scheduling, and funnel stages. The baseline retains a useful technical-stage-specific measure, a performance-adjusted demographic recommendation model, and top-performer offer checks that the candidate does not replicate; the demographic conclusions therefore are not directly comparable. Reasoning and evidence (+1/3): Deduplication, candidate-clustered regressions, effect sizes, and the audit of conflicting hiring fields improve on the baseline's duplicate-prone joins and quasi-separated recommendation model. But the candidate's claim of clustering throughout is not supported for the reported omnibus tests, correlated ratings do not identify pedigree bias, and the opposite tier rankings under the two hiring definitions make the headline hiring conclusion too broad. Grounded decisions (+1/2): Reconciling outcome fields and improving rater coverage are better tied to observed data defects than the baseline's immediate call for interviewer-level audits, though the candidate presents rubric separation too confidently as a fix for an unproven cause. Anticipated impact (0/1): Both explain why pedigree-based screening may add little; the baseline offers a measurable anonymization pilot, while the candidate gives a clearer rationale for improving auditability but no comparable test of whether the rubric changes would reduce bias.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1/4): The candidate uses consistent tier colors, clear panel labels, and direct value and sample-size annotations. The baseline’s two charts are simpler and less crowded; the candidate’s long headlines and overlapping labels in Figures 3 and 5 limit its advantage. Chart appropriateness & accuracy (0/3): The candidate’s violin plots, coefficient intervals, correlation heatmap, and grouped funnel bars suit their tasks, but Figure 1B’s truncated bar axis exaggerates score gaps, Figure 3B labels probability fractions as percentage points, and Figure 4 contradicts itself on the number of interviewers with at least five scorecards. The baseline uses sensible mean-and-interval bars and prediction lines, though the latter lack uncertainty bands. Text–visual synergy & insightfulness (+2/3): The candidate’s captions and prose explain what to look for, especially the stable score coefficient versus the near-zero hiring coefficient in Figure 3 and the change in tier ranking between hiring definitions in Figure 2. The baseline places both figures near relevant discussion, but its claim that the offer curves overlap conflicts with the visibly separated BigTech line. The candidate also misstates FAANG’s status-based rank in the prose: Figure 2 shows it fourth, not next-to-last.",
+          "score": 3
+        },
+        "readability": 3,
+        "analyticalDepth": 4,
+        "visualization": 3
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1): the candidate’s labeled tables distinguish applications, scorecards, adjusted estimates, and the two hiring fields more clearly than the baseline’s short lists, although the executive summary is crowded with test statistics. Logical flow (+1): establishing the data grain and outcome definitions before answering the three research questions gives readers a clearer path from evidence to recommendations; the baseline is simpler to scan but postpones its methodology until after the findings. Emphasis (+1): the candidate makes the small practical effect and the limits of the fairness audit more prominent, and ties actions to specific findings. Concision (−1): the same effect sizes, missingness figures, and recommendations recur across the summary, results, verdict, and limitations; the baseline is considerably leaner.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4): the candidate goes substantially beyond the baseline by comparing application- and scorecard-level results, separating funnel flags from hiring status, and examining rater coverage, demographic missingness, scheduling, and within-application variation. Reasoning and evidence (+1): deduplication, effect sizes, confidence intervals, and nested models make the score comparison more defensible than the baseline’s blanket significance claim and poorly documented gender finding. But the candidate treats correlated ratings as proof of a pedigree halo when shared candidate quality or scoring practices could also explain them; it also declares no hiring effect despite contradictory outcome fields. Its claim of clustered inference throughout is not supported for the reported omnibus tests, and the stated 1.52× scorecard inflation does not match 14,625 rows divided by 4,771 unique scorecards. Practical grounding (+1): reconciling hiring fields and improving rater coverage and demographic data are more directly justified than the baseline’s immediate gender-bias intervention, though the proposed 15–20 scorecards per interviewer is not justified. Anticipated impact (0): the candidate is more specific about what the fixes would make auditable, but neither report establishes that its proposed interview changes would improve hiring or fairness outcomes.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate uses takeaway titles, lettered panels, clearer labels, and more consistent tier colors. The baseline has readable small multiples and direct value labels, but colors switch meanings across panels and some legends cover bars. The candidate still has crowded annotations and overlapping labels in Figures 3 and 5.\nChart appropriateness & accuracy (+2/3): The candidate’s violin and box plots show score distributions, its coefficient plots show uncertainty, and its zero-based grouped bars make the two hiring definitions easy to compare. The baseline relies more on mean bars with truncated axes and an overplotted experience scatterplot. The candidate also truncates the scorecard bars in Figure 1, labels probability fractions as percentage points in Figure 3, and reports one interviewer with at least five scorecards in Figure 4A versus seven in Figure 4B.\nText–visual synergy & insightfulness (+3/3): The candidate’s numbered captions and cross-references tell readers what to notice, especially the contrast between stable score estimates and near-zero hiring estimates in Figure 3 and the missing-data caveat in Figure 6. The baseline places charts beside relevant text but rarely guides the reader to specific panels, and several headline numbers contradict the visuals: its chart shows a 9.4% Major Tech offer rate versus 24.1% in the prose, and a technical–problem-solving correlation of 0.79 versus 0.92. The candidate has a smaller mismatch of its own: Figure 2 ranks FAANG last by hiring status, while the caption says next-to-last. Total: +7.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (−1/4): the candidate’s tables and bold contrasts make individual results easy to find, but the seven-point executive summary is crowded with test statistics and abbreviations compared with the baseline’s concise summary. Logical flow (0/3): both reports follow the main questions; the candidate usefully explains data grain and outcome definitions before presenting results, but the hiring story is split across several sections. Takeaways and actions (+1/2): the candidate more clearly distinguishes the small score gap from its practical importance and connects recommendations to specific findings. Concision (−1/1): the same headline estimates and caveats recur across the summary, results, verdict, and limitations without adding much. Net: −1.",
+            "score": -1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate goes well beyond the baseline’s two-tier comparison and limited regression, examining four tiers, two analysis grains, nested controls, funnel stages, conflicting hiring measures, and interviewer and scheduling patterns. Professional reasoning (+1/3): effect sizes, confidence intervals, deduplication, and missingness caveats improve on the baseline’s reliance on p-values as evidence of bias. But correlated ratings and similar tier premiums are consistent with a halo, not proof of one; the categorical no-hiring-advantage claim is not warranted when the two hiring fields reverse the tier ranking. The different tier contrasts and demographic endpoints also limit direct reconciliation with the baseline. Grounded decisions (+1/2): reconciling hiring fields and improving scorecard logging are more directly tied to observed defects than the baseline’s broad training recommendation, though masking employer names and separating rubric dimensions are interventions to test, not proven fixes. Anticipated impact (0/1): both reports suggest plausible benefits, but neither establishes how much the interventions would help or how to separate their effects from other changes. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s six figures use clear panel titles, direct labels, sample sizes, and a consistent palette for company tiers. They are substantially more readable and informative than the baseline’s two rough plots, though long headlines, dense callouts, and overlapping labels in Figures 3 and 5 reduce polish.\n\nChart appropriateness & accuracy (+1/3): The candidate’s violin plots, coefficient plots with confidence intervals, correlation heatmap, and grouped bars fit their respective comparisons. The baseline’s score bars are clipped at 5 despite reported means of 7.62 and 7.65, and its recommendation chart shows no data. The candidate still has consequential errors: Figure 1B’s truncated bar axis exaggerates differences, Figure 3 labels probability fractions as percentage points, and Figure 4 gives conflicting counts of interviewers with at least five scorecards.\n\nText–visual synergy & insightfulness (+2/3): The candidate’s captions explain what to look for, especially the contrast between score and hiring estimates in Figure 3 and the change in tier rankings across hiring definitions in Figure 2. Its demographic panels also make missing coverage visible. The baseline references both charts directly, but neither can substantiate the comparison described in the prose. The candidate falls short of full marks because Figure 1’s caption says the confidence intervals overlap heavily even though the FAANG and Traditional intervals shown do not.\n\nTotal: +6/10.",
+          "score": 6
+        },
+        "readability": -1,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s labeled denominators, reference group, and side-by-side tables make the comparisons easier to interpret than the baseline’s ambiguous Apple/Microsoft examples, though some tables are dense. Flow (+1/3): Moving from data definitions to the three questions and then to decisions is more coherent than the baseline’s abrupt move from bias to residuals; the long executive summary slows entry. Takeaways (+1/2): Direct answers and evidence-linked actions are easier to find, but the conflicting hire definitions should qualify the hiring headline. Concision (−1/1): The baseline is much shorter, and the candidate repeats the same effect sizes, p-values, and caveats across several sections.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s company examples and single regression, comparing application and scorecard grains, nested models, hiring definitions, rater coverage, demographic missingness, and scheduling. Professional reasoning (+1/3): Deduplication, clustered regression estimates, effect sizes, and explicit sample limitations improve on the baseline’s weak support for a general FAANG advantage. However, correlated rubric scores and similar tier premiums do not identify a causal pedigree halo; the conflicting outcomes preclude a blanket no-hiring-effect conclusion; and the stated scorecard inflation factor does not match 14,625 rows divided by 4,771 unique scorecards. Grounded decisions (+1/2): Reconciling hire fields and improving rater coverage are better tied to evidence than generic bias training or reweighting experience, but a blinded rubric should be tested rather than presented as a proven fix. Anticipated impact (0/1): Both propose mitigations, but neither substantiates their likely downstream effects on hiring quality or fairness.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s consistent tier colors, labeled panels, and direct annotations make the comparisons easier to scan than the baseline’s plain company bars and residual scatter. The baseline is cleaner in places: the candidate’s long titles and dense callouts crowd several panels, and Figure 5’s colorbar label collides with a category label. Chart appropriateness & accuracy (+1): The candidate’s distribution plots, coefficient intervals, heatmap, and grouped funnel bars are well matched to their tasks. The baseline uses suitable zero-based bars and a conventional residual plot, but its company chart does not show the FAANG comparison discussed in the text. The candidate loses credit for Figure 1B’s truncated bar axis, Figure 3B’s probability fractions labeled as percentage points, and Figure 4’s conflicting interviewer counts. Text–visual synergy & insightfulness (+2): The candidate’s captions explain what to notice, especially the contrast between stable score effects and near-zero hiring effects, and the reversal under the two hiring definitions. The baseline’s prose cites Apple and Microsoft, neither of which appears in its company chart. The candidate still has a notable mismatch: Figure 2 shows FAANG fourth on status-based hiring, while its caption calls it last-but-one.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 5
+      }
+    ],
+    "completeness": 14.285714285714286,
+    "accuracy": 0,
+    "insightfulness": 0,
+    "rubric": 2.9411764705882355,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 80,
+    "score": 27.76470588235294
+  }
+}

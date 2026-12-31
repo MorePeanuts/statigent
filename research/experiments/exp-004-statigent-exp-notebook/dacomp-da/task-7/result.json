@@ -1,0 +1,262 @@
+{
+  "taskId": "dacomp-007",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 160,
+    "toolCalls": 152,
+    "tokens": {
+      "input": 98588,
+      "output": 66677,
+      "cacheRead": 9385728,
+      "cacheWrite": 0,
+      "total": 9550993
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 219190,
+    "tokens": {
+      "input": 352393,
+      "output": 4757,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 357150
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 24,
+      "toolCalls": 22,
+      "tokens": {
+        "input": 27155,
+        "output": 9913,
+        "cacheRead": 438016,
+        "cacheWrite": 0,
+        "total": 475084
+      }
+    },
+    "investigator": {
+      "modelCalls": 136,
+      "toolCalls": 130,
+      "tokens": {
+        "input": 71433,
+        "output": 56764,
+        "cacheRead": 8947712,
+        "cacheWrite": 0,
+        "total": 9075909
+      }
+    }
+  },
+  "investigations": 6,
+  "answer": "Done. The analysis is written to `final_result.md` with 7 charts in `reports/`.\n\n## Key findings\n\n**R&D's low attrition is a composition effect, not a departmental advantage — and it is essentially all job role.**\n\n**The baseline:** R&D 13.75% (133/967) vs Sales 20.67% (93/450) vs HR 19.05% (12/63). The R&D–Sales gap (−6.91 pp) is statistically solid (p = 0.0009); the gap to HR is not distinguishable — HR has only 63 employees.\n\n**Three independent lines of evidence converge on job role:**\n\n1. **Logistic regression attenuation:** the R&D odds ratio collapses from 0.612 (p = 0.001) crude to **1.089 (p = 0.93)** the instant job role enters the model, and 1.527 (p = 0.67) in the fully adjusted model. No residual department effect survives.\n2. **Counterfactual waterfall:** giving the Sales workforce R&D's job-role distribution alone moves Sales from 20.67% to 8.91% — a −11.75 pp contribution, *more* than the entire −6.91 pp gap. Other blocks add just −3.37 pp combined; the residual then rebounds +8.22 pp. If Sales staffed R&D's roles, Sales would attrite *less* than R&D.\n3. **Direct substitution:** applying each role's own attrition rate to each department's role mix reproduces 13.71% (R&D) vs 20.62% (Sales), against the observed 13.75%/20.67% — the gap reproduces with no department term.\n\n**The mechanism:** R&D is 37.1% Director/Healthcare-Representative (2.5–6.8% attrition) plus 30.3% Research Scientist (16.0%). Sales is 73.1% Sales Executive (17.6%) and 18.7% Sales Representative — at **39.3%**, the riskiest role in the company.\n\n**Two findings worth flagging as counter-intuitive:**\n- **Overtime is the strongest single driver** (OR 4.99; 30.6% vs 10.4%) but **cannot explain the department gap** — prevalence is nearly uniform (28.1/28.7/27.0%). It amplifies individual risk everywhere without separating departments.\n- **Pay and job level run against R&D.** R&D is the *lowest-paid* department with the most entry-level staff, which on composition alone should push its attrition *up* by 5.9 and 2.4 pp. Satisfaction, engagement and work-life scores differ by ≤0.16 points on 1–4 scales and explain nothing.\n\nI documented the method limits in the report: the data is a single cross-sectional snapshot (so these are associations, not causes), `JobRole` and `Department` are collinear for 7 of 9 roles (which is why role is handled as composition rather than a coexistence term), HR cannot enter a role-adjusted model at all due to quasi-separation, and results are robust to the duplicate-ID question.",
+  "startedAt": "2026-12-30T17:42:14.097Z",
+  "finishedAt": "2026-12-30T17:59:10.669Z",
+  "durationMs": 1012334,
+  "runDurationMs": 791018,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Department attrition coverage",
+        "dimension": "completeness",
+        "reason": "The report gives rates, employee counts, and attrition counts for all three departments.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Department attrition accuracy",
+        "dimension": "accuracy",
+        "reason": "R&D 13.75%, Sales 20.67%, and HR 19.05% all match the reference.",
+        "score": 2
+      },
+      {
+        "criterion": "1.1.A.3 — Comparative conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report clearly identifies R&D as lowest and significantly below Sales. It does not establish significance against both departments, correctly qualifying the HR comparison as inconclusive.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.1 — Statistical significance test",
+        "dimension": "accuracy",
+        "reason": "The R&D–Sales two-proportion test gives z = −3.31 and p = 0.0009, both within the rubric tolerances. The separate HR test correctly distinguishes a lower observed rate from a statistically significant difference.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.1 — Monthly income comparison",
+        "dimension": "completeness",
+        "reason": "The report compares all three means: 6,280 in R&D, 6,967 in Sales, and 6,655 in HR.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Raises, stock options, and benefits",
+        "dimension": "completeness",
+        "reason": "The notebook compares salary hikes and stock-option levels across all departments. The final report mentions stock options only qualitatively, omits the raise comparison, and does not develop a broader benefits analysis.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.3 — Satisfaction comparisons",
+        "dimension": "accuracy",
+        "reason": "The report gives job satisfaction of 2.72/2.75/2.60 and environment satisfaction of 2.74/2.69/2.68 for R&D/Sales/HR, matching the reference within tolerance.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.4 — Compensation versus intrinsic motivation",
+        "dimension": "insightfulness",
+        "reason": "The analysis supports the narrower conclusion that higher average pay does not explain R&D's advantage. It identifies role mix rather than intrinsic motivation and does not establish that intrinsic motivation matters more.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.B.1 — Job-level and specialized-role structure",
+        "dimension": "completeness",
+        "reason": "The notebook compares all three job-level distributions, and the report gives department-level proportions for specialized roles and contrasts the R&D and Sales mixes.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.2 — Attrition cost comparison",
+        "dimension": "completeness",
+        "reason": "The report compares exit frequency by role, not the costs of an exit such as replacement, ramp-up time, or lost technical knowledge.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.3 — Job-level structure accuracy",
+        "dimension": "accuracy",
+        "reason": "The notebook's grouped distribution implies Level 3+ shares of approximately 25.5%, 29.3%, and 27.0% and Level 1 shares of 45.0%, 17.1%, and 52.4% for R&D, Sales, and HR. These match the reference, although the report highlights only the R&D–Sales junior shares.",
+        "score": 2
+      },
+      {
+        "criterion": "2.2.B.4 — Specialized-role attrition-cost conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report identifies low attrition in some specialized roles but does not conclude that losing employees in those roles is particularly costly. Low exit frequency does not establish high cost per exit.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Layered comparisons",
+        "dimension": "completeness",
+        "reason": "The analysis compares attrition by department within job levels, salary bands, overtime status, and age and tenure groups.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.2 — Stratified rate accuracy",
+        "dimension": "accuracy",
+        "reason": "The grouped outputs give R&D/Sales/HR rates of 23.2%/41.6%/30.3% at Level 1, 19.8%/26.5%/27.8% in the 'Upto 5k' band, and 27.2%/38.0%/29.4% among overtime workers, all within tolerance.",
+        "score": 2
+      },
+      {
+        "criterion": "2.3.A.3 — Comparable-profile conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report shows that R&D's lower observed attrition persists in several comparable strata, especially against Sales. This supports the descriptive conclusion, but the limited overlap in roles and wide adjusted confidence interval do not establish that role mix accounts for the entire gap.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s tables make denominators, uncertainty, role mix, and model changes easier to compare, but the decomposition and residual are not explained plainly enough. Organization (+1/3): The progression from observed rates through possible explanations to recommendations is easier to audit, although the baseline’s shorter structure is faster to scan. Takeaways (0/2): Both use bold summaries and numbered actions effectively. Concision (−1/1): The candidate repeats its role-mix and overtime findings across the summary, captions, body, and conclusion. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate tests several competing explanations, examines differences within segments, and checks sensitivity to duplicate records; the baseline largely builds a single career-ladder story from role and salary differences. Reasoning and evidence (+1/3): Counts, confidence intervals, and pairwise tests improve on the baseline’s unsupported claim of significance versus HR. But Manager is the only shared role for R&D and Sales: pooled role rates largely reproduce departmental rates by construction, the adjusted department estimate is imprecise rather than evidence of no effect, and the sequential waterfall extrapolates to roles Sales does not have. These results do not establish that role mix explains essentially all of the gap. Practical insights (+1/2): Targeting observed high-attrition Sales roles is better grounded than copying an unverified promotion ladder; however, the Sales Representative role has a higher rate, not a higher exit count than Sales Executive. Impact anticipation (+1/1): The candidate distinguishes a company-wide retention opportunity from an explanation of the department gap and avoids the baseline’s unsupported multimillion-dollar forecast, though the snapshot cannot establish that cutting overtime will reduce exits or preserve the ranking. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate generally has cleaner typography, clearer axis units and direct labels, and consistent department colors where department is the color encoding. The baseline’s paired panels and salary labels are useful, but long diagonal role names and black percentages on dark pie slices are harder to read. The candidate still has long titles, a dense role legend, and a company-average annotation that overlaps the HR bar and whisker.\n\nChart appropriateness & accuracy (+2/3): The candidate’s zero-based bars with confidence intervals, 100% stacked role bars, waterfall, and log-scale forest plot with a reference at 1 are well matched to their tasks. The baseline’s salary and role-rate bars work, but its dual-axis ladder connects discrete roles in a way that suggests a progression, and its R&D-only pie cannot show how role mix differs across departments. The candidate’s age and tenure panels could distinguish sparse cells from zero rates more clearly, and the age panel shows late-age rebounds that qualify the caption’s broad decline claim.\n\nText–visual synergy & insightfulness (+2/3): The candidate’s captions guide readers to the wide HR interval, the concentration of Sales staff in higher-attrition roles, and the sharp first drop in the counterfactual sequence. The baseline connects its figures to role rates and salary differences, but the prose beside its bar-and-pie figure says little about the workforce shares actually shown. The candidate loses some concision by presenting the same counterfactual sequence in a table, waterfall, and line chart. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s tables make role shares, rates, sample sizes, and model results easier to compare than the baseline’s largely narrative treatment. Some technical phrases, such as “folded into the same rank,” remain opaque. Flow (0/3): Numbered sections make the candidate easy to navigate, but putting overtime before the central role finding and separating the estimates from their most important caveat weakens the progression; the baseline has a simpler path from the headline to the recommendation. Emphasis (+1/2): The candidate clearly distinguishes the Sales comparison from the uncertain HR comparison and highlights the difference between an individual risk marker and a departmental gap. The baseline still gives readers a sharper immediate action. Economy (−1/1): The candidate repeats the main role and overtime findings across the summary, body, captions, conclusion, and notes. Net: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate goes well beyond the baseline’s role comparison and screening of departmental averages, adding age and tenure segments, overtime stratification, pay and level decompositions, and a duplicate sensitivity check. Evidence and reasoning (+1/3): Confidence intervals and pairwise tests correct the baseline’s unsupported claim that R&D is significantly below HR. But almost all roles are department-specific, so pooled role rates largely reproduce departmental rates by construction, and the Sales reweighting extrapolates into roles not observed in Sales. The wide adjusted interval does not establish the absence of a department effect. The candidate acknowledges these limitations but does not carry them through to its headline attribution. Practical grounding (0/2): The candidate identifies useful groups for follow-up, but the baseline offers more concrete exit-interview and KPI recommendations and explicitly prioritizes Laboratory Technicians. Calling Sales Representatives the largest absolute source is not supported by the candidate’s own counts and rates: Sales Executives and Laboratory Technicians each have more departures. Impact (0/1): The candidate gives clearer directional predictions, but the claim that cutting overtime will lower attrition everywhere without changing the ranking is not established by a cross-sectional association; the baseline’s impact claims are also largely untested. Net: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+2): The baseline’s sorted horizontal bar chart makes most role rates easy to scan, but its Manager bars and labels overlap. The candidate generally uses readable labels, units, and direct annotations, though long titles, a nine-color legend, and a dense forest plot reduce polish. Chart appropriateness and accuracy (+2): The candidate’s 100% stacked bars show workforce shares that the baseline’s role-rate chart does not, while grouped bars, confidence intervals, and the waterfall suit their respective comparisons. The baseline still makes individual role rates easier to compare directly. The candidate’s tenure and age panels leave sparse HR bars visually prominent even when their labels are suppressed. Text–visual synergy (+2): The baseline explains its role outliers well, but the candidate connects more of its narrative to visible evidence, notably HR’s wide interval and the counterfactual drop below the observed R&D rate at the job-role step. The waterfall and counterfactual line chart partly duplicate that message. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 4,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s compact comparison tables, bolded estimates, and explanatory captions make dense results easier to scan than the baseline’s long numerical bullets, although decomposition jargon is not always translated clearly. Flow (+1/3): It moves more coherently from the headline gap to competing explanations, adjusted results, and actions; the baseline’s recurring observation–cause–recommendation format is also easy to navigate. Emphasis (+1/2): The candidate foregrounds the distinction between individual risk and what explains the department gap, then ranks its actions, while the baseline gives several explanations similar weight. Economy (−1/1): The candidate repeats the role and overtime conclusions across the summary, captions, body, and notes, exceeding even the baseline’s repetition in its quantitative recap. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate adds interval estimates, duplicate sensitivity, mix-versus-within-group decomposition, and sequential adjustment to the baseline’s descriptive splits. The baseline nevertheless provides more concrete evidence on equity and travel, which the candidate largely dismisses rather than tests. Reasoning (+1/3): The candidate quantifies uncertainty and correctly separates overtime prevalence from its association with attrition, improving on the baseline’s speculation about retention practices. But almost all roles are department-specific: pooled role rates nearly reproduce department rates by construction, the adjusted department contrast is informed by shared managers and very imprecise, and the waterfall extrapolates beyond observed role–department combinations and is order-dependent. These results describe composition but do not establish that role explains essentially the entire gap or that a department effect is absent. Decision support (0/2): The candidate better grounds whom to prioritize and appropriately treats HR cautiously; the baseline offers more concrete interventions and monitoring, though neither establishes intervention efficacy. Impact (0/1): The candidate explains why similar overtime prevalence contributes little to the existing gap, but that does not show that cutting overtime would preserve department rankings; the baseline’s projected benefits likewise lack an intervention basis. Total: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1/4): The baseline’s two bar charts are clean and compact, though its Sales label nearly touches the top border. The candidate improves on-chart labeling with sample sizes, explicit units, and reference lines, but long subtitles, a nine-color role legend, and dense forest-plot annotations limit the polish gain. Chart appropriateness & accuracy (+2/3): Both reports use sensible zero-based bars for departmental rates and overtime comparisons. The candidate adds Wilson intervals that expose the uncertainty in HR’s rate, and uses suitable encodings for role composition, sequential contributions, and odds ratios. The age and tenure panels still give sparse cells full visual weight while withholding only their labels. Text–visual synergy & insightfulness (+2/3): The baseline’s ‘Observation’ and ‘Why it matters’ notes explain its two charts well, but its key role and age comparisons remain in prose. The candidate puts figures next to the claims they support and uses captions to direct readers to HR’s wide interval, the high-risk Sales Representative segment, and the counterfactual’s drop below the R&D benchmark. The waterfall and counterfactual line chart partly duplicate the same story.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 4,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+2/4): The candidate’s tables make counts, rates, uncertainty, and model changes easier to compare than the baseline’s scattered figures, though terms like “common support” and “department residual” need plainer explanations. Flow (+1/3): It progresses from the observed gap to possible explanations, adjusted results, and actions; the baseline is easier to skim but jumps from subgroup comparisons to root causes without a clear bridge. Emphasis (+1/2): The candidate foregrounds the distinction between an individual risk marker and an explanation for a department gap, while both reports make recommendations easy to find. Economy (−1/1): The candidate repeats its job-role and overtime findings across the summary, body, captions, and conclusion; the baseline is substantially tighter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate adds role, tenure, workforce-mix versus within-group comparisons, adjusted models, and a duplicate sensitivity check to the baseline’s mostly descriptive segmentation. Reasoning and evidence (+1/3): Counts and intervals put the HR comparison in perspective, and the candidate tests explanations that the baseline largely assumes. But Manager is the only shared R&D–Sales role, so the role-adjusted department estimate is weakly supported and its wide interval does not establish that the department effect vanished. Applying pooled role rates largely reproduces department rates by construction, and the sequential waterfall is order-dependent and extrapolates across roles absent from Sales. Practical grounding (+1/2): Prioritizing high-attrition roles and treating HR cautiously is better supported than copying unverified R&D practices or setting cross-department targets, but the candidate still treats predictive associations as intervention levers. Impact (+0/1): It avoids the baseline’s unsupported 12–13% attrition and $2–3 million savings projection, but does not substantiate its own predictions that cutting overtime would lower attrition everywhere without changing the ranking. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s three charts are readable and directly labeled, but rotated department names and crowded satisfaction labels slow scanning. The candidate uses cleaner typography, horizontal department labels, and consistent department colors where departments are encoded. Long subtitles, a nine-color role legend, and dense forest-plot labels limit the gain. Chart appropriateness & accuracy (+2): Both use sensible zero-based bars for department and overtime comparisons. The candidate adds Wilson intervals that make HR’s uncertainty visible, uses 100% stacks for role mix, and uses a waterfall and log-scale forest plot for contributions and odds ratios. Sparse HR bars still look as prominent as better-supported estimates, and the tenure label “less than 1” followed by “2–3” leaves the treatment of one-year employees unclear. Text–visual synergy & insightfulness (+2): Candidate captions explain what to notice—the wide HR interval, the drop at the role-mix step, and the adjusted R&D interval crossing 1—rather than merely repeating labels. The baseline also discusses its charts directly, but its claim that R&D outperforms HR at every satisfaction level conflicts with its own level-2 points (13.71% for R&D vs 10.0% for HR). The candidate’s waterfall and counterfactual line partly duplicate each other, and its overtime caption’s “roughly triples” wording overstates HR’s near-doubling. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 5,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): Side-by-side tables, explicit denominators, and consistent emphasis make complex comparisons easier to scan than the baseline’s separate lists, though the waterfall mixes a rate with a gap in its final column. Flow (+1/3): The executive summary and progression from headline rates through segment analysis and modeling to actions provide a clearer hierarchy, but the baseline is easier to read straight through. Takeaways (+1/2): The candidate makes the Sales comparison, HR uncertainty, and priority groups easier to find than the baseline’s generic recommendations. Economy (−1/1): The six-point summary, captions, main text, conclusion, and method notes repeat the role and overtime findings more often than needed. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate goes well beyond the baseline’s three departmental averages, comparing roles, overtime strata, and career stages and adding decomposition, regression, and a duplicate sensitivity check; it does omit the baseline’s salary-hike comparison, which is distinct from pay level. Evidence and reasoning (+2/3): Counts, intervals, and tests correct the baseline’s unsupported claim that R&D is significantly below HR. But pooled role rates nearly reconstruct departmental rates by construction when roles are department-exclusive. The role-adjusted contrast is anchored mainly by managers, and its wide interval does not establish that the department effect disappears. The waterfall is an order-dependent extrapolation, not independent confirmation of attribution. Decision support (+1/2): Prioritizing Sales roles and treating HR cautiously are better grounded than recommending aligned raises from small mean differences, but the claim that the highest-rate Sales Representative role represents the largest absolute source is not supported by the reported counts and rates. Impact (0/1): The candidate gives a rationale for monitoring overtime but cannot infer that cutting it will reduce attrition or preserve department rankings; the baseline likewise predicts benefits from observational averages. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s single chart is clean and has a title and legend, but its small typography and generic “Average Value” axis make it harder to read. The candidate uses more legible type, explicit units, direct value and sample-size labels, and consistent department colors where department is the color encoding. Long subtitles, a busy role legend, and labels crossing the forest plot’s reference line keep it from full marks.\nChart appropriateness & accuracy (+2/3): The baseline puts 1–4 ratings and salary-hike percentages on the same axis, which makes unlike quantities look directly comparable and compresses the rating differences. The candidate matches encodings to the tasks: zero-based bars with confidence intervals for department rates, 100% stacks for role composition, a waterfall for signed contributions, and a log-scale forest plot with a reference at 1. The cohort panels still give sparse HR estimates full visual weight while withholding only their labels, and the counterfactual line partly duplicates the waterfall.\nText–visual synergy & insightfulness (+3/3): The baseline prose describes the rankings in its chart, but the chart omits the headline attrition outcome. The candidate places figures alongside the relevant claims and uses captions to explain why the wide HR interval matters, which roles distinguish R&D from Sales, and where the counterfactual rate first falls below R&D’s observed rate. Those visual cues make the main comparisons easier to grasp without relying on the tables alone.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 8
+      }
+    ],
+    "completeness": 75,
+    "accuracy": 100,
+    "insightfulness": 50,
+    "rubric": 82.5,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 79.5
+  }
+}

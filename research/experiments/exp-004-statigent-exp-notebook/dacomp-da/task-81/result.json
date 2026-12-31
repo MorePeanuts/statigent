@@ -1,0 +1,280 @@
+{
+  "taskId": "dacomp-081",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 98,
+    "toolCalls": 94,
+    "tokens": {
+      "input": 83402,
+      "output": 49173,
+      "cacheRead": 3943040,
+      "cacheWrite": 0,
+      "total": 4075615
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 195616,
+    "tokens": {
+      "input": 279840,
+      "output": 4758,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 284598
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 14,
+      "toolCalls": 17,
+      "tokens": {
+        "input": 28537,
+        "output": 8444,
+        "cacheRead": 269440,
+        "cacheWrite": 0,
+        "total": 306421
+      }
+    },
+    "investigator": {
+      "modelCalls": 84,
+      "toolCalls": 77,
+      "tokens": {
+        "input": 54865,
+        "output": 40729,
+        "cacheRead": 3673600,
+        "cacheWrite": 0,
+        "total": 3769194
+      }
+    }
+  },
+  "investigations": 7,
+  "answer": "All deliverables verified. Here is what the analysis found.\n\n## Summary\n\n**The requested analysis cannot be produced from the supplied database.** `data/dacomp-081.sqlite` is a Qualtrics survey extract — it has no application, no revenue, no budget, no region, no `overall_performance_score`, and no usable dates. I verified this three ways: a substring search across every text column of every table (0 hits for `photoeditor`, `com.dev`, `overall_performance_score`), a raw-byte search of the file itself (0 hits), and a `sqlite_master` check showing exactly 3 objects, all tables, no views/triggers/indexes, with the file size fully accounted for by their pages. The workspace holds no other data file.\n\nRather than fabricate a regional divergence table, I tested whether *any* geography-linked performance divergence exists in the one outcome the data does contain (`value`, a 1–10 question response, n=72,000) — a negative result, reported on its merits:\n\n- **By `user_language`** (geography proxy, n≈7,000/group): total spread **0.097 points** across all ten geographies (FR 5.538 → ES 5.441); ANOVA F=0.608, p=0.791, η²=0.000076.\n- **By lat/lon grid cells**: largest cell holds 179 rows; correlations with latitude and longitude are **r=0.0015 and −0.0015** (p≈0.69).\n- **Entity-level**: survey means (n≥20) sit inside the ±0.58 sampling-noise band; only 5.6% deviate by >1 point — no 85→72-style collapse exists anywhere in the file.\n- **Nothing explains the outcome**: every candidate factor has η² < 0.00012 (<0.012% of variance), all p>0.3. The distribution is near-uniform on [1,10], the signature of a structure-free synthetic extract.\n- The closest segment comparison available (distribution_channel) is null too: web vs sms Welch t=1.505, p=0.132, d=0.019 — and it is a delivery channel, **not** a revenue proxy.\n\n**Additionally flagged:** every timestamp column in all three tables is 100% NULL (so no 12-month window is constructible), `contact_id` joins on 0 of 72,000 rows, and `survey_id` is not unique in the survey table (8,240 rows / 6,000 ids), so naive joins inflate counts.\n\n**Recommendation in the report:** request the product-analytics/Bi extract that actually holds the app identifier, a dated score series, revenue by market, and the investment record — with those four fields the intended $7/$3 high-vs-low market analysis becomes straightforward.\n\n**Deliverables written:** `final_result.md` (153 lines, 7 embedded figures), 7 PNG charts in `report/` (all English-labelled, visually verified, two regenerated after I spotted dead whitespace and a clipped annotation), and 8 supporting evidence CSVs in `surrogate_tables/`.",
+  "startedAt": "2026-12-30T23:01:42.179Z",
+  "finishedAt": "2026-12-30T23:13:26.238Z",
+  "durationMs": 702797,
+  "runDurationMs": 497988,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Path 1.1.A: Source filter and retained fields",
+        "dimension": "completeness",
+        "reason": "The investigation identifies the response table and shows sample `value_` strings, but never applies the required `embedded_data` filter or specifies the fields to retain during expansion.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Path 1.1.A: Reproducible parsing and validation",
+        "dimension": "accuracy",
+        "reason": "No key-value parser is implemented or supplied, and none of the expansion benchmarks (23,928 entries, 997 keys, approximately $5.00 mean, $0.01–$9.99 range) is checked. Searching for a literal revenue field does not test the encoded values.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Path 1.1.A: Revenue metric and campaign provenance",
+        "dimension": "insightfulness",
+        "reason": "The response neither adopts `field_value/100` as the analytical revenue metric nor establishes the campaign scope. Its caution about missing explicit app metadata is reasonable but does not address the encoded metric.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Path 1.2.A: Revenue bins and performance fields",
+        "dimension": "completeness",
+        "reason": "The report restates the requested dollar thresholds but does not implement the rubric’s inclusive high bin (`revenue_usd ≥ 7`), the low bin (`< 3`), or a binned dataset retaining the four performance fields.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Path 1.2.A: Bin validation metrics",
+        "dimension": "accuracy",
+        "reason": "Neither revenue-bin count nor any bin-level revenue, question value, progress, duration, or finish-rate benchmark is reported. The channel-only statistics measure a different comparison.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Path 1.2.A: Comparable samples and revenue gap",
+        "dimension": "insightfulness",
+        "reason": "The report does not establish that the high- and low-revenue samples are similar in size or quantify the revenue gap that would support the regional comparison.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Path 2.1.A: Language proxy and segment mix",
+        "dimension": "completeness",
+        "reason": "The report uses `user_language` as a geography proxy, but its counts and shares describe all response rows and question-score thresholds, not high- and low-revenue entries.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Path 2.1.A: Six market benchmarks",
+        "dimension": "accuracy",
+        "reason": "The language table covers the named markets, but its totals, counts, and percentages are not the expanded revenue-cohort metrics required for ZH, FR, ES, PT, IT, and KO.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Path 2.1.A: Geographic concentration",
+        "dimension": "insightfulness",
+        "reason": "The report concludes that pooled question-score means are similar by language. It does not identify the higher high-revenue shares in ZH/FR/ES or the higher low-revenue shares in IT/KO.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Path 2.2.A: Regional KPI aggregation",
+        "dimension": "completeness",
+        "reason": "Only pooled question value is summarized by language. The report does not calculate progress, question value, and duration separately for the two revenue bins within each region.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Path 2.2.A: Representative regional KPI benchmarks",
+        "dimension": "accuracy",
+        "reason": "None of the requested high-versus-low progress, duration, or question-value comparisons for ZH, PT, and EN is reported.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Path 2.2.A: Positive and inverted regional gaps",
+        "dimension": "insightfulness",
+        "reason": "The pooled language analysis does not establish the positive ZH progress gap or the reversed gaps in PT and EN; it answers a different question.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Path 3.1.A: Channel-by-revenue metrics",
+        "dimension": "completeness",
+        "reason": "The report analyzes `distribution_channel` on its own and explicitly says it is not a revenue comparison. No channel-by-bin shares, progress, or duration are produced.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Path 3.1.A: Mobile, SMS, and web benchmarks",
+        "dimension": "accuracy",
+        "reason": "The channel table gives pooled response counts and question-score summaries, not the required high/low counts, shares, progress, or SMS duration benchmarks.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Path 3.1.A: Channel divergence and risk",
+        "dimension": "insightfulness",
+        "reason": "The web-versus-SMS question-score test does not address the high-revenue mobile progress uplift or the negative progress gaps in SMS and web.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Path 3.2.A: Region-by-channel priority targets",
+        "dimension": "completeness",
+        "reason": "The recommendation is to obtain another extract; no region-by-channel targets are identified for either lagging high-revenue performance or untapped low-revenue potential.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Path 3.2.A: Quantitative justification for priorities",
+        "dimension": "accuracy",
+        "reason": "The recommendations are not supported by the KO revenue-mix and progress figures, PT progress and duration gaps, or the mobile-versus-SMS progress comparison.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Path 3.2.A: Dual-track strategy and targets",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately avoids claiming it can verify the score decline, but it does not propose an expansion-versus-remediation strategy or give measurable targets for KO progress and SMS revenue mix.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s blocker list and inventory table make the data problem concrete, but five-decimal means and lengthy captions make it harder to scan than the baseline. Flow (−1/3): The candidate leads with the right finding, then puts a long proxy analysis between that finding and the CFO recommendation; the baseline moves more directly from summary to findings to actions. Takeaways (+1/2): Both highlight their conclusions, but the candidate more clearly separates what cannot be concluded from what data to obtain next. Concision (−1/1): The candidate repeatedly restates the missing fields and null findings. Net: 0.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate checks schema coverage, dates and join integrity, and explores language, coordinates, channels and survey-level dispersion; the baseline offers one purported portfolio comparison and several untested hypotheses. The proxy analyses add breadth but cannot answer the market or investment question. Reasoning and evidence (+2/3): The candidate documents concrete blockers, sample sizes, tests and effect sizes, whereas the baseline asserts statistical significance without reporting the underlying estimates or test. The candidate nevertheless overstates what null tests establish, does not account for potentially dependent question-level observations, and cannot use cross-sectional dispersion to rule out a temporal decline. Grounded decisions (+2/2): Requesting dated app, market, revenue, score and investment data is better supported than recommending a portfolio-wide strategy shift on an unsubstantiated gap. Impact (+1/1): The candidate explains how substituting survey proxies could misdirect a $2M allocation decision; the baseline’s predicted growth and brand effects are plausible but not tied to demonstrated findings. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline’s sole figure has a title and axis labels but is otherwise an empty plot with default ticks. The candidate’s seven figures use readable labels, consistent typography, and clear legends and reference lines where needed, although long titles and dense callouts sometimes clutter the plots. Chart appropriateness & accuracy (+2): The candidate uses suitable stacked bars for composition, histograms for distributions, and sorted horizontal bars for effect sizes, while the baseline shows no revenue categories or performance distributions. However, Figures 3 and 7 use truncated bar axes that visually exaggerate small differences; point-and-error-bar plots would be better. Text–visual synergy & insightfulness (+2): Numbered captions explain what to look for, and Figure 7 explicitly warns that channels are not revenue segments. The baseline places its chart next to the headline claim but provides no visible comparison to support it. The candidate still overstates what some charts show: the outer ±1 SE bars in Figure 3 do not cross the pooled mean, and Figure 6 visibly extends beyond the shaded band despite the caption saying the spread sits inside it.",
+          "score": 7
+        },
+        "readability": 0,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Complex information (0/4): The candidate's inventory table and bold labels make the data gaps easy to scan, but five-decimal means and numerous captions make the supporting analysis harder to digest than the baseline's compact comparison. Flow (+1/3): The candidate leads with the blocker and then presents the evidence; the baseline puts its most consequential caveats after its recommendations. Takeaways (+1/2): The candidate clearly states what the CFO can conclude and what data to request next, while the baseline's equally visible takeaway does not carry forward its own caveats. Concision (-1/1): The candidate repeatedly restates the missing-data finding and gives more space to survey diagnostics than the decision warrants. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The candidate checks schema coverage, dates, joins, and several survey groupings, rather than relying on the baseline's single constructed market comparison. Some of that extra breadth is tangential to the CFO's question. Reasoning and evidence (+2/3): The candidate correctly distinguishes an untestable app-level claim from patterns in the survey extract. The baseline selects survey questions by proximity to $7 and by variance, then uses those unvalidated proxies to explain a time trend it cannot observe. The candidate still overstates its null results: language is not geography, row-level tests do not address dependence among answers from the same survey response, and a one-standard-error band does not establish that survey-level dispersion is sampling noise. Its grid summary is also internally inconsistent: the largest of 15 cells cannot account for only 3.57% of their combined rows. Decision usefulness (+2/2): Requesting dated app scores, market revenue, and investment records is more defensible than reallocating funds or setting uplift targets from the proxy gap. Anticipated impact (+1/1): The candidate identifies the immediate risk of misallocating the $2M budget, whereas the baseline predicts score recovery and higher ROI without evidence of where the decline occurred. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered figures, readable labels, and restrained gridlines make a varied set of charts easy to navigate. The baseline’s two-bar chart is simpler and legible, but its angled labels are less polished. Some candidate callouts crowd the plots or duplicate nearby tables. Chart appropriateness & accuracy (+1): The candidate uses stacked bars for composition, histograms and a quantile plot for distributions, and ranked bars for effect sizes. However, the truncated bar axes in Figures 3 and 7 exaggerate small differences; dot-and-whisker plots would be better. The baseline appropriately uses zero-based bars for a two-group comparison, but the on-chart labels present proxy measures as actual revenue and performance. Text–visual synergy & insightfulness (+2): The candidate’s figure-specific captions explain what to look for, and Figure 7 puts the key proxy caveat directly on the chart. The baseline text clearly reports the gap, but the chart itself leaves the caveat to the prose. The candidate’s captions are not always faithful to the visuals: the FR and ES ±1 SE bars do not cross the pooled mean in Figure 3, and Figure 6 shows tails outside the shaded band. Total: +5.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s inventory table and explicit list of blockers make the evidence easier to inspect, although the baseline’s compact bullets are faster to scan. Flow (+1/3): The candidate moves from the headline to source validation, exploratory checks, and a decision; the baseline is also well organized, but its dashboard summaries interrupt the progression from findings to actions. Takeaways (0/2): Both foreground a conclusion and give a clear next step; the candidate’s data request is easy to find, but the baseline’s staged actions are equally prominent. Concision (−1/1): The candidate repeats the missing-data conclusion and devotes more space than a CFO needs to file internals and surrogate results.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The baseline nominally covers the requested regions, revenue tiers, and time trend, but does not establish their data basis. The candidate adds schema and join checks plus several distinct exploratory comparisons, while correctly noting that none substitutes for the requested segmentation. Evidence and reasoning (+2/3): The candidate reports denominators, effect sizes, and methods instead of asserting unsupported market counts, ROI, and trends. It still overstates its null findings: row-level tests do not address possible within-survey dependence, and cross-sectional dispersion cannot rule out a time-series decline. Grounded decisions (+2/2): Requesting app-level scores, dated market revenue, and investment records is actionable and supported, unlike reallocating capital based on unverified rankings. Anticipated impact (+1/1): The candidate identifies a concrete decision risk—proxy-based rankings could misdirect capital—whereas the baseline predicts revenue and competitive harm without substantiating it.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered figures, readable horizontal labels, and restrained gridlines are easier to scan than the baseline’s dense four-panel dashboards, rotated region names, and scatterplot with unexplained colors. The baseline’s annotated heatmap is clear, and some candidate callouts crowd the plotting area. Chart appropriateness & accuracy (0): The candidate’s stacked inventory bars, histograms, and ranked effect-size bars fit their tasks, but the truncated bar axes in Figures 3 and 7 visually exaggerate small mean differences. The baseline uses effective boxplots, grouped bars, and a heatmap, but its before/after panel shows different regions in each period rather than paired observations, and its ROI panel plots score points, not ROI. Text–visual synergy (+2): The candidate places figures beside the relevant discussion and uses specific captions and on-chart caveats, notably the warning that the channel comparison is not a revenue comparison. The baseline’s bullets identify broad themes but rarely guide readers to a specific mark or contrast. The candidate’s captions are not uniformly reliable: Figure 3’s outer ±1 SE bars do not cross the pooled mean, and Figure 6 visibly extends beyond the shaded band. Total: +4.",
+          "score": 4
+        },
+        "readability": 1,
+        "analyticalDepth": 8,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s blocker list and inventory table make the data mismatch easy to verify, but dense diagnostics and detailed captions make the report harder to skim than the baseline. Logical flow (0/3): The candidate moves coherently from finding to evidence to recommendation, but five proxy analyses intervene before the CFO action; the baseline’s summary–findings–recommendations sequence is tighter. Takeaways (+1/2): The candidate foregrounds what cannot be concluded and specifies what data to obtain, though the baseline also makes its actions easy to find. Concision (−1/1): The candidate repeats the missing-data conclusion and proxy caveats more often than needed. Net +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate checks schema, timestamps and join integrity and explores several survey segments with effect sizes; the baseline asserts a cross-region pattern without reporting regional estimates or sample sizes in the text. The proxy analyses add diagnostic breadth but do not answer the market question. Reasoning and evidence (+2/3): The candidate documents why the requested comparison is not identifiable, unlike the baseline, which treats the alleged gap as the primary cause of decline. However, the candidate overstates its null results: ±1 SE bars are not conventional confidence intervals, question rows may not be independent, and cross-sectional survey dispersion cannot rule out a temporal collapse. Practical grounding (+2/2): Obtaining dated app scores, regional revenue and investment records is a sound next step; the baseline recommends redirecting R&D before validating the diagnosis. Anticipated impact (+1/1): The candidate explains how treating survey proxies as market performance could misdirect capital, whereas the baseline implies gains and returns without evidence that its proposed interventions address the problem. Net +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline has a readable title and axes, but its plot is empty and its numeric x-axis does not identify the two revenue segments. The candidate’s seven figures use legible labels, consistent styling, and direct annotations, though some callouts are crowded and the inventory chart repeats the table. Chart appropriateness & accuracy (+2): Stacked counts, distribution plots, and ranked effect-size bars suit the quantities shown and provide evidence absent from the baseline. However, the truncated bar axes in Figures 3 and 7 visually amplify small differences, and Figure 2’s headline says most columns in each table are uninformative even though its own bars show otherwise for two tables. Text–visual synergy & insightfulness (+2): The candidate’s captions explain what to look for and distinguish survey proxies from actual markets or revenue. The baseline’s prose cites a performance gap that its chart never displays. The candidate still overstates some visuals: Figure 3’s outer error bars do not cross the pooled mean, and Figure 6 shows observations outside the shaded band despite the caption’s claim. Total: +7.",
+          "score": 7
+        },
+        "readability": 1,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate uses a clear headline, inventory table, and labeled results to make the data limitations easier to verify than in the baseline, though the five-decimal means add clutter. Flow (+1/3): The progression from data audit to exploratory checks to recommendation is logical, but the long proxy-analysis section delays the CFO’s next step; the baseline is easier to scan end to end. Takeaways (+2/2): The candidate separates what cannot be concluded from what data to obtain, making the decision and next action much clearer. Concision (-1/1): Repeated caveats and captions that restate the body make it less economical than the baseline.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multiple angles (+3/4): The candidate audits schema coverage and join integrity, then quantifies survey patterns by language, coordinates, channel, and survey rather than relying on one map. These are useful diagnostics, not substitutes for actual market segments. Reasoning and evidence (+2/3): The missing fields establish that the requested analysis is infeasible, and effect sizes are stronger evidence than the baseline’s visual impressions. But the candidate overstates its exploratory null results: a near-uniform marginal distribution does not rule out subgroup structure, and the row-level tests do not address possible dependence among answers within a survey response. Practical grounding (+2/2): Requesting dated app scores, market revenue, and investment records is actionable; the baseline instead treats hemisphere as revenue and recommends reallocating resources without support. Impact (+1/1): The candidate explains how those substitutions could misdirect a capital-allocation decision without claiming that the investment caused the decline or promising a recovery.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s numbered figures, legible axes, direct labels, and restrained gridlines are much easier to read than the baseline’s saturated, heavily overplotted bubble map. Some long titles and annotation boxes crowd the candidate’s plots, and Figure 1 largely duplicates the inventory table. Chart appropriateness & accuracy (+2): Stacked bars, histograms, and ranked effect-size bars suit the candidate’s composition, distribution, and comparison tasks. The baseline map lacks a bubble-size key and labels a latitude split as revenue, making it unsuitable for comparing revenue segments. The candidate still exaggerates small differences with truncated bar axes in Figures 3 and 7, and Figure 2’s title says most columns in each table are uninformative even though two stacks show the opposite. Text–visual synergy & insightfulness (+2): The candidate’s captions explain what to look for and distinguish survey proxies from actual revenue, whereas the baseline’s claims about lower scores and sparse coverage are hard to verify from its map. Two caption claims conflict with the candidate’s own visuals: the FR and ES error bars in Figure 3 do not cross the pooled mean, and Figure 6 shows tails outside the shaded band. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 7
+      }
+    ],
+    "completeness": 0,
+    "accuracy": 0,
+    "insightfulness": 0,
+    "rubric": 0,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 32
+  }
+}

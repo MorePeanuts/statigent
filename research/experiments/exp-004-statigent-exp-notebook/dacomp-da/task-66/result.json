@@ -1,0 +1,388 @@
+{
+  "taskId": "dacomp-066",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 41,
+    "toolCalls": 40,
+    "tokens": {
+      "input": 40076,
+      "output": 30153,
+      "cacheRead": 871040,
+      "cacheWrite": 0,
+      "total": 941269
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 163810,
+    "tokens": {
+      "input": 202768,
+      "output": 5699,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 208467
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 8,
+      "toolCalls": 9,
+      "tokens": {
+        "input": 12458,
+        "output": 7196,
+        "cacheRead": 83840,
+        "cacheWrite": 0,
+        "total": 103494
+      }
+    },
+    "investigator": {
+      "modelCalls": 33,
+      "toolCalls": 31,
+      "tokens": {
+        "input": 27618,
+        "output": 22957,
+        "cacheRead": 787200,
+        "cacheWrite": 0,
+        "total": 837775
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "The report is written. Here is the summary of what the analysis found.\n\n## Key findings\n\n**The brief's numbers don't reproduce.** The database supports Engineering **29.6% → 25.1%** (−4.47 pp), not 35% → 22%; Marketing is **53.0% → 53.6%**, not 45%. The direction of the claim holds, the magnitudes don't. Also, only two periods exist (2024 Q3 and Q4), so the \"6-month decline\" is a single step — and Q4 jobs are only 27–88 days old at snapshot, so −4.47 pp is an upper bound.\n\n**Roles — three deteriorate, five are noise or flat.**\n| Role | Δ pp | Conv Q3→Q4 | p |\n|---|---|---|---|\n| Machine Learning Engineer | **−7.79** | 34.6→26.8 | 0.0007 |\n| DevOps Engineer | **−6.87** | 32.9→26.1 | 0.0075 |\n| Data Engineer | **−6.54** | 32.9→26.4 | 0.0003 |\n| Frontend / Full Stack / Mobile | −4.2 to −4.1 | — | 0.04–0.11 (marginal) |\n| Backend / QA | −1.3 / −1.0 | — | n.s. |\n\nOnly ML, DevOps and Data Engineer clear both the z-test and a bootstrap CI. They are also the department's *highest*-converting roles, so their erosion costs the most volume. Data Engineer is the cleanest case: applications **rose** 4.7% while conversion fell 6.54 pp.\n\n**Hiring managers — two are genuinely below par.** Pooled conversion spans 21.4% (David Thompson) to 34.2% (Lisa Wang). Critically, **every manager fell ~3.6–6.9 pp**, so the decline is department-wide, not one person's. After adjusting for role mix (`conv ~ manager + role`, R² = 0.79), Thompson (−5.64 pp) and Rodriguez (−4.20 pp) remain significantly below average (p < 0.001) even though their role-mix residuals are only −5.19 and −3.66 pp — the gap is not compositional.\n\n**The two requested factors don't exist in this database.** There is no interviewer-headcount field and no manager tenure/hire-date field anywhere in either table. I quantified the available proxies instead: application volume +1.09 pp per SD (p = 0.016), process days +1.07 pp per SD (p = 0.029), job rating null. Critically, `avg_interviews_per_application` is algebraically the outcome itself, so interview volume cannot proxy for reviewer headcount. And none of these explain the drop — process days *shortened* and ratings were flat between quarters.\n\n`final_result.md` is in the working directory with five supporting charts under `report/`, each with an English caption tying it to the business conclusion.",
+  "startedAt": "2026-12-30T21:58:31.047Z",
+  "finishedAt": "2026-12-30T22:05:23.975Z",
+  "durationMs": 411701,
+  "runDurationMs": 240511,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Join and filters",
+        "dimension": "completeness",
+        "reason": "Implemented a one-to-one job_id join and split the joined data by department and application quarter. All source rows were verified to be in 2024 Q3 or Q4, so an explicit year predicate would not change the sample.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Sample verification",
+        "dimension": "accuracy",
+        "reason": "Verified Engineering counts of 78/76 and Marketing counts of 19/18, with no duplicate join keys or out-of-window rows.",
+        "score": 2
+      },
+      {
+        "criterion": "1.1.A.3 — Scope",
+        "dimension": "insightfulness",
+        "reason": "Clearly established July–December 2024 as the window, Engineering as the diagnostic population, and Marketing as the comparator.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.1 — Weighted method",
+        "dimension": "completeness",
+        "reason": "Used pooled interview counts divided by pooled application counts and verified equivalence to the application-weighted published rates up to rounding.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Baseline values",
+        "dimension": "accuracy",
+        "reason": "Engineering 29.56% to 25.09% (−4.47 pp) and Marketing 53.04% to 53.56% are all within tolerance.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.3 — Baseline conclusion",
+        "dimension": "insightfulness",
+        "reason": "Established a statistically supported Engineering decline and a substantial gap to Marketing while correcting the prompt's baseline numbers.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Family mapping",
+        "dimension": "completeness",
+        "reason": "The trajectory implements title-prefix extraction, and the role table represents all eight observed Engineering families. There is no explicit Other fallback, but no observed Engineering titles require one.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Weighted role declines",
+        "dimension": "accuracy",
+        "reason": "All eight weighted declines and the specified quarterly rates match the reference within tolerance.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.3 — Priority roles",
+        "dimension": "insightfulness",
+        "reason": "Correctly identifies ML, DevOps, and Data as the steepest-decline cluster; the bootstrap provides additional support for prioritizing them.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.1 — Approximate contribution formula",
+        "dimension": "completeness",
+        "reason": "The closest path is approximate contribution ranking, but the report does not compute Q4 application share times the rate change by role.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.2 — Contribution values",
+        "dimension": "accuracy",
+        "reason": "No valid contribution series or reconciliation is shown. The claimed −15.9 pp out of 18.7 pp is not a valid application-weighted decomposition of the −4.47 pp decline.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.3 — Contribution priorities",
+        "dimension": "insightfulness",
+        "reason": "Identifies Data, ML, and DevOps as the main contributors and priorities, although the quantitative justification offered for their contribution is invalid.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — Quarterly manager comparison",
+        "dimension": "completeness",
+        "reason": "Calculated weighted manager-by-quarter rates but did not explicitly compute each manager's gap to the same-quarter Engineering baseline; the table's delta is the quarter-to-quarter change instead.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Quarterly manager gap values",
+        "dimension": "accuracy",
+        "reason": "All eight requested gaps are recoverable within tolerance from the correctly reported manager and department quarterly rates (e.g., David −6.51/−5.66 pp, Mike −5.67/−4.68 pp), although not displayed directly.",
+        "score": 2
+      },
+      {
+        "criterion": "3.1.A.3 — Manager identification",
+        "dimension": "insightfulness",
+        "reason": "Correctly identifies David and Mike as persistent low performers and Lisa and Sarah as positive comparators.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.1 — Role-adjusted residual method",
+        "dimension": "completeness",
+        "reason": "The closest path is the weighted residual method. It uses application-weighted role baselines but pools them across quarters rather than constructing role-by-quarter baselines.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Adjusted residual values",
+        "dimension": "accuracy",
+        "reason": "Four of six residuals are within tolerance, but Jennifer (+0.08 vs +0.43 pp) and Lisa (+6.03 vs +5.75 pp) miss it. The additive model is a different estimand and also mislabels Sarah's reference-coded coefficient as an average-manager deviation.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.3 — Persistence after role adjustment",
+        "dimension": "insightfulness",
+        "reason": "Both weighted role adjustment and the additive analysis support persistent manager differentiation, with appropriate caveats about observational attribution.",
+        "score": 1
+      },
+      {
+        "criterion": "3.3.A.1 — Manager-by-role decline coverage",
+        "dimension": "completeness",
+        "reason": "Manager-by-role job counts and separate manager or role summaries do not supply eight combinations with quarterly weighted declines and application denominators.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Combination decline values",
+        "dimension": "accuracy",
+        "reason": "No requested manager-by-role decline and application-volume pairs are reported.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.3 — Combination priorities",
+        "dimension": "insightfulness",
+        "reason": "No combination-specific intervention priorities are identified; role and manager priorities are stated separately.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Pearson correlation coverage",
+        "dimension": "completeness",
+        "reason": "The Pearson path is the closest fit. The trajectory computes completion, interview score, and job-age correlations, but not interviews per unique candidate or either requested scorecard ratio.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Pearson coefficient accuracy",
+        "dimension": "accuracy",
+        "reason": "The trajectory's completion (0.051), interview score (−0.050), and job age (0.414) match; the other three specified coefficients are absent. Interviews per application is a different metric from interviews per candidate.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.3 — Resource interpretation",
+        "dimension": "insightfulness",
+        "reason": "Correctly flags the mechanical link between interview volume and the outcome, but does not establish the requested outreach, scorecard-density, and process-metric comparison.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Quarterly weighted intensity",
+        "dimension": "completeness",
+        "reason": "The pooled quarterly interview and application counts directly implement weighted interviews per application; the reported percentages are the same ratios multiplied by 100.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.2 — Quarterly intensity values",
+        "dimension": "accuracy",
+        "reason": "The reported counts yield 0.29556 and 0.25086, a decline of about 0.04470, within tolerance.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.3 — Link to conversion change",
+        "dimension": "insightfulness",
+        "reason": "Explicitly establishes that the ratio tracks the conversion measure by construction, correctly distinguishing the numerical equivalence from a causal explanation.",
+        "score": 1
+      },
+      {
+        "criterion": "4.3.B.1 — Fixed-effects model specification",
+        "dimension": "completeness",
+        "reason": "The closest path is the model with manager fixed effects. The fitted model includes manager and role indicators, but omits quarter and the specified interview-resource, scorecard, job-age, and interview-process regressors.",
+        "score": 0
+      },
+      {
+        "criterion": "4.3.B.2 — Fixed-effects model results",
+        "dimension": "accuracy",
+        "reason": "The alternative model's R² of 0.799 and reported coefficients do not reproduce the specified model's R², coefficients, or p-values. Job age is rightly not presented as actual manager tenure.",
+        "score": 0
+      },
+      {
+        "criterion": "4.3.B.3 — Adjusted model interpretation",
+        "dimension": "insightfulness",
+        "reason": "Shows manager differentiation after role adjustment, but does not establish whether a distinct resource-intensity measure remains associated after manager and quarter adjustment.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Summary coverage",
+        "dimension": "completeness",
+        "reason": "Summarizes the department gap, role declines, manager differences, and observed interview-volume decline, while distinguishing volume from unobserved staffing capacity.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.2 — Summary evidence",
+        "dimension": "accuracy",
+        "reason": "The headline department and role figures are correct, but the summary does not report the required role-by-quarter residuals or the specified binning or regression evidence as an integrated quantitative synthesis.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Integrated explanation",
+        "dimension": "insightfulness",
+        "reason": "No valid rate-versus-mix decomposition or independent resource measure links the findings into the requested chain. Caution about causality is warranted; the report's screening-stage attribution is not established by the data.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 — Recommended actions",
+        "dimension": "completeness",
+        "reason": "Recommends reviewing David and Mike's requisitions, prioritizing the affected roles, and obtaining missing data, but does not supply the requested outreach, benchmark-based calibration, and scheduling or scorecard strategy.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.2 — Evidence-linked targets",
+        "dimension": "accuracy",
+        "reason": "Recommendations cite observed declines and manager residuals but do not translate them into quantitative improvement targets such as an ML recovery goal or a manager-gap threshold.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.3 — Monitoring targets and cadence",
+        "dimension": "insightfulness",
+        "reason": "Suggests retesting when more requisitions close, but gives no conversion, manager-gap, or resource target and no monthly monitoring cadence or reporting plan.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate makes denominators, units, and comparisons explicit and uses ranked tables and bold deltas effectively; the baseline is easier to skim but leaves the meaning of its role-level percentages unclear. Organization (0/3): Both progress logically from roles to managers and operational factors to recommendations. The candidate's long methods opening, mislabeled count of constraints, and incorrect section pointer offset the benefit of its more detailed structure. Takeaways (+1/2): The candidate gives clearer priorities and distinguishes what to investigate from what to verify or collect, although the baseline puts its recommendations in a shorter, easier-to-find list. Concision (−1/1): Several findings recur in tables, captions, prose, and conclusions, and the dense role table asks more of the reader than the main narrative needs. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate substantially extends the baseline's role ranking, Q4 manager snapshot, and recruiter correlation with a department benchmark, both quarters for every manager, role-mix adjustment, job-level sensitivity checks, and multivariable comparisons. Reasoning and evidence (+2/3): Explicit counts, a defined pooled metric, and job-level bootstrap intervals make the reported discrepancy with the brief much more auditable than the baseline's unsupported headline. Still, the candidate does not establish a formal upper bound from unequal follow-up, its role-contribution arithmetic is unexplained, and its claim that job-level summaries always agree in sign conflicts with the QA median shown. Practical grounding (+1/2): Requesting interviewer assignments and manager start dates and recommending a requisition review are better supported than using recruiter count to dismiss staffing effects or prescribing manager training from raw rates. But manager identity does not measure experience, and neither the adjusted associations nor rising Data Engineer application volume isolate screening as the cause. Impact (+1/1): The candidate explains why shorter follow-up could depress Q4's observed yield and why QA can lose interviews without much change in conversion; the baseline offers generic improvement claims without comparable mechanisms. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable axes, clear units and legends, restrained colors, and useful direct labels. This is a marked improvement over the baseline’s crowded, steeply rotated job-title labels and saturated red/green bars, though some candidate annotations are dense and two Q4 manager labels overlap. Chart appropriateness & accuracy (+2): Zero-based paired bars sorted by decline show both quarterly levels and the size of the change; the two-point slope charts and shared-scale scatter panels fit their comparisons. The baseline’s change bars are a valid design in principle, but the employer-suffixed titles do not map cleanly to the role-level narrative, and the recruiter scatter stacks observations at just two x-values. The candidate loses some credit for redundant views and a manager-chart title that understates the largest declines. Text–visual synergy & insightfulness (+3): The candidate’s numbered captions connect visual patterns to specific findings, including the widening department gap, the steepest role declines, and the stable manager ranking. The baseline introduces its figures but leaves readers to reconcile the job-title bars with its role claims. The candidate’s scatter caption does blur the distinction between the unadjusted fits shown and the adjusted joint test discussed in the text.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): Ranked tables, explicit denominators and bolded changes make comparisons easier than the baseline’s repeated lists, although the 11-column role table is dense. Organization (0/3): The candidate’s metric → roles → managers → factors → actions sequence is coherent, but the baseline’s executive summary gets readers to the answer faster. Takeaways (+1/2): The candidate more clearly separates priority roles from uncertain rankings and distinguishes what to investigate from what to measure next. Concision (−1/1): Despite dropping the plotting-code appendix, the candidate repeats caveats and findings across captions, commentary and conclusions. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds a Marketing comparison, role-level volume and job-level sensitivity checks, and role-adjusted manager comparisons instead of relying on raw rankings. Reasoning and evidence (+2/3): It correctly distinguishes interviews per application from first-interview conversion and identifies the baseline’s principal regression result as algebraic circularity. Job-level bootstrap intervals are a useful check on application-level tests. However, the claimed contribution of the three leading roles is not shown as a valid weighted decomposition, and the manager model labels Alex Turner significantly below average while the conclusion singles out only two managers without explaining the threshold. Practical grounding (+1/2): Requesting actual interviewer assignments and tenure records is more defensible than acting on weak proxies; the baseline’s scorecard measure, even if available, is not interviewer headcount. The baseline offers more concrete experiments, while the candidate still overreaches by calling the Data Engineer result a screening problem without stage data. Impact anticipation (0/1): The candidate identifies a plausible downward bias from shorter Q4 follow-up but does not establish that the observed decline is an upper bound; the baseline connects throughput to possible hiring delays and costs without quantifying them. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s two charts are legible and uncluttered. The candidate adds clearer takeaway titles, direct value labels, and a consistent visual style, but dense annotations, angled labels, and overlapping Q4 labels in the manager slope chart limit the improvement. Chart appropriateness & accuracy (+2/3): Both reports use suitable grouped bars and scatterplots. The candidate’s zero-based role bars are sorted by decline, its two-point department chart makes the widening gap visible, and its scatterplot panels use a common conversion scale. The manager and role views are partly redundant, and the manager slope chart’s “~4 pp” headline understates the largest declines, which approach 7 pp. Text–visual synergy & insightfulness (+3/3): The baseline discusses the relevant findings but places its plots in a separate gallery with descriptive labels. The candidate embeds numbered charts alongside the evidence and uses captions to explain what to notice: the steepest role declines, Marketing’s stability, and the unchanged manager ranking. The captions also clarify that the department chart shows a two-quarter comparison, not a monthly trend. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): Explicit denominators, percentage-point labels, and side-by-side tables make the comparisons easier to interpret than the baseline’s loosely labeled percentages, though the 11-column role table is dense. Flow (0/3): The candidate follows a coherent metric → roles → managers → factors → actions sequence, but it front-loads methodological detail and lacks the baseline’s quick executive summary. Takeaway emphasis (+1/2): Bold findings and the numbered close make priorities and limitations easy to locate, although the baseline’s immediate/medium/long-term structure is easier to scan for timing. Concision (−1/1): The candidate repeats the headline decline, the missing fields, and the role priorities more often than necessary. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s rankings and bivariate correlations by comparing volume and yield, pooled and job-level results, role and manager patterns, and adjusted versus unadjusted models. Evidence and reasoning (+2/3): Explicit counts, job-level bootstrap intervals, and checks for circular predictors materially improve on the baseline’s unsupported 35%→22% narrative and conflicting interviewer correlations. But the candidate overstates what the data establish: an age imbalance alone does not prove a formal upper bound, creation dates do not by themselves preclude monthly cohort summaries, and rising application volume does not isolate screening as the source of the decline. Practical grounding (+2/2): Auditing priority requisitions, collecting missing fields, and retesting after more jobs close are better supported than the baseline’s 25-interviewer target and manager performance plans; manager identity still cannot stand in for tenure. Anticipated impact (+1/1): The candidate explains why shorter follow-up could depress observed Q4 yield and why QA interview counts can fall with little change in conversion, rather than projecting unsupported recovery milestones. Net: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate uses consistent quarter colors, clear units, direct labels, and takeaway titles, and places figures beside the relevant discussion. The baseline is readable and its sorted horizontal manager bars are cleaner than the candidate’s bar-and-dot overlay. The candidate still has dense role annotations, angled labels, and overlapping Q4 labels in the manager slope chart. Chart appropriateness & accuracy (+2/3): The candidate’s zero-based paired bars make all eight role changes easy to compare, the department chart clearly labels its two quarterly observations, and the scatterplots use shared y-scales and fitted lines to show weak relationships. The baseline also uses sensible basic chart types, but its 35% → 22% callout conflicts with the plotted Engineering start near 30%. The candidate’s manager chart title also understates the range of declines by summarizing them as ~4 pp. Text–visual synergy & insightfulness (+3/3): Numbered captions explain what to look for, including the largest role declines, the widening department gap, and the unchanged manager ranking. The baseline offers useful nearby summaries, but seldom guides readers to individual panels, and its headline staffing claim has no corresponding visual. Total: +7.",
+          "score": 7
+        },
+        "readability": 1,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate defines the metric, pairs rates with counts, and uses bold deltas and captions to guide interpretation, but the 11-column role table is harder to scan than the baseline’s simpler presentation. Organization (0/3): The candidate progresses logically from measurement to roles, managers, factors, and actions, but the baseline’s upfront executive summary is a better entry point for a decision-maker. Takeaways (+1/2): The candidate distinguishes roles to investigate for deterioration from roles with persistently low conversion and turns data gaps into explicit requests; the baseline’s recommendations are visible but less clearly prioritized. Concision (−1/1): The candidate repeats findings and caveats across tables, captions, and conclusions, while the baseline is considerably tighter.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds a quarterly Marketing comparison, separates low conversion levels from actual declines, checks pooled results against job-level summaries, and examines manager differences after accounting for role mix. The baseline mainly compares pooled levels and recruiter-count groups. Reasoning and evidence (+2/3): Explicit denominators, a job-level bootstrap, and role-adjusted models materially strengthen the evidence, and the candidate correctly distinguishes the available ratio from the requested stage measure. However, the QA median contradicts the blanket claim that job-level summaries always agree in sign; application-level z-tests can overstate precision if observations cluster by job; and calling Data Engineering a pure screening-yield problem goes beyond what aggregate data can establish. Practical grounding (+2/2): The candidate proposes targeted reviews and requests actual interviewer assignments and manager tenure, rather than treating recruiter count as interviewer count or using raw manager rankings to justify training. Manager identity does not measure experience. Anticipated impact (0/1): The candidate gives a plausible direction for maturity bias—newer requisitions have had less time to accrue interviews—but does not establish that the observed decline is an upper bound or quantify the likely bias. The baseline likewise offers little evidence about the likely effects of its recommendations.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s takeaway titles, labeled units, legends, and direct annotations give readers a clearer hierarchy than the baseline’s plain but readable bars and manager table. The baseline’s horizontal layout handles long job titles better; the candidate’s angled labels, dense annotations, and overlapping Q4 manager labels reduce polish. Chart appropriateness & accuracy (+2/3): Sorted, zero-based paired bars distinguish the largest declines from the lowest rates, two-point lines show quarter-to-quarter movement, and scatterplots on a shared percentage scale show dispersion. The baseline’s zero-based bars work for ranking low rates and comparing two recruiter groups, but do not show which roles declined. The candidate repeats some comparisons, and its manager slope-chart headline understates the larger drops visible in the plot. Text–visual synergy & insightfulness (+2/3): The candidate’s numbered captions explain why the contrasts matter, notably Engineering’s decline against flat Marketing and the distinction between low conversion and steep decline. The baseline explicitly references its displays too, but mostly restates their values. The candidate loses some precision by treating the unadjusted scatterplots as a visual counterpart to the adjusted joint test, which the plots do not display.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate defines the metric, distinguishes percentage points from relative change, and uses ranked tables and bold figures to make comparisons easier to verify. The baseline is easier to skim at first, but leaves its most striking number unexplained; the candidate's 11-column role table and undefined phrase ‘pp-weight’ still slow readers down. Organization (+1/3): Both follow the same sensible role–manager–process sequence, but the candidate puts scope and measurement limits before interpretation. Its ‘two constraints’ heading actually introduces three, and one section cross-reference is off. Takeaways (+2/2): The candidate closes with ranked investigation priorities, cautions about interpreting manager differences, and explicit data requests; the baseline offers actions but does not distinguish strong findings from speculative ones. Concision (−1/1): The candidate repeats several findings across captions, body text, and recommendations, whereas the baseline delivers its main points more economically. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The baseline highlights one role, raw manager averages, and two correlations. The candidate compares both departments by quarter, covers all eight Engineering roles, checks pooled results against job-level summaries, and examines manager differences after role adjustment. Reasoning and evidence (+2/3): Explicit counts and denominators, job-level bootstrap intervals, and adjusted models substantially improve on the baseline's unexplained −1235.50% decline and its treatment of an almost algebraic identity as evidence of a driver. The candidate still overstates what the evidence establishes: shorter follow-up is a plausible bias, not proof of an upper bound, and higher application volume does not isolate a screening problem. Practical grounding (+2/2): The candidate correctly treats interviewer count and manager tenure as unmeasured rather than substituting interview frequency or job rating, and recommends collecting the missing fields and reviewing specific requisitions rather than presuming managers need training. Anticipating impact (+1/1): It explains how younger Q4 requisitions could mechanically depress observed interview yield and proposes re-testing as requisitions mature; the baseline offers no comparable account of how the finding might change. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate uses takeaway titles, explicit percent units, readable legends, direct value labels, and consistent quarter colors across its main comparison charts. The baseline’s sorted horizontal manager bars are cleaner than the candidate’s busier bar-and-dot overlay, but its role trend leaves Q4 unlabeled and its scatterplot matrix has a clipped title and raw field names. The candidate still has dense annotations and overlapping Q4 labels in the manager slope chart. Chart appropriateness & accuracy (+3/3): Zero-based grouped bars sorted by decline make all eight roles directly comparable, the two-point department chart clearly identifies both quarters, and the aligned scatterplots use a common conversion scale. The baseline’s single-role line cannot substantiate a ranking, its plotted endpoints do not support the stated −1,235.50% decline, and two figures give prominence to a near-identity between conversion and interviews per application. Text–visual synergy & insightfulness (+2/3): The candidate’s numbered captions explain the largest role declines, the widening department gap, and the distinction between manager rankings and quarterly changes. The baseline introduces its charts clearly but draws takeaways the visuals do not support. The candidate loses some credit for repeating role and manager comparisons and for using unadjusted scatterplots as a visual counterpart to an adjusted joint test without clearly distinguishing what each shows. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 7
+      }
+    ],
+    "completeness": 50,
+    "accuracy": 57.89473684210526,
+    "insightfulness": 63.63636363636363,
+    "rubric": 57.5,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 66.5
+  }
+}

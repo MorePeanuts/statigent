@@ -1,0 +1,436 @@
+{
+  "taskId": "dacomp-001",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 20,
+    "toolCalls": 18,
+    "tokens": {
+      "input": 32320,
+      "output": 12125,
+      "cacheRead": 235969,
+      "cacheWrite": 0,
+      "total": 280414
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 164645,
+    "tokens": {
+      "input": 189675,
+      "output": 6056,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 195731
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 6834,
+        "output": 241,
+        "cacheRead": 4382,
+        "cacheWrite": 0,
+        "total": 11457
+      }
+    },
+    "investigator": {
+      "modelCalls": 17,
+      "toolCalls": 16,
+      "tokens": {
+        "input": 25486,
+        "output": 11884,
+        "cacheRead": 231587,
+        "cacheWrite": 0,
+        "total": 268957
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "Completed the analysis and allocation plan in [final_result.md](final_result.md). The report includes the supporting charts and links to the enterprise-level allocation schedule.",
+  "startedAt": "2026-12-30T13:06:31.022Z",
+  "finishedAt": "2026-12-30T13:14:42.266Z",
+  "durationMs": 490309,
+  "runDurationMs": 312382,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Field mapping and transformation notes",
+        "dimension": "completeness",
+        "reason": "The SQL and report trace enterprise IDs, ratings, default labels, dates, signed pretax amounts, counterparties, and churn to the source tables. They document the RMB assumption, missing firm-years, and deliberate retention of negative, duplicate, and voided rows.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Core aggregation and sample recomputation",
+        "dimension": "accuracy",
+        "reason": "The 2017–2019 aggregation rules and cohort totals are clear, but no named enterprise is traced from its underlying invoice rows through annual flows to its stability and concentration statistics. The E2 example starts from already aggregated sales.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Recomputable templates and intermediates",
+        "dimension": "insightfulness",
+        "reason": "The SQLite/Pandas notebook cells reconstruct annual flows, margin variability, and supplier and buyer Top1 shares. The exported schedule exposes the principal enterprise-level intermediates.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.4 — Versioning and audit trail",
+        "dimension": "completeness",
+        "reason": "The input path, date window, row counts, and execution outputs are recorded, but there is no versioned definition or script, change log, or dated run manifest.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Dimensions, weights, and directionality",
+        "dimension": "completeness",
+        "reason": "The four equally weighted adverse flags have explicit directions and thresholds. Existing ratings and revenue capacity enter separately in the policy rather than being represented as score weights.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Score monotonicity validation",
+        "dimension": "accuracy",
+        "reason": "The flag definitions imply monotonicity, but there are no worked boundary tests showing the score response to both a worsening risk factor and a declining protective factor.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Score intervals and consistency",
+        "dimension": "insightfulness",
+        "reason": "The response defines all three bands, describes their thresholds as policy assumptions, and compares the bands with ratings and historical labels in the full cohort. It correctly flags the non-monotonic default fractions within A–C.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.4 — Stability and drift tests",
+        "dimension": "accuracy",
+        "reason": "The valid-only sensitivity tests invoice-status treatment, not temporal drift. No rolling score distributions, PSI, KS, or equivalent results are reported.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.5 — Score reproducibility and versioning",
+        "dimension": "completeness",
+        "reason": "The deterministic score can be recalculated from the notebook and stated thresholds, but the score specification and software dependencies are not versioned for audit.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — PD mapping and calibration plan",
+        "dimension": "completeness",
+        "reason": "The report appropriately rejects undated historical default fractions as annual PDs, but provides neither an illustrative monotonic mapping nor an executable calibration plan for when dated outcomes become available.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — PD anchor checks",
+        "dimension": "accuracy",
+        "reason": "Observed default fractions and exact binomial intervals are not worked anchors on an S-to-PD function.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.3 — S–PD curve and intervals",
+        "dimension": "insightfulness",
+        "reason": "There is no S-to-PD curve or table with applicability ranges and truncation rules.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.4 — LGD tiers and defaults",
+        "dimension": "completeness",
+        "reason": "Missing recovery and collateral information is disclosed, but no illustrative LGD tiers, eligibility rules, or conservative fallback is defined.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.5 — Collateral sampling verification",
+        "dimension": "accuracy",
+        "reason": "No customer collateral or pledge records are reconciled to LGD tiers; the necessary source data were unavailable.",
+        "score": 0
+      },
+      {
+        "criterion": "1.4.A.1 — PD bucket boundaries",
+        "dimension": "completeness",
+        "reason": "A–D are existing source ratings, not buckets assigned using executable PD boundaries. The operating-risk bands are based on flags, not PD.",
+        "score": 0
+      },
+      {
+        "criterion": "1.4.A.2 — Regulatory or internal parameter mapping",
+        "dimension": "accuracy",
+        "reason": "The band multipliers and policy cap cover part of the limit logic, but there is no versioned bucket mapping for capital, limit, and utilization parameters or their equivalents.",
+        "score": 0
+      },
+      {
+        "criterion": "1.4.A.3 — Concentration and cap example",
+        "dimension": "insightfulness",
+        "reason": "Top1 flags feed the operating-band haircut, which is applied after the lesser of the 25% revenue ceiling and RMB 5 million cap. E2 demonstrates the cap, portfolio scale, and final tranche amounts.",
+        "score": 1
+      },
+      {
+        "criterion": "1.4.A.4 — PD boundary and parameter monotonicity tests",
+        "dimension": "accuracy",
+        "reason": "No PD threshold tests verify changes in capital, limit multipliers, and utilization or specify exceptions.",
+        "score": 0
+      },
+      {
+        "criterion": "1.5.A.1 — Churn function and inputs",
+        "dimension": "completeness",
+        "reason": "The rating-and-annual-rate lookup is a reusable equivalent churn function. It identifies its source, covered grades, and interpretation as assumed offer nonacceptance, without inventing competitor-rate or limit-cut effects.",
+        "score": 1
+      },
+      {
+        "criterion": "1.5.A.2 — Churn anchor validation",
+        "dimension": "accuracy",
+        "reason": "The lookup yields verifiable within-grade rate-change examples: A rises from 13.57% to 22.46% as the rate moves from 4.65% to 5.05%, and C rises from 26.33% to 29.02% as the rate moves from 5.45% to 5.85%. These are source-grid comparisons, not causal estimates.",
+        "score": 1
+      },
+      {
+        "criterion": "1.5.A.3 — Single-customer RAROC definition",
+        "dimension": "insightfulness",
+        "reason": "Gross interest is explicitly distinguished from risk-adjusted return, but no RAROC formula, capital denominator, or field alignment is supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "1.5.A.4 — RAROC sample recomputation",
+        "dimension": "accuracy",
+        "reason": "No customer RAROC is calculated from funding costs, expenses, expected loss, and capital.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Risk-pricing formula",
+        "dimension": "completeness",
+        "reason": "The rate grid specifies a 40 bp increase per rating or operating-band step, but does not incorporate funding cost, operating cost, expected loss, or a capital-return hurdle.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Bucket pricing anchor checks",
+        "dimension": "accuracy",
+        "reason": "There are no multi-customer cost-based rate reconstructions or basis-point reconciliations against submitted quotes.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Annual rate–churn curves and quote placement",
+        "dimension": "insightfulness",
+        "reason": "The response provides several sourced rate–churn points for each of A, B, and C and explicitly lands all quotes on the observed grid. No interpolation is needed for this discrete implementation; off-grid use is not supported.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.4 — Steep-rise thresholds and avoidance",
+        "dimension": "accuracy",
+        "reason": "The source curve is inspected for non-monotonic points, but tier-specific steep-rise thresholds and enforceable quote-avoidance rules are not established.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.5 — Linked repricing examples",
+        "dimension": "insightfulness",
+        "reason": "The segment table connects quotes, churn, and expected accepted amounts, but does not show two customer repricing scenarios through EAD and RAROC.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Single-customer limit chain",
+        "dimension": "completeness",
+        "reason": "The equivalent chain is explicit: revenue-based capacity, absolute cap, concentration-sensitive band multiplier, portfolio scaling, and split into firm and conditional tranches.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Limit invariants and intervention order",
+        "dimension": "accuracy",
+        "reason": "The response explains the concentration haircut and cap order, but gives no high-churn limit-versus-price intervention sequence with a RAROC floor and rollback rule.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Limit anchor recomputation",
+        "dimension": "insightfulness",
+        "reason": "E2's RMB 200.854 million average sales imply a binding RMB 5 million cap. Applying the reported scale and fen rounding gives RMB 3,057,720.15, split into RMB 1,528,860.07 and RMB 1,528,860.08.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.4 — Limit boundary and extreme tests",
+        "dimension": "accuracy",
+        "reason": "The notebook checks that all provisional offers stay within their caps, but does not run targeted extreme tests for very small scale, near-total counterparty concentration, and high PD or its equivalent.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.5 — Limit templates and reconciliation",
+        "dimension": "completeness",
+        "reason": "The notebook stores the component calculations, and the CSV exposes sales, concentration, band, cap, provisional offer, and tranches. E2 and the all-row tranche reconciliation provide spot checks.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.1 — Bucket parameters and sources",
+        "dimension": "completeness",
+        "reason": "The nine eligible segments provide counts, aggregate offers from which mean limits can be recovered, and source-grid churn. Full draw is explicitly an assumption, and D is correctly ineligible with no churn series rather than assigned an invented value.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.2 — Expected exposure calculation",
+        "dimension": "accuracy",
+        "reason": "The response computes offer times retention at borrower level under assumed full utilization and reconciles it by segment. It correctly identifies this as expected accepted credit under the model, not observed outstanding exposure.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.3 — Scaling and capped reallocation algorithm",
+        "dimension": "insightfulness",
+        "reason": "A closed-form scale replaces iteration for the stated case because it is below one and no borrower cap binds in scaling. The subsequent priority pass reallocates available funds, clips each top-up to headroom, and stops with unspent capacity when no eligible request remains.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.4 — Scaling convergence and final error",
+        "dimension": "accuracy",
+        "reason": "For the closed-form case the audit trail gives the starting expected capacity of RMB 163.521 million, the 0.611544030312 scale, and the RMB 0.34 rounding residual. The separately simulated hard-cap deployment is not misreported as that reconciliation.",
+        "score": 1
+      },
+      {
+        "criterion": "2.4.A.1 — High-churn intervention order and constraints",
+        "dimension": "completeness",
+        "reason": "The conditional top-up queue manages realized acceptance and budget headroom, but there is no borrower-level high-churn trigger, ordered limit and price intervention, or RAROC gate.",
+        "score": 0
+      },
+      {
+        "criterion": "2.4.A.2 — Numerical intervention example",
+        "dimension": "accuracy",
+        "reason": "E2 illustrates an initial quote and tranche split, not a before-and-after intervention with rate, limit, EAD, and RAROC.",
+        "score": 0
+      },
+      {
+        "criterion": "2.4.A.3 — Enhancement, exit, and approval loop",
+        "dimension": "insightfulness",
+        "reason": "Underwriting review and exclusions are noted, but there is no collateral enhancement and retest sequence followed by limit reduction or exit, or an approval record with ownership and deadlines.",
+        "score": 0
+      },
+      {
+        "criterion": "2.4.A.4 — Post-enhancement recomputation",
+        "dimension": "accuracy",
+        "reason": "No LGD reduction or resulting RAROC improvement is calculated.",
+        "score": 0
+      },
+      {
+        "criterion": "2.5.C.1 — Formal internal redlines",
+        "dimension": "completeness",
+        "reason": "This is the best-matching path: it formalizes the RMB 100 million commitment ceiling, the individual absolute and revenue-based ceilings, and zero new credit for D or historical defaulters.",
+        "score": 1
+      },
+      {
+        "criterion": "2.5.C.2 — Portfolio redline verification",
+        "dimension": "accuracy",
+        "reason": "The notebook applies the borrower rules to all 123 records, verifies that all offers stay within calculated caps, and clips each second-stage offer to remaining headroom. The schedule and reconciled sums make the stated constraints checkable.",
+        "score": 1
+      },
+      {
+        "criterion": "2.5.C.3 — Deviations and remediation",
+        "dimension": "insightfulness",
+        "reason": "The plan prevents overcommitment by clipping top-ups and recommends underwriting review, but supplies no deviation register assigning corrective actions, owners, and deadlines.",
+        "score": 0
+      },
+      {
+        "criterion": "2.5.C.4 — Closed-loop execution records",
+        "dimension": "accuracy",
+        "reason": "The calculation checks and Monte Carlo outputs are not completed issue-to-remediation records with responsibilities, deadlines, status, and supporting evidence.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): the candidate's rating and offer tables make denominators, rates, and commitment types easier to compare than the baseline's scattered figures, though the wide tables and precise decimals slow scanning. Flow (+1/3): it progresses from data to risk to execution, while the baseline is shorter and already well organized. Takeaways (+1/2): the executive summary foregrounds the key decision—what can be firmly offered under the cap—rather than merely stating target shares. Concision (-1/1): the candidate repeats the distinction between conditional and committed amounts and could move some diagnostics and reconciliation detail to an appendix.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate adds the omitted D cohort, segments A–C by operating risk, and tests capped deployment and sensitivity to invoice status instead of relying primarily on grade averages. Reasoning and evidence (+3/3): it defines reproducible measures, distinguishes invoice margins from profit and historical labels from prospective default probabilities, and explicitly shows that the flags are not validated predictors; the baseline treats zero observed A defaults as zero risk and calls its plan optimal without demonstrating optimization. Practicality (+1/2): the eligibility rules and commitment ledger make the plan more actionable than uniform grade-level offers, although the pricing, sizing, and prioritization rules remain judgment calls requiring validation. Impact (+1/1): the candidate quantifies likely underdeployment and explains why C absorbs more cuts when the cap binds, instead of asserting annual return and default targets without adequate support.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s readable type, restrained palette, and clearly labeled, focused figures are easier to scan than the baseline’s more saturated dashboard, which repeats its allocation pie and pricing bars. The baseline does have useful direct value labels; the candidate’s A-high and B-high offer stacks are nearly invisible without the table. Chart appropriateness & accuracy (+1/3): Both reports generally use sensible, zero-based bars, and the baseline’s labeled three-slice pie works for composition. The candidate improves on the baseline’s pricing legend, whose green swatches do not explain the orange and red bars: it uses a consistent legend for offer components, separates operating metrics with different units, and annotates default bars with counts and denominators. The displayed magnitudes agree with the accompanying tables. Text–visual synergy & insightfulness (+2/3): The baseline discusses the financial outlier and summarizes allocations but mostly leaves readers to connect the panels to the prose. The candidate explicitly explains the D-rating separation, the rise in operating-risk medians, and why the stacked offers are not commitments. It does not, however, visualize the headline hard-cap utilization result. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate's labeled tables, explicit formulas, and worked example make the more complex policy traceable, though six-decimal figures in summary tables and dense audit detail are harder to scan than the baseline's compact grade table. Flow (+1/3): The candidate moves logically from data to risk measures, pricing, execution, and limitations; numbered steps make the allocation usable, while the baseline already has a clean, shorter structure. Emphasis (+1/2): The candidate foregrounds the distinction between firm offers, conditional top-ups, and expected utilization, and identifies checks before lending; the baseline highlights its recommendations but gives less prominence to conditions for implementation. Economy (−1/1): Repeated caveats about the cap, historical labels, and invoice proxies could be consolidated. Net: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds within-grade operating bands, amount-weighted counterparty concentration, a diagnostic comparison excluding voided invoices, and capped utilization scenarios. The baseline stays largely at grade level and uses partner counts, which do not measure how much business depends on a single partner. Reasoning and evidence (+3/3): The candidate gives metric definitions, denominators and uncertainty intervals, and shows that the flags do not yield monotonically increasing default fractions in A–C. It distinguishes historical labels from prospective default risk and invoice margin from profit, whereas the baseline claims that pricing compensates for risk and optimizes returns without demonstrating either. Practical grounding (+1/2): The candidate supplies an auditable limit formula, a worked example, and a commitment ledger that enforces the cap; the baseline lists churn without showing how it affects deployment. The improvement is qualified because pricing, capacity and acceptance remain policy or modeling assumptions rather than validated underwriting inputs. Anticipated impact (+1/1): The candidate quantifies likely underdeployment and explains why the priority order shifts the effect of a binding cap disproportionately onto C, while the baseline offers mostly qualitative predictions. Net: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3): The candidate’s three figures have readable typography, clear axis labels and units, and well-organized panels and legends. The baseline box plot is uncluttered, but its y-axis label is clipped and extreme negative values compress the boxes. The candidate’s wide, high-precision tables are still dense. Chart appropriateness and accuracy (+2): Zero-based bars show default fractions with counts, grouped bars compare supplier and buyer concentration, and stacked bars distinguish firm offers from conditional top-ups. The plotted values align with the adjacent tables. The baseline’s box plot is an appropriate choice for showing distributions and outliers, an advantage the candidate’s median-only operating-risk charts do not preserve. Text–visual synergy (+3): The candidate explains the D-grade separation, the rise in operating-risk indicators, and why the stacked offers are not commitments. The baseline explicitly discusses its figure, but describes C as having the widest spread and notable high outliers, whereas the most prominent negative outliers are in B and D. The candidate could still visualize hard-cap utilization, a headline result currently presented only in text.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 9,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s tables and explicit labels make it easier to distinguish initial offers, conditional top-ups, and expected acceptance than the baseline’s repeated bullet summaries. Dense paragraphs and six-decimal figures in the main table make it harder to scan. Logical flow (+2/3): The progression from data and metrics to policy, execution, and simulation is easier to follow than the baseline’s presentation of allocation results before the rules that generate them. Takeaway emphasis (+1/2): Both lead with the decision, but the candidate makes the difference between budget authorization and expected deployment explicit. The baseline’s short covenant and monitoring bullets remain easier to act on. Concision (−1/1): The candidate repeats several caveats about the cap, churn, and accounting proxies; some diagnostics and rounding detail could move to an appendix. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): Beyond the baseline’s grade comparisons and operating metrics, the candidate crosses rating with operating-risk bands, separates buyer from supplier dependency, tests sensitivity to voided records, and models capped deployment. It does not test correlated acceptance or compare alternative pricing and priority rules. Professional reasoning (+3/3): It separates historical default labels from prospective annual PD, explains the margin proxy and missing-period treatment, and checks whether flags actually separate defaults within A–C. The baseline instead attributes causes without timing evidence, says defaults are entirely in D despite three in B/C, and bases a profit estimate on uncalibrated PDs and assumed LGD. Practical grounding (+2/2): The candidate matches churn to the rates actually quoted and gives a ledger process to enforce the cap; the baseline over-offers without a controls process and calculates allocation at base rates despite recommending rate adjustments. The candidate’s underwriting thresholds remain assumptions, and the baseline offers more specific ongoing covenants. Impact anticipation (+1/1): The candidate quantifies utilization shortfall and explains why lower-priority C receives disproportionately smaller allocations when the cap binds, rather than presenting the churn-adjusted target as attainable by construction. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses muted colors, legible labels, and well-aligned panels. Its default bars show sample counts directly, while the baseline’s percentage labels are quicker to read. The baseline’s churn chart is clean, but its risk scatter is crowded and does not explain bubble size. Chart appropriateness & accuracy (+1): The candidate’s zero-based grouped bars make grade medians easy to compare, and its stacked bars distinguish firm offers from conditional top-ups with a clear pre-cap title. The baseline’s scatter preserves firm-level spread that the medians hide, and its churn lines show a rate-response pattern the candidate’s table cannot convey as readily; however, the scatter piles observations at the disclosed volatility cap and shows an apparent point beyond the stated HHI range. Text–visual synergy (+1): Both reports discuss their figures, but the candidate more precisely explains what the visuals show and what they do not: it distinguishes historical default labels from forecasts and explicitly warns that the allocation stacks are not commitments. The baseline’s churn discussion cites selected rates that are not marked on the curves.",
+          "score": 4
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2): The candidate’s rating and pricing tables make counts, churn, and tranche amounts easier to compare than the baseline’s prose and allocation bullets, though the tables are wide and overly precise for an executive audience. Organization (+1): The candidate builds from data definitions to risk rules, pricing, and execution; the baseline is easier to skim but does not connect those steps as clearly. Takeaways (+1): The candidate leads with the firm commitment, conditional capacity, and expected utilization, making the budget decision clearer; the baseline’s immediate-action list is more compact. Concision (−1): Repeated caveats about the hard cap, churn, and invoice proxies make the candidate noticeably longer than necessary.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4): The candidate adds within-grade operating-risk bands, counterparty concentration, invoice-quality sensitivity, and capped deployment scenarios, whereas the baseline works mostly at rating level. Evidence and reasoning (+3): It reconciles the 123 firms against the baseline’s inconsistent 99-firm description, distinguishes historical labels from forward default probabilities and invoice margins from profit, and shows its pricing and allocation calculations instead of asserting optimality or risk-adjusted returns. Practicality (+1): The commitment ledger, explicit eligibility, and conditional top-ups make the proposal more executable than the baseline’s grade-level amounts, which total RMB 62.6 million without a clear reconciliation to the authorization. The candidate’s thresholds and queue order remain unvalidated policy choices, and the baseline does offer more concrete ongoing monitoring triggers. Impact (+1): The candidate quantifies likely underdeployment and explains why C absorbs more of the cuts when the cap binds, while clearly conditioning those results on simplified acceptance assumptions.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s restrained palette, readable typography, and well-spaced panels are cleaner than the baseline’s saturated dashboards, where several value labels touch plot borders or stray into adjacent panel space. The candidate’s gridlines could be lighter. Chart appropriateness & accuracy (+2/3): Zero-based bars, default-count denominators, separate scales for concentration and variability, and stacked bars for the two offer tranches make the candidate’s comparisons easy to verify against the tables. The baseline’s log-scale revenue bars make relative magnitudes less intuitive, but its dedicated rate–churn line chart provides useful visual coverage that the candidate lacks. Text–visual synergy & insightfulness (+2/3): The candidate’s captions explain the D-rating separation, the rise in operating-risk indicators, and why the stacked offers are not budget commitments. The baseline also places commentary near its charts, but its claim that A has the lowest churn and C the highest conflicts with the plotted curves, which show A generally above B and C. The candidate still leaves its headline hard-cap utilization result in prose rather than visualizing it. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s tables and explicit definitions make a more complex policy traceable, though six-decimal totals and dense audit detail slow the reader; the baseline’s single allocation table is easier to scan. Flow (+2/3): The candidate moves from an executive summary through evidence, policy, and execution; the baseline is compact but moves from observations to allocation without a clear bridge. Takeaways (+2/2): The candidate foregrounds the distinction between firm offers, conditional top-ups, and simulated utilization, and identifies pre-approval checks; the baseline closes with a generic assurance. Concision (−1/1): The candidate repeats several caveats and cap explanations that could be consolidated. Total: +5.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes beyond the baseline’s grade and churn summaries by comparing observed defaults, operating indicators and risk bands, and examining how cap enforcement changes deployment by grade. Evidence and reasoning (+3/3): It reports denominators and uncertainty, distinguishes historical labels from prospective default probabilities, and checks quoted rates against the grid. The baseline asserts monotonic churn and assigns D a churn rationale despite the lack of a D series. Practical grounding (+1/2): The candidate supplies borrower-level rules and a commitment ledger, whereas the baseline offers coarse allocations whose rate ranges conflict with its rationale. The candidate’s thresholds, price increments, and tranche split are still illustrative rather than validated. Impact (+1/1): The candidate explains and quantifies expected underdeployment and why C bears more of the cuts under the chosen priority; the baseline asserts improved returns without showing how. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses larger, more legible type, a restrained palette, explicit units, and well-aligned panels. The baseline is readable but uses smaller labels, more saturated colors, and decimal ticks where percentages would scan faster. The candidate's gridlines are somewhat prominent, and the smallest allocation bars are nearly invisible. Chart appropriateness & accuracy (+1/3): The candidate's zero-based bars, default-count annotations, and separate scales for concentration and variability suit the comparisons and agree with the tables. The stacked bars distinguish firm offers from conditional top-ups, though they do not show capped deployment. The baseline's pie is less precise for comparing similarly sized groups, but its marked line chart is a good choice for showing churn across the rate grid, a view the candidate omits. Text–visual synergy & insightfulness (+2/3): The candidate explains the D separation, the rise in operating-risk indicators, and why the largest offer stack is not an authorized commitment. The baseline also interprets its figures, but its claim that C has the steepest churn increase is not clearly supported by the displayed curves. The candidate's headline hard-cap simulation remains text-only. Total: +6.",
+          "score": 6
+        },
+        "readability": 5,
+        "analyticalDepth": 9,
+        "visualization": 6
+      }
+    ],
+    "completeness": 50,
+    "accuracy": 21.05263157894737,
+    "insightfulness": 54.54545454545455,
+    "rubric": 38.63636363636363,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 57.18181818181817
+  }
+}

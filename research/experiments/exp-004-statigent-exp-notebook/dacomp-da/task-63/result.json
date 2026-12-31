@@ -1,0 +1,322 @@
+{
+  "taskId": "dacomp-063",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 116,
+    "toolCalls": 110,
+    "tokens": {
+      "input": 105071,
+      "output": 75186,
+      "cacheRead": 6413824,
+      "cacheWrite": 0,
+      "total": 6594081
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 197355,
+    "tokens": {
+      "input": 414739,
+      "output": 6041,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 420780
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 19,
+      "toolCalls": 18,
+      "tokens": {
+        "input": 38095,
+        "output": 16649,
+        "cacheRead": 554624,
+        "cacheWrite": 0,
+        "total": 609368
+      }
+    },
+    "investigator": {
+      "modelCalls": 97,
+      "toolCalls": 92,
+      "tokens": {
+        "input": 66976,
+        "output": 58537,
+        "cacheRead": 5859200,
+        "cacheWrite": 0,
+        "total": 5984713
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "The report is complete. Final deliverable written to `final_result.md` with 8 verified charts in `report/charts/`.\n\n---\n\n# False Prosperity: Summary of Findings\n\n**The central answer to the Committee: the anomaly is real, but its mechanism is the opposite of what was assumed — the projects are not hiding a complexity spike, they are hiding by construction.**\n\n**1. The paradoxical project cohort exists but is statistically ordinary on risk.** `overall_health_score > 75` selects 42/200 projects. Against the other 158 they are indistinguishable on every risk dimension (all |SMD| ≤ 0.19, Mann-Whitney p > 0.20): for example 64.3% of them are also flagged Critical Risk and Immediate Executive Review (base rate 68.4%), and complexity risk is *lower*, not higher (top band 23.8% vs 26.6%). They differ only in **scale** — smaller, lower-budget, delivering 60% of promised value vs 72%. The structural reason: `overall_health_score` is orthogonal to `total_risk_score` (r = +0.057) and is driven inversely by project size (r = −0.310 with estimated value points).\n\n**2. A rebuilt True Health Score reclassifies 13 of the 42 (31.0%)** into the bottom quartile — a 12-indicator, five-dimension z-score composite, validated against equal-weight, PCA and rank variants (Spearman 0.88–0.93; 6 projects stable across all four). 26 projects carry a masking gap above 20 points; the worst leave 90 points of health unsupported by any risk evidence.\n\n**3. The person-level contradiction is a scoring artefact.** 567 users (47.1% of all high performers) are both >80 performance and engagement \"High Risk\" — but their *headline* engagement score is 22.7 points **higher** than average while all four engagement *components* run ~6 points lower, because `total_engagement_score` correlates 0.924 with `overall_performance_score`.\n\n**4. Five quantified root causes** underneath: a size-driven health score; a component-blind engagement flag; 39.4% of staff with ≤5 network ties and 25.6% with zero cross-functional exposure; staffing efficiency entirely decoupled from measured performance (overloaded decile 0% churn, identical 74.87 performance score); and 26.6% of staff in a high-volume/low-completion workflow state that leaves no trace in the performance dashboard.\n\n**5. An unavoidable limitation is documented, not papered over:** no project ↔ person key exists anywhere (the team table's `project_id` is the constant `all_projects`), and four of the brief's named fields — including `lifecycle_deviation_ratio` — are not columns in the database. Each is explicitly operationalised as a stated proxy rather than silently invented.",
+  "startedAt": "2026-12-30T21:34:14.352Z",
+  "finishedAt": "2026-12-30T21:49:33.918Z",
+  "durationMs": 916220,
+  "runDurationMs": 715194,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Multi-table mapping",
+        "dimension": "completeness",
+        "reason": "Identifies the 200-project main table, the dashboard's constant all_projects key, and the stakeholder table's missing project key. It correctly distinguishes the valid person-level join from a project join.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Unified proxies",
+        "dimension": "accuracy",
+        "reason": "Does not compute or validate a project-level team performance or stakeholder pressure proxy. Person-level engagement statistics do not supply those project-level measures.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Data-quality conclusion",
+        "dimension": "insightfulness",
+        "reason": "Explains the join limitation and the separation of project and person analyses. The trajectory diagnoses duplicate project keys, but the report does not establish the two project proxies as the basis for subsequent statistics.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Fallback benchmarked against compound thresholds",
+        "dimension": "completeness",
+        "reason": "Defines a reproducible alternative screen using reported health above 75 and bottom-quartile rebuilt health, plus a separate eight-signal index. Neither requires project-level team performance above 80 or combines stakeholder pressure with urgency or strategic priority in the final gate.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Fallback cohort statistics",
+        "dimension": "accuracy",
+        "reason": "Notebook output supports 13 of 42 reclassified projects (31.0%) and the report lists their interventions. This is a useful count for the alternative screen, but it does not establish the target multidimensional cohort or its score, driver and priority distributions. The report also says four projects scored 8 on the contradiction index when only three did.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.3 — Fallback scale conclusion",
+        "dimension": "insightfulness",
+        "reason": "Quantifies how often reported high health coexists with low rebuilt health and identifies delivery shortfall and extreme total risk as the most enriched signals. These findings apply to the alternative screen, not to a confirmed stakeholder-risk cohort.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.B.1 — Fallback project examples",
+        "dimension": "completeness",
+        "reason": "Lists 13 distinct project IDs with health, rebuilt health, total risk, complexity, trajectory and intervention. These are examples from the report's alternative reclassification rather than the rubric's seven-project cohort.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.B.2 — Fallback example accuracy",
+        "dimension": "accuracy",
+        "reason": "The listed score values agree with the executed notebook for the alternative model. They do not validate the rubric's team and composite scores; the adjacent claim that all top four have an index of 8 is also contradicted by the reported distribution.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Weighted normalization, closest path",
+        "dimension": "completeness",
+        "reason": "Documents five weighted dimensions covering complexity, schedule, resources, backlog growth, delivery and stability. Dependency exposure is explicitly omitted, and urgency, team dynamics and strategic conflict are not incorporated as score flags.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Weighted formula and validation, closest path",
+        "dimension": "accuracy",
+        "reason": "Provides a reproducible alternative z-score formula with weights summing to one and a notebook-backed distribution. However, the executed model gives signed velocity change a positive risk weight, so faster resolution increases risk with other inputs fixed, contrary to the stated direction. It also omits the specified normalization, flag bonus and probability mapping.",
+        "score": 2
+      },
+      {
+        "criterion": "2.2.B.1 — Four-quadrant design, closest path",
+        "dimension": "completeness",
+        "reason": "Figure 1 implements the equivalent four-quadrant design for the alternative score: reported health above 75 on one axis and bottom-quartile rebuilt health on the other. The risk boundary is 53.89 on the health scale, not 43.81 on the rubric's risk scale.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.2 — Quadrant counts, closest path",
+        "dimension": "accuracy",
+        "reason": "The alternative model's quadrants are reproducible: 13, 29, 37 and 121 in the rubric's quadrant order. The first two are each one project away from the specified counts, but they come from a different risk score and cutoff, so they do not fully validate the prescribed calibration.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.3 — Quadrant interpretation, closest path",
+        "dimension": "insightfulness",
+        "reason": "Clearly states that 13 of 42 projects with high reported health fall in the bottom quartile of the rebuilt measure, and uses sensitivity analysis to show that six projects remain flagged across all four constructions.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.1 — Fallback benchmarked against covariance validation",
+        "dimension": "completeness",
+        "reason": "Reports portfolio-level correlations with headline health, total risk and success probability, and compares score variants. It does not provide the five requested feature associations for both the full portfolio and healthy subset.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Fallback validation accuracy",
+        "dimension": "accuracy",
+        "reason": "The reported base-model Pearson and Spearman correlations match the notebook. They are internal consistency checks using related or overlapping inputs, not the requested covariances or independent validation against observed outcomes.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.3 — Fallback model interpretation",
+        "dimension": "insightfulness",
+        "reason": "Correctly identifies weak rank agreement with reported health, but treats near-zero correlation as proof of independence and uses overlapping risk inputs to claim the model behaves like a validated risk measure. It does not establish the requested directional feature pattern for the rebuilt score.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Fallback benchmarked against assignment risk",
+        "dimension": "completeness",
+        "reason": "Defines reproducible person-level workload and efficiency proxies, including high and low assignment-volume groups and story points per assigned issue. It does not define a project-level schedule-or-resource assignment flag.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.2 — Fallback assignment-risk statistics",
+        "dimension": "accuracy",
+        "reason": "Provides useful person-level workload contrasts but no assignment-risk prevalence for contradictory projects versus controls. Some staffing comparisons also mix different definitions of the rest group between the report and chart.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Fallback benchmarked against risk-tiered profiling",
+        "dimension": "completeness",
+        "reason": "Profiles actual engagement-risk labels and connectivity at person level, but omits the project-level stakeholder pressure tier and its portfolio-wide prevalence.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Fallback network comparison",
+        "dimension": "accuracy",
+        "reason": "Quantifies an alternative comparison of High versus Medium engagement risk using direct connections, influence and engagement components, and tests cross-functional bands. These are informative person-level comparisons, not the required project-cohort means for stakeholder pressure, complexity and external links.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.3 — Fallback network conclusion",
+        "dimension": "insightfulness",
+        "reason": "Recognizes that similar connection counts coexist with different engagement quality. However, the claims of a star-shaped network and visibility without delivery are not established by degree counts and low performance scores, especially when measured story points and sprint completion do not differ.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.1 — Process and mismatch definitions",
+        "dimension": "completeness",
+        "reason": "Defines value shortfall and a person-level high-volume/low-completion rule, but does not provide the required project-level lifecycle, cross-functional complexity and external-link thresholds together.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Process and mismatch counts",
+        "dimension": "accuracy",
+        "reason": "Does not report hits for those three indicators in contradictory versus control projects. The 1,162-person workflow count addresses a different population.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.3 — Joint process interpretation",
+        "dimension": "insightfulness",
+        "reason": "Discusses workflow and cross-functional patterns separately, but does not show that they coincide in the same projects or jointly account for the apparent health mismatch.",
+        "score": 0
+      },
+      {
+        "criterion": "3.4.A.1 — Governance and execution loop",
+        "dimension": "insightfulness",
+        "reason": "Recommends changes to the health score, engagement dashboard and data linkage, but does not specify at least four interventions with measurable improvement targets. Descriptive counts and screening cutoffs are not execution targets.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): the executive-summary table, denominators, and labeled comparisons make the candidate’s main findings easier to verify than the baseline’s largely qualitative descriptions, although some tables and captions are dense. Organization (+1/3): the candidate separates project-level from person-level findings and moves from diagnosis to scoring to recommendations; the baseline is shorter and linear but interrupts its workflow discussion with a failed-plot note. Emphasis (+1/2): the candidate puts the join limitation and headline findings up front and links its recommendations to specific results; the baseline saves most of its takeaways for the conclusion. Concision (−1/1): the candidate repeats the join limitation, score correlations, and cohort counts across the summary, body, and limitations; the baseline is more economical.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate adds portfolio base-rate and complement comparisons, a matched person-level analysis, workload and collaboration segments, and sensitivity checks across four score constructions. The baseline identifies ten projects with a rule and gives a largely qualitative staffing overview; its workflow comparison was not completed. Reasoning and evidence (+1/3): effect sizes and tests improve on the baseline’s conjectures, but the candidate mistakes weak correlations and nonsignificant tests for independence or equivalence, infers scoring mechanisms from associations, and treats correlations with inputs to its composite as validation. Its count of perfect contradiction scores also changes from three to four. Practicality (+1/2): the explicit project–assignee bridge and stable six-project review set are more actionable than the baseline’s generic data and model recommendations, but replacing the dashboard score outright is premature without outcome validation. Impact (0/1): both explain why hidden risk matters, but neither substantiates the downstream impact of its recommendations; the candidate’s churn flags do not establish who will actually leave.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s numbered figures, readable legends, cohort sizes, and threshold annotations are a clear upgrade over the baseline’s unkeyed red–orange–green scatterplot and sparsely labeled histogram panels. Long titles, out-of-order numbering, and truncated or duplicate project labels in Figure 4 keep the candidate from full marks. Chart appropriateness & accuracy (+1/3): The candidate uses a thresholded scatterplot for reclassification, sorted horizontal bars for masking gaps, and small multiples to keep unlike staffing metrics on separate scales. The baseline’s scatterplot and histograms are sensible choices, but its workflow boxplots show only one cohort. The candidate has its own material issues: Figure 2 plots raw counts for unequal cohorts despite emphasizing similarity in their distributions, and Figure 7’s middle-group values differ from the adjacent table and caption without explanation. Text–visual synergy & insightfulness (+2/3): The candidate’s captions make the findings easy to locate, especially the red reclassified projects in Figure 1 and the reversal between the engagement total and its components in Figure 5. The baseline points readers to the red upper-right cluster, but its workflow narrative describes a comparison the plots do not show, and its claim of generally low resolution rates and estimate accuracy is not well supported by the displayed distributions. Some candidate captions still overreach, notably inferring a star-shaped network from connection counts alone. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate's executive Q&A and labeled comparison tables make denominators, thresholds, and the project/person distinction easier to find than in the baseline, although several tables and captions are dense. Logical flow (0/3): The candidate progresses from data constraints to findings, model, and decisions, but its length and some misdirected section references offset that advantage over the baseline's simpler structure. Key takeaways (+1/2): The candidate makes the missing project-to-person link and the decisions it blocks prominent; the baseline is stronger at presenting recommendations on a clear timeline. Concision (−1/1): The candidate repeats the join limitation, score disconnect, and headline counts across the summary, body, captions, and recommendations. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes beyond the baseline's flagged-project profile with portfolio base rates, separate person-level analysis, workload and lifecycle segments, and sensitivity checks that distinguish a six-project stable core from a model-dependent list. The 13 and 19 flagged projects come from different rules and are not directly comparable. Reasoning and evidence (+1/3): Explicit thresholds, denominators, effect sizes, and the missing project-to-person key substantially improve on the baseline's undocumented composite and its use of 'false positive rate' for a portfolio share. But the candidate treats weak correlations and nonsignificant tests as proof of independence or equivalence, infers score construction without verifying it, and partly validates its composite against inputs or closely related measures. It also contradicts itself on whether three or four projects score 8 on the contradiction index. Practical insight (+1/2): A project–assignee bridge and component-level engagement reporting are more directly tied to the findings than the baseline's generic analytics and training proposals. The rebuilt score is better suited to triage than immediate replacement of the existing KPI without outcome validation. Anticipated impact (+1/1): The candidate gives a concrete direction for review priorities and avoids the baseline's unsupported 17–18% success-rate uplift, though a churn flag is not evidence of actual future departures. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s restrained palette, readable typography, direct labels, and numbered panels make its figures easier to scan than the baseline’s steeply rotated field names and less focused scatterplot legend. Long headlines and truncated or duplicate project labels in Figure 4 still reduce clarity. Chart appropriateness & accuracy (+1): The highlighted threshold scatterplot, ranked masking-gap bars, and workload small multiples fit their tasks better than the baseline’s mixed-unit performance bars, which plot sprint adoption as a fraction alongside percentages. The baseline’s risk chart also shows schedule risk as highest while its prose says resource risk leads. The candidate still uses raw counts to compare distributions for cohorts of 42 and 158 in Figure 2, and several Figure 7 values for the ‘rest’ group differ from the accompanying table. Text–visual synergy & insightfulness (+2): The candidate’s captions direct readers to specific evidence—the red reclassified points, extreme masking gaps, and the reversal between engagement components and the total. The baseline places charts near relevant prose, but its engagement boxplot does not show the above-average subgroup count or the influence metrics emphasized in the text. Total: +5.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+1/4): The candidate’s executive Q&A, field-to-proxy table, and side-by-side cohort comparisons make the evidence and its limits easier to interpret than the baseline’s headline bullets, though several technical tables are dense. Flow (0/3): The candidate’s progression from data constraints to findings, scoring, and decisions is logical, but the baseline is easier to navigate end to end; out-of-order figures and an incorrect section reference partly offset the candidate’s clearer structure. Takeaways (+1/2): Both reports highlight findings and actions, but the candidate more clearly separates what the committee can act on now from what requires a project-to-person link. Concision (−1/1): The candidate repeats the join constraint and several headline statistics across the summary, captions, recommendations, and limitations; the baseline is markedly tighter. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate replaces the baseline’s unsupported project–stakeholder linkage with separate project and matched-person analyses, compares cohorts against base rates, and tests workload, network, lifecycle, and alternative scoring scenarios. Reasoning and evidence (+2/3): Effect sizes, denominators, schema checks, and sensitivity results make the case substantially more auditable than the baseline’s assertions. However, weak correlation does not establish independence or reveal how a score was constructed; the composite’s correlations with overlapping inputs are not independent validation, and the report gives conflicting counts of three versus four projects at contradiction index 8. Practical relevance (+1/2): Building the missing data bridge and reporting engagement components separately are better grounded than the baseline’s project-level stakeholder gates and arbitrary escalation thresholds. Replacing the health KPI outright with an unvalidated composite goes further than the evidence supports. Anticipated impact (0/1): The candidate identifies plausible exposure from elevated Elite-tier churn flags, but does not establish that flagged staff are more likely to leave or estimate the effect of the proposed changes. The baseline likewise asserts that its actions will prevent overruns without supporting that forecast. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable axes, restrained gridlines, clear cohort legends, and direct labels. The baseline’s pie is easy to read, but its overlapping histogram layers are busier and the bubble-chart title displays a literal newline escape. The candidate still has long titles, truncated project names, and figure numbering out of reading order. Chart appropriateness & accuracy (+2): The candidate’s thresholded scatterplot, ranked gap bars, and staffing small multiples suit their tasks better than the baseline’s unequal-bin histogram overlay and continuous color scale for a constant binary flag. However, Figure 2 uses raw counts to compare cohorts of 42 and 158, so bar heights obscure the relative distributions, and Figure 7’s ‘rest’ values differ from the adjacent table without explaining the denominator. Text–visual synergy & insightfulness (+3): The candidate’s captions explain what to look for, notably the red reclassified projects in Figure 1 and the reversal between engagement components and the total in Figure 5. The baseline explains its bubble encodings and labels its pie clearly, but says all bubbles are red when they appear gray, and its histogram does not identify the cohort or threshold needed to connect the plot to the stated downgrade rate. Total: +8.",
+          "score": 8
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s executive Q&A and side-by-side cohort tables make denominators and comparisons easier to find than in the baseline, though the statistical detail makes the body denser. Logical flow (0/3): The candidate separates project-level and person-level evidence more clearly, but the baseline is easier to read straight through; out-of-order figures and a misplaced cross-reference to the project list interrupt navigation. Takeaways and actions (+1/2): The candidate highlights specific decisions, particularly separating the engagement components and adding a project-to-person data bridge, whereas the baseline’s action list is more generic. Concision (−1/1): Findings about score disconnects and missing keys recur in the summary, body, captions, recommendations, and limitations without always adding context. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s descriptive averages, comparing healthy projects with the rest of the portfolio, separating project and person analyses, examining workload and collaboration segments, and testing alternative composite specifications. Reasoning and evidence (+1/3): Effect sizes, base rates, and sensitivity checks make the conclusions more auditable, but the candidate treats weak correlations and nonsignificant tests as proof of independence and infers score construction from association. It also reports three maximum-index projects in one section and four in another. Correlation with inputs such as success probability supports internal consistency, not independent validation. Without the source data, the 42-versus-43 cohort discrepancy cannot be resolved. Grounded decisions (+1/2): The missing join key undermines the baseline’s use of portfolio-wide people measures in a project score. The candidate’s data bridge and component-level reporting address concrete gaps, but the composite is better suited to provisional triage than replacement of the existing score, and its rescaled gap is not a calibrated measure of overstated health. Anticipated impact (0/1): The candidate explains how the bridge would enable project-level testing, but does not establish that its dashboard changes improve delivery or that churn flags predict departures; the baseline likewise offers plausible but untested benefits. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s numbered figures, readable typography, and purposeful cohort colors are easier to scan than the baseline’s small labels and crowded health-score line chart. The baseline’s paired histograms are clean, however, and the candidate loses some polish to verbose titles, a bulky scatterplot legend, and clipped or non-unique project labels in Figure 4b. Chart appropriateness & accuracy (+1/3): The candidate’s scatterplot with equality and threshold lines is much better suited to paired scores than connecting unordered project categories, and its ranked gap bars and workload small multiples are useful. But Figure 2 uses raw counts for cohorts of 42 and 158 while asking readers to compare distribution shapes; within-cohort percentages would fit that task. Figure 7 also disagrees with the accompanying table on several comparator values, including churn risk (0.31 versus 0.36). Text–visual synergy & insightfulness (+2/3): The candidate’s captions point readers to concrete visual evidence, especially the 13 red reclassified points and the reversal between engagement components and the headline total. The baseline introduces and interprets its charts, but more generally. The candidate still overreaches in places: Figure 6 shows the distribution of connection counts, not the star-shaped network asserted in its caption. Total: +5.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s executive table, explicit denominators, and side-by-side cohort comparisons make the evidence easier to interpret than the baseline’s unquantified bullets, though several tables are too dense for the main narrative. Organization (+1/3): The candidate moves logically from what can be joined to what can be measured and then to decisions; the baseline is easier to skim, and the candidate occasionally sends readers to the wrong section. Key takeaways (+2/2): The candidate puts the join limitation and headline findings up front and ends with specific committee actions, whereas the baseline offers broader recommendations without clear priorities. Concision (−1/1): The candidate repeatedly restates the same correlations, counts, and join limitation in the summary, body, captions, and recommendations. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares all 42 projects above the stated health threshold against the other 158, separates project and person analyses, examines workload and network segments, and tests alternative score constructions. The baseline relies on a top-ten slice and three risk factors. Evidence and reasoning (+1/3): Effect sizes, base rates, and sensitivity checks are substantial improvements, and the reported complexity range directly challenges the baseline’s above-70 claim. But weak correlations and nonsignificant tests do not establish independence or a scoring mechanism; agreement with inputs to the composite is not external validation; and the candidate inconsistently reports three versus four projects with the maximum contradiction index. Practical grounding (+1/2): Adding a project–person bridge and reviewing engagement components are more actionable than the baseline’s generic oversight advice, but replacing the headline score outright is premature, and the masking gap subtracts two scales that have not been calibrated to each other. Anticipated impact (0/1): The candidate provides a clearer triage list, but neither report establishes that its proposed changes would improve delivery or retention; a churn flag is not an observed departure. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s restrained palette, readable axes, cohort sizes in legends, and aligned panels are a clear improvement over the baseline’s saturated colors, steeply rotated project names, and legend overlay. Long subtitles and truncated or duplicate project labels in Figure 4 keep it from full marks. Chart appropriateness & accuracy (+1): The threshold scatterplot, masking-gap histogram and ranking, and workload small multiples better match their tasks than the baseline’s dual-axis grouped bars, whose apparent heights are not directly comparable. However, Figure 2 uses raw counts to compare unequal cohorts even though its takeaway is about proportions, and Figure 7’s middle-group values do not consistently match the surrounding table (e.g., churn risk is 0.31 in the chart versus 0.36 in the table). The baseline also has a chart–text mismatch: it claims complexity scores above 70, which its plot does not show. Text–visual synergy & insightfulness (+3): The candidate’s captions tell readers where to look and what to notice, especially the 13 red points below the reclassification threshold and the reversal between engagement components and the headline total. The baseline describes risk categories in general terms without guiding readers to specific bars or projects. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 7
+      }
+    ],
+    "completeness": 62.5,
+    "accuracy": 43.75,
+    "insightfulness": 33.333333333333336,
+    "rubric": 46.666666666666664,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 60
+  }
+}

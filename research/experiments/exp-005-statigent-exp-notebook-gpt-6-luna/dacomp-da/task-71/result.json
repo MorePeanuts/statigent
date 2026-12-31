@@ -1,0 +1,316 @@
+{
+  "taskId": "dacomp-071",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 24,
+    "toolCalls": 22,
+    "tokens": {
+      "input": 72,
+      "output": 9241,
+      "cacheRead": 247227,
+      "cacheWrite": 40699,
+      "total": 297239
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 146275,
+    "tokens": {
+      "input": 155281,
+      "output": 4977,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 160258
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 6,
+      "toolCalls": 5,
+      "tokens": {
+        "input": 18,
+        "output": 348,
+        "cacheRead": 25961,
+        "cacheWrite": 12481,
+        "total": 38808
+      }
+    },
+    "investigator": {
+      "modelCalls": 18,
+      "toolCalls": 17,
+      "tokens": {
+        "input": 54,
+        "output": 8893,
+        "cacheRead": 221266,
+        "cacheWrite": 28218,
+        "total": 258431
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The analysis and supporting charts are saved in `final_result.md` and `report/`. The report includes stage-level results, both threshold lists, recommendations based on stages with at least 100 records, and caveats about the source data.",
+  "startedAt": "2026-12-30T12:10:12.554Z",
+  "finishedAt": "2026-12-30T12:15:18.970Z",
+  "durationMs": 305669,
+  "runDurationMs": 152401,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.C.1 — Attribution Tag Method",
+        "dimension": "completeness",
+        "reason": "Uses raw stage-history records directly for metrics, without cleaning or supplementation.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.C.2 — Attribution Tag Method",
+        "dimension": "accuracy",
+        "reason": "Database-backed sample counts and mean durations match all ten stage anchors.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.C.3 — Attribution Tag Method",
+        "dimension": "insightfulness",
+        "reason": "Explains the tag-based classification, compares tags with timestamp-based continuation, and cautions that tags do not establish actual advancement. It does not complete a higher-rank progression comparison.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.C.1 — Attribution Category Scope",
+        "dimension": "completeness",
+        "reason": "Provides the full metrics table, but uses only two of the four specified pass tags: Proceeding is unresolved and Hired is classified as attrition.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.C.2 — Attribution Category Scope",
+        "dimension": "accuracy",
+        "reason": "Explains the denominators and applies the efficiency formula correctly to its own pass rates. Technical Assessment's three anchors and Final Interview's pass/drop ratios are within tolerance, but Final Interview's efficiency is not; many other stages also miss the specified comparisons.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.C.3 — Attribution Category Scope",
+        "dimension": "insightfulness",
+        "reason": "Recognizes that disposition tags reveal potential rejection reasons but conflict with observed stage records, and cautions against interpreting tag-based pass rates as validated progression.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.C.1 — Attribution Category Scope",
+        "dimension": "completeness",
+        "reason": "Applies both strict cutoffs and uses the 100-sample floor to distinguish operational priorities from low-sample flags, although the raw threshold query is not sample-filtered.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.C.2 — Attribution Category Scope",
+        "dimension": "accuracy",
+        "reason": "Technical Assessment and Final Interview are the two qualifying high-sample stages, and their drop rates are within tolerance for this path. Reference Check is correctly reported at 77.11% with n=83 and kept out of recommendations; the extra raw Hired flag is explicitly dismissed as a terminal-outcome artifact.",
+        "score": 4
+      },
+      {
+        "criterion": "2.1.C.3 — Attribution Category Scope",
+        "dimension": "insightfulness",
+        "reason": "Identifies the two operational bottlenecks but does not show that the more stringent attribution results agree with a correctly computed progression-based result.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Pass/Attrition Counts",
+        "dimension": "completeness",
+        "reason": "The executed table lists pass-tag and attrition-tag counts for both stages, but does not list counts of candidates who actually advanced versus ended at those stages.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Pass/Attrition Counts",
+        "dimension": "accuracy",
+        "reason": "The reported tag counts of 4/1,337 and 1/222 do not reproduce the progression anchors of 768/574 and 83/141.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Pass/Attrition Counts",
+        "dimension": "insightfulness",
+        "reason": "Does not quantify downstream conversion losses using observed advancement and attrition counts.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.1 — Attribution Efficiency",
+        "dimension": "completeness",
+        "reason": "Applies the efficiency cutoff and distinguishes stages below 100 samples from those eligible for recommendations, though the displayed filter includes all sample sizes.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.2 — Attribution Efficiency",
+        "dimension": "accuracy",
+        "reason": "Technical Assessment's 0.0068 is within tolerance of 0.0084, but Final Interview's 0.0106 and Reference Check's 0.2465 miss their anchors. Second Interview is also treated as an additional high-sample low-efficiency stage.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.3 — Attribution Efficiency",
+        "dimension": "insightfulness",
+        "reason": "Explains that the efficiency values depend on candidate disposition tags and cautions that they should not be read as actual funnel conversion without progression validation.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.1 — Time Spent Comparison (fallback; no diagnostic path performed)",
+        "dimension": "completeness",
+        "reason": "Provides overall means but no separate mean durations for progressed and attrited candidates in either bottleneck.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Time Spent Comparison (fallback; no diagnostic path performed)",
+        "dimension": "accuracy",
+        "reason": "No outcome-specific duration anchors are calculated; there is also no percentile or duration-bin analysis.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Time Spent Comparison (fallback; no diagnostic path performed)",
+        "dimension": "insightfulness",
+        "reason": "Suggestions to audit grading and scheduling are not supported by a measured comparison of time spent by outcome.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.C.1 — Full Attribution Distribution",
+        "dimension": "completeness",
+        "reason": "The executed stage-by-reason query lists the top three reasons for both stages across all records, although the final report repeats only two for Final Interview.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.C.2 — Full Attribution Distribution",
+        "dimension": "accuracy",
+        "reason": "The query matches both sets of anchors (758/440/128 and 148/56/17). The final report substitutes the all-stage count of 953 for Technical Assessment's 758 and gives an inconsistent total.",
+        "score": 3
+      },
+      {
+        "criterion": "4.2.C.3 — Full Attribution Distribution",
+        "dimension": "insightfulness",
+        "reason": "Uses technical-failure labels to motivate assessment redesign and scoring calibration, and interview labels to motivate more structured, job-related evaluation; appropriately cautions that labels are not confirmed causes.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.1 — Differentiated Actions by Stage",
+        "dimension": "completeness",
+        "reason": "Provides at least three distinct actions for each priority stage, and limits recommendations to stages with at least 100 records.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.2 — Differentiated Actions by Stage",
+        "dimension": "accuracy",
+        "reason": "Assessment streamlining, scoring calibration, reserved panel slots, and common scorecards address the observed duration and reason patterns. However, the plan relies on distorted outcome metrics and a misreported reason count, and lacks measurable SLA, duration, pass-rate, and efficiency targets.",
+        "score": 2
+      },
+      {
+        "criterion": "5.1.A.3 — Differentiated Actions by Stage",
+        "dimension": "insightfulness",
+        "reason": "Identifies expected improvements in turnaround and evaluation consistency and proposes tracking time-to-decision, completion, and subsequent interview performance. It does not specify a closed-loop dashboard or stage-to-hire tracking.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate’s labeled table puts sample sizes, units, rates, and index values side by side, whereas the baseline’s prose relies on qualitative descriptions and refers readers to a chart for the numbers. Organization (+1/3): The candidate moves logically from findings to definitions, results, actions, and limitations, although the baseline is quicker to scan. Takeaway emphasis (+1/2): Both lead with the two main priorities, but the candidate more clearly distinguishes operational priorities from literal threshold flags and puts the interpretation caveat upfront. Concision (−1/1): The candidate repeats flag lists and sample sizes across sections and restates the Hired caveat; the baseline is leaner. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate covers all stages, distinguishes high-volume from low-volume flags, and identifies Second Interview as a conversion concern rather than a duration bottleneck. The baseline focuses on two stages; neither report actually segments results by role, recruiter, or cohort. Reasoning and evidence (+2/3): The candidate gives reproducible metric definitions, a worked calculation, and quantified chronology and disposition checks, making its conclusions more defensible than the baseline’s inference of candidate loss. However, the Technical Assessment reason counts listed sum to 1,521, not the stated 1,329, and exceed the 1,342 stage records under the described row grain. Grounded actions (+1/2): The candidate ties audits and pilots to stage metrics and calls for validating disposition mappings before assigning blame; the baseline offers useful but less evidenced automation and turnaround prescriptions. Impact (+1/1): The candidate identifies what a shorter assessment should improve and proposes monitoring downstream interview performance as a quality check, while the baseline largely asserts broad funnel benefits without a measurement plan. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s three panels have readable titles and units, consistent stage order, and well-placed sample-size labels. The baseline is compact and color-matches its series to their axes, but three scales in one panel make it harder to scan. The candidate still relies on captions to explain the orange bars and uses a less accessible red–green pairing for outcomes. Chart appropriateness & accuracy (+3/3): Zero-based bars on separate scales and visible cutoff lines make stage comparisons more reliable than the baseline’s lines connecting alphabetically ordered categories on independent axes. The candidate’s bars agree with its table at the displayed precision, although the 40% line should be labeled as an attrition cutoff within the chart. Text–visual synergy & insightfulness (+2/3): The candidate’s captions explain the encodings and use the sample sizes to distinguish Technical Assessment and Final Interview from smaller flagged groups. Its exact-value table complements the charts, while the baseline mostly describes the outliers qualitatively. An annotation on the outcomes chart itself would help prevent readers from mistaking the terminal Hired category’s 100% classified attrition for candidate loss.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+3/4): The candidate’s complete stage table makes volume, timing, outcomes, and efficiency much easier to compare than the baseline’s scattered bullets. Flow (+1/3): The sequence from definitions to results to recommendations is easy to follow, though the detailed threshold recap in the executive summary interrupts the main story. Takeaways (0/2): Both reports clearly prioritize Technical Assessment and Final Interview; the candidate foregrounds the validation caveat, while the baseline makes follow-up easier to find with a dedicated measurement section. Concision (−1/1): The candidate repeats the flags and terminal-stage caveat and describes the charts again in the artifact list. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The candidate covers all ten stages and examines unresolved outcomes, sample size, terminal-stage behavior, and source consistency. It notes possible differences by role or cohort but does not test them. Evidence and reasoning (+1/3): The chronology and duration checks are substantive improvements over the baseline’s speculative diagnosis, and the worked efficiency calculation is transparent. However, the changed treatment of Proceeding and Hired limits direct comparability, and the Technical Assessment reason counts sum to 1,521, not the stated 1,329, exceeding the 1,342 stage records. Practical grounding (+1/2): The candidate ties recommendations to validation and measured pilots rather than prescribing unsupported targets, although the baseline offers a more concrete weekly monitoring plan. Anticipated impact (0/1): The baseline gives clearer directional expectations but unsupported magnitudes and timelines; the candidate avoids false precision but leaves expected effects mostly implicit. Total: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate uses cleaner typography, consistent stage ordering, and readable sample-size labels. The baseline is also legible and has better on-chart labels for flagged stages; the candidate leaves the orange encoding to the captions and uses a less accessible red–green pairing for outcomes. Chart appropriateness & accuracy (0): Both use appropriate zero-based bars and threshold lines. The candidate adds a useful direct comparison of pass and attrition rates, but does not show unresolved outcomes or distinguish the terminal Hired category on the chart itself. The baseline’s aligned duration and attrition panels make the joint bottleneck criterion easier to verify at a glance. Text–visual synergy (+2): Unlike the baseline’s brief chart pointers, the candidate’s adjacent captions explain the thresholds and colors, use sample sizes to distinguish Technical Assessment and Final Interview from low-volume flags, and qualify the apparent attrition spikes. The stage table also supplies exact values for bars that are nearly invisible. Total: +3.",
+          "score": 3
+        },
+        "readability": 3,
+        "analyticalDepth": 4,
+        "visualization": 3
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s single stage table makes volumes, durations, dispositions, and efficiency easy to compare; the baseline’s separate lists are easy to scan but don’t provide an equivalent side-by-side view. Logical flow (+1/3): The candidate progresses from summary to definitions, results, and recommendations, making its findings easier to trace, although the baseline’s phased roadmap is easier to navigate for implementation. Emphasis (+1/2): The candidate gives Technical Assessment and Final Interview clear priority and distinguishes the Second Interview conversion issue from a time bottleneck; the baseline spreads attention across more initiatives. Concision (−1/1): The candidate repeats flags, sample sizes, and caveats across the summary, tables, captions, and limitations. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate distinguishes stage records from unique opportunities, separates unresolved dispositions from classified losses, and considers volume, terminal-stage semantics, and chronology. The baseline covers multiple stages but conflates several of these perspectives; neither report tests sensitivity to alternative classifications or analyzes role or cohort differences. Reasoning and evidence (+2/3): The candidate gives explicit denominators, a worked efficiency calculation, and quantified validation checks, unlike the baseline’s largely unexplained aggregates. One material inconsistency remains: the three Technical Assessment reason counts sum to 1,521, not 1,329; any overlap needs to be explained before those counts can support diagnosis. Practical grounding (+2/2): The candidate respects the 100-record cutoff and proposes audits and measurable pilots instead of prescribing interventions for small cohorts or asserting unsupported pass-rate targets. Anticipated impact (+1/1): The candidate links interventions to plausible effects, such as reducing scheduling delays through pre-booked panels, and identifies measures to test them. It does not estimate effect sizes, but that restraint is preferable to the baseline’s unsupported cycle-time and savings projections. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s standalone charts have readable titles and units, consistent stage ordering, and sample counts placed next to the data. They are less crowded than the baseline’s multipanel figures, particularly the bubble plot where labels for Final Interview, Technical Assessment, and Hired overlap. The baseline’s direct value labels and compact overview remain useful; the candidate leaves the orange highlights and dotted 40% line unexplained within the figures themselves.\n\nChart appropriateness & accuracy (+1): The candidate’s zero-based bars, grouped pass and attrition rates, and separate metric scales make stage comparisons straightforward and match the accompanying table. The baseline’s threshold scatterplot is better suited to showing the joint time–attrition criterion, but its timeline combines days with attrition divided by five on one axis and efficiency on another, making visual comparisons easy to misread. The candidate could label the 40% line as attrition-only and clarify on the chart why pass and attrition do not always sum to 100%.\n\nText–visual synergy & insightfulness (+2): The candidate’s adjacent commentary explains what the highlights and sample labels mean, directs readers to Technical Assessment and Final Interview, and explains why the smaller flagged stages deserve caution. The baseline lists relevant findings, but its captions mostly describe the figures’ contents rather than pointing readers to the marks that support those findings. Total: +4.",
+          "score": 4
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+3/4): The candidate’s stage table makes counts, durations, and outcomes easy to compare; the baseline’s short list is scannable but omits the durations behind its bottleneck claims. Organization (+1/3): Both lead with the main finding, but the candidate provides a clearer path from definitions to results to recommendations and validation caveats. Takeaways (+1/2): Volume and threshold distinctions make priorities easier to identify, though the baseline is already direct about its two priorities. Concision (−1/1): The candidate repeats threshold flags and caveats across the summary, tables, captions, and limitations; the baseline is leaner.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Coverage (+3/4): The candidate evaluates all ten stages, distinguishes the joint time-and-attrition test from the efficiency cutoff, and applies the sample-size guardrail to recommendations rather than hiding low-volume flags. It acknowledges but does not test differences by role or cohort. Evidence (+2/3): Explicit denominators, disposition definitions, a worked calculation, and chronology and duration checks support a more defensible interpretation than the baseline’s near-total-loss narrative. However, the Technical Assessment reason counts listed sum to 1,521, not the stated 1,329; that breakdown needs reconciliation. Practicality (+2/2): The candidate ties interventions to measurable pilots and validates stage mapping before redesign, whereas the baseline’s claim that Final Interview is being used for technical screening is unsupported. Impact (0/1): The candidate offers better measures for testing effects, but neither report estimates the likely operational lift; the baseline gives a more explicit, though speculative, account of candidate and employer-brand consequences.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s three charts have clean backgrounds, legible titles and axes, consistent stage ordering, and useful sample-size labels. The baseline’s single chart is readable and has the advantage of direct value labels, but its small type and nearly invisible red bottleneck bars weaken the emphasis. The candidate still relies on angled labels, red–green contrast in the outcomes chart, and captions rather than in-chart legends to explain the orange highlights. Chart appropriateness & accuracy (+2): Both use sensible zero-based bars and an efficiency cutoff. The candidate also plots duration and outcomes directly, so readers can check each bottleneck criterion against the threshold and cross-reference the exact values in the table. The outcomes chart does not show unresolved records or label the 40% line as attrition-only, and near-zero efficiency bars remain hard to distinguish from zero without the table. Text–visual synergy & insightfulness (+2): The baseline explicitly points readers to the red bars, but its chart cannot corroborate the duration and attrition story. The candidate’s captions explain the encodings and use sample sizes to distinguish Technical Assessment and Final Interview from smaller flagged stages. The terminal-stage caveat is useful, though it would be easier to catch beside the outcomes chart. Total: +6.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate’s stage table and worked example make the metrics much easier to scan and interpret than the baseline’s prose bullets. Organization (+2/3): The executive summary, definitions, results, and recommendations give readers a clear path from findings to action; the baseline is organized but less useful for locating supporting details. Takeaways (+1/2): The candidate distinguishes high-volume priorities from stages that merely cross a cutoff, although the baseline also highlights its recommendations clearly. Concision (−1/1): The candidate repeats threshold results and caveats across the summary, tables, chart captions, and limitations; the baseline is leaner.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate evaluates all ten stages, separates unresolved records from classified attrition, and distinguishes high-volume screening stages from small cohorts and the terminal Hired outcome. The baseline examines only three stages in detail. Reasoning and evidence (+2/3): Explicit denominators, a worked calculation, and chronology checks make the candidate’s conclusions more auditable than the baseline’s categorical claims that everyone or no one advanced. However, the three Technical Assessment reason counts sum to 1,521, not the stated 1,329; that breakdown needs reconciliation before it can support a diagnosis. Practical grounding (+1/2): Queue measurement, rubric calibration, and panel scheduling are more targeted than the baseline’s generic streamlining and automation suggestions, and the candidate limits recommendations to stages with at least 100 records. Anticipated impact (+1/1): The candidate connects interventions to measurable outcomes—for example, testing whether a shorter assessment improves turnaround and completion while monitoring subsequent interview performance—rather than simply promising a faster hiring cycle.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s three charts use consistent stage ordering, readable titles and axes, and unobtrusive sample-size labels. The baseline is more compact and labels exact values, but its bars, line, two axes, and two thresholds compete for attention. The candidate’s angled labels and caption-only explanation of the orange duration bars leave some room for improvement.\nChart appropriateness & accuracy (+3): Separate zero-based bar charts make duration, outcomes, and efficiency easier to compare without implying a relationship through a dual-axis overlay. The candidate displays all ten stages, and the plotted heights agree with its table. The baseline displays six stages and omits attrition despite its prominence in the narrative. The candidate could label the 40% line as an attrition cutoff directly and annotate the near-zero efficiency values so they are distinguishable from zero.\nText–visual synergy & insightfulness (+3): The candidate’s captions explain what the colors, thresholds, and sample sizes mean, and use them to distinguish Technical Assessment and Final Interview from smaller flagged cohorts. The text also cautions against reading the terminal Hired bar as candidate loss. The baseline discusses values visible in the chart but leaves its central dropout claims unsupported by the visual. Total: +9.",
+          "score": 9
+        },
+        "readability": 5,
+        "analyticalDepth": 8,
+        "visualization": 9
+      }
+    ],
+    "completeness": 62.5,
+    "accuracy": 50,
+    "insightfulness": 62.5,
+    "rubric": 54.166666666666664,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 80,
+    "score": 64.5
+  }
+}

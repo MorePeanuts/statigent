@@ -1,0 +1,352 @@
+{
+  "taskId": "dacomp-062",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 11,
+    "toolCalls": 9,
+    "tokens": {
+      "input": 33,
+      "output": 3784,
+      "cacheRead": 55866,
+      "cacheWrite": 15215,
+      "total": 74898
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 176343,
+    "tokens": {
+      "input": 81173,
+      "output": 5023,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 86196
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 9,
+        "output": 257,
+        "cacheRead": 4225,
+        "cacheWrite": 3572,
+        "total": 8063
+      }
+    },
+    "investigator": {
+      "modelCalls": 8,
+      "toolCalls": 7,
+      "tokens": {
+        "input": 24,
+        "output": 3527,
+        "cacheRead": 51641,
+        "cacheWrite": 11643,
+        "total": 66835
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The database does not support testing whether projects involving highly connected stakeholders have lower `complexity_risk_score` or higher `success_probability`. It contains stakeholder-level connection counts and project-level outcomes, but no stakeholder-to-project assignments. Without that link, attributing project outcomes to connection levels would be unjustified.\n\nThe report includes descriptive summaries, two charts, and the data limitations and next steps:\n\n[Read the analysis](final_result.md)",
+  "startedAt": "2026-12-30T11:50:49.197Z",
+  "finishedAt": "2026-12-30T11:55:04.439Z",
+  "durationMs": 251343,
+  "runDurationMs": 68421,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Database and schema coverage",
+        "dimension": "completeness",
+        "reason": "Identifies both tables as the only tables, and the inspected schema contains the relevant fields. It reports the relative source path, verified under /workspace, rather than the exact absolute path required by this leaf.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Counts, distributions, and join verification",
+        "dimension": "accuracy",
+        "reason": "The SQL and dataframe outputs verify 4,524 stakeholders, 200 projects, DNC min 2, mean 15.96994, max 65 and P75 21, and project means 0.8259 and 45.46. The inspected schemas show no shared field, declared foreign-key relationship, or assignment table.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.A.3 — Two-stage indirect evidence plan",
+        "dimension": "insightfulness",
+        "reason": "Correctly rules out direct attribution, but replaces the project-side collaboration-proxy check with separate outcome distributions rather than carrying out the specified indirect evidence chain.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Upper-quartile definition",
+        "dimension": "completeness",
+        "reason": "Defines high DNC as at or above P75 and uses all below-threshold records as the comparison group.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Threshold, group sizes, and distribution",
+        "dimension": "accuracy",
+        "reason": "The analysis verifies P75 of 21, group sizes of 1,231 and 3,293, and the overall minimum, mean, and maximum of 2, 15.96994, and 65.",
+        "score": 4
+      },
+      {
+        "criterion": "1.2.A.3 — Threshold used for profiling",
+        "dimension": "insightfulness",
+        "reason": "Explicitly adopts 21 as the cutoff and uses it in the subsequent stakeholder profile comparison.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Coverage of uncleaned group comparisons",
+        "dimension": "completeness",
+        "reason": "Retains all source records but computes only seven of the listed metrics in the trajectory and presents five of them in the report, below the required ten.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Accuracy of group means",
+        "dimension": "accuracy",
+        "reason": "All seven computed rubric mean pairs match the anchors, including breadth and total engagement in the trajectory. The cross-functional ratio and three influence metrics are missing, as is the explanation for a ratio above one.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.3 — Stakeholder profile interpretation",
+        "dimension": "insightfulness",
+        "reason": "Highlights greater participation without confusing it with project outcomes, but omits the required contrast between aggregate influence and average connection strength and the caveat about the cross-functional ratio.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Stakeholder association coverage (nearest path; Spearman fallback)",
+        "dimension": "completeness",
+        "reason": "Computes Spearman rather than Pearson correlations and covers only six of the ten named metrics; no quartile trend analysis is provided either.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Stakeholder association estimates (Spearman fallback)",
+        "dimension": "accuracy",
+        "reason": "The trajectory provides valid rank correlations for several requested participation and engagement measures. These are useful evidence of association, but are not the specified Pearson estimates and omit the ratio and influence measures.",
+        "score": 2
+      },
+      {
+        "criterion": "2.2.A.3 — Breadth versus connection strength (Spearman fallback)",
+        "dimension": "insightfulness",
+        "reason": "Does not establish that DNC tracks influence scale but not individual connection strength. Engagement depth is not a substitute for average outbound influence strength.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Overall project baseline",
+        "dimension": "completeness",
+        "reason": "Reports n=200, mean success probability 0.8259, and mean complexity risk score 45.46.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.2 — Full-sample project correlations",
+        "dimension": "accuracy",
+        "reason": "Does not compute any of the seven requested project-level Pearson correlations. These can be computed within the project table without a stakeholder join.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Interpretation of full-sample relationships",
+        "dimension": "insightfulness",
+        "reason": "Separate outcome distributions do not establish the near-zero correlations with success or the weak positive links–complexity relationship.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Structural proxy comparisons (nearest path; neither executed)",
+        "dimension": "completeness",
+        "reason": "Does not form high/low groups for components or issue types, nor construct the alternative composite index.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Structural proxy group results (nearest path; neither executed)",
+        "dimension": "accuracy",
+        "reason": "No group counts or outcome means are reported for the specified component and issue-type thresholds.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Structural proxy interpretation (nearest path; neither executed)",
+        "dimension": "insightfulness",
+        "reason": "Does not assess whether component or issue-type diversity is associated with either outcome.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — High-complexity subset (nearest path; neither executed)",
+        "dimension": "completeness",
+        "reason": "The trajectory identifies 62 as the complexity P75 but does not construct the 51-project subset or report its mean success probability and external-link count.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — High-complexity link estimates (nearest path; neither executed)",
+        "dimension": "accuracy",
+        "reason": "Neither the within-subset correlation nor the external-link quartile comparisons are computed; no alternative adjusted regression is fitted.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — High-complexity interpretation (nearest path; neither executed)",
+        "dimension": "insightfulness",
+        "reason": "Does not assess the direction or shape of the links–success association among high-complexity projects.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Complexity-by-links interaction design (nearest path; neither executed)",
+        "dimension": "completeness",
+        "reason": "No tertile cross-tabulation or alternative reweighting sensitivity analysis is constructed.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Interaction estimates (nearest path; neither executed)",
+        "dimension": "accuracy",
+        "reason": "No interaction cell counts or mean success probabilities are reported.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3 — Context-sensitive interpretation (nearest path; neither executed)",
+        "dimension": "insightfulness",
+        "reason": "Does not determine whether the links–success pattern changes with complexity or discuss the corresponding governance implications.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Synthesis of the two evidence chains",
+        "dimension": "completeness",
+        "reason": "Provides the stakeholder participation result but not the project-side proxy associations or the high-complexity pattern needed for a two-chain synthesis.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Quantitative anchors for the synthesis",
+        "dimension": "accuracy",
+        "reason": "Reports the correct cross-functional project means of 6.602 versus 3.010. The trajectory reports a Spearman coefficient, not the requested Pearson anchor, and none of the project-side or quality-metric anchors is supplied.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.3 — Missing linkage and causal boundary",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes stronger stakeholder participation from evidence of better project outcomes, explicitly flags reverse causality, and makes clear that missing assignments prevent estimating the requested association rather than proving it absent.",
+        "score": 1
+      },
+      {
+        "criterion": "5.2.A.1 — Quality-first recommendations",
+        "dimension": "completeness",
+        "reason": "Proposes a useful assignment table and follow-up analysis, but does not provide the required set of at least three recommendations spanning operational governance and data infrastructure.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.2 — Evidence supporting the recommendations",
+        "dimension": "accuracy",
+        "reason": "The missing mapping supports the data-infrastructure recommendation, but the report does not compute or cite the external-links, team-stability, or value-delivery estimates needed to support a quality-first plan.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.3 — Quality-driven operational conclusion",
+        "dimension": "insightfulness",
+        "reason": "Recommends better linkage and project-level analysis, but does not explain how to use high-DNC stakeholders for dependency governance or value delivery, or propose a pilot to validate that approach.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): the candidate’s labeled table makes group sizes and comparisons easier to scan than the baseline’s chart-dependent narrative, though the candidate is denser. Flow (+1/3): both are well structured, but the candidate moves more logically from data scope to valid comparisons and next steps. Takeaways (+1/2): the candidate leads with what cannot be determined and ends with the specific data needed; the baseline also highlights findings and recommendations clearly. Concision (-1/1): the candidate repeats the missing-link caveat and the distinction between stakeholder and project metrics across several sections. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): the candidate documents its cutoff and ties, compares several engagement measures, and summarizes both project outcomes separately; the baseline offers three stakeholder segments but no valid project comparisons across them. The candidate does not test alternative cutoffs, and its cross-functional counts exceeding total project counts in the high group warrant a definition or data-quality check. Reasoning (+3/3): the candidate correctly concludes that the association is not estimable; the baseline mistakes unchanged portfolio averages for evidence of no association. The candidate also distinguishes assessed success probability from realized success. Practicality (+2/2): both recommend linking the data, but the candidate specifies keys, timing, join validation, and exposure definitions rather than using the unsupported null result to recommend a strategy shift. Impact (+0/1): the baseline speculates about localized effects and collaboration quality, while the candidate appropriately leaves the direction of any project effect open; neither establishes a likely direction. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s aligned panels, readable typography, restrained colors, and clearly labeled axes and cutoff are easier to scan than the baseline’s small labels and crowded three-axis layout. The baseline’s sample-size labels are useful; the candidate unnecessarily repeats the complexity histogram. Chart appropriateness & accuracy (+3): Zero-based count histograms on separate axes appropriately show distributions for distinct populations. The baseline’s engagement bars suit the group comparison, but overlaying the same portfolio-wide outcome averages across stakeholder segments visually implies segment-specific measurements; the narrow third axis adds to the ambiguity. Text–visual synergy & insightfulness (+1): Both reports explicitly guide readers through their figures. The baseline points directly to the colored bars and lines, but interprets the repeated averages as segment evidence. The candidate’s captions correctly explain the cutoff and what the separate panels can show, though they miss salient patterns such as the right-skewed connection counts and the concentration of success probabilities at the high end. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate's compact comparison table makes group sizes and metrics easier to scan than the baseline's nested statistical bullets. Flow (+1/3): It moves cleanly from data coverage to available evidence, limitations, and next steps; the baseline is also well structured, but its parallel proxy analysis makes the answer to the central question less direct. Emphasis (+2/2): The candidate leads with the distinction between an unestimable association and a null result, then makes the missing assignment data the priority action. Concision (0/1): It avoids the baseline's repeated figure inventory and long recommendation list, but repeats the missing-link caveat in several sections and describes the complexity distribution twice.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (-2/4): The baseline explores more stakeholder measures, contrasts breadth with depth, and examines project-level correlations and complexity strata. The candidate gives a transparent upper-quartile comparison and useful distribution summaries but does not test whether its stakeholder findings hold across cutoffs or on a continuous scale; the baseline's extra project analyses add context, not a direct test. Reasoning and evidence (+2/3): The candidate more precisely explains why the missing join prevents estimating even an association, not just a causal effect, and distinguishes assessed success probability from realized success. The baseline's weak subgroup slopes lack uncertainty estimates and do not establish the proposed moderation. The candidate does leave a data-quality question unexplored: the high group's mean cross-functional project count exceeds its mean total project count, so the field definitions warrant checking. Practical grounding (+2/2): Verified joins, aligned dates, a prespecified exposure definition, and uncertainty reporting are better supported than deploying integration leads or suggesting the bridge table alone enables causal identification. Anticipating impact (0/1): The baseline offers a directional coordination-overhead hypothesis but does not substantiate it; the candidate appropriately avoids forecasting an outcome effect without linked data.",
+            "score": 2
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned panels, readable labels, consistent colors, and dashed cutoff marker create a clearer visual hierarchy. The baseline’s scatterplots are legible, but the stakeholder plot is densely overplotted, its legend crowds the correlation annotation, and the medium- and high-complexity colors are close. Chart appropriateness & accuracy (0): The candidate’s zero-based histograms suit the separate distributions, and the cutoff makes the stakeholder grouping concrete, but the complexity histogram is repeated and the stakeholder group differences are left to a table. The baseline’s scatterplots suit relationship questions and make the near-flat project trends visible, although the stakeholder linear fit obscures the pattern at high connection counts and the external-links plot shows only a pooled fit despite the narrative’s subgroup emphasis. Text–visual synergy & insightfulness (−1): The candidate’s titles and captions explain the cutoff and distinguish the two populations, but they say little about visible patterns such as the concentration of success probabilities near 0.95. The baseline places each plot next to the finding it supports and uses on-chart correlations and trend lines to make the main comparisons easier to verify, even though its subgroup claims are not shown as directly. Total: +1.",
+          "score": 1
+        },
+        "readability": 5,
+        "analyticalDepth": 2,
+        "visualization": 1
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate’s labeled comparison table, group sizes, and chart captions make the evidence easier to scan than the baseline’s mostly qualitative descriptions. Flow (+1/3): Both have clear headings, but the candidate moves more directly from the answer to the evidence and then to next steps; the baseline’s conceptual bridge interrupts that progression. Emphasis (+1/2): Both highlight recommendations, but the candidate foregrounds the central finding and makes the required data collection easy to locate. Concision (−1/1): The candidate repeats the missing-linkage caveat in the summary, chart descriptions, and limitations, and some audit detail slows the narrative. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): Both profile stakeholders and projects separately, but the candidate adds a defined high/low comparison across several engagement measures, quantifies both project assessment distributions, and discusses cutoff and timing limitations. It lacks a continuous or alternative-cutoff check, and the cross-functional project mean exceeding the total-project mean warrants verification if one is supposed to be a subset of the other. Reasoning and evidence (+3/3): The candidate correctly treats the requested association as unidentifiable and distinguishes assessed probability from realized success; the baseline’s arbitrary row-index pairing cannot support even a noncausal association, despite its disclaimer. Practical grounding (+2/2): Both propose a mapping table, but the candidate adds coverage, join validation, and prespecified exposure definitions rather than recommending staffing decisions on unlinked evidence. Anticipating impact (+1/1): The baseline predicts higher success from deploying connected stakeholders without support; the candidate explains why selection, confounding, or reverse direction could change the interpretation and appropriately avoids forecasting a benefit. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s larger typography, consistent colors, aligned panels, and clearly labeled cutoff are easier to scan than the baseline’s smaller labels and dense scatterplots. Repeating the complexity histogram uses space without adding information.\n\nChart appropriateness & accuracy (+2): The candidate uses zero-based count histograms and keeps stakeholder and project measures in separate panels. The baseline’s engagement scatterplot is a useful encoding of a genuine within-table relationship, but its row-index bubble chart visually implies stakeholder–project pairings that were never observed. The candidate’s success-probability histogram could use a tighter final bin: extending it to 1.00 makes the reported maximum of 0.95 less apparent.\n\nText–visual synergy (0): The candidate explicitly explains the cutoff at 21 and uses figure titles to distinguish what can and cannot be compared, but its captions say little about the right-skewed connection counts or the concentration of success probabilities at the upper end. The baseline does more to describe visible patterns in its engagement and outcome charts, though its commentary also invites readers to interpret a pattern in the artificial pairings. Total: +4.",
+          "score": 4
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): the candidate's labeled comparison table makes group sizes and effect magnitudes easy to find, while the baseline's chart-led narrative is accessible but gives few numerical anchors in the text. Flow (+1/3): the candidate moves from what can be answered to the available evidence and then to next steps; the baseline also has a clear progression, though its pivot to stakeholder value can obscure the original question. Takeaways (+1/2): the candidate foregrounds the distinction between stakeholder engagement and project outcomes; the baseline highlights its recommendations more forcefully, but the answer to the original question is less prominent. Economy (-1/1): the candidate repeats the missing-link caveat across several sections and describes complexity distributions twice; the baseline is tighter.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): the candidate adds separate summaries of both project measures, several stakeholder engagement metrics, and alternative definitions of project exposure. The baseline's four-tier comparison better illustrates how metrics change across the connection distribution than the candidate's single split. Reasoning and evidence (+3/3): the candidate explains why even an association is not estimable, documents the cutoff and ties, reports numerical group summaries, and distinguishes assessed success probability from realized success. The baseline calls gaps significant without showing a test and implies that linkage can establish causation. The candidate should still investigate why the high group's mean cross-functional project count exceeds its mean total project count if the former is intended to be a subset. Grounded decisions (+2/2): both recommend an assignment table, but the candidate adds key and multiplicity checks and prespecified exposure; the baseline recommends staffing high-risk projects without outcome evidence. Impact anticipation (0/1): the baseline names plausible pathways to better outcomes, but cannot substantiate their direction; the candidate appropriately withholds a forecast, without adding a directional impact assessment.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned panels, readable typography, consistent colors, and labeled cutoff are more polished than the baseline’s tall stack with smaller labels and tier labels only at the bottom. Chart appropriateness & accuracy (0): Both use suitable encodings and zero-based count or bar axes. The candidate’s histograms distinguish the two populations, but repeat the complexity distribution and leave the stakeholder comparison in a table; the baseline’s ordered bars make differences across connection tiers easy to see. Text–visual synergy & insightfulness (−1): The candidate explains the cutoff and why the distributions are shown separately, but its captions say little about visible patterns such as the concentration in the highest success-probability bin. The baseline explicitly walks readers through the differences in each panel. Total: +1.",
+          "score": 1
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 1
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1): the candidate's side-by-side table makes the stakeholder comparison easier to scan than the baseline's dispersed findings. Logical flow (+1): both reports are well organized, but the candidate moves more directly from the missing linkage to what can be measured and what data are needed next. Emphasis (+2): the candidate leads with the answer to the business question and ends with a concrete next step; the baseline foregrounds two correlations that do not answer that question. Concision (-1): the candidate repeats the missing-linkage point in the summary, results, chart descriptions, and limitations.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (0): the candidate adds a transparent high/low comparison across several engagement measures and summarizes both project measures, while the baseline offers useful archetype comparisons and within-table correlations. Reasoning and evidence (+3): the candidate establishes that the units of analysis cannot be linked, separates engagement from project outcomes, and distinguishes assessed success probability from realized success. The baseline's near-zero risk–probability correlation does not address stakeholder connectivity or validate the risk model. Practical grounding (+2): verified assignments, join checks, and predefined project-level exposure are better-supported next steps than prioritizing particular roles on high-risk projects. The candidate should still investigate why mean cross-functional projects exceed mean total projects in the high-connection group if one is intended to be a subset of the other. Impact anticipation (+1): the candidate explains how reverse direction and selection could change the interpretation of a future association, whereas the baseline implies benefits from staffing and engagement changes that its analysis does not establish.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned panels, readable labels, consistent metric colors, and clearly labeled cutoff make it easier to scan. The baseline is legible and consistently styled, but its long diagonal category labels and dense scatterplot make comparisons harder. Chart appropriateness & accuracy (0): The candidate uses zero-based count histograms that clearly distinguish stakeholder and project populations, but repeats the risk histogram and leaves its stakeholder-group comparison in a table. The baseline uses suitable scatterplots and zero-based bars, though its category order makes ranking harder and its engagement-impact bars do not support the prose’s stated top and bottom archetypes. Text–visual synergy (+1): The candidate’s takeaway titles and captions tell readers exactly what the cutoff and separate populations mean. The baseline places figures near specific findings, but the archetype ranking mismatch and unmarked project examples make those findings harder to verify. The candidate could still do more to explain visible patterns, especially the concentration of success probabilities in the highest bin.",
+          "score": 3
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 3
+      }
+    ],
+    "completeness": 40,
+    "accuracy": 65,
+    "insightfulness": 40,
+    "rubric": 56.666666666666664,
+    "readability": 20,
+    "analyticalDepth": 80,
+    "visualization": 40,
+    "score": 52
+  }
+}

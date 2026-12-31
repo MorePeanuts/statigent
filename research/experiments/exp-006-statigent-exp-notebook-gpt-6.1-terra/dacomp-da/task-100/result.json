@@ -1,0 +1,280 @@
+{
+  "taskId": "dacomp-100",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 13,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 27414,
+      "output": 8133,
+      "cacheRead": 119664,
+      "cacheWrite": 0,
+      "total": 155211
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 132036,
+    "tokens": {
+      "input": 167056,
+      "output": 4546,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 171602
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 6743,
+        "output": 2573,
+        "cacheRead": 6366,
+        "cacheWrite": 0,
+        "total": 15682
+      }
+    },
+    "investigator": {
+      "modelCalls": 10,
+      "toolCalls": 9,
+      "tokens": {
+        "input": 20671,
+        "output": 5560,
+        "cacheRead": 113298,
+        "cacheWrite": 0,
+        "total": 139529
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "[Download the renewal risk analysis](final_result.md)",
+  "startedAt": "2026-12-30T16:49:22.998Z",
+  "finishedAt": "2026-12-30T16:55:07.132Z",
+  "durationMs": 343192,
+  "runDurationMs": 208491,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Company marts and keys",
+        "dimension": "completeness",
+        "reason": "Identifies company IDs as unique and recognizes the metrics mart as a company-level aggregate. Does not document the named dimensions, example metrics, or annual aggregation grain as requested.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.1.A.2 — Baseline counts and LEFT JOIN",
+        "dimension": "accuracy",
+        "reason": "The notebook verifies both 2,509-row counts and all expected segment and contract-size counts using SQLite reads and pandas. It does not run the required company_id LEFT JOIN or establish zero unmatched records.",
+        "score": 2.5
+      },
+      {
+        "criterion": "1.1.A.3 — Summary alignment and ACV interpretation",
+        "dimension": "insightfulness",
+        "reason": "Identifies ACV as tag-derived, verifies that it equals annualized monthly spend, and warns that undated summary metrics cannot substitute for point-in-time features. Does not establish the annual metrics grain or explain why monthly interaction aggregates cannot reconcile to invoice amounts.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.1 — Reference date and cohort filters",
+        "dimension": "completeness",
+        "reason": "Verifies the inside_90_days tag and the exact April 1–June 29, 2024 date bounds. It recognizes December 31 as the last usable 2023 conversation date but does not use it as the rubric's feature reference date; it instead infers April 1 as the cohort anchor.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.2 — Cohort count, customer list, and ACV checks",
+        "dimension": "accuracy",
+        "reason": "Reproducibly obtains 419 rows through pandas, verifies the minimum and maximum ACV across size groups, and provides an ACV total that implies the expected mean. It does not explicitly report the mean, supply the complete ID/name/date/size/ACV list, or verify 75 unique names within this cohort.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.3 — CRM tag caveats and fallback",
+        "dimension": "insightfulness",
+        "reason": "Cross-checks tag membership against dates and exposes the unreliable past-window tag, but does not specify a missing-tag fallback with flags or discuss CRM synchronization and annual versus multi-year contracts.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.1 — Communication source fields, window, and sentiment categories",
+        "dimension": "completeness",
+        "reason": "Inspects the required conversation fields and extracts sentiment tag values in the notebook. Does not apply the December 2–31 window or designate the four rubric-specified categories as negative.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.2 — Communication formulas, validation, and export",
+        "dimension": "accuracy",
+        "reason": "Correctly proposes conversation count divided by 30. The proposed sentiment denominator is classified conversations rather than all conversations, and the answer supplies none of the required December aggregates, SQL tag parsing, or company-level export.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.3 — Communication distribution and warning list",
+        "dimension": "insightfulness",
+        "reason": "Does not report the five zero-conversation customers, the 0.75 percentile cutoff, or the 86-row warning list. The global April-window coverage gap is a separate finding.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Support source, linkage, and annual window",
+        "dimension": "completeness",
+        "reason": "Verifies conversation_id overlap, inspects count_reopens, and diagnoses ambiguous name linkage. Does not implement the fixed 2023 window or select time_to_last_close_minutes converted to hours as the feature input.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.A.2 — Support formulas and validated values",
+        "dimension": "accuracy",
+        "reason": "Proposes a valid company-level close-minus-creation average and a binary reopened-conversation proportion, and verifies 3,996 2023 source conversations. It does not demonstrate the requested proxy calculations, validate cohort support means or the 140-row threshold count, or supply SQL.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — Support thresholds and intervention",
+        "dimension": "insightfulness",
+        "reason": "Suggests escalating verified recurring support problems but does not provide either reopen or resolution-time thresholds or the associated counts.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Adoption and milestone proxies",
+        "dimension": "completeness",
+        "reason": "The notebook parses the percentage from feature_adoption, but the report declines to use it as coverage and does not construct a December 31 lag from the five specified conversation topics.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.2 — Product proxy statistics, SQL, and company detail",
+        "dimension": "accuracy",
+        "reason": "The extracted adoption range is not a substitute for the requested cohort mean, median, and low-coverage count. No milestone lag results, SQL parsing and date arithmetic, or company-level output are supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Weak product value signals and follow-up list",
+        "dimension": "insightfulness",
+        "reason": "Recommends verifying adoption and milestones but supplies neither the joint coverage/lag rule nor a customer list with expansion_signal values.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Proxy renewal labels and group sizes",
+        "dimension": "completeness",
+        "reason": "Correctly distinguishes real contract outcomes from CRM signals, but does not define the rubric's expansion_signal proxy or count the three groups in the cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Discrimination, comparisons, and segment results",
+        "dimension": "accuracy",
+        "reason": "Outlines a sound validation plan for real outcomes but does not execute the requested proxy AUC workflow or report AUCs, group feature differences, ACV-tercile rates, or top-five industry rates and feature means.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Industry-by-size actions and priority triggers",
+        "dimension": "insightfulness",
+        "reason": "Provides concrete, appropriately qualified actions by industry and tagged contract size, including early consultant capacity for strategic Manufacturing and adoption outreach for smaller SaaS accounts. Does not supply the rubric's tier-specific targets, priority triggers, or flagged Manufacturing count.",
+        "score": 0.5
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Format (+2/4): The candidate’s tables make data gaps, their consequences, and feature definitions easier to scan than the baseline’s nested lists, though some cells are dense. Flow (+1/3): The candidate moves logically from feasibility to validation and operational steps; the baseline has a simpler, faster findings-to-recommendations arc. Takeaways (+1/2): The candidate clearly separates what can be concluded now from what requires more data, and ends with a concrete next step. The baseline also foregrounds its takeaway effectively. Concision (−1/1): The candidate repeats the limits on feature ranking and the historical-only nature of the cohort more often than necessary. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate examines linkage, temporal coverage, event quality, product telemetry, and joint industry–contract-size patterns, including confounding; the baseline lists feature families and segments without comparable checks. Reasoning (+3/3): The candidate correctly distinguishes renewal dates from outcomes and explains why feature rankings are not estimable, then proposes point-in-time validation. The baseline inconsistently compares past-due with upcoming accounts and then describes the contrast as churned versus renewed, without substantiating its numerical ranking. Practical grounding (+2/2): The candidate ties provisional service priorities to observed contract exposure and specifies the missing inputs, rather than prescribing risk alerts and industry treatments on unvalidated evidence. Impact (+1/1): The candidate explains why strategic contracts merit capacity planning given their share of contract value, without equating exposure with expected loss; the baseline promises improved retention without evidence of an intervention effect. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s two charts have readable titles, clear axis labels, restrained colors, and useful annotations. The baseline has a clear two-color legend, but its small, rotated variable names and generic “Average Value” axis make it harder to read. Chart appropriateness & accuracy (+3): The candidate uses zero-based bars to show annual conversation counts and compare contract values across ordered size categories. The shaded years make the coverage gap visible, and the ACV bars and company-count labels agree with the table. The baseline’s grouped bars suit a two-cohort comparison in principle, but putting counts, durations, and proportions on one raw scale makes several comparisons effectively invisible. Text–visual synergy & insightfulness (+2): The candidate explains why the timeline gap matters and distinguishes strategic contracts’ share of historical exposure from churn risk. The baseline explicitly introduces its chart and discusses specific differences, but readers cannot readily verify those differences from the bars. The candidate could make the ACV takeaway even faster to grasp by labeling the strategic share directly on the chart.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 10,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The audit and feature-definition tables make requirements, evidence, and consequences easy to compare; the baseline disperses comparable information across nested bullets and captions. Flow (+2/3): The candidate moves from the decision to the audit, proposed method, historical exposure, and next steps, while the baseline puts key caveats after its rankings and prescriptions. Takeaways (+2/2): The opening makes clear that neither a validated ranking nor a current outreach list is available, and the closing checklist identifies what would change that. Concision (0/1): The candidate avoids the baseline’s repeated AUC list and outreach scripts, but repeats its own non-estimability and historical-only caveats. Total: +7.",
+            "score": 7
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds join-cardinality, temporal-coverage, and event-consistency checks, tests both 90-day boundary conventions, and shows industry–size confounding rather than treating segment rankings as independent evidence. Reasoning and evidence (+3/3): The baseline’s disclosed heuristic labels and time-agnostic proxies measure separation against constructed labels, not actual renewal outcomes; near-chance AUCs and health-score correlations do not validate its ranking. The candidate correctly withholds performance claims and specifies point-in-time definitions and temporal validation. Grounded decisions (+2/2): It uses dated contract exposure to inform capacity planning and verified service needs to guide outreach, rather than presenting stale cohorts, unvalidated composite weights, or fixed thresholds as actionable risk evidence. Anticipated impact (+1/1): It explains why strategic accounts may warrant more service capacity and proposes testing outreach before scaling, rather than inferring that changing correlated features will reduce churn. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s two charts use readable typography, restrained colors, clear axis units, and direct annotations. The baseline’s annotated heatmap is also readable, but overlapping bubbles and long, rotated variable names make several other figures harder to scan. Chart appropriateness & accuracy (+2): The candidate’s zero-based bars suit annual counts and contract-value comparisons, and the bar heights and cohort counts match the surrounding text and table. The annual shading is coarser than the exact renewal dates, but clear at the chart’s year-level resolution. The baseline uses a wider range of appropriate chart types, but its health-quartile plot puts measures with different units on one raw scale, flattening most comparisons. Text–visual synergy & insightfulness (+3): The candidate explains what the shaded timeline gap means for interaction coverage and quantifies the strategic segment’s value concentration without equating exposure with churn risk. The baseline references its figures, but the high-pressure box has a slightly lower median despite the claim of longer resolution times, and the health-correlation chart does not show the same feature ranking as the AUC results it is said to reinforce. Total: +7.",
+          "score": 7
+        },
+        "readability": 7,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate’s tables make it easy to connect each data limitation to its analytical consequence and each proposed feature to its definition. The baseline is highly skimmable, but its ranked list presents gaps on different scales as though they were comparable. Flow (+2/3): The candidate moves from feasibility to feature design, validation, and operational next steps; the baseline revisits similar recommendations across several sections. Takeaways (+1/2): Both foreground their conclusions, but the candidate clearly separates what can be done now from what requires new data. Concision (-1/1): The candidate is denser and repeats that the indicators cannot be ranked and the historical cohort is not a current outreach list.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): Both cover communication, support, product use, industry, and contract size. The candidate adds checks on join cardinality, temporal coverage, event consistency, cohort boundaries, and industry–size confounding, though it cannot estimate segment effects. Reasoning and evidence (+3/3): The candidate explains why distinguishing existing risk labels does not validate prediction of observed churn, quantifies key data defects, and proposes point-in-time validation with uncertainty and calibration checks. The baseline claims high accuracy without observed renewal outcomes or out-of-sample evidence. Decision support (+2/2): The candidate separates historical contract exposure from churn probability and offers conditional service actions rather than deploying the baseline’s unsupported weights and thresholds. Anticipated impact (+1/1): It explains why strategic accounts may warrant more service capacity based on their share of contract value and proposes testing outreach before scaling, whereas the baseline projects improved renewals without evidence of intervention effectiveness.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s two charts use readable typography, plain-language axes, restrained colors, and useful count labels. The baseline offers more visual variety and a readable annotated heatmap, but raw field names, angled cadence labels, and inconsistent color emphasis make it less polished. Chart appropriateness & accuracy (+2): The candidate uses zero-based bars, chronological years, and a sensible contract-size order, and its plotted values agree with the accompanying text and table. The timeline shading is appropriately read at year-level granularity, not as exact renewal dates. The baseline’s bars, box plots, and heatmap are broadly suitable, but the heatmap shows about 0.009 for adoption–health and 0.78 for sentiment–health, not the stated 0.65 and 0.45. Text–visual synergy & insightfulness (+3): The candidate explains why the shaded conversation gap matters and distinguishes the strategic segment’s roughly 61% share of historical contract value from churn risk. The baseline places charts near relevant prose, but its contract-size narrative reverses the visible ranking: strategic has the highest plotted high-risk share and small the lowest. Its summary also glosses over visible overlap in the box plots.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate’s requirement–evidence–consequence table and feature-definition table make the limitations and proposed measures easier to scan than the baseline’s nested lists, which also contain broken bold formatting. Flow (+1/3): Both reports lead with the conclusion and use clear sections, but the candidate more clearly separates observed data, proposed validation, historical exposure, and operational advice. Takeaways (+1/2): Both highlight their main conclusion; the candidate also makes the decision boundary explicit—no current outreach list or validated ranking—and ends with a concrete data checklist. Concision (−1/1): The baseline is quicker to read. The candidate repeats the limits on ranking and historical exposure, and its chart descriptions partly restate adjacent prose. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate covers all six proposed features, distinguishes historical validation from live scoring, tests alternative 90-day boundaries, and examines industry–contract-size confounding. The baseline’s four quadrants offer a useful descriptive lens but do not establish distinct renewal-risk groups. Evidence and reasoning (+3/3): The candidate quantifies join ambiguity, timing gaps, and reopen inconsistencies, explains why outcome-based comparisons are not estimable, and proposes time-ordered evaluation and calibration. The baseline treats median splits, a satisfaction proxy, and a reported reopen average as evidence of churn risk without showing renewal outcomes or validating discrimination. Grounded decisions (+2/2): The candidate separates contract exposure from expected loss and conditions outreach on verified dates and account needs; the baseline calls for immediate targeting based on unvalidated risk labels. Anticipated impact (+0/1): The baseline gives a plausible rationale for why poor support could harm customer health but overstates the expected renewal benefit. The candidate is more cautious and proposes measuring outreach outcomes, but does not develop a substantially stronger account of likely intervention effects. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s two charts have readable titles, labeled axes, restrained colors, and direct annotations. The baseline labels both axes and provides legends, but overlapping bubbles, similar industry hues, and a crowded size legend make the scatterplot harder to decode. Chart appropriateness & accuracy (+2/3): Zero-based bars suit yearly counts and contract-value comparisons, and the plotted values agree with the accompanying text and table. The shaded band marks renewal years rather than exact dates; labeling it as year-level coverage would improve precision. The baseline scatterplot is suitable for comparing resolution time and sentiment, but its median splits are presented as risk categories even though neither axis encodes observed renewal outcomes. Text–visual synergy (+1/3): Both reports explicitly explain their figures, and the baseline’s quadrant walkthrough is useful. The candidate more clearly distinguishes what its charts show from what they cannot establish: missing conversation coverage is not evidence of no customer contact, and historical contract exposure is not churn risk. The baseline’s industry-concentration claims are difficult to verify from overlapping, similarly colored bubbles without quadrant counts. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate’s tables make it easy to connect each data limitation to its analytical consequence and each feature to its definition. The baseline’s short ranked lists are faster to scan, but do less to explain what the metrics represent. Flow (+2/3): The candidate progresses from feasibility to measurement, historical exposure, and next steps; the baseline returns to risk distribution and segment rankings after its recommendations. Takeaways (+1/2): The candidate distinguishes what can be acted on now from what must wait for better data, although its recommendations appear late; the baseline also foregrounds its main conclusions. Economy (-1/1): The added detail is mostly useful, but the candidate repeats the no-ranking caveat and restates some chart takeaways in prose. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate checks join cardinality, time coverage, event consistency, segment confounding, and sensitivity to the 90-day boundary. The baseline offers industry and plan breakdowns but does not examine whether those comparisons are interpretable. Evidence and reasoning (+3/3): The baseline treats correlations with an unexplained risk score as evidence of observed churn prediction. The candidate explains why outcomes and point-in-time predictors cannot be reconstructed, and proposes time-ordered validation with uncertainty estimates and calibration checks. Grounded decisions (+2/2): The candidate separates historical contract value from current exposure and churn probability, and makes outreach conditional on verified dates and service needs; the baseline prescribes interventions based on unvalidated rankings. Anticipated impact (+1/1): The candidate explains how concentrated contract value can inform staffing and proposes measuring whether outreach improves outcomes before scaling; the baseline implies benefits without a way to test them. The candidate’s segment playbooks remain hypotheses, not demonstrated effects. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s muted palette, horizontal labels, and direct count annotations make its two charts easy to scan. The baseline has clear titles, axes, and color scales, but its raw field names, long diagonal industry labels, and saturated yellow plan bars are less polished. Chart appropriateness & accuracy (+2): The candidate’s zero-based bars suit the annual counts and contract-value comparisons and agree with the adjacent text and table, though the renewal shading is only precise to the year. The baseline uses a wider range of mostly suitable chart types, including sensible ranked bars, but its histogram does not mark the risk-category thresholds discussed in the text, and its heatmap shows feature coverage at −0.54 rather than the stated −0.42. Text–visual synergy & insightfulness (+2): The candidate explains why the shaded gap matters and distinguishes the strategic segment’s concentration of contract value from churn risk. The baseline also references its figures, but the narrative overlooks the heatmap’s largest absolute correlation (days since milestone, +0.60) and does not address the prominent high-coverage, long-resolution outlier in the scatter plot. Overall, the candidate’s fewer figures communicate their intended takeaways more reliably.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 6
+      }
+    ],
+    "completeness": 41.666666666666664,
+    "accuracy": 25,
+    "insightfulness": 25,
+    "rubric": 27.77777777777778,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 52.66666666666667
+  }
+}

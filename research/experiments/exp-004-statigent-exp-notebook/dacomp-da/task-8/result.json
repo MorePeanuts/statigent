@@ -1,0 +1,310 @@
+{
+  "taskId": "dacomp-008",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 75,
+    "toolCalls": 75,
+    "tokens": {
+      "input": 59802,
+      "output": 42180,
+      "cacheRead": 2491904,
+      "cacheWrite": 0,
+      "total": 2593886
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 181018,
+    "tokens": {
+      "input": 282416,
+      "output": 5496,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 287912
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 13,
+      "toolCalls": 16,
+      "tokens": {
+        "input": 17585,
+        "output": 9745,
+        "cacheRead": 225280,
+        "cacheWrite": 0,
+        "total": 252610
+      }
+    },
+    "investigator": {
+      "modelCalls": 62,
+      "toolCalls": 59,
+      "tokens": {
+        "input": 42217,
+        "output": 32435,
+        "cacheRead": 2266624,
+        "cacheWrite": 0,
+        "total": 2341276
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "Analysis complete. `final_result.md` is in the working directory, with 8 charts in `report/`.\n\n**What the data shows:**\n\n- **Headline deviation is an artifact of unfinished work.** Mean `Budget − Actual` across all 299 rows is **+45.03** (83% \"under budget\"), but restricted to the 176 finished (Completed/Delayed) projects the mean collapses to **+3.37** with 28.4% over budget. Deviation correlates −0.615 with completion % (−0.930 for the relative measure) — the apparent savings are unspent budget. All results are reported both ways.\n- **Project Type:** all rows show +59.7 / +62.6 / +9.4 (Software / Infrastructure / Marketing, KW p = 1.0e-07); finished-only shows +5.4 / +3.8 / +1.2 (KW p = 0.023, ANOVA p = 0.64). Mean budgets differ ~4×, and *relative* deviation by type is not significant (p = 0.40 / 0.094) — the type gap is a scale and status effect, not overweighted spending.\n- **Risk Level is confounded with status:** the Medium-Risk +100.7 mean falls to +0.4 finished, and the ordinal trend reverses (Spearman +0.278 → −0.139). Risk does predict *overrun frequency*, though: 13.5% / 76.5% / 52.5% of finished Low/Medium/High projects went over budget, with ~8× larger SD at High Risk.\n- **Team Size** is the most robust correlate with absolute deviation (r = 0.42 / 0.34) but weak for relative deviation (0.10 / 0.19) — it proxies project scale (r = 0.74–0.78 with budget).\n- **Customer Satisfaction** flips sign between samples (−0.43 → +0.20); it tracks delivery status and slippage (r = −0.72), so it's an outcome, not a predictor.\n- **Finished-project regression (n = 133, R² = 0.476):** schedule slippage (−1.155 per day late, p = 9e-07), Delayed status, CSAT and Team Size are significant; Type, Risk and Priority are not. Overrun and lateness are the same failure mode.\n\nAnomalies flagged: three near-duplicate Infrastructure rows supplying the top-3 deviations, zero placeholders on 5 Cancelled rows, 166 missing actual end dates, and slippage compressed to −5…+28 days.",
+  "startedAt": "2026-12-30T17:57:55.772Z",
+  "finishedAt": "2026-12-30T18:06:55.353Z",
+  "durationMs": 538228,
+  "runDurationMs": 341991,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Field mapping and metric definition (Path A)",
+        "dimension": "completeness",
+        "reason": "The schema inspection maps all six fields, and the report defines signed and relative deviation, distinguishes the 299-row and 176-row scopes, and uses unchanged source budget units because currency is undocumented.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Calculation and group alignment verification (Path A)",
+        "dimension": "accuracy",
+        "reason": "Source type counts agree with the group table and units are consistent, but there is no seeded random sample of at least five records with manual subtraction checked against program results.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Definition boundary and applicability (Path A)",
+        "dimension": "insightfulness",
+        "reason": "The report quantifies the effect of partial spending, discusses budget-scale comparability, and states which sample it uses for performance claims. Its applicability statement is weakened by treating all Delayed records as finished despite 43 lacking an end date.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.1 — Six core grouping columns (Path A)",
+        "dimension": "completeness",
+        "reason": "All three types have count, mean, median, sample SD, and IQR in both scopes, but none has a 95% confidence interval for the mean.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Independent group recalculation (Path A)",
+        "dimension": "accuracy",
+        "reason": "The notebook shows grouped totals and counts, but no independent type-level recomputation with intermediate quantities and a check against the main table.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Skewness and robustness by type (Path A)",
+        "dimension": "insightfulness",
+        "reason": "The report explains the influence of partial spending and contrasts tail thickness across types, but does not calculate or apply the required per-type mean–median-to-SD threshold.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.1 — Histogram and type boxplots (Path A)",
+        "dimension": "completeness",
+        "reason": "Figures 1 and 2 provide the requested overall histogram and type boxplots. The plotting code specifies 40 histogram bins and uses standard boxplot whiskers and fliers.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.2 — Per-type IQR outliers and spot checks (Path A)",
+        "dimension": "accuracy",
+        "reason": "The notebook gives a pooled IQR fence and extreme records, but not per-type IQR outlier lists or three manual fence classifications within one type.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.3 — Distribution shape and decision evidence (Path A)",
+        "dimension": "insightfulness",
+        "reason": "The right-skew conclusion is supported by positive skewness (1.78), a mean above the median (45.03 vs 7.60), and a pooled IQR check with 29 upper-tail flags and no lower-tail flags.",
+        "score": 1
+      },
+      {
+        "criterion": "1.4.A.1 — Test choice and follow-up (Path A)",
+        "dimension": "completeness",
+        "reason": "The analysis runs Shapiro–Wilk and Levene, then emphasizes Kruskal–Wallis with Holm-adjusted Dunn comparisons. Shapiro–Wilk is pooled rather than within each type, a limitation of the assumption check.",
+        "score": 1
+      },
+      {
+        "criterion": "1.4.A.2 — Test statistic, degrees of freedom, p-value, and effect size (Path A)",
+        "dimension": "accuracy",
+        "reason": "The report supplies H, F, and p-values, but does not report degrees of freedom or an effect size.",
+        "score": 0
+      },
+      {
+        "criterion": "1.4.A.3 — Type ranking supported by pairwise evidence (Path A)",
+        "dimension": "insightfulness",
+        "reason": "The all-row Dunn comparisons support Software and Infrastructure above Marketing, without a detected Software–Infrastructure difference (p = 0.34). The finished-status analysis identifies Software–Marketing as the only significant adjusted pair (p = 0.035).",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Pearson and Spearman matrices (Path A)",
+        "dimension": "completeness",
+        "reason": "The notebook prints both larger matrices containing the requested 3×3 blocks and unit diagonals. Complete matrix p-values are missing, notably for Team Size versus Customer Satisfaction.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Three core relationships (Path A)",
+        "dimension": "accuracy",
+        "reason": "Separate coefficients and inferential evidence are provided for deviation with Team Size, Customer Satisfaction, and ordinal Risk Level.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.3 — Directional thresholds (Path A)",
+        "dimension": "insightfulness",
+        "reason": "The report labels directions and describes relative Team Size correlations as weak, but does not state and systematically apply a numeric threshold to those labels.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Risk-level visualization and table (Path A)",
+        "dimension": "completeness",
+        "reason": "Figure 3 provides risk-level boxplots and the table provides counts, means, and medians, but no 95% mean confidence intervals or inferential substitute.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Risk significance and trend (Path A)",
+        "dimension": "accuracy",
+        "reason": "Kruskal–Wallis results are supplemented by ordinal Spearman coefficients and p-values for both samples, meeting the main-test-plus-trend requirement.",
+        "score": 2
+      },
+      {
+        "criterion": "2.2.A.3 — Risk order and evidence (Path A)",
+        "dimension": "insightfulness",
+        "reason": "All-row means explicitly follow Medium > High > Low, with an omnibus p = 1.3e−16. The report also shows that the ordering changes in the status-restricted sample; the omnibus test does not establish every pairwise difference.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.1 — Model specification, estimates, and diagnostics (Path A)",
+        "dimension": "completeness",
+        "reason": "The executed OLS output includes all required predictors, coefficient/SE/t/p tables, R² and adjusted R², plus VIF diagnostics. The final report abridges the coefficient tables, and the VIF calculations omit the risk indicators.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.2 — Directional consistency and significance (Path A)",
+        "dimension": "accuracy",
+        "reason": "The all-row absolute-deviation model retains the bivariate directions: positive Team Size, negative CSAT, and positive risk contrasts versus Low Risk. Team Size and the risk contrasts are significant; this consistency does not extend to every sensitivity model.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.3 — Regression conclusions with coefficient evidence (Path A)",
+        "dimension": "insightfulness",
+        "reason": "The report identifies a positive adjusted Team Size association, backed by the notebook estimates (all rows: β = 3.431, SE = 0.850, p ≈ 0.00007; dated subset: β = 0.378, SE = 0.177, p = 0.034). These estimates support association, not causal effects.",
+        "score": 1
+      },
+      {
+        "criterion": "2.4.A.1 — Four business conclusion blocks (Path A)",
+        "dimension": "completeness",
+        "reason": "The report covers Project Type differences, Team Size exposure and banding, Risk Level dispersion and overruns, and the Customer Satisfaction relationship.",
+        "score": 1
+      },
+      {
+        "criterion": "2.4.A.2 — Statistical evidence for each business conclusion (Path A)",
+        "dimension": "insightfulness",
+        "reason": "Each block has inferential evidence in the report: type tests, Team Size correlations and band tests, risk tests, and CSAT correlation or rank-test p-values. Some operational wording goes beyond the evidence, particularly the claim that CSAT is an outcome rather than a predictor and that lateness and overrun are the same failure mode.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate defines the sign convention and units up front and uses aligned tables to make all-project versus finished-project comparisons easy to check. The baseline is faster to skim, but its prose makes comparisons less precise. Logical flow (+1/3): The candidate moves from headline findings to evidence, limitations, and recommendations; the baseline is more compact, and the candidate’s out-of-order figures and late robustness recap interrupt the flow. Takeaway emphasis (+1/2): The candidate foregrounds the distinction between unspent budget and realized savings and connects it to specific reporting and monitoring actions. The baseline also highlights its actions clearly. Concision (−1/1): The candidate repeats several figures and interpretations across the opening, detailed sections, robustness recap, and recommendations. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds finished-only and budget-normalized comparisons, status stratification, dispersion and overrun rates, subgroup counts, and adjusted models. These distinguish project mix and budget scale from performance in ways the baseline’s aggregate rankings cannot. Reasoning and evidence (+2/3): Tests, sample sizes, model diagnostics, and small-cell cautions make the candidate substantially more rigorous than the baseline’s unsupported root-cause and optimal-team claims. However, the headline reverses the meaning of the negative CSAT correlation, timing missingness is reported inconsistently, and calling lateness and overrun the ‘same failure mode’ overstates an association. Grounded decision support (+1/2): Separating unspent budget from realized savings and using overrun rates and dispersion to inform reserves are better grounded than the baseline’s 20–30% surplus target or staffing prescription. The blanket advice to exclude risk from forecasts is not supported by the mean-deviation model alone, especially given the observed differences in overrun frequency. Anticipated impact (+1/1): The candidate explains how finished-only reporting would reduce apparent savings and why schedule monitoring could flag cost exposure; the baseline promises benefits from replicating a project configuration without isolating its effects. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s dashboards are readable and use direct value labels, but the candidate has clearer panel hierarchy, horizontal category labels, explicit units and sample sizes, and distinct marker shapes for project status. The candidate is occasionally crowded: legends and callouts sit over data in Figure 5, and Figure 7’s −0.43 label runs into the bottom axis. Chart appropriateness & accuracy (+2/3): The baseline’s zero-based bars and team-size histogram are sensible, but its team-size scatter does not say that the points appear to summarize each team size. The candidate’s project-level scatterplots, boxplots with mean markers, and signed bars better show variation, outliers, and group differences. Separate vertical scales in Figures 2 and 6 make cross-panel magnitudes harder to judge by eye. Text–visual synergy & insightfulness (+2/3): The candidate’s panel-specific captions explain what to look for, and Figure 7 makes the drop in mean deviations and the reversal in the relative-CSAT correlation easy to see. The baseline’s prose matches many of its bar labels, but its detailed graphic sits in the risk section despite showing budget by type and team-size distribution. The candidate also overstates Figure 7: absolute-CSAT correlation approaches zero without changing sign. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate states the sign convention, units, and sample sizes up front, and aligned tables make the two populations easy to compare. The baseline is lighter to scan but leaves the subtraction order implicit. The candidate's opening gloss of the negative CSAT correlation contradicts its own sign convention. Organization (+2/3): The executive summary, factor-by-factor analysis, robustness check, and recommendations build a clearer argument than the baseline's topic-by-topic observations, though the cross-tab and out-of-order figures interrupt the flow. Takeaways (+1/2): Both highlight insights and actions, but the candidate makes the distinction between unspent budget and realized savings more prominent and actionable. Economy (−1/1): The baseline is substantially tighter; the candidate repeats the same figures across headlines, captions, and the robustness recap. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline's aggregate chart descriptions by comparing all versus finished work, absolute versus proportional deviations, overrun frequency versus spread, and Type × Risk cells, with adjusted models as a further check. Evidence and reasoning (+2/3): Counts, effect sizes, tests, and diagnostics substantially improve on the baseline's unquantified claims and speculative explanations. However, Kruskal–Wallis does not establish mean differences in unequal-spread groups, calling lateness and overruns the same failure mode overstates association, and the missing-date accounting does not reconcile: 112 in progress + 11 cancelled + 4 delayed gives 127, not 166. Practical grounding (+1/2): The candidate ties reporting, reserves, and data-quality actions to observed patterns rather than generic advice, but dismissing risk as a forecast input is too broad given the observed differences in overrun frequency and the lack of forecast validation. Impact (+1/1): It explains why excluding unfinished work changes reported savings and why reserve decisions should reflect downside frequency and spread, whereas the baseline mainly promises general improvement. Slippage is a monitoring candidate, not yet a validated leading indicator. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate improves on the baseline’s readable but plain charts with numbered panels, explicit units and sample sizes, and status markers that differ by both color and shape. Repeated legends and dense annotations add some clutter, and Figure 8 appears before Figure 7. Chart appropriateness & accuracy (+2/3): Both reports use suitable basic chart types, but the candidate’s histograms, boxplots with mean markers, and paired comparisons expose distribution shape and subgroup differences more clearly than the baseline’s mean bars and mirrored pairplot. The candidate’s changing y-scales in Figures 2 and 6 make cross-panel magnitudes harder to compare by eye, and Figure 5 labels its fitted line as covering all 299 rows without explaining why it is drawn only for satisfaction scores above about 6. Text–visual synergy (+3/3): The candidate’s captions point readers to visible patterns, such as the weaker proportional relationship with team size in Figure 4 and the satisfaction sign change summarized in Figure 7. The baseline introduces each plot, but its prose names project types absent from its bar chart and describes a steadily increasing risk median even though the boxplot peaks at Medium Risk. The candidate still has a local mismatch: Figure 3’s caption calls the largest positive deviation the ‘worst’ despite defining positive values as under budget. Total: +8.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s side-by-side tables make the all-project versus finished-project comparison easy to scan, and it defines the sign and units up front. The baseline’s short bullet summary is quicker to read than the candidate’s seven dense opening findings. Organization (+1/3): The candidate moves logically from the portfolio distribution to segment analysis, robustness checks, and recommendations; the baseline has a clear summary-to-method opening but, as supplied, stops partway through the method. Emphasis (+1/2): The candidate makes the main reporting change explicit—separate unspent budget from savings on finished work—and closes with concrete actions, whereas the baseline mostly highlights results. Concision (−1/1): The same status explanation and headline numbers recur in the summary, captions, robustness section, and recommendations. The candidate’s statement that a negative CSAT correlation means more underspending goes with higher satisfaction also directly confuses the reader. Net: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Coverage (+4/4): The baseline relies on pooled summaries and correlations. The candidate tests how those findings change when unfinished work is excluded and deviations are normalized by budget, then examines status mix, type-by-risk cells, overrun frequency versus severity, and adjusted associations. Evidence and reasoning (+1/3): The additional tests, sample counts, and collinearity checks strengthen the analysis, but the candidate misstates the sign of the pooled CSAT relationship in its summary, says the type ranking is preserved even though Software and Infrastructure swap places, and gives incompatible missing-date counts: 166 missing dates minus 123 unfinished projects implies 43 missing among finished projects, not four. Calling lateness and overrun the same failure mode also goes beyond the regression evidence. Practical grounding (+1/2): Finished-project KPIs, reserve review based on frequency and dispersion, and data-quality fixes are more useful than the baseline’s speculative underinvestment explanation. However, rejecting risk level outright as a forecast input is not justified by nonsignificance in a model of average deviation, particularly given the observed differences in overrun rates. Anticipated impact (0/1): Schedule escalation has a clearer rationale than the baseline’s suggested trade-off, but the candidate does not establish that slippage is observable early enough to predict overruns or that escalation will reduce them. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+4): The supplied baseline is a readable bullet summary but shows no charts. The candidate adds eight polished figures with legible titles and axes, restrained colors, and useful legends and sample-size labels. Some annotations are crowded, and Figure 8 appears before Figure 7. Chart appropriateness & accuracy (+2): Histograms show skew, boxplots reveal spread and outliers, status-coded scatterplots show clusters, and zero-based grouped bars make the cohort contrasts easy to read. The heatmaps use a shared, zero-centered correlation scale. Different vertical scales in Figures 2 and 6 make direct cross-panel magnitude comparisons less intuitive, and Figure 5's headline says 'smaller cost deviations' although it plots signed deviations, not their magnitudes. Text–visual synergy & insightfulness (+2): The baseline states the comparisons in prose; the candidate's captions guide readers to specific visual evidence, such as the Medium-Risk drop and the relative-CSAT sign flip. Figure 7 consolidates the central comparison effectively, though its caption overstates the CSAT result: only the relative-deviation correlation changes sign; the unscaled correlation stays negative and approaches zero. Total: +8.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate's explicit sign convention and side-by-side tables make the comparison between all projects and finished projects much easier to interpret than the baseline's isolated averages, though some test-heavy passages are dense. Flow (0/3): The candidate progresses logically from findings to evidence, limitations, and recommendations, but the baseline is quicker to navigate and the candidate places some supporting figures out of sequence. Takeaway emphasis (+1/2): Both use strong headings and bold text, but the candidate makes the distinction between savings and unspent budget a clear organizing takeaway and ties it to reporting decisions. Concision (−1/1): The baseline is leaner; the candidate repeats several headline contrasts in the findings, captions, robustness table, and recommendations. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline's pooled comparisons by separating finished work from the full portfolio, comparing absolute and relative deviation, examining tails and cross-tabs, and fitting adjusted models. Reasoning and evidence (+2/3): Sample sizes, tests, and data-quality caveats substantially improve on the baseline's speculative explanations. However, the candidate's headline gloss reverses the meaning of the negative all-row CSAT correlation, and its claim of 43 finished rows missing dates conflicts with the limitations section's count of only four Delayed rows missing dates. It also overstates what the regression establishes about lateness and overruns. Practical grounding (+2/2): Finished-work reporting, scrutiny of extreme records, and reserve discussions based on overrun frequency and dispersion are much better grounded than the baseline's unsupported team-size targets, reserve cuts, and savings forecasts. The blanket advice to exclude risk from forecasting is nevertheless stronger than the evidence supports. Anticipated impact (+1/1): The candidate explains why monitoring slippage could flag cost exposure and quantifies the observed direction, unlike the baseline's speculative impact estimates; the effect of intervening remains untested. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s numbered panels, restrained colors, light gridlines, and explicit units and sample sizes are easier to scan than the baseline’s two oversized dashboards, where rotated labels and heavy error bars compete with the data labels. The candidate still has some crowded annotations, and Figure 8 appears before Figure 7. Chart appropriateness & accuracy (+2/3): The baseline uses sensible basic charts, but its error bars are undefined and its risk categories are not in ordinal order. The candidate improves on this with boxplots that distinguish medians from means, status-coded scatterplots, zero-based comparison bars, and heatmaps sharing a symmetric correlation scale. Different y-axis ranges in Figures 2 and 6 make direct comparisons of visual magnitude harder, though Figure 7 provides common-scale comparisons within each metric. Text–visual synergy & insightfulness (+2/3): The baseline’s prose mostly repeats headline values and leaves several panels unexplained. The candidate’s captions direct readers to the distribution tail, subgroup differences, and the all-versus-finished contrasts. However, Figure 5 shows only pooled trend lines while its caption discusses finished-only slopes, and Figure 7’s caption says the CSAT correlations flip when only the relative-deviation correlation does. Total: +7.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate defines the sign and units up front and uses side-by-side tables to make cohort comparisons legible; the baseline is easier to skim but leaves the meaning of positive deviation unclear in its narrative. Organization (+1/3): The candidate leads with findings and proceeds through distribution, segments, robustness, and limitations; the baseline’s consistent per-factor template is also effective, and the candidate’s cross-tab figure appears away from its main discussion. Takeaways (+1/2): The candidate makes its central distinction between unspent budget and final cost performance explicit and closes with concrete actions, though seven dense headline findings dilute the emphasis. Economy (−1/1): The candidate repeats several results in the opening, detailed sections, and robustness recap, whereas the baseline is substantially leaner. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s means and isolated correlations by comparing all rows with a finished cohort, using absolute and relative measures, and examining tails, overrun rates, cross-segments, and adjusted models. Evidence and reasoning (+2/3): Sample sizes, diagnostics, and sensitivity checks are a substantial improvement over the baseline, which interprets positive Budget − Actual values as overruns and reads its negative satisfaction correlation backward. The candidate nevertheless repeats a sign error in its CSAT headline, gives inconsistent missing-date counts, and sometimes turns associations into claims about drivers. Grounded decisions (+1/2): Separating final cost reporting from open-project balances and auditing suspect records are more actionable than the baseline’s generic recommendations, but ruling out risk as a forecast input is not supported by the overrun-rate differences or by a model of mean deviation alone. Anticipated impact (+1/1): The candidate quantifies why late and high-risk projects merit monitoring, whereas the baseline offers largely unquantified benefits; neither establishes that intervention will reduce overruns. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline charts are clean and labeled, but use small typography and angled project-type labels. The candidate’s aligned panels, readable unit labels, restrained palette, and consistent status markers make comparisons easier to scan. Some legends and callouts crowd the data, particularly in Figure 5. Chart appropriateness & accuracy (+2): The baseline uses sensible zero-based bars and scatterplots. The candidate adds well-matched histograms, boxplots, and subgroup comparisons that reveal skew, spread, and status differences the baseline means conceal. Differing panel scales in Figures 2 and 6 make cross-panel magnitudes less intuitive, and Figure 5 does not explain why the all-row trend line is drawn only over part of the displayed score range. Text–visual synergy & insightfulness (+3): Candidate captions point to specific features, such as the collapse in Medium Risk’s mean deviation and the sign reversal for relative deviation versus satisfaction. The baseline prose contradicts its charts on project categories, the highest-deviation risk group, and both scatterplot correlations. The candidate still overstates Figure 7 slightly: only the relative satisfaction correlation flips sign. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      }
+    ],
+    "completeness": 88.88888888888889,
+    "accuracy": 33.333333333333336,
+    "insightfulness": 100,
+    "rubric": 66.66666666666667,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 72
+  }
+}

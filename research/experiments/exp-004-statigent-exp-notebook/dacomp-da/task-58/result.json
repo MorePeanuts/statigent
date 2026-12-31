@@ -1,0 +1,388 @@
+{
+  "taskId": "dacomp-058",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 123,
+    "toolCalls": 119,
+    "tokens": {
+      "input": 121447,
+      "output": 81081,
+      "cacheRead": 8703616,
+      "cacheWrite": 0,
+      "total": 8906144
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 187565,
+    "tokens": {
+      "input": 537117,
+      "output": 6478,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 543595
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 15,
+      "toolCalls": 17,
+      "tokens": {
+        "input": 38436,
+        "output": 5792,
+        "cacheRead": 389760,
+        "cacheWrite": 0,
+        "total": 433988
+      }
+    },
+    "investigator": {
+      "modelCalls": 108,
+      "toolCalls": 102,
+      "tokens": {
+        "input": 83011,
+        "output": 75289,
+        "cacheRead": 8313856,
+        "cacheWrite": 0,
+        "total": 8472156
+      }
+    }
+  },
+  "investigations": 6,
+  "answer": "All checks pass. The deliverable is complete and internally verified.\n\n## What was built\n\n**`/workspace/final_result.md`** — full report with 8 embedded charts in `report/`, plus 13 supporting CSVs (`campaign_health_scores.csv` for all 50 campaigns and the per-dimension comparison tables).\n\n**Screening:** a campaign enters the risk population if it has a campaign-month with `cost > 1000` AND reported `roas < 0.8` → **11 campaigns, 155 campaign-months, 38.3% of all spend ($6.87M), pooled ROI 6.56 vs 8.96**.\n\n**Health score** — Cost Efficiency 40% / Conversion Quality 35% / Competitiveness 25%, percentile-normalised within the 50-campaign peer set: 14 Critical, 18 High, 7 Medium, 11 Low. All 11 flagged land in Critical (7) or High (4), health 18.6–47.5 vs a 56.8 mean for the other 39 (AUC 0.897).\n\n## Three findings that matter most\n\n1. **The screen is flag-driven, not arithmetic.** For 10 of the 11 campaigns the published `roas`, `quality_score` and `impression_share` are frozen constants that contradict their own money columns (`conversion_value/cost` 1.2–18.7). All 559 rows with `roas ≥ 0.8` reconcile to within 0.005; 154 of the 155 rows below 0.8 do not. Under a recomputed ROI only 2 rows/2 campaigns qualify, and campaign **97** is the only one failing both definitions. The column was reported, not altered.\n2. **Risk concentrates by type and industry, not by strategy.** Display: 52.9% of its campaign-months flagged (2.2× base) and **75.5% of its spend**; Travel: 55.3% of months and 65.1% of spend. Shopping has zero flagged months and ROI 13.70; all 11 \"Low\" campaigns are Shopping. Device is neutral (38% ± 0.5pt, ROI 8.2–8.6), so device and geo are per-campaign levers rather than risk sources.\n3. **Flat budgets, eroding returns.** ROI swings ±26% month to month while cost stays within ±8%; YoY the flagged set grew spend +4.1% and conversions +6.5% but **lost 15.9% ROI** (56: −60%, 184: −55%, 69: −50%).\n\n## Scope limits stated in the report\n\n17 months of data, not 18 (no 2023-01, so 2024-01 has no YoY base); `campaign_report` covers 50 of 200 campaigns; `avg_position` exists for only 20 campaigns (4 flagged); seasonality is not identifiable because each calendar month appears once at full coverage — only the observed swing is reported; geo/device tables reconcile at 0.667/0.996 of campaign cost, so they are used as ratios only.",
+  "startedAt": "2026-12-30T21:12:05.196Z",
+  "finishedAt": "2026-12-30T21:23:58.309Z",
+  "durationMs": 711755,
+  "runDurationMs": 524014,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Field dictionary and joins",
+        "dimension": "completeness",
+        "reason": "The inspection enumerated the four report schemas and the campaign IDs used to link them, but the report pooled keyword positions by campaign rather than documenting a June 2024 join on campaign_id and 2024-Q2.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Time verification",
+        "dimension": "accuracy",
+        "reason": "Verified 17 monthly labels from 2023-02 to 2024-06 and six quarters from 2023-Q1 to 2024-Q2. A notebook check constructed quarter keys and repaired the missing hyphen, but did not provide the specified SQLite formula and explicitly verify both requested month-to-quarter examples.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.3 — Consistent time baseline",
+        "dimension": "insightfulness",
+        "reason": "The report explains the missing month and the balanced panel, but does not carry a quarterly keyword baseline into each constituent month or impute missing position at 2.452.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — June screening rule",
+        "dimension": "completeness",
+        "reason": "Uses the correct cost and published ROAS inequalities, but defines eligibility as any qualifying month rather than explicitly screening the June 2024 snapshot.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — June screening results",
+        "dimension": "accuracy",
+        "reason": "Identifies all 11 correct campaign IDs and their metadata, but the screening table substitutes pooled spend and value/cost for the required June cost and reported ROAS. It also labels all 15 of campaign 97's observed months as flagged, although only June qualified.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — Quarter-aligned keyword integration",
+        "dimension": "completeness",
+        "reason": "Computes impression-weighted position, but merges the all-period campaign average by campaign_id alone rather than matching June to 2024-Q2 on campaign_id and year_quarter.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — Integration implementation and imputation",
+        "dimension": "accuracy",
+        "reason": "Does not implement the requested quarter-aligned weighting and 2.452 imputation; missing positions instead trigger a different competitiveness formula.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Dimensions and internal weights",
+        "dimension": "completeness",
+        "reason": "Implements the correct 40/35/25 outer weights and gives explicit internal formulas. The rubric's required inputs and weights are not reproduced: the model adds CPC, uses conversions per dollar instead of value per conversion, and removes CTR from competitiveness.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Winsorization bounds and normalization",
+        "dimension": "accuracy",
+        "reason": "Uses percentile ranks instead of clamping to the eight specified P5–P95 intervals, and omits the prescribed imputations. It also rewards a larger numeric average position, reversing the required direction.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Interpretation and comparability",
+        "dimension": "insightfulness",
+        "reason": "Interprets the dimensions and explains the rationale for robust ranking, but does not explain comparability under a common winsorization window. Competitiveness also uses different formulas for campaigns with and without keyword coverage.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.1 — Fixed tiers and red line",
+        "dimension": "completeness",
+        "reason": "Uses fixed thresholds, but substitutes four tiers with a 55-point breakpoint and omits the ROAS < 0.5 and cost > $3,000 override.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.2 — Threshold rationale and validation",
+        "dimension": "accuracy",
+        "reason": "Does not give the required mean and standard deviation or validate the business override. Campaign 148 is shown at 47.5 under the pooled model rather than at 40.55 with High Risk triggered by June ROAS of 0.47.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.3 — Risk distribution conclusion",
+        "dimension": "insightfulness",
+        "reason": "Reports an alternative distribution and identifies the seven flagged Video/Display campaigns as Critical, but does not establish the required 100% High Risk result under the dual rule.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Reproducible scoring pipeline",
+        "dimension": "completeness",
+        "reason": "The notebook traces extraction, percentile normalization, weighted dimensions, composite score and tiering. The specified robust winsorization stage is absent.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Exception handling",
+        "dimension": "accuracy",
+        "reason": "Provides no zero-click or zero-conversion scoring defaults, no 2.452 position imputation and no clamp pseudocode. Observing no zeros in this snapshot does not define handling for future runs.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.3 — Repeatable scoring parameters",
+        "dimension": "insightfulness",
+        "reason": "Documents the alternative model and supplies a notebook and exports, but does not summarize the specified winsorization bounds, P20/P40 cutoffs or business red line for repeated operation.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Type, strategy and industry aggregation",
+        "dimension": "completeness",
+        "reason": "Provides all three grouped comparisons with multiple performance metrics and counts, but uses pooled portfolio rows and ratio-of-sums metrics rather than the requested June cost-weighted group output for the 11 campaigns.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Group metric anchors",
+        "dimension": "accuracy",
+        "reason": "The pooled values do not reproduce the June benchmarks. For example, the report gives Video ROI 5.40 and CPA $79.09 for 12 campaigns rather than ROAS 3.311 and CPA $71.959 for four flagged campaigns.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Risk concentration conclusion",
+        "dimension": "insightfulness",
+        "reason": "Identifies Display and Video as concentrated, highlights Target CPA and Target ROAS alongside Manual CPC, and identifies Travel and Fashion as prominent flagged industries. This directional finding survives the change in aggregation.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.1 — Device-level screening",
+        "dimension": "completeness",
+        "reason": "Includes Mobile, Desktop and Tablet comparisons and campaign-specific pooled examples, but omits the June campaign-by-device table and the >35% share plus low-ROAS or below-average-CVR flag.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Device anchors",
+        "dimension": "accuracy",
+        "reason": "Pooled mobile shares are broadly near 60%, but the required June ROAS and share anchors are not reproduced. For example, campaign 135 is shown at roughly 61% mobile share and value/cost of 6.38 instead of the June 65.1% share and 0.50 ROAS.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.1 — Top three geographies per campaign",
+        "dimension": "completeness",
+        "reason": "The notebook provides pooled geography costs, shares and value/cost for all 11, and the report cites selected segments. It does not extract the June top three by spend share with cost, reported ROAS and share for every campaign.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Geography anchors",
+        "dimension": "accuracy",
+        "reason": "Identifies plausible geographic drags, but the pooled raw-value ratios do not match the June reported ROAS anchors for campaign 184 in Germany or campaigns 36 and 148 in Japan.",
+        "score": 0
+      },
+      {
+        "criterion": "3.4.A.1 — Competitive peer comparison",
+        "dimension": "completeness",
+        "reason": "Shows quality score, impression share and CTR in pooled comparisons and provides keyword diagnostics for four flagged campaigns. It does not compare flagged versus unflagged average position and keyword metrics on a common basis.",
+        "score": 0
+      },
+      {
+        "criterion": "3.4.A.2 — Competitive metric anchors",
+        "dimension": "accuracy",
+        "reason": "Does not give the specified flagged and unflagged quality score, impression share, CTR and cost-weighted average-position pairs. The model additionally treats larger numeric position as better.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Same-month YoY coverage",
+        "dimension": "completeness",
+        "reason": "The matched-month export contains June pairs for the 10 comparable campaigns and the report explains campaign 178's missing baseline. It does not present the required June-only cost and published-ROAS changes; the main table pools varying sets of matched months.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — June YoY anchors",
+        "dimension": "accuracy",
+        "reason": "Correctly identifies the missing baseline for campaign 178, and the trajectory gives campaign 97's June inputs, but the delivered YoY figures use pooled value/cost. They do not reproduce the required June cost changes and flat published ROAS for campaigns 27 and 135.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — YoY budget priority",
+        "dimension": "insightfulness",
+        "reason": "Uses deteriorating returns to justify selective cuts, notably for 184, but recommends holding 27 and does not establish the required June pattern of rising spending with flat ROAS for 27 and 135.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Volatility and industry indices",
+        "dimension": "completeness",
+        "reason": "Reports descriptive portfolio swings and explains why recurring seasonality cannot be separated from trend in the balanced panel. It does not calculate campaign-level ROAS and CVR means, standard deviations and coefficients of variation, or June industry indices.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Volatility and index anchors",
+        "dimension": "accuracy",
+        "reason": "No reported ROAS volatility result for campaign 97, required CVR variation examples, or Travel, SaaS and Healthcare seasonal-index anchors. The cost and conversion-count volatility checks in the trajectory measure different quantities.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3 — Seasonal optimization",
+        "dimension": "insightfulness",
+        "reason": "Appropriately cautions against seasonal forecasting from one balanced cycle, but does not turn an industry seasonal benchmark into differentiated budget or creative recommendations.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Structured campaign diagnoses",
+        "dimension": "completeness",
+        "reason": "All 11 campaigns receive a score, three sub-scores, a rank, a fixed risk label, segment findings and recommendations. A rank is not a quantile risk tier, and neither of the requested risk classifications is delivered.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Quantitative support for recommendations",
+        "dimension": "accuracy",
+        "reason": "Many pooled keyword, geo and device observations are verified, but June anchors are not reproduced and some action-driving claims conflict with the notebook. Campaign 97 is scored at 26.5 instead of 10.06, campaign 135's action is based on pooled mobile value/cost rather than June ROAS of 0.50, and campaign 180's mobile ratio is quoted as 2.6 rather than the computed 5.37.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.3 — Differentiated actions and execution priority",
+        "dimension": "insightfulness",
+        "reason": "Gives each campaign differentiated budget, keyword or creative, geography and device actions, ordered by severity. The ordering does not reproduce the specified score-and-YoY priority bands, and some proposed device modifiers and cross-industry keyword transfers lack implementation support.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 — Structured deliverable",
+        "dimension": "completeness",
+        "reason": "Delivers a structured report with campaign scores, risk levels, all five comparisons, trend tables, a descriptive seasonality section, segment diagnoses, a 50-campaign appendix and linked charts and CSVs.",
+        "score": 1
+      },
+      {
+        "criterion": "5.2.A.2 — Verification and monitoring",
+        "dimension": "accuracy",
+        "reason": "Verifies file links and selected pooled results, but the tables do not match the specified June anchors. The report also lacks a monitoring KPI set, monthly and quarterly review cadence, and a plan to track cost-share and health-score changes after reallocations.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (−2/4): The candidate’s formulas, bold labels, and tables make details easier to look up, but the many wide tables and eight densely packed opening findings are harder to scan than the baseline’s short summary and lists. Organization (+1/3): The candidate gives readers a clearer path from screening and data caveats to scoring, segment comparisons, and campaign diagnoses; the baseline is simpler but leaves much of the method implicit. Takeaways and actions (0/2): The candidate highlights spend exposure and labels actions by lever, but buries the first decisions to make across 11 campaign write-ups; the baseline’s dedicated recommendations section is easier to act on at a glance. Wording and redundancy (−1/1): The candidate repeats headline figures and diagnoses across summaries, captions, and write-ups more often than the baseline. Total: −2.",
+            "score": -2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s type and bidding comparisons and single deep dive, adding portfolio benchmarks, industry, geography, device, keyword evidence, matched YoY comparisons, and a balanced monthly panel. Reasoning and evidence (+1/3): Explicit formulas, coverage checks, and the reported-versus-recomputed ROAS sensitivity test are substantial improvements. But the candidate’s own tables undermine several conclusions: the campaign table shows every month flagged for all 11 campaigns despite distinguishing 155 qualifying months from 169 cohort months; Target CPA shows flagged ROI of 6.73 versus 6.68 unflagged despite the claim that flagged campaigns underperform within every strategy; and ranks 28–50 are not all in the bottom third. The AUC also measures separation from the reported flag, not independent validation of campaign health. Practical grounding (−1/2): The candidate offers better campaign-specific evidence, but exact budget and bid changes lack a test basis, and borrowing software or travel keyword ideas for a fashion campaign is less grounded than the baseline’s cautious creative and targeting tests. Impact anticipation (0/1): Both reports explain why reallocating spend or improving relevance might help, but neither establishes the likely incremental return or conversion-volume trade-off. Total: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s single horizontal bar chart is clean and easy to scan. The candidate adds readable direct labels, risk thresholds, a numbered heatmap, and consistent cohort colors across most figures. Repeated legends, dense panels, and overlapping YoY annotations keep it from a larger gain. Chart appropriateness & accuracy (+1/3): The baseline’s zero-based bars suit a category comparison. The candidate also matches encodings to the task: ranked bars for priority, a scatterplot for spend versus ROI, and lines for monthly trends. However, the monthly cost panel uses a dual axis and labels the blue portion as total cost even though the full bar represents the total. The device/geo headline also claims flagged spend share is above baseline everywhere, contrary to its own bars. Text–visual synergy (+1/3): The baseline explicitly interprets its chart but names Shopping, which is not plotted. The candidate’s captions do more to guide readers, especially in connecting component weaknesses to individual campaigns and identifying the persistent ROI gap. Some captions nonetheless contradict the plots: Search and Performance Max show higher flagged ROI, not lower, and the ranking shows seven scores below 30, not eight.",
+          "score": 4
+        },
+        "readability": -2,
+        "analyticalDepth": 4,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate uses bold summaries, formulas, and labeled tables to communicate actual findings, whereas the baseline mostly outlines the method and devotes much of the excerpt to plotting code. The candidate's very wide tables and shifting use of 'flagged months' still make it hard to scan. Organization (+2/3): Findings → caveats → methods → comparisons → recommendations is a clearer reading path than the baseline's summary → visuals → methods → code. Takeaway emphasis (+1/2): The candidate foregrounds spend exposure and gives each campaign a decision, although the crucial distinction between the published flag and recomputed return should appear in the opening takeaway. Concision (−1/1): Repeated figures, overlapping tables, and long campaign profiles make the candidate more repetitive than the baseline.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate delivers type, strategy, industry, geo, and device comparisons, campaign diagnoses, and matched YoY results; the baseline mostly describes these analyses without showing their results. Reasoning and evidence (+1/3): Reconciling reported ROAS to value/cost, disclosing coverage, and declining to infer seasonality from one balanced year are substantive improvements. But the screening table sums to 169 qualifying months despite the headline count of 155; Target CPA's flagged ROI is slightly higher than its unflagged ROI, contrary to the narrative; and the scoring method rewards higher numerical average position (the baseline gets the direction right) while effectively weighting CPA twice through its reciprocal. Grounded decisions (0/2): Campaign-level evidence is more useful than the baseline's generic framing, but exact budget cuts and bid modifiers are not calibrated, and importing Travel and SaaS keyword ideas into Fashion is not supported. Likely impact (0/1): The candidate gives directional hypotheses for reallocations but does not establish marginal returns or specify tests that would verify portfolio improvement; neither report offers a convincing impact assessment.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s two charts are clean and labeled, but their typography is small and several ROAS traces are hard to distinguish. The candidate’s readable horizontal ranking, directly labeled heatmap, and consistent red/blue treatment make comparisons easier to scan. Repeated legends and occasional overlapping annotations keep it short of full marks. Chart appropriateness & accuracy (+1/3): Both reports use sensible bars and time-series lines. The candidate adds well-chosen encodings: a scatterplot for spend versus ROI, zero-based grouped bars for segment comparisons, and a heatmap for component profiles. However, the monthly chart’s dual axis adds interpretive effort, and the device/geo headline says flagged spend is above 38% everywhere even though its own bars show otherwise. Text–visual synergy & insightfulness (+2/3): Unlike the baseline’s standalone visuals list, the candidate places charts beside the relevant analysis and uses captions to explain patterns such as the persistent ROI gap and the contrast between device and geo exposure. The type/strategy caption weakens that advantage by claiming broader flagged underperformance than the bars show: flagged Search and Performance Max have higher ROI than their unflagged peers. Total: +6.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 5,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (−1/4): The candidate makes formulas and comparisons easier to locate, but its very wide tables and inconsistent use of ‘flagged months’ make the main findings harder to scan than the baseline’s compact bullets and small table. Logical flow (+2/3): The candidate puts findings and data caveats before methods, segment results, and campaign diagnoses; the baseline leads with chart references before explaining what matters. Emphasis (+1/2): Bold figures and named campaign priorities make the candidate more useful for triage, although it lacks a short, consolidated action list. Wording (−1/1): The same spend shares, rankings, and diagnoses recur in the summary, tables, captions, and campaign notes. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate actually analyzes device, geo, and keyword performance and adds matched YoY comparisons, a balanced-panel trend view, and a sensitivity check using value divided by cost. The baseline largely stops at type, strategy, and industry and defers device, geo, and temporal analysis. Reasoning and evidence (+1/3): Explicit formulas, coverage limits, and reconciliation checks improve auditability, but key claims contradict the candidate’s tables: the campaign-level flag table sums to 169 qualifying months rather than 155, ranks 28–50 are not all in the bottom third, and flagged Target CPA campaigns have slightly higher pooled ROI than unflagged peers (6.73 vs. 6.68). The score also counts CPA and its reciprocal in separate components. Practical grounding (+1/2): Campaign-specific hold, cut, and reallocation choices have more evidence behind them than the baseline’s broad strategy switches, but exact bid and budget changes are not calibrated, and transferring keyword ideas across unrelated industries is poorly grounded. Anticipated impact (0/1): The candidate gives more directional rationale than the baseline’s generic promise of improvement, but historical average ROI does not establish the return on incremental spend; neither report provides credible impact estimates or a clear test plan. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s zero-based bar charts are clean and readable, but its overview has few annotations and relies on angled labels. The candidate’s ranked horizontal bars, direct score and rank labels, risk thresholds, and annotated heatmap make the key comparisons easier to scan. Repeated legends in the six-panel figure, overlapping labels in the scatter and YoY charts, and dense surrounding tables temper the improvement. Chart appropriateness & accuracy (+2): The baseline’s bars suit categorical comparisons, while the candidate also uses a scatterplot for spend versus ROI, a heatmap for component profiles, and time-series lines and zero-centered bars for trends and growth. The monthly cost panel’s dual axis and overlapping cost bars make it harder to read, and the device/geo headline claims spend shares are above 38% everywhere even though several bars are below it. Text–visual synergy & insightfulness (+2): The candidate’s captions explain what to look for, such as the persistent ROI gap and the contrast between near-uniform device exposure and wider geographic variation. The baseline offers some interpretation, but its bidding narrative calls Manual CPC lowest when the chart shows it highest. The candidate still has chart–text mismatches: its segment caption says flagged campaigns underperform in four types, but the ROI bars show lower returns in only two of the four comparable types, and the ranking caption says eight campaigns score under 30 when the chart shows seven. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (−1/4): The candidate uses bold labels, formulas, and tables effectively, but its wide tables and shifting use of “flagged months” make it harder to scan than the baseline’s compact two-case layout. Organization (+1/3): The progression from findings and caveats through methodology, comparisons, and campaign diagnoses is easier to navigate as a full portfolio report. Takeaways (0/2): The candidate makes exposure and priorities visible in its opening findings, but the baseline is quicker to translate its findings into two clear actions. Concision (−1/1): Repeating totals, caveats, and diagnoses across the summary, tables, captions, and data anchors adds bulk without adding much clarity. Net: −1.",
+            "score": -1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The baseline diagnoses two campaign-month cases; the candidate distinguishes reported ROAS from recomputed value-to-cost, benchmarks all 50 covered campaigns, and adds segment comparisons, matched YoY trends, and a balanced-panel view. Reasoning and evidence (+1/3): Portfolio normalization and coverage caveats improve on the baseline’s narrow comparison, but internal contradictions limit confidence: the screening table shows 169 qualifying months rather than 155, Target CPA’s table contradicts the claim of underperformance within every strategy, and ranks 28–50 are not all in the bottom third. The in-sample AUC is descriptive, not independent validation. Decision support (0/2): Campaign-specific geo, device, and keyword evidence improves on the baseline’s generic follow-up suggestions, but unsupported adjustment sizes, cross-industry keyword transfers, and unverified bidding controls offset that gain. Impact anticipation (0/1): Both reports explain why selected interventions might help, but neither establishes incremental impact or tests whether historical average returns will hold when budgets move. Net: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s two-bar chart is clean and readable, but lacks direct value labels and does not show that each bar represents one campaign. The candidate’s ranked horizontal bars, labeled thresholds, annotated heatmap, and consistent flagged/unflagged colors make more complex comparisons easy to scan. Repeated legends, a few overlapping annotations, and dense tables keep it from feeling uniformly polished.\nChart appropriateness & accuracy (+1/3): The baseline’s zero-based bars suit the two-score comparison, though labeling them type averages can obscure the single-campaign sample behind each. The candidate uses well-matched encodings: a scatterplot for spend versus ROI, grouped bars for segment comparisons, and lines for monthly trends. The monthly spend panel’s dual axis and overlapping bars make it less immediate to read, and the device/geo headline incorrectly says flagged shares exceed the baseline everywhere, despite visible values as low as 26.4%.\nText–visual synergy & insightfulness (+2/3): The baseline introduces Figure 1 clearly, but the chart mostly repeats the two scores in the summary. The candidate’s captions explain patterns the reader can see, notably the component weaknesses and the monthly ROI gap. Some captions undermine that strength: the campaign-type comparison claims flagged campaigns trail in four types, but the bars show them ahead in Search and Performance Max. Total: +5.",
+          "score": 5
+        },
+        "readability": -1,
+        "analyticalDepth": 5,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s bold findings, campaign-level summaries, and explanatory captions make the evidence much easier to scan than the baseline’s single wide campaign-month table. Several candidate tables are still dense. Flow (+3/3): The numbered progression from findings and caveats through methods, comparisons, and campaign diagnoses gives readers a clear route from the headline to the supporting detail; the baseline moves from a brief summary straight into a row dump. Takeaway emphasis (+2/2): The candidate highlights where spend exposure is concentrated and uses labeled action categories within each diagnosis, whereas the baseline repeats the same general advice across rows. Concision (0/1): The baseline repeats near-identical recommendations, but the candidate also repeats findings across its summary, tables, captions, and campaign notes. The candidate wins on navigation and synthesis, not brevity.",
+            "score": 7
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds a 50-campaign comparator, breakdowns by type, bidding strategy, industry, geography, and device, and matched YoY and limited-coverage keyword analyses. The baseline largely presents flagged monthly rows without synthesizing these comparisons. Reasoning and evidence (+1/3): The explicit scoring method, ROAS reconciliation, and alternative screens improve transparency, but internal contradictions limit confidence. For example, the screening table shows every month flagged for campaign 97 despite the stated gap between 155 qualifying months and 169 months in the flagged cohort; the Target CPA table shows flagged ROI of 6.73 versus 6.68 unflagged, contradicting the claim that flagged campaigns underperform within every bidding strategy. Practical grounding (+1/2): Campaign-specific keyword and budget priorities are more useful than the baseline’s boilerplate, but exact bid and budget changes are not justified by the descriptive comparisons, and Travel and SaaS keyword examples do not support direct transfer to a Fashion campaign. Impact anticipation (+1/1): Unlike the baseline, the candidate uses cases such as campaign 184’s rising spend and falling matched-period ROI to explain why further scaling may be unproductive. This supports a direction to test, not a causal estimate of reallocation gains.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s single line chart is readable and labeled, but the report is dominated by a wide, repetitive detail table. The candidate’s sorted horizontal ranking, annotated heatmap, and aligned comparison panels make patterns much easier to scan. Repeated legends, some crowded labels, and still-wide tables limit the polish. Chart appropriateness & accuracy (+2/3): The baseline uses a sensible time-series line, though its title says 18 months while 17 are shown. The candidate uses zero-based bars for comparisons, a scatterplot for spend versus ROI, and a heatmap for component profiles; it also marks the start of balanced coverage. The dual-axis spend panel is harder to parse, and the device/geo headline says flagged shares are above baseline everywhere even though several bars are below it. Text–visual synergy (+2/3): The candidate’s captions explain what to look for, notably the recurring ROI gap and the contrast between stable device shares and variable geo shares. The baseline leaves its trend chart essentially uninterpreted. The candidate loses credit where captions contradict the figures: seven, not eight, campaigns score below 30, and flagged Search and Performance Max ROI exceed their unflagged peers. Total: +7.",
+          "score": 7
+        },
+        "readability": 7,
+        "analyticalDepth": 7,
+        "visualization": 7
+      }
+    ],
+    "completeness": 7.6923076923076925,
+    "accuracy": 11.764705882352942,
+    "insightfulness": 12.5,
+    "rubric": 10.526315789473685,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 40.315789473684205
+  }
+}

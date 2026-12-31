@@ -1,0 +1,292 @@
+{
+  "taskId": "dacomp-049",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 117,
+    "toolCalls": 116,
+    "tokens": {
+      "input": 89882,
+      "output": 57033,
+      "cacheRead": 5450624,
+      "cacheWrite": 0,
+      "total": 5597539
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 153512,
+    "tokens": {
+      "input": 325473,
+      "output": 5076,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 330549
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 17,
+      "toolCalls": 21,
+      "tokens": {
+        "input": 23620,
+        "output": 10529,
+        "cacheRead": 308736,
+        "cacheWrite": 0,
+        "total": 342885
+      }
+    },
+    "investigator": {
+      "modelCalls": 100,
+      "toolCalls": 95,
+      "tokens": {
+        "input": 66262,
+        "output": 46504,
+        "cacheRead": 5141888,
+        "cacheWrite": 0,
+        "total": 5254654
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "All deliverables are in place and verified.\n\n## Summary\n\n**Report:** `final_result.md` (workspace root) — 6 charts in `charts/`, 10 analysis tables in `analysis/`.\n\n**The peer set:** 20 insurance postings from 13 insurers in Xiamen (PICC, China Life, Sunshine P&C, Taiping P&C/Life, Dajia P&C, Ping An Life, Junlong Life). Two findings shaped the whole analysis: the insurance atom in `Industry` returns 27 rows but 11 are false matches whose Industry field holds ad copy; and PICC's own three postings lack the insurance label entirely, so a name-based match was needed to keep the target company in its own benchmark. Widening the filter returned the identical 20 rows — the sample cannot be grown.\n\n**The headline:** the vacancy is extraordinarily competitive on cash (30,000–50,000 mid 40,000 = **6.15×** the peer median of 6,500 and **2.67×** the best peer's ceiling) and at parity on benefit breadth (9 tokens vs 8.75 peers, 5.82 database), but it is **weak on the two terms that cost nothing to fix**:\n\n- \"Three insurances and one fund\" against a market where **75% of peers advertise five social insurances** — and that phrase appears in **0 of 5,004** database rows. It is the single largest perceived weakness in a state-owned insurer's ad, and likely a drafting error.\n- \"Two years or more\" experience is stricter than **85%** of peers, sits at a tier used by **0 of 20** peers, contradicts the ad's own narrative (3+ years, or 1+ as supervisor), and is compounded by a past-year income test no peer imposes.\n\n**The tension I flagged rather than smoothed over:** 30,000 is the 99.5th percentile of all salaries in the database, and only 34 of 4,119 postings reach it. The three commission-format peers show base as just 15–50% of total, so the target's 24,000–30,000 \"base\" is 4.15× the peer base median — a figure no peer validates. Meanwhile only 3 of 20 peers are manager-level, and the one manager with a senior requirement posts no salary at all, so the vacancy is genuinely **unbenchmarked on pay** in either direction. It leads on money but cannot cite the market for support.\n\n**Genuine advantages worth promoting:** unique \"no probation period\" (0% of peers), no overtime (5%), flexible afternoon autonomy (15%), overseas opportunities (10%), and an associate-degree bar below the 55% bachelor's majority.",
+  "startedAt": "2026-12-30T20:14:04.922Z",
+  "finishedAt": "2026-12-30T20:24:30.016Z",
+  "durationMs": 624278,
+  "runDurationMs": 470543,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Multi-label industry parsing",
+        "dimension": "completeness",
+        "reason": "The notebook split Industry into lists of labels and applied case-insensitive insurance and finance checks before constructing the peer set.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Separator and parentheses robustness",
+        "dimension": "accuracy",
+        "reason": "The parser handles ASCII commas and enumeration commas, but not full-width commas, and demonstrably splits commas inside parentheses into spurious labels.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Sample size and cross-category interpretation",
+        "dimension": "insightfulness",
+        "reason": "The notebook found six raw insurance/finance overlaps and explained why employer checks recover mislabeled insurer postings. However, the 20 confirmed peers, 27 keyword hits, and 31 union candidates all fall outside the rubric’s 450–500 range.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.B.1 — Target identification and field reading (fallback)",
+        "dimension": "completeness",
+        "reason": "The report identifies the supplied establishment-manager role and reads its pay, benefits, age, education, hours, and conflicting experience fields. The database search did not locate the target and did not demonstrate a title-only or title/company/location match; the comparison correctly uses the supplied advertisement instead.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.1 — Salary interval parsing and aggregation",
+        "dimension": "completeness",
+        "reason": "The parser extracts monthly lower and upper bounds, separates explicitly stated base pay from total pay, and computes endpoint and midpoint statistics. It does not implement single-value parsing, annual conversion, or formal outlier filtering, so the simplified path fits best.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.2 — Salary median accuracy",
+        "dimension": "accuracy",
+        "reason": "For the 15 selected peers with disclosed pay, the lower-bound, upper-bound, and midpoint medians of 5,000, 8,000, and 6,500 yuan are supported by the parsed records.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.3 — Salary multiple conclusion",
+        "dimension": "insightfulness",
+        "reason": "The main comparison correctly reports 40,000 ÷ 6,500 = 6.15× and acknowledges the scarcity of comparable manager postings. Secondary comparisons confuse the 15,000 maximum midpoint with the 20,000 maximum ceiling and give 4.15× against the 6,000 base median, for which the correct ratio is 4.50×.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.1 — Benefits extraction and ranking",
+        "dimension": "completeness",
+        "reason": "Regex matching produced posting-level frequencies for 27 Benefits-column tokens, and the report and chart present the leading peer items. The target’s housing fund was recovered from its job description, but the peer job descriptions were not systematically merged into the ranking.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.2 — Top-five benefit accuracy",
+        "dimension": "accuracy",
+        "reason": "The peer top five include three required items: commercial insurance (80%), five social insurances (75%), and the housing provident fund (70%).",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.3 — Target overlap rate",
+        "dimension": "insightfulness",
+        "reason": "The report identifies overlap and gaps item by item, but never states an overlap rate for the high-frequency items. The benefit-count comparison also uses nine target tokens even though the chart flags ten once the housing fund is included.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Structured salary and benefits comparison",
+        "dimension": "insightfulness",
+        "reason": "The report and scorecard clearly contrast advertised target pay and benefits with peer benchmarks, highlighting the cash premium, the narrower advertised social-insurance package, and uncommon noncash perks.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.1 — Direct age-band coverage estimate",
+        "dimension": "completeness",
+        "reason": "The report tabulates the five distinct peer ranges and gives 7 of 20 (35%) for postings with a stated band. All seven listed ranges overlap 25–50, so the counts support the simplified comparison, although 35% is labeled as age disclosure rather than overlap and no year-by-year expansion was performed.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.2 — Age alignment judgment",
+        "dimension": "insightfulness",
+        "reason": "The report correctly observes that the target is more prescriptive than peers that omit an age range, but it does not draw an explicit alignment conclusion from overlap and falsely calls 25–50 the widest and only band reaching 50 despite listing a 22–50 peer.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Job-requirement distributions",
+        "dimension": "completeness",
+        "reason": "The selected insurance cohort has count and proportion distributions for education, work experience, and gender. Foreign-language figures are available only for the whole database, not the selected peer set.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.2 — Job-description skill distributions",
+        "dimension": "completeness",
+        "reason": "The analysis classifies title seniority but does not extract or count mainstream skills from peer job descriptions.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Comparative interpretation of job requirements",
+        "dimension": "insightfulness",
+        "reason": "The report benchmarks associate-level education and gender parity, explains the structured experience threshold relative to peers, and explicitly flags the conflicting job-description alternatives of three industry years or one industry supervisory year. It does not benchmark foreign language, and the 85% comparison applies only to the structured two-year threshold.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.1 — Side-by-side scorecard coverage",
+        "dimension": "completeness",
+        "reason": "The scorecard has separate target and peer-norm columns and covers salary, benefits, education, work experience, and age.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Concise conclusion column",
+        "dimension": "insightfulness",
+        "reason": "The Position column provides a concise verdict per dimension, distinguishing advantages, disadvantages, parity, and benchmarking limitations.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.1 — Quantitative synthesis",
+        "dimension": "completeness",
+        "reason": "The executive summary and scorecard synthesize the computed salary premium, benefit frequencies, education and experience differences, age disclosure, and the sparse manager benchmark. The missing age-overlap metric and skills analysis prevent full coverage, which this leaf does not require.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.2 — Actionable, evidence-linked recommendations",
+        "dimension": "insightfulness",
+        "reason": "The report offers concrete, benchmark-linked actions: reconcile the experience fields, distinguish guaranteed pay from commissions, emphasize rare advertised perks, and obtain better manager-level comparators. The social-insurance and leave recommendation should be conditional on verified entitlements rather than assuming a cost-free wording change.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The candidate’s verdict table and explicit benchmarks make the vacancy comparison easier to scan, though the baseline’s short bullets are easier to digest and the candidate’s dense captions add reading load. Flow (+1/3): The candidate builds from verdict through method and evidence to recommendations and limitations; the baseline is orderly but less clearly tied to a decision. Takeaways (+2/2): The candidate prioritizes specific edits and distinguishes them from future benchmarking, while the baseline gives broad HR advice. Concision (−1/1): The candidate repeats findings across the executive summary, scorecard, and recommendations, and duplicates the manager-equivalent paragraph verbatim. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Coverage (+4/4): The candidate evaluates the specific vacancy against insurance peers and the broader market, separates base from headline pay, and examines seniority, benefits, and screening criteria. The baseline does provide a useful ownership-by-pay comparison, but stays at sector level. Reasoning (+1/3): Explicit peer exclusions, denominators, and missing-data caveats improve on the baseline’s opaque denominators and unsupported inference of entry-level competition. However, 34 of 4,119 at or above 30,000 implies roughly the 99.2nd percentile below that threshold, not 99.51%; the listed 22–50 band contradicts the claims that 25–50 is widest and uniquely reaches 50; and the manager-comparator counts conflict. Practicality (+1/2): Clarifying guaranteed pay and reconciling experience criteria are more actionable than the baseline’s generic recommendations, but benefit wording should be changed only after verifying entitlements, not assumed to be a zero-cost correction. Impact (0/1): The candidate gives clearer mechanisms for pay skepticism and applicant-pool effects, but has no applicant response data and sometimes presents those effects as established. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses a consistent red-and-blue palette, direct labels, and informative titles to make the target easy to locate. The baseline’s charts are readable, but its salary histogram compresses most observations into the left edge, and its benefits chart is slower to scan with rotated labels. Long annotations and crowded panels keep the candidate from a larger gain. Chart appropriateness & accuracy (+1): The candidate’s interval plots and labeled log-scale boxplots are well suited to ranges and distributions. The baseline’s zero-based bars are sensible, but the chart under Company Type Analysis compares industries, not employer types. The candidate also has meaningful flaws: the benefits chart puts binary target flags on a peer-percentage axis, the gender panel extends to 140%, and the age chart calls 25–50 the widest band even though it plots a wider 22–50 peer band. Text–visual synergy & insightfulness (+2): The candidate’s captions explain how to read the marks and direct attention to outliers and gaps, particularly the salary separation and missing statutory benefits. The baseline’s prose mostly repeats figures or discusses comparisons its charts do not show. The candidate’s integration is stronger, but its salary caption claims a 15,000 peer ceiling while the plotted ranges reach 20,000. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s target-versus-peer tables and explanatory captions make the comparisons easier to interpret than the baseline’s broad prose and generic captions, though some tables are dense. Flow (0/3): The candidate progresses logically from verdict to method, evidence, and action, but the baseline’s shorter topic-by-topic structure is easier to navigate; the additional scorecard adds another pass over familiar ground. Emphasis (+1/2): The candidate makes the vacancy’s main trade-offs and priorities more visible, although the baseline’s recurring Key Takeaway labels work well. Concision (−1/1): The candidate repeats findings across the summary, scorecard, and recommendations, and duplicates the manager-equivalent paragraph verbatim. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle coverage (+4/4): The candidate benchmarks the actual vacancy against insurance peers, the full database, and a title-based management subset. It also separates advertised total pay from base pay and compares benefits and screening requirements more granularly than the baseline. Reasoning and evidence (+1/3): Explicit filters, denominators, and missing-data caveats improve traceability, but internal contradictions weaken confidence: 27,000 divided by the stated peer-base median of 6,000 is 4.5×, not 4.15×; the listed 22–50 peer band is wider than the target’s 25–50 and also reaches 50; and the percentile claim shifts between salary thresholds. Practicality (+1/2): Aligning the experience criteria and clarifying guaranteed versus variable pay is more actionable than the baseline’s generic top-quartile advice, but benefit wording should change only after verifying actual entitlements; adding leave cannot be assumed costless. Anticipated impact (+1/1): The candidate explains why unclear pay and conflicting screens might undermine trust or narrow the applicant pool, rather than simply promising better recruiting. These are plausible mechanisms, not measured effects. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s histogram and horizontal bars are clean and readable, but the candidate’s consistent blue/red highlighting, direct labels, and sample-size callouts make the vacancy easier to locate and compare. Long annotations and dense labels keep some panels from being as easy to scan as the baseline. Chart appropriateness & accuracy (0): The candidate’s interval plots and log-scale boxplots suit salary and age comparisons, while the baseline’s histogram and zero-based bars suit distributions and rankings. The candidate’s benefits chart, however, puts binary target status on the same percentage axis as peer prevalence, and its requirements panels use inconsistent scales, with one extending to 140%. More importantly, its salary plot shows two peer ceilings of 20,000 yuan, not the 15,000 cited in the caption, and its age plot shows a peer band of 22–50, which is wider than 25–50. Text–visual synergy & insightfulness (+2): The candidate’s captions explain the marks and connect the visuals to specific findings, such as the missing five-insurance package and the experience tier no peer uses. The baseline’s takeaways are less closely tied to the figures and its experience narrative conflicts with the dominant ‘No limit’ bar. The candidate’s salary and age contradictions temper an otherwise clear improvement. Total: +4.",
+          "score": 4
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (−1/4): The candidate’s comparison tables and bold labels make individual findings easy to scan, but the baseline communicates the main comparisons with less effort. Organization (0/3): The candidate’s executive summary → method → findings → recommendations sequence is sound, but the baseline’s consistent observation → impact pattern is just as easy to follow. Takeaways (+1/2): The candidate more clearly separates immediate fixes, messaging changes, and benchmarking follow-up. Economy (−1/1): The manager-equivalent paragraph is duplicated verbatim, and the scorecard repeats much of the executive summary. Total: −1.",
+            "score": -1
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate improves on the baseline’s single industry filter by examining false matches and mislabeled insurers, and adds full-database, base-pay, and seniority comparisons. Evidence (−2/3): The candidate’s stronger framing is undermined by internal inconsistencies: 34 of 4,119 at or above 30k does not support the stated percentile for that threshold, the listed 22–50 peer contradicts the claim that 25–50 is uniquely widest and reaches 50, and 27k divided by the stated 6k peer base median is 4.50×, not 4.15×. Decision support (0/2): Resolving conflicting experience requirements and checking whether base pay is guaranteed are useful additions, but the baseline is more prudent about verifying benefits before promising them and more concrete about realistic on-target earnings. Impact (0/1): Both explain how pay and screening could affect the hiring funnel; the candidate adds a plausible credibility concern but overstates how much the proposed edits would recover without applicant evidence. Total: +1.",
+            "score": 1
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate uses readable direct labels, sample sizes, and a consistent blue/red highlight across six figures. The baseline’s histogram and sorted benefits chart are cleaner and more compact, though; the candidate’s long annotations, dense salary labels, and oversized red benefit bars limit the improvement. Chart appropriateness & accuracy (−2): Salary and age range plots, midpoint boxplots, and requirement bars are useful additions to the baseline’s simpler but appropriate histogram and frequency bars. However, the candidate’s salary plot shows a ¥20,000 peer ceiling while its caption says ¥15,000, and its age plot shows a wider 22–50 peer band despite calling 25–50 the widest. The benefits chart also puts binary target flags on a peer-percentage axis, and the requirement panels use inconsistent percentage scales. Text–visual synergy & insightfulness (+2): The baseline gives both figures concise takeaways, but its benefits chart omits the rare perks highlighted in the text, and requirements are prose-only. The candidate connects the figures more directly to the pay premium, benefit gaps, and contrasting education and experience thresholds. The chart–text contradictions keep that stronger integration from earning full credit. Total: +1.",
+          "score": 1
+        },
+        "readability": -1,
+        "analyticalDepth": 1,
+        "visualization": 1
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s verdict table and side-by-side benchmarks make the specific vacancy easier to assess than the baseline’s market-level bullets. Logical flow (+1/3): It moves from verdict to method, evidence, and recommendations, though the later scorecard mostly repeats the opening summary. Key takeaways (+1/2): Both reports put actions up front, but the candidate more clearly distinguishes what to fix, what to promote, and what remains unbenchmarked. Concision (−1/1): The baseline is much tighter; the candidate repeats several findings across sections and duplicates the manager-equivalent paragraph verbatim. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate benchmarks the actual vacancy across advertised pay, base pay, benefits, hiring filters, and seniority, distinguishing insurer peers from the broader database. The baseline mainly offers market-wide salary tiers and a few benefit rates. Evidence and reasoning (+1/3): The candidate makes its filters, denominators, and limitations much more visible than the baseline, but important claims fail internal checks: 22–50 is wider than 25–50 and also reaches 50; 27,000 divided by the stated peer base median of 6,000 is 4.5, not 4.15; and the percentile discussion shifts between 30,000 and 40,000 without reconciling the calculation. Practicality (+1/2): Resolving inconsistent experience criteria and clarifying guaranteed versus variable pay are more actionable than the baseline’s generic audits. However, benefits should be verified before the wording is changed, and adding leave is not necessarily costless. Impact (0/1): The candidate explains how unclear pay and inconsistent filters could deter applicants, but claims about recovering most of the lost recruiting signal go beyond what posting data can establish. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline is a clean, scannable executive summary but has no charts. The candidate adds six readable figures with descriptive titles, labeled axes, direct value labels, and a restrained blue-and-red palette. Long labels and dense callouts make some panels less easy to scan, particularly benefits and requirements.\nChart appropriateness & accuracy (+1): The candidate uses suitable range plots for salary and age, boxplots for pay distributions, and bars for peer frequencies, making comparisons the baseline leaves in prose. However, benefits bars put binary target status on the same scale as peer prevalence, and the requirements panels use inconsistent percentage scales, one extending to 140%. More importantly, the salary range plot shows two peer ceilings of ¥20,000, not the ¥15,000 cited in its caption, and the age plot shows a peer band of 22–50 that is wider than the target’s 25–50, contradicting its annotation.\nText–visual synergy & insightfulness (+2): The candidate’s captions explain the encodings and direct readers to substantive findings, including the target’s pay separation and the gap in commonly advertised benefits. The baseline highlights benchmarks in bullets but offers no visual evidence to inspect. The candidate’s mismatched salary and age takeaways limit trust in otherwise well-integrated figures.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s executive table, labeled benchmarks, and explanatory captions make a much denser comparison easier to scan; the baseline is clean but communicates little beyond a few examples. Logical flow (+1/3): The candidate moves from verdict to method, evidence, and actions, although the late scorecard largely repeats the opening summary; the baseline’s three parallel sections are simpler to navigate. Emphasis (+2/2): The candidate clearly separates strengths to promote from issues to fix and orders the recommendations by priority, while the baseline’s next steps are generic. Concision (−1/1): The candidate repeats the manager-equivalent paragraph verbatim and restates several conclusions, whereas the baseline is brief. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Unlike the baseline’s broad demand, salary, and benefits overview, the candidate benchmarks a specific vacancy against local insurance postings and the full database, distinguishes base from total pay, and examines seniority and applicant requirements. Evidence and reasoning (+1/3): Peer-selection counts, denominators, and data limitations improve on the baseline’s thin sourcing, but several inconsistencies undermine the conclusions: the listed 22–50 peer band is wider than 25–50 and also reaches 50; 27,000 divided by the stated peer base median of 6,000 is 4.50×, not 4.15×; and the salary discussion conflates midpoints, ceilings, and percentile thresholds. Grounded decision support (+1/2): Reconciling the experience criteria and clarifying guaranteed versus variable pay are more actionable than the baseline’s generic recommendations, but statutory coverage and paid leave should be verified before promising them or calling the changes costless. Anticipated impact (+1/1): The candidate explains how unusually high advertised pay could raise doubts about what is guaranteed and how conflicting criteria could deter applicants; these are plausible mechanisms, not measured outcomes. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses a consistent blue/red palette, readable axis labels, and direct annotations that make the target easy to find. The baseline’s horizontal charts are readable but more sparsely labeled, and long job titles dominate two layouts. Dense callouts and low-contrast ‘no’ labels keep the candidate from a full score. Chart appropriateness & accuracy (0): Both reports use suitable horizontal bars and salary intervals, and the candidate adds a useful distribution view and median benchmark. But it also plots binary benefit flags as 100% bars alongside peer prevalence, uses inconsistent percentage scales across requirements panels, and labels 25–50 the widest age band even though 22–50 is visibly wider. Text–visual synergy & insightfulness (+2): The candidate’s captions explain what to look for, especially the missing statutory benefits and the gap between target and peer pay. The baseline’s demand and salary observations name roles absent from the plots, and its benefits discussion overlooks the leading bar. The candidate is better integrated overall, but its salary caption claims a 15,000 peer ceiling where the range chart shows two ceilings of 20,000. Total: +5.",
+          "score": 5
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 5
+      }
+    ],
+    "completeness": 80,
+    "accuracy": 28.571428571428573,
+    "insightfulness": 62.5,
+    "rubric": 60,
+    "readability": 20,
+    "analyticalDepth": 80,
+    "visualization": 80,
+    "score": 62
+  }
+}

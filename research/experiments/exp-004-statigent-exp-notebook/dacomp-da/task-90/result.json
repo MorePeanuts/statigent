@@ -1,0 +1,370 @@
+{
+  "taskId": "dacomp-090",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 158,
+    "toolCalls": 151,
+    "tokens": {
+      "input": 134420,
+      "output": 92052,
+      "cacheRead": 13723904,
+      "cacheWrite": 0,
+      "total": 13950376
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 231818,
+    "tokens": {
+      "input": 471131,
+      "output": 5896,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 477027
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 14,
+      "toolCalls": 13,
+      "tokens": {
+        "input": 25530,
+        "output": 14794,
+        "cacheRead": 321280,
+        "cacheWrite": 0,
+        "total": 361604
+      }
+    },
+    "investigator": {
+      "modelCalls": 144,
+      "toolCalls": 138,
+      "tokens": {
+        "input": 108890,
+        "output": 77258,
+        "cacheRead": 13402624,
+        "cacheWrite": 0,
+        "total": 13588772
+      }
+    }
+  },
+  "investigations": 6,
+  "answer": "The report is complete and verified. Summary of what was delivered:\n\n**Report:** `/workspace/final_result.md` — 10 embedded PNG charts in `analysis/charts/`, plus 8 supporting CSVs in `analysis/`.\n\n**Key findings:**\n\n1. **Cohort:** 399 customers (14.25% of 2,800) meet `payment_rate_percentage < 75` AND `outstanding_balance > 15,000` — and they hold **$42.86M, or 64.71% of the $66.23M total outstanding**.\n\n2. **Risk score** (as specified): cohort mean **53.65** vs **10.07** for normal customers. Quartile tiering (T1 ≥61.45 → T4 ≤45.90) yields 100/99/100/100 customers; expected shortfall is **$9.44M in T1 alone** (35.5% of cohort exposure).\n\n3. **Profit proportion: 13.93%** ($27.6M of $198.3M revenue; ≈ **$6.04M of the $43.33M** dashboard gross profit). Critically, `profitability_analysis.gross_profit` is unusable — it sums to **−$2.50B** against a **+$43.33M** authoritative dashboard figure and correlates −1.000 with a `total_cogs` column that is 13× revenue. All four candidate definitions agree within 0.13 pp, so the headline is robust; the degenerate `profitability_tier` (99.55% \"Loss Making\") was excluded from analysis.\n\n4. **Collection-rate trend:** the last 12 months end in a **3-month consecutive deterioration, −5.78 pp** (50.97% → 45.76%) — tied for the longest run in the 33-month history and the steepest. **2 months / −5.48 pp** excluding the partial final month (2025-09). The current level is the historical trough, −6.82 pp off the 2024-06 peak.\n\n5. **Distribution comparison — the central negative result:** lifespan, invoice count, avg invoice amount and total invoice amount show **no difference at all** (|Cliff's δ| ≤ 0.03, all p > 0.35). The cohort is the same population commercially, just paying worse. Only circular score inputs separate, and `rfm_segment` (79.2% At Risk, zero Champions/Loyal vs 52.4% Champions among normal) is the one actionable discriminator.\n\n6. **6-month loss scale:** the forecast table populates only `forecasted_net_cash_flow` (total **$442,502**, −80% over the path) and `liquidity_status` (Stable×2 → At Risk×2 → Critical×2) — 16 of 19 columns are NULL. The exposure was therefore derived from observed payment rates: **base expected shortfall $26.58M**, adverse case **$28.51M**, worst case $42.86M — **~60× the forecasted net cash flow**. Many of the document's proposed strategies are backed by these tier-level shortfall figures and the escalation mapping onto the forecast's own liquidity path.",
+  "startedAt": "2026-12-31T00:03:41.866Z",
+  "finishedAt": "2026-12-31T00:27:04.029Z",
+  "durationMs": 1400778,
+  "runDurationMs": 1155342,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Fixed-threshold filtering",
+        "dimension": "completeness",
+        "reason": "Uses only customer analytics for cohort selection, applies both strict thresholds in the original units, and verifies that customer_id is unique, so no rows need to be removed.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Cohort metrics",
+        "dimension": "accuracy",
+        "reason": "The report and supporting calculations give 399 customers, a 38.04% average payment rate, $42,858,036.89 outstanding, a 467.49 average credit score, and 45.70 average stability.",
+        "score": 2
+      },
+      {
+        "criterion": "1.1.A.3 — Cash-flow implications",
+        "dimension": "insightfulness",
+        "reason": "Clearly connects low payment rates and high balances to liquidity pressure: 14.25% of customers hold 64.71% of outstanding balances.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.1 — Per-customer scoring formula",
+        "dimension": "completeness",
+        "reason": "Implements the exact formula per customer in pandas and verifies that no scores are null. SQL COALESCE is not applicable to that implementation.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Score distribution",
+        "dimension": "accuracy",
+        "reason": "Reports the correct mean, minimum, and maximum of 53.65, 29.44, and 76.74, plus additional distribution statistics.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.3 — Extremely high-risk band",
+        "dimension": "insightfulness",
+        "reason": "Explains why its critical quartile needs intervention, but does not isolate the requested score ≥70 band or report its 22 customers and 5.5% share.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Customer-ID linkage and aggregation",
+        "dimension": "completeness",
+        "reason": "The analysis matches invoices to the high-risk customer-ID set and shows per-customer aggregation as a cross-check of the invoice totals.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Stored gross profit and share",
+        "dimension": "accuracy",
+        "reason": "Reports the exact stored numerator and denominator, −$345,457,724.29 and −$2,501,527,891.46, and the correct 13.8099% ratio, even though it headlines a revenue proxy.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.3 — Negative-profit interpretation",
+        "dimension": "insightfulness",
+        "reason": "Flags the negative stored totals but does not interpret 13.81% as a share of the recorded gross loss or connect that loss to cash pressure. The alternative $6.04M allocation assumes a common margin that the data do not establish.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Revenue and gross-profit comparison",
+        "dimension": "completeness",
+        "reason": "Compares invoice_total and stored gross_profit using the same cohort and all-invoice scopes; reports numerator and denominator for both.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Revenue share",
+        "dimension": "accuracy",
+        "reason": "Correctly computes 13.9308% and shows it is close to the 13.8099% stored gross-loss share. That numerical agreement does not validate the proxy as measured profit.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — Month-over-month method",
+        "dimension": "completeness",
+        "reason": "Sorts dashboard months chronologically, differences each rate against the prior month, and identifies negative changes in the 12-month window.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.2 — Trend statistics",
+        "dimension": "accuracy",
+        "reason": "Gets the mean, seven within-window declines, latest rate, longest run, run magnitude, and worst drop right. It reports the separate net change of −1.35 pp but omits the decline-only total of 13.46 pp, and incorrectly labels 50.97% rather than June’s 51.54% as the starting rate for the 5.78 pp drop.",
+        "score": 2
+      },
+      {
+        "criterion": "3.1.A.3 — Urgent collections signal",
+        "dimension": "insightfulness",
+        "reason": "Treats the three consecutive declines as an urgent collections signal, recommends closer monitoring, and shows that most of the drop remains even when the partial September record is excluded.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.1 — Detailed monthly evidence",
+        "dimension": "completeness",
+        "reason": "Provides all 12 monthly rates and signed changes. The companion chart supplies color-coded deterioration flags and marks the partial month.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.2 — Reconciliation of monthly changes",
+        "dimension": "accuracy",
+        "reason": "Does not reconcile the seven within-window negative changes to a 13.46 pp cumulative decline. The table includes an outside-window comparison in its first row and the summary gives the net change instead.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Turning points",
+        "dimension": "insightfulness",
+        "reason": "Identifies August 2025’s 4.91 pp drop and the 5.78 pp decline across the three negative changes dated July through September.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.1 — Group means",
+        "dimension": "completeness",
+        "reason": "The grouped calculations in the trajectory cover all seven required means for both cohorts, although the final comparison table substitutes total billings for outstanding balance.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Accuracy of group means",
+        "dimension": "accuracy",
+        "reason": "The supporting results match all the anchors, including average balances of $107,413.63 and $9,734.09; the report’s rounding of the other means is within tolerance.",
+        "score": 2
+      },
+      {
+        "criterion": "4.1.A.3 — Structural risk interpretation",
+        "dimension": "insightfulness",
+        "reason": "Identifies similar tenure and invoice activity alongside weaker payment, credit, and stability measures and much larger receivables exposure. The snapshot does not establish that each customer’s behavior worsened over time.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2 — Fallback, distribution coverage",
+        "dimension": "completeness",
+        "reason": "Neither prescribed path fits exactly. Boxplots, quartiles, and fixed-count balance concentration provide substantive distribution evidence, but do not give the requested bin proportions or the top 10% balance share.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2 — Fallback, distribution accuracy",
+        "dimension": "accuracy",
+        "reason": "The distribution statistics and fixed-count concentration figures are supported. The report does not confuse the top 10 customers with the top 10%, but does not compute the latter or validate the specified bin counts.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2 — Fallback, concentration takeaway",
+        "dimension": "insightfulness",
+        "reason": "Uses the top-10, top-20, and top-50 shares and the Gini to support broad-based collections rather than relying on a few large accounts.",
+        "score": 1
+      },
+      {
+        "criterion": "4.3.A — Profitability tiers and remediation",
+        "dimension": "insightfulness",
+        "reason": "The trajectory finds 99.2% of high-risk invoices labeled Loss Making, and the report shows nearly universal Loss Making at customer-modal grain in both groups. It recommends reconciling the data but does not propose simultaneous cost and pricing remediation.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1 — Fallback, loss-model method",
+        "dimension": "completeness",
+        "reason": "Provides a reproducible receivables stress model and verifies the $442,502 forecast total and missing inflows. The forecast serves as a comparator, not as the basis for estimating a six-month cash-flow loss; none of the prescribed methods fits.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1 — Fallback, loss estimates",
+        "dimension": "accuracy",
+        "reason": "The $26.58M and $28.51M figures are arithmetically supported under the stated assumptions, but historical payment rates applied to a balance snapshot do not establish six-month recovery timing, incremental loss, or default probability. The rubric’s forecast-linked estimates are not provided.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1 — Fallback, business interpretation",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes the scenario exposure from a cash-flow simulation, but then recommends booking the $28.5M adverse case as a provision without aging, recovery timing, or a calibrated loss model.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 — Required quantitative risk bands",
+        "dimension": "completeness",
+        "reason": "Gives counts and balances for custom quantile and round-number bands, not the specified ≥60, 40–59.9, and <40 bands.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.2 — Middle-band exposure and high-band priority",
+        "dimension": "insightfulness",
+        "reason": "Prioritizes the critical quartile, but does not identify the specified middle band’s roughly 65% balance share or the ≥60 band’s $12.60M exposure.",
+        "score": 0
+      },
+      {
+        "criterion": "5.3.A — Continuous monitoring KPI",
+        "dimension": "insightfulness",
+        "reason": "Proposes weekly tracking of collected-to-invoiced amounts with an alert after two consecutive weeks below 46%, tied to the observed trough, and recommends rerunning the trend after month-end.",
+        "score": 1
+      },
+      {
+        "criterion": "6.1 — Fallback, tiered strategy design",
+        "dimension": "completeness",
+        "reason": "Closest to Path A: defines four alternative score tiers, gives coverage counts, and assigns differentiated actions such as credit freezes, deposits, and reminders. It does not use the specified thresholds.",
+        "score": 1
+      },
+      {
+        "criterion": "6.1 — Fallback, evidence for interventions",
+        "dimension": "accuracy",
+        "reason": "Supports priority collections with verified tier balances, payment performance, and exposure concentration. That evidence supports triage, but not the proposed accounting provision.",
+        "score": 1
+      },
+      {
+        "criterion": "6.1 — Fallback, execution and review",
+        "dimension": "insightfulness",
+        "reason": "Gives intervention deadlines and weekly or monthly review cadences, but no measurable recovery or collection-improvement target and no complete assignment of owners for monitoring and review.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+2/4): The opening answer table and bold labels make the main figures easier to find than in the baseline’s prose, though some later tables are dense. Logical flow (+1/3): The numbered sections lead from cohort definition through evidence to decisions; the baseline has a shorter, effective problem–profile–action arc. Takeaways (+1/2): The candidate makes the receivables concentration and collection priorities more explicit, while the baseline already gives prominent action headings. Economy (−1/1): The candidate repeats figures in the text and captions and substantially duplicates its tier actions in the scorecard and recommendations.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Compared with the baseline’s aggregate exposure and invoice-size claims, the candidate quantifies the screening funnel, concentration within the cohort, risk tiers, segment differences, and sensitivity to the partial month. Reasoning (+2/3): Effect sizes and source reconciliation materially improve the evidence, but allocating dashboard profit by revenue share assumes equal margins; agreement with distorted profit fields does not validate that assumption. The score gap is partly mechanical because payment rate is a screening input, but credit score is not a cohort criterion. Grounded decisions (+1/2): Dollar-weighted triage is more useful than the baseline’s loosely defined tiers, but the proposed $28.5M provision is unsupported, and a cross-sectional RFM comparison does not establish early-warning lead time. Impact (+0/1): The candidate improves on the baseline’s unsupported inference of zero inflow, but historical non-collection does not establish a six-month loss, and the comparison with forecast net cash flow shows scale rather than the incremental liquidity impact.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses readable units, direct labels, and consistent cohort and tier colors across its figures. The baseline’s only chart has a title, axes, and legend but no visible data marks. Some candidate panels are crowded, particularly where labels and callouts overlap in Figure 3. Chart appropriateness & accuracy (+2/3): The candidate’s line and change-bar panels show the collection trend, boxplots reveal distribution overlap, and zero-based bars make exposure comparisons easy to read. The baseline’s empty invoice chart cannot show the tier comparison it promises. The candidate still has avoidable dual axes, and Figure 8 incorrectly labels $442,502 as 0.17% of the $26.58M base shortfall (it is about 1.66%). Text–visual synergy & insightfulness (+3/3): The candidate’s captions explain what to look for and why it matters, notably the 14.25% headcount versus 64.71% receivables contrast and the partial-month caveat on the collection trend. The baseline explicitly cites its chart, but the image provides no visible evidence for its claim of higher invoices across tiers. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+1/4): The candidate’s executive table and side-by-side comparisons make the main figures easier to scan than the baseline’s bullet lists, though several detail tables are unwieldy. Organization (+2/3): Numbered sections and cross-references make it easier to trace conclusions to methods and caveats; the baseline is shorter but splits related information across methods, metrics, and diagnostics. Emphasis (+1/2): The candidate gives the receivables concentration a clear through-line and identifies which accounts to work first. Concision (−1/1): Captions, scenario commentary, and the final recommendations repeat figures and actions already explained in the text and tables.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds exposure concentration, tier-level shortfall, effect sizes, comparisons of customer flags, partial-month sensitivity, and multiple stress scenarios; the baseline relies mostly on cohort medians and two nominal forecast cases. Evidence and reasoning (+2/3): The candidate identifies missing forecast inputs rather than inferring zero exposure, and reconciles dashboard gross profit rather than taking the invoice-level losses at face value. However, revenue share is not observed profit share, and the reported 5.78-point decline starts in June at 51.54%, not at the quoted July rate of 50.97%. Decision support (+1/2): The candidate better grounds collections priorities in dollars at risk, but the historical payment-rate proxy is not calibrated to six-month recoveries and cannot justify a $28.5M accounting provision. Likewise, current RFM overlap does not establish early-warning performance. Anticipated impact (+1/1): The candidate explains why broad exposure and falling forecast net cash flow increase the urgency of collections, whereas the baseline speculates about an existing forecast haircut. The 60× comparison is a scale check, not a forecast of an incremental cash deficit.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate improves on the baseline’s compact, readable dashboard with stronger visual hierarchy, consistent cohort colors, and direct labels with units. Some long titles and crowded callouts compete with the data, and several panels repeat comparisons, so the improvement is not uniform. Chart appropriateness & accuracy (+1): The candidate’s density histogram and boxplots make unequal-sized cohorts easier to compare than the baseline’s raw-count overlays. Aligned month-over-month bars clarify the trend, and a labeled forecast reference conveys scale more effectively than the baseline’s visually empty zero-value scenario chart. However, the candidate adds avoidable dual axes, and Figure 8 mislabels $442,502 as 0.17% of $26.58M rather than about 1.66%. Figure 4 also pairs the June-to-September decline of 5.78 pp with a July starting value. Text–visual synergy & insightfulness (+2): The baseline explains its subplots and calls out the latest decline, but the candidate integrates figures where each finding is discussed and directs readers to substantive contrasts: headcount versus outstanding balance, overlapping commercial profiles versus separated risk inputs, and the partial final month. Some captions repeat chart labels rather than adding interpretation. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s executive Q&A and comparison tables make the exposure, trend, and data caveats easier to grasp than the baseline’s separate lists, though the wide tier table is hard to scan. Logical flow (+1/3): It moves from defining the cohort to measuring the risk and then proposing actions, with useful cross-references; the baseline is also clearly organized and has a cleaner implementation timeline. Takeaways (+1/2): The contrast between 14.25% of customers and 64.71% of receivables gives the reader a clearer decision-making headline, although the baseline ends with a more explicit approval request. Concision (−1/1): The candidate repeatedly restates the same figures and tier actions in the summary, body, captions, and recommendations. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds a non-cohort comparison with effect sizes, quantifies exposure and shortfall by tier, tests concentration within the cohort, and checks sensitivity to the partial month. The baseline mostly profiles the flagged customers in isolation and lists scenarios based on assumed recovery rates. Evidence and reasoning (+2/3): The candidate checks reconciliation and explains why the stored profit figures do not substantiate the baseline’s loss claim. But allocating gross profit by revenue assumes equal margins, credit score is not part of the cohort filter, and the reported 5.78-point slide starts in June (51.54%), not at the stated July endpoint of 50.97%. Practical grounding (+1/2): Broadly distributed exposure supports a standardized collections process, but the RFM flag’s value as a leading indicator is untested and the proposed $28.5M provision is not supported by aging or recovery evidence. Anticipated impact (+1/1): The shrinking cash-flow forecast and tier-level scenarios explain why delays matter more convincingly than the baseline’s unsupported savings targets. Still, historical payment rates do not establish six-month losses, and the 60× comparison is a scale illustration, not an incremental cash-flow forecast. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses a more restrained palette, consistent tier colors, readable dollar units, and direct labels that make comparisons easier to scan. The baseline has labeled axes and useful legends, but its saturated colors, long rotated labels, and scientific-notation scales slow reading. Some candidate callouts still crowd or cover marks, particularly in the tier-composition and full-history panels.\n\nChart appropriateness & accuracy (+2): The candidate’s aligned trend and month-over-month panels, side-by-side cohort boxplots, and zero-based exposure bars fit their tasks better than the baseline’s misaligned trend panels and raw profitability counts, which obscure differences in group composition. The baseline’s scatterplots are a useful strength. The candidate still uses avoidable dual axes, calls two overlapping screens a funnel, and mislabels the cash-flow benchmark in Figure 8: $442,502 is about 1.67% of the base shortfall, not 0.17%. Figure 4 also gives July-to-September endpoints for a decline that starts from the June value.\n\nText–visual synergy & insightfulness (+3): The candidate’s captions tell readers what to look for and why it matters: the gap between headcount and receivables share, the partial final month, and T1’s disproportionate share of shortfall. The baseline’s prose is topically aligned with its dashboards, but rarely directs readers to specific panels or explains what the plotted comparisons reveal. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate’s executive-summary table, explicit denominators, and side-by-side comparisons make the main numbers easier to interpret than the baseline’s prose, though several detailed tables are crowded. Organization (+1/3): The candidate moves logically from screening and exposure to trends, forecast limitations, and actions; the baseline is also well structured and quicker to scan. Emphasis (+1/2): The candidate gives receivables concentration a clear narrative throughline and makes escalation priorities easy to locate, building on the baseline’s already clear findings and recommendations. Economy (−1/1): Repeated figures in tables, captions, and prose, plus a tier action plan presented twice, add unnecessary length.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline with a screening funnel, within-cohort concentration and tiers, effect sizes, categorical comparisons, partial-month sensitivity, and stress scenarios. Reasoning and evidence (+2/3): The funnel substantiates 399 customers rather than the baseline’s unsupported 1,126; the monthly table distinguishes the latest decline from the earlier 4.73-point run, although the headline mismatches its starting rate with the reported decline (51.54%, not 50.97%, is the start for the 5.78-point drop). The candidate also distinguishes missing forecast fields from a zero-loss forecast and documents the profit-data discrepancy. Revenue share, however, is not evidence of profit share without a margin assumption. Practical grounding (+1/2): The case for scalable collections and dollar-based account prioritization is better supported than the baseline’s broad pricing review, but historical payment rates are not validated six-month recovery rates, and the scenarios do not justify a $28.5M accounting provision or establish that RFM would have warned earlier. Impact (+1/1): The candidate explains why concentrated receivables and falling forecast net cash flow increase liquidity pressure; the 60× comparison is a scale illustration, not a measured funding gap.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s consistent typography, color coding, direct labels, and aligned panels make it easier to scan than the baseline’s plain line chart and standalone boxplots. Some long titles, overlapping callouts, and repeated labels add clutter. Chart appropriateness & accuracy (+2/3): The candidate’s aligned line and change bars, grouped comparisons, and stacked exposure breakdown suit their respective tasks. The baseline’s line and boxplots are sensible, but its profitability and forecast plots are empty and cannot substantiate the adjacent claims. The candidate still uses avoidable dual axes, calls parallel filters a funnel, and has two notable annotation errors: the collection drop of 5.78 pp starts in June, not at the displayed July value of 50.97%, and $442,502 is about 1.66% of the base shortfall, not 0.17%. Text–visual synergy & insightfulness (+3/3): The candidate’s captions guide readers to the headcount–receivables gap, the partial final month, and T1’s disproportionate shortfall. The baseline explains the boxplot similarity, but it does not mark the decline discussed in the text, and two of its figures provide no visible evidence for the claims they accompany. Total: +8/10.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+1/4): The candidate’s executive table, formulas, and labeled comparisons make the findings easier to interpret than the baseline’s sparse summaries, though wide tables and excessive precision slow scanning. Organization (+2/3): Both have clear headings, but the candidate builds a stronger narrative from screening and exposure through evidence, limitations, and decisions. Takeaways (+2/2): It leads with the contrast between 14.25% of customers and 64.71% of receivables and makes collection priorities explicit; the baseline’s recommendations are generic. Concision (−1/1): The baseline is leaner, and the candidate repeats several statistics and tier actions across the summary, captions, scorecard, and recommendations.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds exposure concentration, tier and segment comparisons, effect sizes, partial-month sensitivity, and explicit stress scenarios; the baseline largely offers means and a forecast table. Reasoning and evidence (+2/3): The dated month-over-month series makes three consecutive declines totaling 5.78 percentage points from the June starting level auditable, unlike the baseline’s unsupported four-month claim; the candidate’s summary nevertheless pairs that decline with the wrong starting rate. It usefully flags unreliable profit data, but applying revenue share to aggregate profit assumes equal margins, and credit score is a score input, not a cohort filter. Grounded decisions (+1/2): Collection triage is more actionable than the baseline’s generic advice, but historical payment rates do not establish six-month recovery timing, so the $28.5M stress case does not justify a provision; current RFM overlap also does not establish early-warning lead time. Impact (+1/1): The candidate quantifies the forecast’s decline and explains why delayed collections could compound liquidity pressure, going beyond the baseline’s direction-only warning. The 60× comparison shows relative scale, not incremental cash-flow impact.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s charts are straightforward and labeled, but the overlapping histogram fills obscure the smaller cohort, and full timestamps clutter the forecast axis. The candidate uses clearer month labels, readable currency units, consistent cohort colors, and well-organized panels. Some long titles and callouts crowd or cover marks, so the improvement is not uniform. Chart appropriateness & accuracy (+1/3): The candidate puts time in chronological order, pairs the collection-rate line with zero-centered monthly-change bars, and uses side-by-side boxplots to compare groups without the baseline’s raw-frequency imbalance. Zero-based exposure bars also make the scale gap visible. However, the candidate uses avoidable dual axes, calls two independent filters a funnel, and includes two material annotation errors: the 5.78 pp decline starts at 51.54%, not 50.97%, and $442,502 is about 1.66% of the base shortfall, not 0.17%. Text–visual synergy & insightfulness (+3/3): The baseline mainly introduces its figures without guiding the reader through them. The candidate’s captions point to specific marks and explain why they matter: the gap between customer share and receivables share, the partial-month endpoint and August drop, and the contrast between RFM segments and payment-behavior labels.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 7
+      }
+    ],
+    "completeness": 90.9090909090909,
+    "accuracy": 82.3529411764706,
+    "insightfulness": 50,
+    "rubric": 75,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 77
+  }
+}

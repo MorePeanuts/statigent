@@ -1,0 +1,358 @@
+{
+  "taskId": "dacomp-009",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 95,
+    "toolCalls": 89,
+    "tokens": {
+      "input": 74247,
+      "output": 65025,
+      "cacheRead": 4704000,
+      "cacheWrite": 0,
+      "total": 4843272
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 185054,
+    "tokens": {
+      "input": 267638,
+      "output": 5956,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 273594
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 13,
+      "toolCalls": 12,
+      "tokens": {
+        "input": 16832,
+        "output": 7704,
+        "cacheRead": 175744,
+        "cacheWrite": 0,
+        "total": 200280
+      }
+    },
+    "investigator": {
+      "modelCalls": 82,
+      "toolCalls": 77,
+      "tokens": {
+        "input": 57415,
+        "output": 57321,
+        "cacheRead": 4528256,
+        "cacheWrite": 0,
+        "total": 4642992
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "Done. `final_result.md` is written at `/workspace/final_result.md`, with six supporting charts in `report/`.\n\n**What the analysis found**\n\n- **No \"Effective Working Hours\" column exists** — it had to be derived as `8 h − Total Time Away` (standard hours is the constant \"8 hours\" on all 3,033 rows). The derived measure correlates 0.82–0.88 with units produced, confirming the construction.\n- **Composite ranking** = equal-weight mean of min–max normalised effective hours, total units and mean pass rate. It is stable: a z-score version gives Spearman 0.998 and identical top-20 membership; nine alternative weightings retain 16–20 of the same 20 people. It is, however, throughput-led (rank concordance 0.92 with units vs 0.62 with pass rate).\n- **Top 20 (of 68)** produce 37.8% of all units on ~31% of effective hours. #1 Cai Yan (0.938), #2 Lu Ying (0.917); 19 of 20 are female. Only three attributes are significantly over-represented: **female 95% vs 35% (p<0.001), age 23–26 50% vs 17% (p=0.011), Group 2 55% vs 23% (p=0.022)**. Education, tenure, accommodation, discipline and salary band are *not* discriminating.\n- **The mechanism is time away and rate:** 49.6 vs 83.0 min/day away, 5.20 vs 6.47 episodes, 17.84 vs 14.06 units per effective hour (all p<0.0001); 20.5% vs 59.4% of days at the 70% pass-rate floor. **All 20 top performers exceed median efficiency; none is effort-led.**\n\n**Recommendation:** recruit for efficiency rather than hours — paid trial shift benchmarked at ≥17 units per effective hour and ≥72% pass rate with few floor days, screening for under ~50 min/day away from station. Use the female / age 23–26 profile as a sourcing prior (not an exclusion rule — the one man in the top 20 ranks on the plant's best pass rate), and assign to a Group 2-type line while investigating whether that team effect is supervision, line speed or peer composition.",
+  "startedAt": "2026-12-30T17:59:10.672Z",
+  "finishedAt": "2026-12-30T18:19:25.702Z",
+  "durationMs": 1213591,
+  "runDurationMs": 1028346,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Comprehensive weighted ranking",
+        "dimension": "completeness",
+        "reason": "The report specifies effective working hours, total units produced, and mean pass rate, each weighted one-third after min–max normalization.",
+        "score": 2
+      },
+      {
+        "criterion": "1.1.A.2 — Comprehensive weighted ranking",
+        "dimension": "accuracy",
+        "reason": "The code derives shift hours from eight hours minus time away, aggregates by employee ID, normalizes all three indicators, and correctly ranks all 68 employees. The 20 selected employees represent 29.4%, within the permitted range; a simple mean pass rate is allowed.",
+        "score": 3
+      },
+      {
+        "criterion": "1.1.A.3 — Comprehensive weighted ranking",
+        "dimension": "insightfulness",
+        "reason": "The report explicitly identifies 20 of 68 employees and lists all 20 names and scores in rank order.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.4 — Comprehensive weighted ranking",
+        "dimension": "insightfulness",
+        "reason": "The report describes what each indicator captures and diagnoses the resulting throughput emphasis, but does not explain why the factory should give each indicator exactly one-third of the score. Setting the weights before ranking is not a business rationale.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Gender proportion analysis",
+        "dimension": "completeness",
+        "reason": "The report identifies 19 women and one man among the top 20, or 95% and 5%.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Gender proportion analysis",
+        "dimension": "completeness",
+        "reason": "It compares the top cohort with the other 48 employees, of whom 17 are women and 31 are men, and identifies the higher female share among top performers.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.3 — Gender proportion analysis",
+        "dimension": "accuracy",
+        "reason": "The employee-level crosstab validates the alternative comparison: 19 of 20 versus 17 of 48 women, reconciling to 36 women and 32 men overall. The top-cohort share exceeds 80%.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.1 — Binned age proportion analysis",
+        "dimension": "completeness",
+        "reason": "Age is binned into 18–22, 23–26, and 27–32; the top cohort contains 5, 10, and 5 employees respectively, or 25%, 50%, and 25%.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.2 — Binned age proportion analysis",
+        "dimension": "completeness",
+        "reason": "The employee-level comparison gives the other 48 employees' counts and shares for all three bands and highlights the difference for ages 23–26.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.3 — Binned age proportion analysis",
+        "dimension": "accuracy",
+        "reason": "The bins are correctly computed at employee level and the concentrated band includes age 24. However, the report treats age as a relative differentiator rather than reaching the rubric's required conclusion of little overall age difference and no relative age characteristic.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Education proportion analysis",
+        "dimension": "completeness",
+        "reason": "The underlying profile reports all four top-cohort education shares: 40% high school, 30% junior college, 20% technical secondary school, and 10% junior high school.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.2 — Education proportion analysis",
+        "dimension": "completeness",
+        "reason": "The analysis compares all four education levels against the other 48 employees, including the higher junior-college share. The final report summarizes the comparison mainly through the omnibus test.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.3 — Education proportion analysis",
+        "dimension": "accuracy",
+        "reason": "For the permitted alternate cohort, the employee-ID crosstab validates the top shares and workforce counts of 31, 19, 12, and 6 in the reference category order. High school and junior college are the two largest top-cohort categories, and junior college has a higher share than in the rest of the workforce.",
+        "score": 1
+      },
+      {
+        "criterion": "2.4.A.1 — Accommodation proportion analysis",
+        "dimension": "completeness",
+        "reason": "The supporting profile and chart report that 12 of 20 top employees, or 60%, were classified as living in company accommodation.",
+        "score": 1
+      },
+      {
+        "criterion": "2.4.A.2 — Accommodation proportion analysis",
+        "dimension": "completeness",
+        "reason": "The analysis compares 60% of the top cohort with 22 of 48 other employees (45.8%), showing a descriptively higher share but no statistically significant difference in this sample.",
+        "score": 1
+      },
+      {
+        "criterion": "2.4.A.3 — Accommodation proportion analysis",
+        "dimension": "accuracy",
+        "reason": "For this alternate cohort, the code verifies one modal accommodation status per employee ID, yielding 12 of 20 versus 22 of 48 and 34 yes versus 34 no overall. The higher top-cohort share is supported under that definition; it is not necessarily the latest status for employees who moved.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — Working-hours statistic analysis: top-cohort away count",
+        "dimension": "completeness",
+        "reason": "The report gives a mean of 5.20 away-from-station episodes per shift for the top cohort.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.2 — Working-hours statistic analysis: comparison away count",
+        "dimension": "completeness",
+        "reason": "The report compares 5.20 episodes with 6.47 for the other employees and identifies fewer episodes among top performers.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — Working-hours statistic analysis: top-cohort duration",
+        "dimension": "completeness",
+        "reason": "The report gives about 49.6 minutes away and 7.17 effective hours per shift for the top cohort.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.4 — Working-hours statistic analysis: comparison duration",
+        "dimension": "completeness",
+        "reason": "The report gives about 83.0 minutes away and 6.62 effective hours for the other employees, then compares them with the top cohort.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.5 — Working-hours statistic analysis: away-count accuracy",
+        "dimension": "accuracy",
+        "reason": "The code averages shift counts by employee ID before comparing cohorts. The verified values round to 5.20 and 6.47: about five events per shift and roughly one fewer for the top cohort.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.6 — Working-hours statistic analysis: duration accuracy",
+        "dimension": "accuracy",
+        "reason": "The employee-level calculation verifies 49.56 versus 83.04 minutes and 7.174 versus 6.616 effective hours for the top and non-top cohorts. The workforce baseline is 6.78 hours; the top cohort gains about 0.39 hours against that baseline.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.1 — Disciplinary-record proportion analysis",
+        "dimension": "completeness",
+        "reason": "The report gives the share of top employees with any recorded issue: 4 of 20, or 20%.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.2 — Disciplinary-record proportion analysis",
+        "dimension": "completeness",
+        "reason": "The report compares 20% with roughly 40% among the other 48 employees and notes the lower observed share for the top cohort.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.3 — Disciplinary-record proportion analysis",
+        "dimension": "accuracy",
+        "reason": "For the permitted alternate cohort, code flags any recorded issue by employee ID and verifies 4 of 20 versus 19 of 48, reconciling to 23 of 68 (33.82%) overall.",
+        "score": 1
+      },
+      {
+        "criterion": "3.3.A.1 — Production-group proportion analysis",
+        "dimension": "completeness",
+        "reason": "The report and supporting tables give the top-cohort group mix: 4 in Group 1, 11 in Group 2, and 5 in Group 3 (20%, 55%, and 25%).",
+        "score": 1
+      },
+      {
+        "criterion": "3.3.A.2 — Production-group proportion analysis",
+        "dimension": "completeness",
+        "reason": "The report provides total group sizes and compares each group's representation among top performers, highlighting Group 2's concentration.",
+        "score": 1
+      },
+      {
+        "criterion": "3.3.A.3 — Production-group proportion analysis",
+        "dimension": "accuracy",
+        "reason": "The employee-level team crosstab verifies workforce counts of 24, 22, and 22. For the alternate cohort, Group 2 is correctly identified as the majority at 55%, compared with 22.9% among non-top employees.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.1 — Recruitment profile based on relative characteristics: rationale and coverage",
+        "dimension": "insightfulness",
+        "reason": "The report ties trial metrics and Group 2 placement to observed differences but does not give a recommendation and rationale for every required sub-dimension. In particular, monitoring time away does not address recorded disciplinary incidents.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Recruitment profile based on relative characteristics: demographics",
+        "dimension": "accuracy",
+        "reason": "Two of four dimensions broadly match: the report treats female and roughly 23–26 outreach as sourcing preferences rather than exclusion rules, although its one-line candidate profile blurs that distinction. It does not give the reference's nonexclusive education preference or recommend optional company housing or a short commute.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.3 — Recruitment profile based on relative characteristics: work factors",
+        "dimension": "accuracy",
+        "reason": "Two of three dimensions broadly match: the report proposes a paid trial and first-week monitoring with a measurable time-away target, and recommends Group 2-type placement with coaching. It does not set a probation target for recorded disciplinary incidents or a later review metric.",
+        "score": 2
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s definitions table, formula, and labeled comparisons make the metrics easier to interpret than the baseline’s largely unexplained normalized scores, although the 15-column ranking table is hard to scan. Flow (0/3): The candidate follows a coherent method-to-findings-to-recommendations sequence, but the baseline’s executive summary gives readers a faster entry point. Takeaway emphasis (+1/2): Ranked priorities, a one-line profile, and explicit caveats make the candidate’s decisions easy to locate; the baseline is stronger at showing when to act. Concision (−1/1): The candidate repeats several findings across the analysis, chart captions, and recommendations. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds normalization and weighting sensitivity, roster-adjusted team comparisons, effort-versus-rate segmentation, and analysis of the quality floor, going well beyond the baseline’s top-10 summaries. Reasoning and evidence (+2/3): Explicit units, denominators, and small-cell caveats improve on the baseline’s conflation of normalized quality scores with actual pass rates. However, correlation does not validate the derived hours measure, some top-versus-rest differences are built into the ranking, and daily p-values need to account for repeated observations within employees. Practical grounding (+1/2): A paid work sample provides a more concrete hiring tool than the baseline’s demographic checklist, but the cutoffs have not been validated for applicants, and neither report justifies using age or gender in recruiting. The baseline’s cross-training and rollout plan is more developed. Impact (+1/1): The candidate ties potential gains to observable rates and time gaps without repeating the baseline’s unsupported plant-wide uplift projections, though those observed gaps are not demonstrated intervention effects. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline is legible, especially its directly labeled ranking, but uses a plainer visual hierarchy and long labels around the team pie. The candidate uses clearer typography, restrained gridlines, purposeful color, and well-labeled panels and color scales. Its crowded scatterplot inset and dense annotations reduce the advantage.\n\nChart appropriateness & accuracy (+2/3): The baseline’s sorted bars and three-slice pie suit ranking and composition, but its metric bars visibly disagree with several averages in the prose. The candidate’s stacked ranking shows both totals and contributions, and its scatterplots, heatmap, and team boxplots reveal relationships and distributions that the baseline summaries cannot show. However, Fig. 3b puts counts, minutes, and units per hour on one numeric axis; Fig. 4 swaps the labels for the two off-diagonal quadrants; and Fig. 6b conflates density with share in its axis label.\n\nText–visual synergy & insightfulness (+2/3): The baseline places figures next to the relevant findings, but its captions mostly repeat headline results. The candidate’s numbered discussions direct readers to specific evidence, including Ren Jun’s quality-heavy score, the single employee behind the darkest heatmap cell, and the difference at the 70% quality floor. These callouts make the charts more useful, although collecting most figures in a separate section makes the narrative less immediate than the baseline’s inline layout.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate makes the scoring method auditable with a metric table and formula, and uses bold comparisons to make results scannable. The baseline is easier to read at a glance, but leaves aggregation and normalization underspecified. The candidate's 15-column ranking table is dense. Flow (+1/3): Both follow a sensible method–findings–recommendations sequence; the candidate's subsections help readers navigate more evidence, although separating figure commentary from findings interrupts the flow. Takeaways (+1/2): Both offer numbered actions, but the candidate's priority labels and one-line profile make the proposed decision easier to locate. Concision (−1/1): The candidate repeats the same findings across the narrative, chart captions, recommendations, and caveats; the baseline is tighter. Net +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds top-versus-rest comparisons, team and tenure breakdowns, efficiency and quality-floor analyses, and sensitivity checks on normalization and weighting. The baseline mainly describes age and education within its top decile. The candidate's top 20 is a different cutoff, so its results do not directly validate or overturn the baseline's subgroup findings. Reasoning and evidence (+1/3): Explicit aggregation, comparison denominators, and small-cell caveats improve on the baseline's inference of a strong education correlation from the most common credential. However, contrasting groups selected on the composite with its own components is partly circular, daily tests may overstate precision without accounting for repeated observations per employee, and an output correlation does not validate the hours proxy. Practical grounding (+0/2): A paid trial using observed rate and quality is more measurable than inferring work ethic, but the proposed thresholds are not validated, and prioritizing candidates by sex and age is not supported by descriptive roster associations. Time-away screening and Group 2 placement also risk mistaking job conditions for individual effects. Anticipated impact (+0/1): The candidate quantifies the observed time gap and identifies plausible team factors, but does not establish that changing breaks or placement would improve performance; the baseline's productivity forecast is likewise unsupported. Net +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s numbered figures, readable labels, restrained palettes, and direct annotations provide a stronger visual hierarchy than the baseline’s clean but basic education bar chart with angled labels. The large scatterplot inset obscures part of the main plot, and some panels are crowded. Chart appropriateness & accuracy (+2/3): The candidate uses sorted, zero-based stacked bars for score contributions, an annotated heatmap for age and tenure, and boxplots with individual points for team distributions. The baseline’s bar chart is suitable for category counts, but its employee-count scale is incompatible with the stated top-10% cohort in a 68-person roster. The candidate still puts unlike units on one axis in Fig. 3b and swaps the effort-led and efficiency-led quadrant labels in Fig. 4. Text–visual synergy & insightfulness (+3/3): The candidate’s captions explain what to look for, including Ren Jun’s quality-led score, the heatmap’s single-employee cell, and the concentration of days at the 70% pass-rate floor. The baseline explicitly references its chart, but reverses the visual ordering of junior college and technical secondary school, and shows no comparison group to support its interpretation. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 5,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+1/4): The candidate's definitions table, score formula, and chart captions make a more complex analysis navigable, though the 14-column ranking table is dense and the baseline explains its simpler metric more economically. Flow (+1/3): The candidate progresses from method to ranking to interpretation and recommendations, and finishes the analysis that the supplied baseline cuts off mid-heading. Its long chart section repeats findings already discussed. Takeaway emphasis (0/2): The numbered priorities and one-line profile are easy to find, but the baseline's executive summary puts the conclusion, impact, and recommendation first; the candidate makes readers wait for the synthesis. Concision (-1/1): Time-away, efficiency, and quality-floor statistics recur in the findings, captions, and recommendations without always adding context. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the supplied baseline's single efficiency ranking and brief top-performer illustration, testing alternative normalizations and weights and examining team, effort versus rate, quality consistency, and age-by-tenure cells. Reasoning and evidence (+1/3): Rank sensitivity, denominators, and small-cell caveats improve transparency, but the baseline's good-units-per-effective-hour metric has a clearer operational meaning. The candidate's total-units component is sensitive to days worked and overlaps with hours; cohort tests on ranking inputs are descriptive rather than independent validation, and daily tests may overstate precision if they ignore repeated observations within employees. Correlation with production does not validate the inferred hours measure. Practical grounding (-1/2): Paid work samples and quality-floor monitoring are more actionable than the baseline's period-total absence threshold, but prioritizing women ages 23–26 is not justified by unadjusted roster associations. Team placement and fixed cutoffs also need validation under comparable working conditions; 17 units/hour is below the reported top-cohort mean of 17.84, not the mean itself. Impact (0/1): The candidate provides plausible directions for improvement without turning the cohort gap into a plantwide forecast, but gives no validated estimate of intervention impact. The baseline quantifies the roughly 32% observed rate gap clearly, yet overstates it as a replicable gain and conflates effective and paid hours. Total: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s sorted horizontal bars are easy to scan, but the small four-line annotations crowd the bar ends and cross the plot border. The candidate has clearer figure hierarchy, readable score labels, and restrained cohort colors. Its scatter inset obscures part of the main plot, and some grouped-bar labels are crowded. Chart appropriateness & accuracy (+1): The baseline uses a sensible zero-based ranking chart. The candidate adds useful encodings for score composition, subgroup comparisons, and distributions, particularly the stacked ranking and the heatmap with cell counts. However, Fig. 3b puts counts, minutes, and units per hour on one scale, Fig. 4 swaps the effort-led and efficiency-led quadrant labels and misaligns shading with the median lines, and Fig. 6b conflates density with share in its axis label. Text–visual synergy & insightfulness (+2): The baseline explains its ranking range and leading operators well. The candidate connects more findings to visible evidence, notably Ren Jun’s quality-heavy score, the heatmap’s single-employee cell, and the 70% pass-rate floor. The quadrant-label error and the claim that most top-20 points are at the high end of the pass-rate color scale weaken that alignment. Total: +5.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 4,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+1/4): The candidate makes the ranking easier to audit with a KPI definition table, an explicit formula, and component-level results; the baseline is quicker to scan, and the candidate’s 15-column table is cumbersome. Flow (0/3): The candidate progresses logically from method to findings to recommendations, but the baseline’s executive summary gives readers a faster route to the main story. Takeaway emphasis (+1/2): Both use bold highlights and numbered actions, but the candidate does a better job of connecting each recommendation to a named metric and ends with a one-line profile. Concision (−1/1): The chart commentary repeats several findings already explained in the body. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate reports broader employee coverage (68 versus 24) and adds normalization and weighting sensitivity, effort–efficiency quadrants, team comparisons, and quality-floor analysis. The baseline mainly contrasts its top five with the rest, without explaining its narrower scope. Reasoning and evidence (+2/3): The candidate defines its KPIs and reports comparison statistics, improving on the baseline’s internally inconsistent rank-gap argument and unsupported variance attribution. But correlation does not validate the effective-hours definition, repeated employee-days make the extreme daily p-value hard to interpret without accounting for clustering, and comparisons on ranking inputs are partly mechanical. Grounded decisions (+1/2): A paid, job-relevant work sample is better supported than the baseline’s commute filter or retention bonus, but the proposed thresholds are not validated for new hires. The recommendation to prioritize women aged 23–26 remains unjustified: a roster association does not establish predictive validity or justify using age or sex in selection. Impact (+1/1): The candidate ties the observed time-away gap to available production time and acknowledges possible team effects, rather than asserting precise throughput and margin gains without a supporting model as the baseline does. Recoverable time is still a hypothesis, not a measured intervention effect. Net: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+2/4): The candidate’s numbered figures, direct value labels, descriptive legends, and restrained palettes make the report easier to scan. The baseline’s sorted ranking is clean, but its scatter legend obscures points and uses raw True/False labels. The candidate’s large inset also obscures points, and several panels are dense. Chart appropriateness and accuracy (+1/3): The candidate’s stacked bars show score composition, while its annotated heatmap and team boxplots answer questions the baseline’s ranking and bubble scatter cannot. However, Figure 3b puts counts, minutes, and rates on a common scale; Figure 4 swaps the off-diagonal quadrant labels; and Figure 6b conflates density with share in its axis label. The baseline’s chart types are sensible, but its ranking does not show the claimed break after rank five. Text–visual synergy and insightfulness (+2/3): The candidate’s captions explain what to look for, including Ren Jun’s quality-heavy score and the single employee behind the darkest heatmap cell. The baseline also interprets its scatter, but its claim that only top-five employees occupy the stated sweet spot is contradicted by a blue point above 2,400 units near 7.2 hours. The candidate ties more of its narrative to specific visual evidence, though placing most figures in a separate section adds some backtracking. Total: +5/10.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate's metric table, formula, and bold comparisons make a complex ranking easier to interpret than the baseline's generic descriptions, although the 15-column roster is hard to scan. Flow (+1/3): The candidate builds from methods to results to recommendations, but the six-figure walkthrough interrupts that progression; the baseline is simpler to navigate. Takeaways (+1/2): Numbered priorities and a one-line profile make the candidate's recommendations more concrete than the baseline's list. Concision (−1/1): Figure captions and recommendations repeat several findings; the baseline is substantially tighter.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds explicit scoring, sensitivity checks, top-versus-rest comparisons, team and age-by-tenure segmentation, and effort, efficiency, and quality-floor diagnostics; the baseline mainly describes distributions without comparison groups. Reasoning and evidence (+2/3): The ranked roster and quantified comparisons make the conclusions more auditable than the baseline's unsupported identification of all leaders as Zhou Ying. But correlation with output does not validate the hours proxy, some top-versus-rest gaps are built into selection, and daily-record tests may overstate precision if they ignore repeated observations per employee. Practical grounding (+1/2): Paid work trials and investigation of Group 2's conditions are more actionable than the baseline's salary and team prescriptions. Yet the trial thresholds are unvalidated (17 is not the reported top-20 mean of 17.84), and prioritizing women aged 23–26 is not justified by observational roster associations. Impact (+1/1): The candidate explains how higher hourly output and fewer quality-floor shifts could improve production, whereas the baseline simply predicts better workforce performance. The observed gaps are not estimates of intervention effects.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3/4): The candidate’s numbered figures, descriptive titles, labeled axes and legends, and restrained cohort colors are more polished and easier to navigate than the baseline’s four readable but oversized single-value plots. The candidate’s large scatterplot inset and crowded annotations detract from that clarity, and Figure 4 places two quadrant labels in the wrong corners. Chart appropriateness and accuracy (+2/3): Sorted stacked bars show both rank and score composition, the heatmap gives cell counts alongside medians, and team boxplots with individual points show spread as well as center. These are more informative than the baseline’s one-slice pie and salary histogram with one occupied bin. Still, Figure 3b puts counts, minutes, and units per hour on one scale, and Figure 6b’s axis conflates density with share. Text–visual synergy (+3/3): The candidate’s captions point readers to specific patterns and exceptions, such as Ren Jun’s quality-led score, the heatmap’s darkest cell containing one employee, and the pass-rate floor gap. The baseline places charts next to relevant prose but mostly restates the sole observed value and provides no comparison group to support claims about what distinguishes top performers. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      }
+    ],
+    "completeness": 100,
+    "accuracy": 76.47058823529412,
+    "insightfulness": 33.333333333333336,
+    "rubric": 84.21052631578948,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 80.52631578947368
+  }
+}

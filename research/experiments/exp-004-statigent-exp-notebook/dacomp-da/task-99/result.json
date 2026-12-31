@@ -1,0 +1,376 @@
+{
+  "taskId": "dacomp-099",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 105,
+    "toolCalls": 103,
+    "tokens": {
+      "input": 90807,
+      "output": 61432,
+      "cacheRead": 5347328,
+      "cacheWrite": 0,
+      "total": 5499567
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 199383,
+    "tokens": {
+      "input": 520753,
+      "output": 5530,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 526283
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 14,
+      "toolCalls": 17,
+      "tokens": {
+        "input": 24451,
+        "output": 15854,
+        "cacheRead": 308864,
+        "cacheWrite": 0,
+        "total": 349169
+      }
+    },
+    "investigator": {
+      "modelCalls": 91,
+      "toolCalls": 86,
+      "tokens": {
+        "input": 66356,
+        "output": 45578,
+        "cacheRead": 5038464,
+        "cacheWrite": 0,
+        "total": 5150398
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "The report is complete. `final_result.md` is written at the workspace root with 12 embedded charts, all in English, plus the backing tables.\n\n## What I found\n\n**The requested design cannot be estimated, and that is itself the first finding.** The database has no subscription-change table, no change timestamp and no daily usage table. The only way to build `upgrade_at`/`downgrade_at` is to order same-named company rows and read the plan ladder off them. Doing so yields 1,426 constructed events (714 up / 712 down). But after applying the ±30-day requirement, **10 events survive and only 5 have a non-empty pre-window** — because 19 of the 520 names with events hold 99.6% of conversations, and their event dates mostly fall outside their own conversation episodes. The other 1,416 events contribute zero conversations. There are also no nulls to clean, but there is no unique company key on conversations either: 61.2% of conversations match 2–4 company rows' lifetimes simultaneously.\n\n**So I answered the underlying question with the designs the data does support, and the answer is largely null:**\n\n- **Conversation-level experience does not separate upgrades from downgrades.** `Upgrade Opportunity` (n=914) vs `Downgrade Risk` (n=861): SLA breach 0.606 vs 0.619 (p=0.61), reopens p=0.68, parts p=0.69, rating 4.323 vs 4.311 (p=0.69), customer-initiated p=1.00.\n- **The tag vocabulary behaves as random labels** — all 20 tags at 13.1–15.1% base rate, co-occurrence lift ≤0.836, and Upgrade Opportunity × Downgrade Risk co-occur at exactly the product of their base rates.\n- **Rating is flat once the 2,053 zero placeholders are dropped** (4,650 rated, mean 4.305, |ρ|≤0.032 vs everything).\n- **The one signal: more friction traffic means fewer upgrades.** Across 31 names, up−down event balance correlates with `API` (ρ=−0.485, p=0.006), `Implementation` (ρ=−0.405, p=0.024) and `Escalation` (ρ=−0.372, p=0.040) tag share; `Outage` and `Usage Spike` lean the same way. It doesn't survive correction for 20 tags, so I framed it as a lead.\n- **Plan tier reflects scale only** — median conversations 41→337.5 and active contacts 29→186 across Starter→Enterprise (p<1e-300), while every quality metric and all 20 company tags are flat (p≥0.109).\n\nThe recommendations therefore lead with instrumenting the change table and a daily usage series, then using escalation/implementation/API friction volume as a risk trigger rather than satisfaction scores, and explicitly not building a prediction model on the current feature set.\n\nOne thing to flag: I chose to redesign the analysis rather than report the requested event-window tests at n=10. The report states that substitution openly in §1 and §4, so the departure is visible rather than buried — but if you need the literal ±30-day design executed regardless of power, `data/events_features.csv` holds the pre/post fields for all 1,426 events, with `window_eligible` marking the 10 that qualify.",
+  "startedAt": "2026-12-31T01:06:10.279Z",
+  "finishedAt": "2026-12-31T01:16:39.206Z",
+  "durationMs": 627258,
+  "runDurationMs": 418980,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1 fallback (closest to A), event identification",
+        "dimension": "completeness",
+        "reason": "Defines a reproducible, mutually exclusive rank-change proxy, but anchors it on company-row creation rather than conversation creation and does not apply combined tag/subject matching or mixed-event exclusion.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.1 fallback (closest to A), event counts and company coverage",
+        "dimension": "accuracy",
+        "reason": "Code verifies 714 increases and 712 decreases for the alternative proxy. The 914 and 948 exact-tag counts are conversation profiles, not the required combined classification; no required counts or distinct-company breakdown are verified.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1 fallback (closest to A), sample interpretation",
+        "dimension": "insightfulness",
+        "reason": "Reports the alternative date span and explains why duplicate names undermine the plan proxy, but omits the required coverage rates, date span, and mixed-event attrition.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.1, three-window definitions",
+        "dimension": "completeness",
+        "reason": "Defines 30-day pre and post windows, but omits the earlier baseline and includes time zero in the post window.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.2, window and paired coverage",
+        "dimension": "accuracy",
+        "reason": "Does not reproduce the required counts. Even for its own proxy, the report states that ten events survived both filters, whereas cell c34 found eight; two displayed anchors predate the conversation dataset.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3, baseline rationale and missingness",
+        "dimension": "insightfulness",
+        "reason": "Discusses empty pre-windows but neither establishes a steady-state baseline nor quantifies missing baseline coverage by cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1, conversation detail join",
+        "dimension": "completeness",
+        "reason": "Cell c31 joins enhanced and metrics records on conversation_id, retains ratings, parts and response/close times, and derives a breach indicator from SLA status.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.2, missingness and derived fields",
+        "dimension": "accuracy",
+        "reason": "Code checks complete matching IDs and zero source nulls, and the report inventories the derived counts, tag rates and quality fields. Empty-window aggregates and rated-only exclusions are distinct from source-field nulls.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.1, intensity and conversation depth",
+        "dimension": "completeness",
+        "reason": "The event export calculates pre/post counts, counts divided by 30, and average parts, but not for a baseline window.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.B.2, intensity values",
+        "dimension": "accuracy",
+        "reason": "Individual proxy-event rates and cross-sectional parts summaries do not reproduce the required cohort means.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.3, intensity interpretation",
+        "dimension": "insightfulness",
+        "reason": "Identifies empty pre-windows as a source of apparent growth, but does not establish stable upgrade volume and depth or the specified modest downgrade decline.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.1, event-level tag differences",
+        "dimension": "completeness",
+        "reason": "Figure 3 computes differences of pre and post cohort means on the same five paired records, equivalent to averaging event-level differences for the included tags.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.2, tag difference magnitudes",
+        "dimension": "accuracy",
+        "reason": "The five-pair chart does not establish the required changes and omits event-window API and Integration rates.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.3, incident/adoption interpretation",
+        "dimension": "insightfulness",
+        "reason": "Discusses API and escalation as exploratory name-level signals, but does not establish the requested upgrade collaboration and downgrade quality/adoption pattern.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1, support quality metrics",
+        "dimension": "completeness",
+        "reason": "Computes mean rating and SLA breach rate alongside first-response and first-close measures, but uses medians for both timings rather than the prescribed means.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.3.A.2, quality metric values",
+        "dimension": "accuracy",
+        "reason": "Tag-group and episode-half summaries do not provide the required pre/post cohort ratings, mean first-response changes, or breach deltas.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1, paired sample selection",
+        "dimension": "completeness",
+        "reason": "Explicitly isolates five events with nonempty pre and post windows for a secondary comparison, rather than obtaining the 1,011 upgrade and 1,068 downgrade pairs.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.A.2, paired numerical differences",
+        "dimension": "accuracy",
+        "reason": "Reports paired log conversation-rate changes for the alternative cohort but not the benchmark paired rating, response-time, and incident/adoption deltas.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3, common and divergent changes",
+        "dimension": "insightfulness",
+        "reason": "Does not establish the shared rise in escalations and decline in bugs or compare upgrade rating gains with downgrade quality convergence.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1, three-window outputs",
+        "dimension": "completeness",
+        "reason": "Provides two-window event counts and separate rating and tag summaries, not an integrated baseline/pre/post output.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2, three-window estimates",
+        "dimension": "accuracy",
+        "reason": "The reference conversation-count sequences and baseline-relative ratings are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3, temporal interpretation",
+        "dimension": "insightfulness",
+        "reason": "Explains sparse event overlap, but does not analyze a baseline-to-pre surge, post-event convergence, or contrasting rating paths.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3 fallback (closest to A), statistical validation design",
+        "dimension": "completeness",
+        "reason": "Reports sample sizes and uses Mann–Whitney, Spearman and chi-square tests for alternative comparisons, but does not test the specified paired event-window changes.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.3 fallback (closest to A), numerical validation",
+        "dimension": "accuracy",
+        "reason": "Does not report the benchmark paired-test means and p-values or the downgrade SLA result. The report also incorrectly calls a Bonferroni-adjusted API p-value of 0.114 significant.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3 fallback (closest to A), statistical interpretation",
+        "dimension": "insightfulness",
+        "reason": "Acknowledges weak evidence and limited power, but does not establish the prescribed significant event-level effects and at times treats non-significance in tag-label comparisons as evidence of no difference in subscription outcomes.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1, factor ranking method",
+        "dimension": "completeness",
+        "reason": "Ranks exploratory name-level correlations and discusses relevant factors, but does not combine event-level change magnitudes with directional prevalence or produce separate cohort rankings.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.2, numerical ranking",
+        "dimension": "accuracy",
+        "reason": "Name-level correlations do not reproduce the required event changes or the downgrade 7-day versus 30-day billing spike.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3, business mechanisms",
+        "dimension": "insightfulness",
+        "reason": "Offers plausible friction and expansion-support hypotheses and acknowledges uncertainty, but does not identify three to five substantiated factors for each direction or establish that friction precedes contraction.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.A.1, operational rules",
+        "dimension": "completeness",
+        "reason": "Suggests a rolling friction index for CSM review, but provides neither two upgrade rules nor two downgrade rules.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2, threshold calibration",
+        "dimension": "accuracy",
+        "reason": "No numerical alert thresholds are proposed or calibrated to observed event-level differences.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3, operational ownership and outcomes",
+        "dimension": "insightfulness",
+        "reason": "Names a CSM for friction review but provides no rule-specific response SLA or measurable success criteria.",
+        "score": 0
+      },
+      {
+        "criterion": "4.3.A.1, data governance and instrumentation",
+        "dimension": "completeness",
+        "reason": "Requests effective timestamps with old and new plans, daily account telemetry including API calls, and stable company IDs on conversations; explains how these improve anchoring, measurement and attribution.",
+        "score": 1
+      },
+      {
+        "criterion": "4.3.A.2, future causal methods",
+        "dimension": "accuracy",
+        "reason": "Proposes rerunning the study with better instrumentation but does not specify a causal identification or experimental method. This leaf carries no points.",
+        "score": 0
+      },
+      {
+        "criterion": "4.3.A.3, correlation and future validation",
+        "dimension": "insightfulness",
+        "reason": "Acknowledges that proxy associations cannot establish causality and proposes validation once observed change dates and usage logs exist. This leaf carries no points.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s coverage funnel, proxy table, and effect-size tables make evidence easier to inspect than the baseline’s prose and single chart reference, but the executive table is crowded with statistics. Organization (0/3): The progression from data audit to failed event design to alternatives is logical, but the baseline’s short summary–findings–actions structure is easier to navigate; the stray “chart” line and inconsistent chart count also interrupt the candidate’s flow. Takeaways (+1/2): The candidate puts the missing change dates and the priority instrumentation fix front and center, although the baseline’s Action/Why format is easier to scan. Concision (−1/1): The candidate repeats coverage counts, tag results, and tier contrasts across the summary, findings, recommendations, and limitations; the baseline is substantially tighter.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds an event-coverage audit, alternate timestamp ordering, within-name episode comparisons, conversation-tag profiles, and tier snapshots. The baseline compares top tags for two flagged segments; the candidate does not directly replicate that segmentation, so its alternative comparisons do not refute it. Reasoning and evidence (+2/3): The candidate quantifies coverage, effects, and uncertainty and exposes the unreliable name join, while the baseline infers drivers and speculates about ratings from tag rankings. The candidate still mistakes nonsignificance for equivalence, does not account for potential within-name dependence in conversation tests, and contradicts itself on Bonferroni correction: API’s adjusted p=0.114 does not pass 0.05. A mean lift of 0.70 also does not establish independence. Practical grounding (+1/2): Stable account keys, observed change timestamps, and daily usage are more defensible priorities than the baseline’s proposed interventions based on tag rankings, but deploying a friction trigger is premature given the uncorrected associations, inferred outcomes, and use of tag shares rather than volume. Anticipated impact (0/1): Both describe plausible directions of impact, but neither establishes that its retention or expansion interventions would work; the candidate’s expansion-staffing suggestion is especially tentative without observed expansion dates.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The baseline’s two ranked bar panels are clean and compact. The candidate generally uses readable titles, restrained colors, and clear legends and sample-size labels, but overlapping company names in Figure 2, technical field names, and dense small multiples limit the improvement. Chart appropriateness & accuracy (+1): The candidate’s coverage timeline and paired dumbbells match their tasks well, and its profile and tier bars start at zero. The baseline’s horizontal bars work for within-segment rankings, but independent scales and separately sorted categories make cross-segment comparisons harder. The candidate also has encoding limitations: coverage bars obscure some event markers, and the raw co-occurrence heatmap does not show departure from expected overlap. Text–visual synergy & insightfulness (+2): The candidate explicitly connects the coverage timeline to the loss of eligible events and directs readers to the volume-versus-quality contrast in the tier panels. The baseline overlooks Executive Attention, the top tag in both panels, and emphasizes tags absent from the relevant rankings. The candidate is better aligned overall, though Figure 3’s caption refers to error bars that are not plotted, and Figure 4’s caption claims every interval overlaps its base-rate marker when several visibly do not.",
+          "score": 4
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): the candidate’s proxy inventory and event-coverage table make the data constraints easier to grasp than the baseline’s prose, though the executive-summary evidence cells are crowded. Organization (0/3): the candidate progresses logically from feasibility to alternative analyses, but the baseline’s shorter methods-to-findings-to-actions sequence is easier to scan. Takeaway emphasis (+1/2): the candidate foregrounds the missing event data and puts instrumentation first; the baseline highlights actions clearly but relegates the proxy caveat. Concision (−1/1): the candidate repeats the coverage counts, tag findings, and tier contrasts across the summary, synthesis, recommendations, and limitations, more than the baseline does.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): the candidate audits name linkage, tests two timestamp orderings, and triangulates across event windows, name-level changes, conversation labels, and plan tiers. The baseline offers useful pre/post and tail-threshold comparisons but relies on one event proxy throughout. Evidence and reasoning (+1/3): the candidate quantifies coverage failure rather than treating proxy counts as verified changes, and supplies more statistical context than the baseline’s largely unvalidated regression. Its own errors limit the gain: an adjusted p of 0.114 does not survive Bonferroni, 0.013 is not 0.136 × 0.141, the stated mutually exclusive groups already sum to 6,703 despite 87 reported exclusions, and nonsignificance does not establish equivalence or absence of predictive signal. Grounded decisions (+1/2): capturing account IDs, observed change dates, and daily usage is better supported than the baseline’s operational trigger thresholds, but deploying a friction alert goes beyond exploratory tag-share associations in 31 ambiguously linked names. Anticipated impact (0/1): both describe plausible directional mechanisms, but neither establishes that the proposed interventions would move actual subscription outcomes.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate generally uses clear titles, restrained colors, labeled axes, and well-aligned panels. The baseline’s single chart is compact and has a useful zero line, but its title contains broken glyphs, its category labels are steeply rotated, and its red–green palette is less accessible. The candidate still has overlapping company labels in Figure 2, crowded panels, and technical field names that slow reading.\nChart appropriateness & accuracy (+2): The candidate’s coverage timeline makes the mismatch between event dates and conversation spans visible, and its paired plots and separate metric panels are better suited to their comparisons than the baseline’s shared axis for minutes, rates, percentage points, and parts per conversation. The baseline’s scale particularly compresses the complexity difference emphasized in the text. In the candidate, varying scatterplot scales impede slope comparisons, and the heatmap’s dark diagonal washes out differences among tag pairs; raw co-occurrence also does not directly show departures from independence.\nText–visual synergy & insightfulness (+2): The baseline points readers to its chart and explains the headline contrasts, but the candidate more consistently places figures beside the claims they support. The coverage timeline and the plan-tier panels make the key patterns easy to see. Some captions undermine that advantage: Figure 3 claims error bars that are not drawn, and Figure 4 says every interval overlaps the base-rate marker when several visibly do not. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 5,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate's tables make the proxy definitions, sample sizes, and evidence easier to audit than the baseline's isolated headline figures, but the executive table and file inventory are dense. Flow (0/3): The candidate progresses logically from data constraints to fallback analyses and recommendations; the baseline's shorter findings-to-roadmap structure is equally easy to navigate for a business reader. Emphasis (+1/2): The candidate puts the central feasibility finding and the instrumentation priority up front, though the baseline's phased actions are easier to scan. Economy (−1/1): The candidate repeats the coverage counts, null findings, and friction hypothesis across the summary, body, recommendations, and limitations; the baseline is substantially tighter. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate goes beyond the baseline's tier, issue, spend, and timeline summaries by checking entity linkage, testing alternative timestamp orderings, and comparing name-level trends, conversation labels, and tier snapshots. Reasoning (+2/3): Explicit sample counts, tests, and proxy caveats are a substantial improvement over the baseline's unqualified driver claims. But the candidate incorrectly says API survives Bonferroni when its adjusted p is 0.114, treats below-one co-occurrence lifts as independence, gives inconsistent window and tag-group counts, and sometimes reads nonsignificance as equivalence. Grounding (+1/2): Capturing stable account IDs, real change dates, and daily usage is better supported than the baseline's precise SLA and KPI targets, but deploying a friction trigger is premature: the associations are with tag shares and inferred plan histories, not validated leading indicators. Impact (0/1): The candidate offers plausible explanations for how friction might accompany contraction or expansion, but establishes neither timing nor likely intervention effects; the baseline's more specific impact targets are also unsupported. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate uses a more restrained palette, consistent upgrade/downgrade colors, and direct value labels in its comparison panels. The baseline has readable axes and titles, but its redundant field-name legends, shifting category colors, and heavily overplotted spend bubbles reduce clarity. The candidate still has overlapping labels in Figure 2, crowded rank markers, and dense small multiples with technical field names.\n\nChart appropriateness & accuracy (+2/3): The candidate's coverage timeline, paired dumbbells, and zero-based tier bars are well suited to showing temporal overlap, within-name change, and category differences. The baseline's bars and monthly lines are sensible formats, but bubble overlap obscures the spend distribution, and its tier-rating chart shows all plans near 4.2 rather than the 3.1 versus 4.8 reported in the text. The candidate is not error-free: Figure 3 shows no error bars despite its caption, and several Figure 4 intervals do not cross their base-rate markers.\n\nText–visual synergy & insightfulness (+2/3): The candidate's captions tell readers what to look for, notably the event markers falling outside the green coverage bars and the contrast between rising volume and relatively flat quality measures in Figure 11. The baseline places charts beside concise findings, but it does not identify the peaks behind its claimed intervention windows, and its nearly flat spend trend line does not illustrate the stated high-spend decline. Some candidate captions also overstate what is visible, so the advantage is clear but not maximal.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s proxy map, event-coverage funnel, and evidence-linked summary make a much more complex analysis navigable, though dense p-value strings and wide tables slow scanning. Flow (0/3): The progression from data audit to failed event design to alternatives is logical, but the baseline’s shorter findings-to-recommendations structure is easier to follow end to end. Emphasis (+1/2): The candidate foregrounds the missing event dates and ranks instrumentation first, making the most important action easier to identify. Concision (−1/1): The same coverage counts and conclusions recur in the summary, interpretation, recommendations, and limitations; the baseline is more economical. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate retains the baseline’s tier comparison and adds an attribution audit, timestamp-ordering sensitivity check, event-window coverage analysis, and separate name- and conversation-level comparisons. Reasoning (+1/3): It quantifies why the requested design cannot support inference and reports effect sizes and tests where the baseline mostly asserts differences. But the API result does not survive Bonferroni correction (adjusted p=0.114), the independence claim conflicts with the reported lift and marginal rates, and the supposedly exclusive tag groups are inconsistent with the reported overlap. Nonsignificant tests on proxy labels also do not establish equivalence or rule out prediction of actual plan changes. Practical grounding (+1/2): Capturing effective change dates, daily usage, and stable account IDs is more directly supported than the baseline’s premium-support proposal, but the suggested friction trigger goes beyond uncorrected correlations of tag shares against constructed histories. Anticipated impact (0/1): The candidate explains why a model might learn artifacts, but its expansion-staffing forecast is speculative, as is the baseline’s predicted retention benefit from premium support. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate generally uses readable titles, restrained colors, clear legends, and direct value labels. The baseline’s grouped bar chart is compact and easy to scan, but its legend partly covers the first value label. The candidate’s overlapping company labels in Figure 2 and dense grids with technical field names keep it from a larger gain. Chart appropriateness & accuracy (+1): The baseline’s zero-based grouped bars suit its incident-rate comparison. The candidate adds well-matched encodings, especially the coverage timeline for event overlap, dumbbells for paired changes, and ordered, zero-based bars for plan tiers. However, stacked monthly bars make directional comparisons harder, Figure 6 obscures some event markers behind coverage bars, and Figure 12’s raw co-occurrence scale cannot establish independence. Text–visual synergy & insightfulness (+2): The baseline places its incident chart next to the relevant conclusion but leaves its main activity finding in a table. The candidate’s executive-summary references and captions guide readers to concrete patterns, especially the event markers outside the coverage spans and the contrast between activity and quality metrics across tiers. The gain is limited by caption–plot mismatches: Figure 3 shows no error bars, and several intervals in Figure 4 miss their base-rate markers despite the caption’s claim.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (0/4): The candidate's coverage funnel and comparison tables make complex evidence easier to inspect, but the dense executive-summary table and exhaustive file inventory are harder to scan than the baseline's short lists. Flow (+1/3): The progression from data constraints to the failed event-window design, alternative analyses, and recommendations is more explanatory than the baseline's findings-to-recommendations sequence. Takeaways (+1/2): The candidate puts the central feasibility result up front and clearly prioritizes instrumentation, while the baseline gives its recommendations similar weight. Concision (−1/1): Repeating the coverage counts and friction findings in the summary, body, recommendations, and limitations weakens the candidate's focus. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds event coverage and timestamp sensitivity checks, name-level comparisons, conversation-tag comparisons, and a plan-tier cross-section; the baseline mainly lists themes and refers to a tag-count chart. Reasoning and evidence (+2/3): The candidate makes the missing event dates and ambiguous linkage explicit and reports sample sizes and effect estimates, whereas the baseline does not establish a link to observed subscription changes. Important errors limit the gain: an adjusted p of 0.114 does not survive Bonferroni, 0.136 × 0.141 is about 0.019 rather than 0.013, and nonsignificant differences between proxy labels do not establish equivalence or rule out prediction of actual changes. Grounded decisions (+1/2): Stable account IDs, actual change dates, and daily usage logs are better-supported priorities than the baseline's topic-specific interventions, but deploying a friction trigger or staffing for expansion-related rating dips runs ahead of the evidence. Impact (+1/1): The candidate explains how better instrumentation would enable a valid temporal comparison and why the current proxies could mislead a model; the baseline promises better subscription outcomes without showing why its proposed actions would deliver them. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline’s single count chart is readable and clearly labeled, but uses harsh red/green and omits exact values. The candidate uses a more restrained palette, clear legends, direct value labels, and well-aligned panels. Overlapping company labels in Figure 2 and dense grids with technical labels keep it short of full marks. Chart appropriateness & accuracy (+1): The baseline’s zero-based bars suit a two-count comparison. The candidate adds well-matched encodings, notably a timeline for event coverage, dumbbells for paired changes, and zero-based bars for tier comparisons. However, Figure 6’s coverage bars obscure some event markers, and Figure 12’s raw co-occurrence scale washes out off-diagonal differences and does not show how observed rates compare with independence. Text–visual synergy & insightfulness (+2): The baseline caption mostly restates the counts, and its chart does not illustrate the listed topics. The candidate’s captions explain what to look for, especially the timing mismatch in Figure 6 and the contrast between volume and quality in Figure 11. Some captions overstate what is visible: Figure 3 has no error bars despite the caption discussing them, and Figure 4 shows intervals that miss their base-rate markers. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 8,
+        "visualization": 6
+      }
+    ],
+    "completeness": 50,
+    "accuracy": 6.25,
+    "insightfulness": 11.11111111111111,
+    "rubric": 22.36842105263158,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 43.421052631578945
+  }
+}

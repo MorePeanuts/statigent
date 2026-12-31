@@ -1,0 +1,274 @@
+{
+  "taskId": "dacomp-013",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 84,
+    "toolCalls": 86,
+    "tokens": {
+      "input": 64033,
+      "output": 41127,
+      "cacheRead": 3027200,
+      "cacheWrite": 0,
+      "total": 3132360
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 169963,
+    "tokens": {
+      "input": 250878,
+      "output": 5037,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 255915
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 15,
+      "toolCalls": 20,
+      "tokens": {
+        "input": 18508,
+        "output": 7698,
+        "cacheRead": 216320,
+        "cacheWrite": 0,
+        "total": 242526
+      }
+    },
+    "investigator": {
+      "modelCalls": 69,
+      "toolCalls": 66,
+      "tokens": {
+        "input": 45525,
+        "output": 33429,
+        "cacheRead": 2810880,
+        "cacheWrite": 0,
+        "total": 2889834
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "The report is complete and verified. Final summary of what was produced and found:\n\n**Deliverables in `/workspace`:**\n- `final_result.md` — full analysis and classification plan (embedded charts, per-type benchmarks, weighted scoring model, sensitivity, band assignment, caveats)\n- `report/evaluation_plan.md`, `report/owner_scorecard.csv`, `report/owner_band_assignment.csv`, `report/all_owners_with_band.csv`, `report/type_benchmarks.csv`, `report/sensitivity_weights.csv`\n- 6 PNG charts in `report/` (all English-labelled, inspected for legibility/consistency)\n\n**Key results:**\n- 289 Task Owners, extremely long-tailed (130 have 1 task) → **evaluated cohort = 39 owners with ≥5 tasks** (359 tasks, 44.9%); 250 long-tail owners reported but not banded.\n- **Bands (20/70/10 enforced): 8 Excellent / 27 Good / 4 Needs Improvement** = 20.5% / 69.2% / 10.3%. Cut scores +0.515 and −0.637; the Good/Needs-Improvement boundary is a 0.003 tie and must be labelled borderline.\n- **Scheme A weights:** completion 0.10, progress 0.10, quality 0.15, on-time 0.10, rework 0.05, hours efficiency 0.10, priority-weighted completion 0.20, Urgent/High completion 0.20 — priority = 40% of total.\n- **Fairness:** all components z-scored *within* Task Type (difficulty is 94% type-explained: Development 3.86 vs Document 1.98; Urgent/High share 79.8% vs 16.0%). Normalization preserves the top 8 (ρ=0.97) while correcting type-average standing and mid-table order; difficulty is context, not a scored achievement.\n- **Stability:** Excellent/NI sets identical under schemes A/B/C; only the deliberate 35%-hours stress test displaces 14 owners. Shrinkage guard (m=3) flags 2 borderline owners — exactly those at the cuts.\n- Notable data findings carried into the plan: the `0` quality score only occurs on non-Completed rows (a placeholder, not a score); no schedule-progress measure can separate on-time from late work because every deadline precedes the observation date; owner names are inconsistent, understating some owners' task counts.",
+  "startedAt": "2026-12-30T18:10:56.216Z",
+  "finishedAt": "2026-12-30T18:19:00.662Z",
+  "durationMs": 482577,
+  "runDurationMs": 306083,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Fixed weights: indicator definitions",
+        "dimension": "completeness",
+        "reason": "The plan defines the core rates and identifies Urgent/High as the priority set. However, it does not specify one consistent policy for zero denominators and missing key fields, and the composite uses unbounded z-scores rather than the required 0–1 or 0–100 scale. Canceled-task treatment is also not explicit.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Fixed weights: recalculation",
+        "dimension": "accuracy",
+        "reason": "The eight scoring weights sum to 1.000, and the scorecard supplies raw inputs, standardized inputs, and totals for multiple owners. It does not show per-component weighted products. The report also says hours are measured on completed tasks, whereas the scorecard uses all rows with positive actual hours.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.3 — Fixed weights: applicability and limitations",
+        "dimension": "insightfulness",
+        "reason": "The report explains the weights and notes unequal access to Urgent/High assignments, but it does not identify when fixed weights are appropriate, such as teams with stable task mixes, or clearly establish that the published measurement scope can be implemented consistently and verified directly.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Task family normalization: families and parameters",
+        "dimension": "completeness",
+        "reason": "The analysis standardizes indicators with consistent direction across four task families. The benchmark table gives several family means and composite standard deviations, but not the indicator-level means and standard deviations needed to reproduce the normalization.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Task family normalization: worked chain",
+        "dimension": "accuracy",
+        "reason": "The scorecard shows owner-level raw values and z-scores, but no example traces all steps through within-family weighting and cross-family aggregation. The only mixed-type owner is outside the rated cohort, and no cross-family calculation is demonstrated for that owner.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Task family normalization: fairness and small families",
+        "dimension": "insightfulness",
+        "reason": "The report explains why peer-relative scores reduce structural task-mix bias, but it does not specify how to merge small families or smooth their benchmark parameters. Shrinking individual scores toward a family mean and neutralizing zero-variance indicators do not stabilize the family benchmarks themselves.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Continuous score formula",
+        "dimension": "completeness",
+        "reason": "The report gives the weighted sum of the standardized components, inherits the fixed weights, and reverses rework so that higher scores consistently indicate better performance.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Two-owner recalculation table",
+        "dimension": "accuracy",
+        "reason": "The scorecard contains multiple owners' raw values, z-scores, and totals, but no two-owner table displays the weights and per-component products together as required. The stated hours scope also disagrees with the implemented calculation.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Tie-breaking procedure",
+        "dimension": "completeness",
+        "reason": "The ranking code breaks ties by input order. The report flags close scores as borderline but omits the required metric sequence, high-priority workload comparison, and final higher-tier rule.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.4 — Personnel classification and quota verification",
+        "dimension": "insightfulness",
+        "reason": "The exported roster labels all 39 eligible owners and verifies 8 Excellent, 27 Good, and 4 Needs Improvement, each within one person of the target. It explicitly discloses that the other 250 owners were not rated rather than implying the quota was applied to all 289.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Task-to-owner traceability",
+        "dimension": "completeness",
+        "reason": "Formulas and task examples are available separately, but no worked example follows a specific task through its priority and rework treatment, owner aggregation, and final owner score. Difficulty is reported as context, not applied as a task coefficient.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Weight sensitivity",
+        "dimension": "accuracy",
+        "reason": "The analysis reports rank correlations and band changes across several weight schemes and a shrinkage check. It does not run the specified ±10% perturbations or provide owner-level score intervals. Its claim that both extreme tiers are unchanged under A/B/C is inconsistent with the four band changes reported for each alternative at fixed tier sizes.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.1 — Method consistency check",
+        "dimension": "accuracy",
+        "reason": "Owner-level scores and Spearman correlation are available for global versus within-type scoring, but the report does not state the required acceptance threshold. The comparison also changes the progress definition, despite attributing the differences to normalization.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Cross-method owner comparison",
+        "dimension": "insightfulness",
+        "reason": "The rank comparison shows that owners such as Li Testing remain at the top, but global and within-type standardization are variants of the same weighted z-score method. No owner-level comparison uses two distinct scoring paradigms.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Subgroup tier distribution",
+        "dimension": "completeness",
+        "reason": "All three tier counts are shown by Task Type. The report does not flag material deviations from the overall rates: for example, Design has 2 of 8 owners in Needs Improvement (25% versus 10.3% overall), while Testing has none of 11. Instead, it emphasizes that no type monopolizes a band.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Statistical support and observation scope",
+        "dimension": "accuracy",
+        "reason": "The analysis provides subgroup denominators, descriptive benchmarks, and an observation cutoff, but does not provide uncertainty intervals or a pooling rule for the small subgroup tier counts. Scope is also inconsistent: hours are described as completed-only in the report but use all positive-hour tasks in the model, and the benchmark CSV labels mean planned hours as an all-task hours ratio.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Triggered corrections and follow-up",
+        "dimension": "insightfulness",
+        "reason": "The plan includes an actionable five-task eligibility threshold, rolling review, and a borderline-score flag. It does not commit to next-cycle reassessment with tracked subgroup metrics or specify how those metrics would trigger and verify a fairness correction.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s metric table, cohort summary, and explicit cut scores make a more complex method easier to inspect than the baseline’s short list of weights, though the Good band is less easy to look up in the report itself. Organization (+1/3): The candidate builds a clearer path from task-mix differences to the scoring method, results, and operating rules; the baseline is easier to skim but leaves key methodological details unstated. Takeaways (+1/2): Both foreground the band counts, but the candidate also makes the unrated cohort and borderline decisions prominent. Concision (−1/1): The baseline is tighter; the candidate repeats the quota, fairness rationale, and stability message across the summary, captions, and body. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): Beyond the baseline’s task-type breakdown and top-performer profile, the candidate examines cohort thresholds, task mix, raw versus normalized ranks, alternative weights, and shrinkage. Reasoning and evidence (+1/3): The candidate gives formulas, benchmarks, and cut-score gaps where the baseline asserts fairness without showing how it works. But the candidate lists eight scored components while describing nine and using 1/9 as an equal-weight scenario; its claim of identical edge-band membership under B and C also conflicts with four reported band changes in each. These are material reproducibility gaps. Practical grounding (+1/2): Rolling reviews for unrated owners and explicit borderline flags are better tied to the observed data than the baseline’s generic coaching and rewards. Still, leaving 250 of 289 reported owners unbanded is a major coverage trade-off, and the difference from the baseline’s 225 employees is not reconciled. Anticipated impact (+1/1): The candidate quantifies how normalization and heavier hours weighting could change standings, whereas the baseline mainly predicts broad improvement without evidence. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered figures, consistent band colors, and direct count and percentage labels make the report easier to scan. The baseline’s bars are clean and readable, but Good and Excellent swap colors between figures. The candidate still has crowding: the slope chart’s legend covers some names, and the scorecard’s task-type annotations run into the plot margins. Chart appropriateness & accuracy (+1): The candidate uses box plots for distributions, a slope chart for rank changes, and a common-scale heatmap for component comparisons. These are better matched to their tasks than the baseline’s shared axis for rates, ratios, and scores, or its pie chart that repeats the headline bar chart. The advantage is limited by the candidate’s own inconsistencies: the hours-ratio box plots do not square with the much lower means in the adjacent table, and the heatmap presents unscored Difficulty as a component under a ‘green = better’ legend. Text–visual synergy & insightfulness (+2): The candidate’s captions explain what to look for and connect specific marks to findings, especially Zhang Wei’s weak timeliness and quality despite strong completion. The baseline mostly lists counts and leaves several dashboard panels unexplained. Some candidate captions overreach: the histogram does not clearly show a single normal hump, and the upper cutoff crosses one of its tallest bins, not a thin part of the distribution. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s metric table, exact band counts, and worked score examples are easier to scan and interpret than the baseline’s nested weighting bullets and broad chart description. Logical flow (+1/3): Both reports are clearly sectioned; the candidate builds a stronger case by showing task-mix differences before explaining normalization, though the reader must reconcile conflicting descriptions such as eight listed components versus nine claimed. Key takeaways (+2/2): The candidate leads with the rated cohort, actual allocation, and stability findings, and closes with concrete review rules; the baseline foregrounds quota labels and generic personnel actions. Concision (−1/1): The baseline is leaner; the candidate repeats the cohort, quotas, and fairness rationale across the summary, body, and captions. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds task-type benchmarks, minimum-volume scenarios, raw versus normalized ranks, and weight and shrinkage tests; the baseline presents one model and one ranking. Reasoning and evidence (+1/3): Explicit definitions, placeholder handling, and cutoff scores make the method more auditable, but the candidate lists eight components while claiming nine, describes Scheme C’s 0.25 + 0.35 as 50%, and reports four band changes in each of B and C while claiming both edge groups are unchanged. These contradictions weaken reproducibility and the robustness conclusion. Grounded decision support (+1/2): Rolling review and borderline flags are better supported than immediate PIPs based on quota rank, but leaving 250 owners unbanded trades away the baseline’s full coverage and should be stated as a departure if universal classification is required. Impact anticipation (+1/1): Reporting how heavier hours weighting and shrinkage change band membership makes the consequences of model choices more concrete than the baseline’s general claims about better personnel decisions. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s descriptive titles, readable horizontal rankings, and consistent band colors make it substantially easier to scan than the baseline’s single chart, where overlapping owner names are nearly unreadable. The candidate still has crowding in the slopegraph, whose legend obscures some labels. Chart appropriateness & accuracy (+1/3): Boxplots, stacked bars, a histogram, and a slopegraph suit the distinct comparison tasks better than the baseline’s all-owner bar chart, though that chart does correctly sort scores and use a zero baseline. The candidate’s hours-ratio panel does not reconcile with the adjacent table under the same Actual/Planned label, and the heatmap clips values beyond its color scale and labels higher difficulty as better despite difficulty being unscored. Text–visual synergy & insightfulness (+2/3): The candidate’s captions show readers what to look for, especially how Zhang Wei’s high completion coexists with low quality and timeliness. The baseline names top performers and a threshold, but its crowded chart makes those examples hard to locate. The candidate overreads the histogram: the bars do not clearly support a single normal hump, and the upper cutoff crosses one of the tallest bins.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s tables, formulas, and bold figures make the scoring rules and results easier to locate and interpret than the baseline’s brief description of a normalized score. Logical flow (+2/3): The candidate progresses from the executive summary through rationale, method, results, and operating rules; the supplied baseline is easy to scan but ends just as the evaluation plan begins. Takeaways (+1/2): Both foreground the band counts, but the candidate also makes the unrated cohort and borderline decisions visible. Concision (−1/1): The baseline is terser; the candidate repeats the quota and fairness rationale across the summary, body, and captions. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s aggregate counts by comparing task types, testing cohort thresholds and alternative weights, and examining shrinkage and band boundaries. Reasoning and evidence (+1/3): Explicit formulas and benchmarks are an improvement over the baseline’s largely unsupported fairness claim, but the candidate lists eight components while claiming nine, calls the 40% priority block the largest despite a 50% completion block, and claims identical edge-band membership under B/C while reporting band changes. These inconsistencies undermine reproducibility and the robustness conclusion. Practical grounding (+1/2): The candidate offers concrete rolling-review and borderline rules and flags owner-name and duplicate-task issues; however, excluding 250 owners is a material scope trade-off relative to the baseline’s all-owner classification. Anticipated impact (+1/1): The candidate quantifies how heavier hours weighting and near-cutoff placements can affect band membership, whereas the baseline mainly states general benefits of calibration. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s band chart improves on the baseline’s simple, readable bar chart with horizontal category labels and direct count and percentage annotations. The candidate generally uses clear titles and consistent band colors, but the 39-owner slopegraph is crowded and its legend overlaps several names. Chart appropriateness & accuracy (+1): Box plots, stacked bars, and an annotated heatmap add useful views of spread, composition, and owner profiles that the baseline’s correctly scaled count chart cannot show. However, the hours-ratio panel is hard to reconcile with the adjacent table, and the heatmap presents unscored difficulty under a blanket ‘green = better’ legend. Text–visual synergy & insightfulness (+2): The baseline’s takeaway mostly repeats its bar counts, whereas the candidate’s captions explain rank shifts and use specific heatmap rows to show what drives scores. Some captions overreach: Chart 1 discusses timeliness that it does not plot, and Chart 2 calls the upper cutoff sparse even though it crosses one of the tallest bins. Total: +5.",
+          "score": 5
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate’s metric and benchmark tables make the scoring rules and comparisons easier to scan than the baseline’s scattered bullets, although the captions are often dense. Organization (+1/3): The progression from task-mix differences to scoring, results, sensitivity, and operating rules makes the ranking easier to follow; the baseline is also well structured and has a clearer implementation timeline. Takeaways (+1/2): The candidate foregrounds who is rated, the resulting bands, and how to treat borderline cases; the baseline does a better job of spotlighting its main operational finding, the priority completion gap. Concision (−1/1): The candidate repeats cohort counts, quotas, and fairness arguments across sections and captions. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): Both reports examine task type, priority, and performance dimensions; the candidate adds cohort-threshold comparisons, raw versus normalized ranks, weight sensitivity, and shrinkage checks. Reasoning and evidence (+1/3): The candidate supplies formulas, metric denominators, placeholder handling, and cut scores where the baseline leaves its weighting and normalization underspecified. But its eight listed components conflict with the stated nine, its claim of identical outer bands conflicts with four band changes under B and C, and it does not explain how owners spanning multiple types are assigned a benchmark. Practical grounding (+1/2): Rolling reviews and borderline flags are more defensible than treating quota labels as evidence of incompetence or targeting a 5% Needs Improvement share under a fixed 10% quota. Still, rating only 39 owners substantially limits coverage, and five tasks do not establish reliability. Anticipated impact (0/1): The candidate better explains how weighting and small samples can change classifications; the baseline more directly connects priority completion to delivery risk, though it overstates causality. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s numbered figures, readable typography, and consistent band colors make it easier to scan than the baseline’s two dashboards, which repeat the distribution views and swap Excellent and Good colors between the pies and other panels. The candidate still has crowded rank labels and a legend that covers some names. Chart appropriateness & accuracy (+1/3): Box plots, stacked bars, and a before/after slope chart fit their tasks better than the baseline’s shared-axis comparisons of percentages, quality scores, and efficiency ratios. The candidate is not fully consistent: Chart 1’s hours-ratio box plots are difficult to reconcile with the adjacent means for the same labeled ratio, Chart 5’s color scale saturates beyond ±2, and Chart 6 omits the 70% target marker. Text–visual synergy & insightfulness (+2/3): The candidate places figures beside the findings they support and uses specific heatmap examples, such as Zhang Wei’s strong completion but weak quality and timeliness, to explain rank. The baseline discusses patterns shown in its dashboards but seldom points readers to individual panels and leaves the correlation matrix unexplained. The candidate loses some credit for calling the histogram a single hump and saying both cut lines fall in sparse regions when the upper line crosses a tall bin. Total: +5/10.",
+          "score": 5
+        },
+        "readability": 4,
+        "analyticalDepth": 5,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s tables and quantified executive summary make the scoring rules, cohort and results easier to scan than the baseline’s largely prose-and-list presentation, though some captions are dense. Organization (+1/3): The candidate builds from task-mix differences to method, results and sensitivity; the baseline is simpler but does not connect its adjustments to its results as clearly. Takeaways (+2/2): The candidate foregrounds who is rated, the actual band counts and how to treat borderline cases, whereas the baseline emphasizes quota compliance and offers more generic recommendations. Concision (−1/1): The candidate repeatedly restates the quota and fairness rationale; the baseline is tighter.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate covers all four task types, sample-size thresholds, raw versus adjusted ranks, and sensitivity to weights and shrinkage. The baseline omits Design, gives unexplained complexity multipliers, and offers no robustness checks. Reasoning and evidence (+2/3): Explicit denominators, formulas and cut scores make the candidate much more auditable than the baseline’s unexplained 100-owner cohort and score scale. However, the candidate lists eight components while repeatedly claiming nine, labels priority the largest block despite completion totaling 50%, and reports four band changes for B and C while claiming both edge groups are unchanged. Practical grounding (+1/2): Rolling reviews, borderline flags and source-data caveats are more actionable than the baseline’s generic proposals, but within-type scoring does not establish fairness on its own, especially without an explicit rule for mixed-type owners. Anticipated impact (+1/1): The candidate quantifies how heavier hours weighting and small-sample adjustments can change classifications, while the baseline predicts better execution and motivation without evidence.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s two zero-based bar charts are clean and easy to read but visually plain. The candidate uses informative titles, direct labels, and consistent band colors across its scorecard and allocation charts. It is less polished in places: the rank chart’s legend obscures names, the top-20 chart crowds its last annotation, and the four-panel overview is wide. Chart appropriateness & accuracy (+1/3): The baseline’s bars suit its simple comparisons; the candidate’s box plots, stacked bars, slope chart, and heatmap are well matched to a broader set of questions. However, Chart 1’s hours-ratio box plots appear inconsistent with the accompanying Actual/Planned table, Chart 6 omits the 70% target despite its title, and the heatmap’s ‘green = better’ key also applies to unscored difficulty. Text–visual synergy & insightfulness (+2/3): The baseline mostly restates counts and group averages. The candidate connects its charts to specific takeaways, especially the rank shifts after normalization and the component profile behind Zhang Wei’s placement. Some captions overreach: the histogram is jagged, and the upper cutoff crosses one of its tallest bins rather than a thin part of the distribution.",
+          "score": 5
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 5
+      }
+    ],
+    "completeness": 11.11111111111111,
+    "accuracy": 40,
+    "insightfulness": 16.666666666666668,
+    "rubric": 20,
+    "readability": 80,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 50
+  }
+}

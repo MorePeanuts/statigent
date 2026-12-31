@@ -1,0 +1,370 @@
+{
+  "taskId": "dacomp-068",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 119,
+    "toolCalls": 112,
+    "tokens": {
+      "input": 111664,
+      "output": 70748,
+      "cacheRead": 7354240,
+      "cacheWrite": 0,
+      "total": 7536652
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 162354,
+    "tokens": {
+      "input": 309957,
+      "output": 5402,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 315359
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 20,
+      "toolCalls": 19,
+      "tokens": {
+        "input": 28149,
+        "output": 11191,
+        "cacheRead": 482944,
+        "cacheWrite": 0,
+        "total": 522284
+      }
+    },
+    "investigator": {
+      "modelCalls": 99,
+      "toolCalls": 93,
+      "tokens": {
+        "input": 83515,
+        "output": 59557,
+        "cacheRead": 6871296,
+        "cacheWrite": 0,
+        "total": 7014368
+      }
+    }
+  },
+  "investigations": 6,
+  "answer": "All checks pass. The report is complete at `final_result.md`.\n\n## Summary\n\n**Segmentation** (from `google_play__geo_market_analysis`, the only table where both fields coexist — 13 app-market rows):\n- **Segment A** (conv >15%, revenue <$5/day): 6 markets — productivity/DE+CA, musicplayer/FR+GB, education/IN, fitness/BR\n- **Segment B** (revenue >$7/day, conv <10%): 3 markets — gameapp/US+CN, videostreaming/JP\n- 4 markets fit neither (socialmedia/US+CN, videostreaming/US, photoeditor/KR)\n\n**The critical finding is that the 25% ROI requirement is not achievable from this data.** Quantifying conversion headroom at constant traffic and constant revenue-per-install gives $1,108.74 per 30 days across all 9 qualifying markets ($973.36 of it in Segment B, where reaching 15% conversion implies +84% to +100% revenue lifts). Annualised that is **$4,434.96**, against the **$1,250,000** needed for 25% ROI on $5,000,000 — a **282x gap**. The only budget this data can justify at a 25% hurdle is **$17,740**. There are no cost, spend or CAC columns anywhere in the database, so no actual ROI can be estimated.\n\n**Recommended allocation** ($5,000,000, weighted to attributable headroom, sums exactly): gameapp $1,500,000 · videostreaming $1,200,000 · musicplayer $850,000 · productivity $600,000 · fitness $400,000 · education $250,000 · photoeditor $150,000 · socialmedia $50,000 — with Segment B taking 54% for 87.8% of the headroom, and every app explicitly flagged as failing the 1.25× budget test. The report therefore pairs the allocation with a **gated release** structure (commit the justifiable $17,740, release the rest against measurement the database cannot currently supply).\n\nSix charts in `report/` (fig1 segments, fig2 Segment B lift, fig3 Segment A scale, fig4 ROI requirement, fig5 Q4-2024 conversion vs revenue, fig6 allocation vs headroom), each embedded with a caption explaining its takeaway. Two data issues are documented rather than cleaned, per instruction: dashboard row duplication (15,732 raw vs 7,224 unique app-days) and a geo-vs-dashboard revenue scale mismatch that was never crossed in any calculation.",
+  "startedAt": "2026-12-30T22:05:32.621Z",
+  "finishedAt": "2026-12-30T22:22:03.275Z",
+  "durationMs": 989067,
+  "runDurationMs": 826469,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "The report and schema inspection identify all three tables, their grains, principal fields, and roles.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "PRAGMA and schema queries verify the fields, and the geo conversion formula and percentage units are checked. The report distinguishes the revenue measures but does not adopt geo daily revenue as the specified proxy for dashboard net revenue.",
+        "score": 3
+      },
+      {
+        "criterion": "1.1.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report explicitly uses the dashboard only for corroboration, not for the 90-day economics, and does not establish the prescribed division of modeling responsibilities.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "The trajectory verifies all eight apps and the maximum date, but uses October 1 rather than the required October 3 start.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "The reproducible notebook analysis uses the 92-day quarter and mean daily conversion, not the requested strict window and ratio-of-sums aggregation. Neither anchor is verified.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "The dashboard window is not used for RPV, RPI, or ROI modeling.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "Both strict filters are defined and per-app counts are provided in the trajectory, with all matching and nonmatching rows listed in the report.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "Reproducible pandas filtering and grouping match all nine country assignments and per-app counts exactly.",
+        "score": 4
+      },
+      {
+        "criterion": "1.3.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report recommends monetization work for A and gives B priority for conversion improvement.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.1 Completeness",
+        "dimension": "completeness",
+        "reason": "Closest path is unit economics, but the report uses geo 30-day revenue per install and does not derive the dashboard-based CPI/CPV caps or safety discount.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.1 Precision",
+        "dimension": "accuracy",
+        "reason": "None of the unit-cost anchors are supplied. Headroom divided by spend is a revenue-to-spend ratio, not net ROI; treating 0.25 times spend as sufficient conflicts with the report's own 1.25-times release gate.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "It appropriately notes that ROI is unverified, but does not provide the required bid-cap eligibility rule.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "Market revenue-lift estimates are not spend capacity; the minimum of the visitor- and install-based caps is not computed.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "None of the market-level or aggregate spend-cap anchors is reported.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report recognizes that B offers greater conversion upside but substitutes an unsupported $17,740 commitment for the buffered deployable-cap calculation.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.1 Completeness",
+        "dimension": "completeness",
+        "reason": "Closest path is base plus growth because it proposes floors and opportunity prioritization, but there is no equal 20% base, 80% growth pool, or specified fallback weight.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.1 Precision",
+        "dimension": "accuracy",
+        "reason": "No pool values, growth weights, or capped redistribution are calculated. The listed allocations are not proportional to headroom after the stated floors.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "There is no algorithm that ensures allocations respect ROI caps.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "All eight app budgets and relevant markets appear, but market-by-market dollar allocations are missing.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "The nominal allocations sum to $5 million but none matches the capped app targets, and the portfolio ROI and expected revenue anchors are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "It proposes a reserve in principle, but gives the wrong deployable amount and reserve under the specified ROI model.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "Segment-specific conversion and monetization actions are present, but bid ceilings, paid creative and landing-page test cadence, and low-cost channel guidance are missing.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "The trajectory verifies the B growth figures and the mature A range, including BR and IN exceptions, but the report does not make the requested comparison or state any of the bid thresholds.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report prioritizes B on quantified conversion upside and gates additional A investment on monetization improvement.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "Weekly conversion tracking and an ROI release gate are provided, but not the weekly KPI set and pause/scale rules.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "There are no CPI/CPV ceiling checks, 3-point retention/refund adjustments, or equivalent pause/hold/scale pseudocode.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "A release gate alone does not establish a feedback loop for rapid loss mitigation and gradual scaling.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "The report includes app-level budgets, market recommendations, and assumptions, but no reconciled app-by-market spending table or valid portfolio ROI/ROAS.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "The required spend, bid verification, ROI and reserve figures are absent. Even the alternate pilot does not reconcile: the two B app amounts total $7,330, not the stated $8,000.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report explicitly withholds the balance pending measured improvements, but does not recommend a finance clawback if those improvements fail to materialize.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 Completeness",
+        "dimension": "completeness",
+        "reason": "Constant traffic and revenue per install are disclosed for the alternate scenario, but the required 90-day window, quarterly multiplier, revenue proxy, and 0.8 bid safety factor are not stated.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 Precision",
+        "dimension": "accuracy",
+        "reason": "The analysis explores conversion benchmarks and discloses data limitations, but does not test bid-cap sensitivity. Four repetitions of a 30-day snapshot are also incorrectly described as annualization.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 Conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report calls for measured conversion or ARPU gains before releasing more funds, but does not specify how to pause, migrate, or return funds if targets are missed.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (0/4): The candidate's labeled tables and bold totals make comparisons auditable, but the dense columns and competing ROI labels make the decision harder to read than the baseline's simpler tables and budget bullets. Flow (+1/3): Both lead with a summary; the candidate builds a clearer chain from segmentation to sizing to funding gates. Takeaways (+1/2): The candidate makes the funding decision and its caveats much more prominent than the baseline's generic closing assurance. Concision (−1/1): It repeats the funding gap and headline figures across the summary, analysis, allocation and finance recap.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate identifies all three Segment B markets the baseline misses, distinguishes excluded markets, and checks dashboard and portfolio coverage without pooling incompatible figures. Reasoning (+1/3): Its market-level model states assumptions and recognizes that revenue per install is not ROI, unlike the baseline. But multiplying a 30-day lift by four does not annualize it, and the report alternates between 0.25× and 1.25× spend as the revenue hurdle, invalidating the stated $17,740 ceiling. Decision usefulness (0/2): Market-specific tests and measurement gates improve on the baseline's largely qualitative bets, but the proposed allocation is not proportional to headroom as claimed, and the first pilot's line items do not sum to its stated total. The evidence supports testing, not committing the stated pilot budget. Anticipated impact (+1/1): The candidate quantifies the direction and magnitude of conversion upside under explicit traffic and per-install value assumptions; the baseline offers no comparable scenario.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses readable app aliases, explicit units, direct labels, and consistent segment colors in the segmentation and allocation charts. The baseline’s sole chart has a partly clipped title, small vertical package names, and no legend, though its color-coded axes help distinguish the series. Crowded labels, long headlines, and out-of-order figure numbering keep the candidate from full marks.\nChart appropriateness & accuracy (+1/3): The threshold scatterplot, zero-based current-versus-target bars, and sorted horizontal allocation bars fit their tasks better than the baseline’s dual-axis combo chart, whose line connects discrete apps. But Figure 5 puts percentages and dollars per day on the same scale, and its subtitle claiming that the top two converters earn the least contradicts the plotted values. Figure 4’s orange bars encode 1.25× budget, while its headline and the allocation table cite 0.25× budget as the requirement without distinguishing the two clearly. Figure 6’s log scale reveals the magnitude gap, but it makes bar lengths hard to interpret and leaves the $47 and $61 headroom values without visible bars.\nText–visual synergy & insightfulness (+2/3): The candidate’s captions guide readers to the opposing segment clusters, gameapp/CN’s $423.88 lift, and the gap between allocation and headroom. The baseline’s adjacent table and discussion explain which apps lead, but its chart does not show the BCG groups invoked in the text or visualize the allocation. Some repetition between the candidate’s budget panels and the conflicting chart messages limit the gain. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s side-by-side tables make market differences, app allocations, and budget-versus-headroom comparisons easier to scan than the baseline’s prose lists, although some tables are dense. Organization (+1/3): The progression from segment definition to modeled opportunity, allocation, and release gates is easier to follow than the baseline’s repeated eligible-market lists; the out-of-order figure numbering is a minor distraction. Takeaways (0/2): Both lead with the decision and offer next steps. The candidate makes the case for withholding funds prominent, but readers must distinguish its $5M allocation table from what it actually recommends releasing. Concision (−1/1): Despite some repetition in the baseline, the candidate repeats the funding gap and spending ceiling more often than necessary across the headlines, calculations, and finance summary.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate accounts for all 13 markets, separates conversion from monetization, and checks coverage, missingness, and comparability across tables. The baseline compares acquisition with conversion optimization and considers scale, but gives a narrower view of the underlying data. Reasoning and evidence (+1/3): The candidate’s explicit conversion model and warning that spend response is unobserved are more defensible than the baseline’s unverified thousand-dollar revenue interpretation, assumed $0.12 visitor cost, and 3–8× traffic caps. But the candidate multiplies a 30-day lift by four and calls it annualized without establishing one month of benefit per quarter. It also alternates between incremental revenue equal to 25% of spend and revenue equal to 125% of spend as the ROI hurdle, so the claimed $17,740 ceiling does not follow under conventional net ROI. Practicality (0/2): Gating funds and collecting cost data are improvements over scaling on unsupported economics, but the stated headroom-proportional allocation is not proportional (the top two apps account for about 88% of headroom but receive 54% of budget), and the two line items for the $8,000 pilot add to $7,330. Impact anticipation (−1/1): The baseline better explains how rising acquisition costs and saturation could erode returns as spending scales; the candidate quantifies a fixed-traffic conversion scenario but does not test sensitivity to weaker conversion gains or changes in the value of incremental installs.",
+            "score": 3
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s shortened app names, sorted horizontal allocation bars, direct labels, and consistent segment colors are easier to scan than the baseline’s long, rotated package names. The baseline is clean and restrained, however, and the candidate has crowded annotations, long titles, and out-of-order figure numbering. Chart appropriateness & accuracy (+1): The candidate’s threshold scatterplot and zero-based before/after bars fit the segmentation and lift comparisons well, extending beyond the baseline’s appropriate single allocation chart. But Figure 5 puts percentages and dollars on one bar axis and claims the two highest-conversion apps earn the least, which its bars contradict. Figure 4 also uses a 1.25× budget requirement for the bars while its headline and allocation table cite a 0.25× requirement, and Figure 6 clips the smallest positive headroom bars on its log scale. Text–visual synergy & insightfulness (+2): The candidate places figures beside the relevant analysis and uses captions to explain the segment split, identify gameapp/CN as the largest lift, and show budget concentration. The baseline’s chart supports its allocation list but is mostly left to speak for itself. Repetition across the candidate’s budget panels and the conflicting chart claims limit the advantage. Total: +5.",
+          "score": 5
+        },
+        "readability": 2,
+        "analyticalDepth": 3,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+1/4): The candidate’s labeled market tables, explicit calculation method, and descriptive captions make the analysis easier to audit than the baseline’s unexplained upside scores, although some tables are wide and dense. Flow (0/3): The candidate progresses logically from segment selection to scenarios, allocation, and release gates, but the baseline is faster to navigate, and the candidate’s out-of-order figures interrupt the sequence. Emphasis (+1/2): Both lead with the budget decision, but the candidate more clearly distinguishes the ranking of opportunities from the decision to release funds. Concision (−1/1): The candidate repeats the headline shortfall and proposed spending ceiling in the summary, body, and finance recap; the baseline is substantially tighter. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate separates the two market segments, lists exclusions, models explicit conversion scenarios, and cross-checks dashboard and portfolio data without pooling incompatible measures. The baseline gives less market-level evidence and recommends conversion work in markets or apps that do not match the reported segment. Reasoning and evidence (+2/3): The candidate’s visitor-to-install-to-revenue calculation is traceable, and it correctly flags the absence of spend-response data, a substantial improvement over the baseline’s unsupported 37.5% ROI forecast. But it multiplies a 30-day lift by four and calls it annual, and it alternates between a 0.25× revenue hurdle and a 1.25× hurdle without showing that the modeled lift is net of cost. Consequently, neither the reported modeled ROI nor the $17,740 ceiling is established. Decision support (0/2): The candidate’s measurement gates and distinction between conversion and monetization are better grounded than the baseline’s immediate rollout, but its proposed allocations are not proportional to headroom as stated, its $8,000 line item breaks down to only $7,330, and conversion headroom does not validate the proposed monetization spend. Impact (0/1): The candidate gives a more transparent conditional lift than the baseline, but does not establish that funded interventions will achieve the assumed targets or quantify downside if they do not. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s shorter app labels, direct value annotations, and consistent segment colors in the segmentation and allocation charts make key comparisons quicker to scan than the baseline’s full package names, scientific-notation budget ticks, and crowded ROI bubble legend. The baseline’s horizontal bars are clean, however, and the candidate’s long titles, overlapping labels, and out-of-order figure numbering reduce polish. Chart appropriateness & accuracy (+1): The threshold scatterplot directly shows which markets qualify, and the grouped, zero-based bars make current versus target revenue easy to compare. The baseline’s budget bars are appropriate, but its ROI bubbles overlap and the 25% hurdle is not marked. The candidate also has important encoding problems: Figure 5 puts percentages and dollars per day on the same bar axis, and Figure 4 plots 1.25× budget while its headline cites the 0.25× incremental requirement. Text–visual synergy & insightfulness (+2): Unlike the baseline’s standalone chart gallery, the candidate places numbered figures beside the relevant discussion and explains what to notice, notably gameapp/CN’s contribution to Segment B lift and the gap between allocation and headroom. This is a clear improvement, though Figure 5’s claim that the two highest-conversion apps earn the least contradicts its own bar labels. Total: +5.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Clear presentation (+1/4): The candidate’s headline numbers and labeled market tables make the evidence easier to trace than the baseline’s quadrant labels and duplicated allocation row, although some tables are dense. Organization (+1/3): The progression from segment definitions to quantified upside, allocation, and release gates is more informative than the baseline’s shorter structure, but the figures appear out of numerical order. Takeaways (+1/2): Both reports give explicit actions; the candidate better distinguishes a nominal allocation from money actually authorized for release. Concision (−1/1): It repeats the same shortfall and budget-cap figures in the summary, analysis, and finance recommendations, whereas the baseline is substantially shorter.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Unlike the baseline’s app-level quadrants, the candidate evaluates all 13 app-market rows, identifies exclusions and mixed-market apps, and cross-checks dashboard and portfolio coverage without pooling incompatible data. Reasoning and evidence (+1/3): The conversion scenario is reproducible and better supported than the baseline’s unexplained ROI projections, but multiplying a 30-day figure by four is not annualization, and the candidate alternates between 0.25× and 1.25× spend as the revenue hurdle. Incremental revenue divided by spend is not net ROI. Practical grounding (+1/2): Measurement gates and market-specific tests are more actionable than the baseline’s approval recommendation, but the $17,740 commitment is not established by the data, the allocation is not proportional to headroom as claimed, and the two named Segment B pilot amounts do not sum to $8,000. Impact (+1/1): The candidate explains why lifting conversion could increase Segment B revenue under fixed traffic and revenue per install, and separates that modeled upside from the unquantified monetization opportunity in Segment A.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3): The candidate’s short app labels, sorted horizontal budget bars, meaningful segment colors, and direct value labels are easier to scan than the baseline’s single-color chart with angled package names and scientific notation. Dense annotations, some label overlap, and out-of-order figure numbering keep the candidate from a top score. Chart appropriateness and accuracy (+2): The threshold scatterplot and zero-based current-versus-target bars fit their tasks, and the candidate’s allocation chart matches its table. The baseline uses an appropriate bar chart, but it shows gameapp as the largest allocation while the table puts socialmedia first. The candidate still groups percentages and dollars on one axis in Figure 5, clips the smallest positive headroom bars on Figure 6’s log scale, and mixes 25%-of-budget and 1.25×-budget requirements in Figure 4. Text–visual synergy (+2): Candidate captions explain the segment split, identify gameapp/CN as the largest lift, and contextualize the budget–headroom gap; the baseline barely interprets its chart. However, Figure 5’s claim that the two highest-conversion apps earn the least is contradicted by its own bars.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): Separate segment and allocation tables with bold totals make the comparisons easier to scan than the baseline’s single undifferentiated market table, though several tables are wide. Flow (+1/3): The candidate progresses from findings to segmentation, modeling, allocation, and release gates; the shorter baseline is easy to navigate but jumps from its investment caps to scaling without explaining the link. Takeaways (+2/2): The candidate foregrounds the funding gap and gives finance a concrete decision about releasing funds, whereas the baseline closes with generic assurances. Concision (−1/1): The candidate repeats the same gap, budget ceiling, and ranking in the headlines, body, captions, and closing guidance. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate separates both qualifying segments, accounts for excluded markets, and cross-checks coverage and missingness across sources. The baseline describes both filters but displays only high-conversion, low-revenue rows. Evidence and reasoning (+2/3): The candidate gives a reproducible lift calculation and flags the absence of spend-response data, a substantial improvement over the baseline’s unexplained uniform 25% ROI and unsupported scaling claim. However, multiplying a 30-day lift by four is not annualization, and the report switches between a 0.25× revenue hurdle and a 1.25× test without reconciling them. Decision support (+0/2): App-specific pilots and measurement gates are more useful than the baseline’s generic advice, but neither report establishes a defensible spending amount: the candidate’s $17,740 commitment is unsupported, its supposedly proportional shares do not match headroom shares, and its $8,000 pilot components sum to $7,330. Impact (+1/1): The candidate quantifies the direction and magnitude of conversion upside under explicit fixed-traffic and fixed-value assumptions; the baseline asserts profitability without a comparable scenario. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline’s single zero-based budget chart is clean, but its rotated package names and lack of direct value labels slow scanning. The candidate’s sorted horizontal allocation bars, short app names, direct labels, and shaded segment zones improve readability. Crowded callouts, long titles, and figures appearing out of numerical order keep the presentation from feeling fully polished.\n\nChart appropriateness & accuracy (+1): The candidate’s threshold scatterplot and zero-based current-versus-scenario bars answer questions the baseline’s straightforward allocation chart does not. However, Figure 5 puts percentages and dollars per day on the same bar axis, and its claim that the two highest-conversion apps earn the least contradicts the bars. Figure 4 also plots 1.25× budget as the revenue requirement while its headline and the allocation table cite a 0.25× requirement. The log-scale budget comparison shows orders of magnitude, but its bar lengths should not be read as dollar proportions.\n\nText–visual synergy & insightfulness (+2): The baseline introduces its chart without interpreting the app differences. The candidate’s captions identify what to look for and why it matters, especially the opposing segment clusters in Figure 1 and gameapp/CN’s contribution to the modeled lift in Figure 2. Repetition across the allocation figures and the conflicting ROI and revenue annotations reduce the benefit. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 5
+      }
+    ],
+    "completeness": 33.333333333333336,
+    "accuracy": 33.333333333333336,
+    "insightfulness": 33.333333333333336,
+    "rubric": 33.333333333333336,
+    "readability": 0,
+    "analyticalDepth": 80,
+    "visualization": 100,
+    "score": 48
+  }
+}

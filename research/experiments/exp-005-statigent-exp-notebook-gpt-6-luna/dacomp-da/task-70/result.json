@@ -1,0 +1,352 @@
+{
+  "taskId": "dacomp-070",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 22,
+    "toolCalls": 20,
+    "tokens": {
+      "input": 66,
+      "output": 8287,
+      "cacheRead": 195758,
+      "cacheWrite": 34874,
+      "total": 238985
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 182461,
+    "tokens": {
+      "input": 205412,
+      "output": 4980,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 210392
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 8,
+      "toolCalls": 7,
+      "tokens": {
+        "input": 24,
+        "output": 477,
+        "cacheRead": 44702,
+        "cacheWrite": 14311,
+        "total": 59514
+      }
+    },
+    "investigator": {
+      "modelCalls": 14,
+      "toolCalls": 13,
+      "tokens": {
+        "input": 42,
+        "output": 7810,
+        "cacheRead": 151056,
+        "cacheWrite": 20563,
+        "total": 179471
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The requested analysis is complete in [`final_result.md`](final_result.md), with four supporting charts embedded from the `report/` directory. The report details the six-month trends, conversion relationships, update-frequency associations, recommendations, and limitations.\n\nA key data limitation: the database does not include acquisition-cost data or a joinable region × device grain, so acquisition-cost efficiency for those combinations cannot be quantified. The report uses regional store-listing conversion only as a separate, clearly labeled proxy and treats observed relationships as descriptive rather than causal.",
+  "startedAt": "2026-12-30T12:07:42.791Z",
+  "finishedAt": "2026-12-30T12:12:45.653Z",
+  "durationMs": 301799,
+  "runDurationMs": 104166,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Dynamic window",
+        "dimension": "completeness",
+        "reason": "The latest source date anchors a common filter across the three tables, but the analysis starts April 14 rather than the required April 15. It does not use the alternative May–October calendar-month window either.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Dynamic window",
+        "dimension": "accuracy",
+        "reason": "The 1,464 app-day rows across eight apps imply 183 inclusive days, not 182.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.C.1 — Cost-based metrics",
+        "dimension": "completeness",
+        "reason": "Schema inspection confirms no acquisition spend or CPI field, and the report explicitly distinguishes unavailable cost efficiency from measurable store conversion.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.C.2 — Cost-based metrics",
+        "dimension": "accuracy",
+        "reason": "No CPI slope or early/late change is available. The report also does not construct either of the rubric's feasible region–device proxy indices.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.C.3 — Cost-based metrics",
+        "dimension": "insightfulness",
+        "reason": "The report advises withholding cost-based allocation pending spend data, but no observed cost trend supports a bidding or creative trigger.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — Uniform sorting and threshold",
+        "dimension": "completeness",
+        "reason": "No −3% governance cutoff or four priority Europe device combinations are supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — Uniform sorting and threshold",
+        "dimension": "accuracy",
+        "reason": "The report gives regional month-endpoint changes, not sorted pair-level decay values.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1 — Fallback: spline regression and reverse binning",
+        "dimension": "completeness",
+        "reason": "Fits flexible curves and plots binned summaries, but models quality and crashes separately as outcomes of conversion; it does not model conversion as a joint function of quality and crashes.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1 — Fallback: spline regression and reverse binning",
+        "dimension": "accuracy",
+        "reason": "The spline R² gains are reproducible, but the joint tests compare all spline terms to zero rather than testing nonlinear improvement over the linear model. Neither the specified conversion-model coefficients nor the benchmark bin estimates are produced.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1 — Fallback: spline regression and reverse binning",
+        "dimension": "insightfulness",
+        "reason": "The caution about weak signal and confounding is useful, but the analysis does not establish the shape of conversion conditional on quality and crashes or estimate their interaction.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Thresholds and strategy",
+        "dimension": "completeness",
+        "reason": "No target ranges or high-risk zones for quality and crashes are identified.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Thresholds and strategy",
+        "dimension": "insightfulness",
+        "reason": "Reliability testing is recommended, but there is no crash-first engineering sequence tied to the specified crash and quality thresholds.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Active-device share tiering",
+        "dimension": "completeness",
+        "reason": "Uses mean active counts for country–package terciles instead of averaging daily regional shares of total active devices over 182 days.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Active-device share tiering",
+        "dimension": "accuracy",
+        "reason": "The four regional shares and the specified Mature, Growth, and Emerging assignments are missing.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Active-device share tiering",
+        "dimension": "insightfulness",
+        "reason": "Explicitly defines lower-, middle-, and higher-base tiers as proxies and uses them to distinguish acquisition tests from retention and monetization tests, though these are not the requested regional tiers.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2 — Fallback: descriptive app-level value regression",
+        "dimension": "completeness",
+        "reason": "Fits a multidimensional log-revenue-per-device model with time, quality, crashes, and app effects. It omits conversion, update intensity, seven-day lags, and maturity-specific revenue slopes.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2 — Fallback: descriptive app-level value regression",
+        "dimension": "accuracy",
+        "reason": "Reports the fitted R² and acknowledges rank deficiency, but constant churn is aliased with the intercept and no benchmark lagged coefficients or tiered slopes are estimated.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2 — Fallback: descriptive app-level value regression",
+        "dimension": "insightfulness",
+        "reason": "Correctly warns against extrapolation but does not quantify a lagged crash effect or derive tested revenue levers by maturity tier.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.1 — Marginal scenario",
+        "dimension": "completeness",
+        "reason": "Does not simulate the specified changes in conversion, quality, update rate, and crashes.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Marginal scenario",
+        "dimension": "insightfulness",
+        "reason": "No tier-specific revenue changes or scenario-backed cadence decisions are provided.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1 — Fallback: update intensity interacted with installed-base tier",
+        "dimension": "completeness",
+        "reason": "Defines updates per 1,000 active devices and estimates interactions for both requested outcomes, using installed-base tier rather than rating as the interaction variable.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1 — Fallback: update intensity interacted with installed-base tier",
+        "dimension": "accuracy",
+        "reason": "Reports reproducible active-device and rating slopes and interaction estimates. Partial credit only: the requested rating interaction and benchmark coefficients are absent, and the active-device outcome is also the update-rate denominator, which can induce a negative association.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1 — Fallback: update intensity interacted with installed-base tier",
+        "dimension": "insightfulness",
+        "reason": "Identifies a more negative active-device association at higher installed-base levels and no detectable rating interaction, then recommends staggered rollout tests rather than treating either association as causal.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.1 — Tiered comparison",
+        "dimension": "completeness",
+        "reason": "Reports ratings for different base-size terciles, but not the required regional maturity-tier update intensity averages and rating comparison.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Tiered comparison",
+        "dimension": "insightfulness",
+        "reason": "No maturity-specific cadence rule using about 2.6 updates per thousand or a rating below 4.0 is proposed.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Comprehensive integration",
+        "dimension": "completeness",
+        "reason": "The recommendations connect regional conversion diagnostics, reliability, revenue decay and base-size priorities, and staged update testing. They integrate the available evidence, although the prescribed pair-level and inflection-point findings are missing.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.2 — Comprehensive integration",
+        "dimension": "accuracy",
+        "reason": "Recommendations are directionally consistent with the evidence presented: validate regional conversion changes and defer budget shifts until incremental value and cost are measured. The suggested actions are framed as tests, not as validated device-level investment decisions.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.3 — Comprehensive integration",
+        "dimension": "insightfulness",
+        "reason": "Lists useful actions but does not sequence near-term creative and stability work, medium-term canary releases, and longer-term pricing or subscription optimization.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 — KPIs and experiment design",
+        "dimension": "completeness",
+        "reason": "Suggests randomized listing tests and staggered rollouts with outcome measurements, but omits pair efficiency and device efficiency and does not define experiment-entry or rollout triggers.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.2 — KPIs and experiment design",
+        "dimension": "insightfulness",
+        "reason": "Calls for incremental revenue evidence before reallocating spend, but gives no quantified pause or resume thresholds and no monitoring–response–review loop.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+2/4): The candidate’s dated, quantified summary and compact regional table communicate more than the baseline’s qualitative chart descriptions, though the modeling passages are dense. Flow (+0/3): Both have clear topic headings; the candidate’s methods-to-findings structure is logical, while the baseline’s shorter sections and local recommendations are easier to scan. Takeaway emphasis (+1/2): The candidate makes decision boundaries explicit, especially what not to infer or use for budget allocation; the baseline also highlights actions effectively. Economy (−1/1): The candidate repeats the missing-spend and missing-joint-grain caveats across several sections and could consolidate them.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle coverage (+3/4): Compared with the baseline’s largely qualitative segmentation, the candidate quantifies regional endpoints and app-level variation, tests nonlinear specifications, and examines maturity interactions for both update outcomes. It drops the baseline’s separate device-level net-install diagnostic, which could have been retained without calling it cost efficiency. Reasoning and evidence (+2/3): Explicit aggregation, model comparisons, and attention to repeated observations are much stronger than inferring thresholds and update fatigue from charts. However, using active devices in both the denominator of update intensity and the outcome can mechanically induce negative slopes, and country-package clustering does not fully address shared app-day shocks across countries. The summary also calls August the bottom even though October is lower. Grounded decisions (+2/2): The candidate distinguishes conversion from CAC and base size from market maturity, and asks for spend, cohort, and experimental evidence instead of recommending budget shifts on unsupported saturation claims. Impact (+1/1): It ties experiments to measurable outcomes such as incremental net revenue and retained devices, whereas the baseline predicts growth and engagement effects without establishing their direction.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s percentage labels, consistent styling, and bold all-app mean make the main trends easier to read than the baseline’s decimal conversion labels and crowded device chart with repeated colors. The gain is modest: the candidate clips the revenue y-axis label, uses heavy gridlines, and places oversized legends over update data. Chart appropriateness & accuracy (0): Both use suitable line charts for monthly trends, and the candidate’s revenue chart makes the aggregate trend easy to distinguish from individual app paths. However, its quality/crash panels connect raw means binned by conversion on tight scales under an adjusted-model headline, without showing adjusted estimates or uncertainty. The baseline scatterplots better show dispersion and put conversion on the response axis, though its update fits rely heavily on one isolated observation. Text–visual synergy & insightfulness (+3): The candidate’s chart interpretations and endpoint table help readers distinguish small regional changes from interim swings and see the broad app-level revenue decline. The baseline also explicitly references its figures, but claims a steep negative crash curve where the plotted fit is nearly flat to slightly rising and describes European conversion as declining despite its October rebound above April. The candidate is substantially more faithful to what the figures show, notwithstanding the raw-versus-adjusted ambiguity in its quality/crash figure. Total: +4.",
+          "score": 4
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s compact regional table, metric definitions, and selective bolding are easier to scan than the baseline’s repeated device rankings and nested lists, though some model paragraphs are dense. Flow (+2/3): The candidate moves cleanly from summary to methods, findings, and decisions; the baseline’s A–D structure is clear, but later sections repeat earlier findings. Takeaway emphasis (+1/2): The candidate foregrounds what can be measured and what decisions the evidence supports; the baseline also offers prominent action items. Concision (+0/1): The candidate trims repeated rankings and appendix figures but restates several caveats and chart conclusions. Its summary also calls August the bottom even though it reports a lower October mean; August should be labeled the low before September’s rebound.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The candidate compares regional conversion, app-level revenue trends, and device-base tiers without treating separate data tables as a joint segment. The baseline does explore joint quality–crash bins and lagged update outcomes, useful angles the candidate does not retain, although its low-update comparisons rely on one month per region. Reasoning and evidence (+2/3): The candidate checks metric construction and join grain, weights conversion by visitors, and tests whether splines improve on linear fits rather than inferring thresholds from sparse bins. However, clustering by country-package does not account for possible shared app-day shocks across countries, and regressing active devices on an update rate that divides by active devices can mechanically induce a negative slope. Practical grounding (+2/2): The candidate asks for spend, joint attribution, and experiments before recommending budget shifts; the baseline’s multiplied proxy cannot establish CAC or support device-level reallocations and lift targets. Anticipated impact (+0/1): The candidate identifies outcomes to measure but offers limited directional hypotheses; the baseline is more explicit about expected effects, but those projections lack adequate support.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s monthly regional lines with percentage ticks and its bold all-app revenue line are easier to scan than the baseline’s dense regional and device traces, especially the device chart’s tiny legend. The candidate still has heavy gridlines, overlapping legends in the update panels, and a clipped revenue-axis label. Chart appropriateness & accuracy (+1/3): Monthly lines suit the trend comparisons, and the candidate supplies a usable revenue trend where the baseline heatmap is an insufficient-bins placeholder. The baseline’s conversion scatterplots are better at showing dispersion and sparse tails, however. The candidate bins by conversion rather than by quality or crashes, omits counts and uncertainty, and titles the panels with an adjusted conclusion even though they show unadjusted means. Text–visual synergy & insightfulness (+2/3): The candidate’s nearby interpretations explain the regional fluctuations and distinguish the overall revenue decline from app-level variation. The baseline describes a pattern in an empty heatmap, and its weekly update plots do not depict the regional next-month changes discussed in the text. The candidate still calls ratings nearly flat without explaining that the tight axis makes small fluctuations look large, and its executive summary incorrectly calls August the low despite the lower October point. Total: +5.",
+          "score": 5
+        },
+        "readability": 5,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s compact regional table, explicit units and partial-month labels, and chart interpretations convey more than the baseline’s broad bullets, though model details crowd some paragraphs. Organization (+1/3): The candidate moves from what can be measured to findings and decisions; the baseline is also easy to scan and has a clearer phased roadmap. Takeaways (+1/2): The candidate foregrounds what not to infer or act on and ties recommendations to findings, whereas the baseline’s highlighted actions are less clearly prioritized by evidence. Economy (0/1): The candidate repeats caveats, while the baseline repeats strategic themes; neither has a clear advantage in concision.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate distinguishes visitor-weighted regional conversion, app-level value trends, and device-level update associations by base-size tier; the baseline names more categories than it substantiates. Evidence (+2/3): Explicit denominators, join grain, spline comparisons, and caveats about repeated observations are stronger than the baseline’s unsupported claims of nonlinearity and seasonality. However, regressing active devices on updates divided by active devices can mechanically induce a negative slope, and the summary’s August ‘bottom’ conflicts with the lower partial-October mean. Decision grounding (+2/2): The candidate separates conversion from CAC, specifies the data needed for allocation, and proposes tests rather than prescribing budget shifts or more frequent updates on weak evidence. Impact (+1/1): It explains what experiments should measure before investment changes, rather than promising the baseline’s unsupported percentage gains; it appropriately leaves the direction and magnitude of lift uncertain.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s focused figures, readable typography, and bold all-app mean make the main trends easier to find than in the baseline’s dense six- and nine-panel grids. The baseline has useful labeled plots, but repeated legends, overlapping marks, and rainbow ranking bars compete for attention. The candidate still has heavy gridlines, legends that cover some data, and a clipped revenue-axis label.\n\nChart appropriateness & accuracy (+2): The candidate uses monthly lines for trends, pairs the regional chart with an exact endpoint table, and separates device counts from ratings into panels with their own units. The baseline makes good use of boxplots and a histogram, but its shared-axis bars flatten conversion rates beside ratings, and its color-coded churn ranking implies differences among visually identical bars. The candidate’s tightly scaled, connected bin means can also exaggerate small fluctuations, and its quality/crash figure headlines an adjusted result without displaying an adjusted fit or uncertainty.\n\nText–visual synergy & insightfulness (+3): The candidate’s chart interpretations explain the regional fluctuations and similar endpoints, the differing app declines, and the limited rating variation. The baseline’s prose sometimes contradicts or misidentifies its visuals: Europe does not consistently lead in the regional trend plot, the quality scatter shows revenue rather than conversion, and the churn–revenue panel reports an undefined correlation rather than a weak one. The candidate would be stronger still if partial months and the distinction between raw bins and adjusted results were marked directly on the figures.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+2/4): The candidate’s endpoint table, bolded figures, and explicit units make quantitative comparisons much easier to scan than the baseline’s qualitative bullets, although the executive summary is dense and incorrectly calls August the low when October is lower. Organization (+1/3): The summary-to-methods-to-findings structure makes the evidence easier to trace, though the baseline’s repeated Findings/Recommendations format is easy to navigate. Takeaways (+1/2): The candidate foregrounds what can and cannot support a decision and closes with a prioritized action list; the baseline also ends with clear actions. Economy (−1/1): The candidate repeats the data gaps and causal caveats across the summary, findings, chart commentary, and conclusion.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds revenue-per-device trends across all eight apps, quantifies regional coverage, and compares update associations across base-size tiers, while identifying why neither region-by-device acquisition efficiency nor CAC is measurable. The baseline covers fewer dimensions and treats geography as a maturity label without validation. Evidence (+2/3): Weighted regional conversion, reconciliation checks, and controlled spline comparisons are substantially stronger than the baseline’s visual claims of significant curvature and update effects. However, using active devices in both the update-rate denominator and the outcome can mechanically induce a negative association, and clustering by country-package does not fully address shared app-day shocks. Decision support (+2/2): The candidate recommends collecting matched cost and outcome data and testing changes before reallocating budget, unlike the baseline’s unsupported spending shifts and upper-quartile quality target. Impact (+0/1): Both suggest phased rollouts and explain their rationale; the candidate is more cautious about expected outcomes but does not add a well-supported directional impact estimate.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s percentage-formatted regional axis, consistent panel layouts, and bold all-app mean make the main patterns easy to find. The baseline’s regional chart is also clean, and the candidate loses some polish to heavy gridlines, a clipped revenue-axis label, and oversized legends that cover update data. Chart appropriateness & accuracy (+1): Both use sensible monthly line charts. The candidate’s separate update panels give device counts and ratings appropriate scales, unlike the baseline’s shared scale that renders rating changes invisible. However, the baseline’s quality scatterplots show dispersion and uncertainty, while the candidate connects raw bin means without uncertainty and headlines an adjusted result that the panels do not display. Text–visual synergy & insightfulness (+3): The candidate’s endpoint table and chart interpretations help readers distinguish modest regional endpoint changes from interim swings and the pooled revenue decline from app-level variation. The baseline explicitly references its figures, but discusses regions absent from its legend, claims declines not reflected in the plotted endpoints, and describes nonlinear effects and rating dips its charts do not visibly substantiate. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s region table, explicit units, and chart takeaways make comparisons easier to interpret than the baseline’s unquantified summaries, though some model details are dense. Organization (+1/3): The executive summary, methods, findings, and recommendations give readers a clearer path from evidence to decisions; the baseline remains easier to skim. Takeaway emphasis (+2/2): The candidate foregrounds what cannot be measured and turns that limitation into concrete next steps, whereas the baseline highlights mostly generic recommendations. Concision (−1/1): The candidate repeats several caveats and results across sections; the baseline is more compact. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds weighted regional conversion, app-level revenue trends, controlled nonlinear tests, and update interactions by base-size tier; the baseline asserts segment patterns without showing comparable analysis. Reasoning and evidence (+2/3): The candidate documents data grain, joins, and model results and separates association from causation, unlike the baseline’s unsupported directional claims. It still underplays the mechanical coupling from putting active devices in both the update-rate denominator and the outcome, and its summary calls August the low even though partial October is lower. Grounded decisions (+2/2): It distinguishes conversion from CAC, refuses to infer missing region-by-device results, and proposes measurement and experiments rather than reallocating spend on unsupported estimates. Impact anticipation (0/1): It is more honest about uncertainty and defines outcomes to track, but does not establish a likely direction of business impact from the proposed interventions. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s four populated figures use readable titles, labeled axes, consistent colors, and a bold pooled revenue line that makes the main trend easy to spot. The baseline’s heatmap and trend chart have titles and axes but display no data marks. The candidate still has heavy gridlines, legends that overlap data, and a partly clipped revenue-axis label. Chart appropriateness & accuracy (+2): Monthly lines suit the trend comparisons, and separate panels keep unlike outcomes on their own scales. The regional chart correctly labels conversion rather than cost efficiency, whereas the baseline’s empty plots cannot show the claimed correlations or regional/device trends. However, tight scales and connected bin means can make small swings look larger, and the ‘after controls’ headline sits above descriptive bins rather than an adjusted fit. Text–visual synergy & insightfulness (+3): The candidate explains what to look for—stable regional endpoints despite interim fluctuations, a broad revenue decline with different app trajectories, and small rating changes despite visible wiggles. The endpoint table and partial-month caveat add useful context. The baseline describes specific patterns that readers cannot locate in either figure. Total: +8.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 8
+      }
+    ],
+    "completeness": 33.333333333333336,
+    "accuracy": 12.5,
+    "insightfulness": 20,
+    "rubric": 21.05263157894737,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 48.631578947368425
+  }
+}

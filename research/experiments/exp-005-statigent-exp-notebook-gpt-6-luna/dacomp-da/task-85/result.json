@@ -1,0 +1,316 @@
+{
+  "taskId": "dacomp-085",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 15,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 45,
+      "output": 8968,
+      "cacheRead": 166449,
+      "cacheWrite": 30949,
+      "total": 206411
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 157078,
+    "tokens": {
+      "input": 165381,
+      "output": 5193,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 170574
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 4,
+      "toolCalls": 3,
+      "tokens": {
+        "input": 12,
+        "output": 332,
+        "cacheRead": 10501,
+        "cacheWrite": 5990,
+        "total": 16835
+      }
+    },
+    "investigator": {
+      "modelCalls": 11,
+      "toolCalls": 10,
+      "tokens": {
+        "input": 33,
+        "output": 8636,
+        "cacheRead": 155948,
+        "cacheWrite": 24959,
+        "total": 189576
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "Completed the analysis and saved it as `final_result.md` in the current working directory. The report includes the requested profile metrics, high-competition mismatch analysis, optimization review queue, redeployment guidance, and resource-reallocation priorities. Supporting charts and detailed tables are saved in `report/` and linked from the report.",
+  "startedAt": "2026-12-30T12:31:57.339Z",
+  "finishedAt": "2026-12-30T12:36:15.448Z",
+  "durationMs": 257281,
+  "runDurationMs": 97097,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Competitive stratification: scope",
+        "dimension": "completeness",
+        "reason": "Reports the Tier 1/2 competition distribution (349 High, 311 Very High, 240 Medium) and limits the advanced analysis to High and Very High.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.2 — Competitive stratification: benchmarks",
+        "dimension": "accuracy",
+        "reason": "Counts match, and the report gives mean health of 70.07 and 75.08. The notebook verifies the unchanged overall saturation and TQI means of 0.718573 and 0.062375, although the report does not restate them.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.B.3 — Competitive stratification: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Recognizes that Very High competition has higher mean health but still requires a mismatch check, and applies consistent definitions across the two groups.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.B.1 — Distributional characterization: quantiles",
+        "dimension": "completeness",
+        "reason": "The analysis history provides P25, P50, and P75 for both metrics across all 900 profiles. The report itself presents only selected distribution thresholds.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.B.2 — Distributional characterization: medians and ranges",
+        "dimension": "accuracy",
+        "reason": "Notebook results match both expected medians (0.714286 and 0.055383) and ranges ([0, 1.2] and [0.0050, 0.2709]) without smoothing. The per-profile export was also verified against the source by profile code.",
+        "score": 4
+      },
+      {
+        "criterion": "1.2.B.3 — Distributional characterization: operational interpretation",
+        "dimension": "insightfulness",
+        "reason": "Reports staffing extremes and uses a bottom-quartile TQI cutoff, but does not explain the tail behavior of both metrics or connect it to threshold selection.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.1 — Fallback: dual-median mismatch method",
+        "dimension": "completeness",
+        "reason": "Defines a reproducible alternative using both requested output scores and explicitly separates mixed cases. It does not compute a combined output score or competition-specific quartiles as in Path A.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.2 — Fallback: dual-median mismatch results",
+        "dimension": "accuracy",
+        "reason": "The thresholds of 70.75 and 3.21 and the subgroup counts of 99 and 55 are internally consistent with the documented alternative. They do not reproduce the required Q25 thresholds or the 86/78 split, and a common benchmark does not calibrate output within each competition band.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.3 — Fallback: mismatch interpretation",
+        "dimension": "insightfulness",
+        "reason": "Clearly explains what its alternative mismatch flag means and why high competition does not guarantee strong output on both measures.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Inter-group comparison: metric coverage",
+        "dimension": "completeness",
+        "reason": "The report and notebook compare health, development, hours, shifts, saturation, and TQI, and describe retention patterns. They do not compare combined output between the groups.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Inter-group comparison: numerical benchmarks",
+        "dimension": "accuracy",
+        "reason": "Both hours means and the non-mismatched health mean fall within the requested tolerance, but the dual-median groups produce materially different development and shift estimates, and combined-output means are absent.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.3 — Inter-group comparison: burden implication",
+        "dimension": "insightfulness",
+        "reason": "Cautiously interprets its own results, but does not demonstrate the rubric's joint pattern of higher hours, shifts, and retention burden with lower output. Its own mismatch group has a lower shift rate.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.1 — Fallback: staffing and talent-quality imbalance screen",
+        "dimension": "completeness",
+        "reason": "Defines an auditable rule combining low output with oversaturation or bottom-quartile TQI. This is a review flag, not a ratio or a workload-burden measure; hours and shifts are not part of the flag.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.2 — Fallback: imbalance counts and comparisons",
+        "dimension": "accuracy",
+        "reason": "The notebook reconciles the 68 flags from overlapping oversaturation and low-TQI conditions and compares their characteristics with the other 592 profiles. It does not quantify output per unit of input, report ratio quartiles, or establish a comparable low-ratio or invest population.",
+        "score": 2
+      },
+      {
+        "criterion": "3.1.3 — Fallback: structural imbalance diagnosis",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes a review flag from evidence for cuts, but does not establish a group-level heavy-input, light-output pattern: flagged and unflagged profiles have essentially the same mean hours, and low TQI is not a measure of input burden.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.1 — Role concentration: aggregation",
+        "dimension": "completeness",
+        "reason": "Names individual Product and Security cases but does not aggregate flagged profiles by title or family with counts and mean characteristics.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.2 — Role concentration: role benchmarks",
+        "dimension": "accuracy",
+        "reason": "Does not verify the minimum sample sizes or the requested role-level hours, shift, retention, and imbalance statistics. Individual profile values cannot substitute for those aggregates.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.3 — Role concentration: pattern interpretation",
+        "dimension": "insightfulness",
+        "reason": "Offers a useful case-level contrast between Product workload and Security shift pressure, but does not substantiate the broader Security/DevOps versus Product/Sales pattern or contrast it with high-ROI HRBP/UX roles.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Structured report: required sections",
+        "dimension": "completeness",
+        "reason": "Provides methodology, sample sizes, charts, case evidence, a ranked queue, and redeployment safeguards. It lacks KPI targets, identified receiving candidates, and the requested ratio anchors.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Structured report: evidentiary chain",
+        "dimension": "accuracy",
+        "reason": "The 900 and 660 counts are correct, and verified source-backed profiles such as JP-0740 and JP-0652 have saturation, hours, shift, and retention evidence. The report omits their ratios, the required ratio and correlation anchors, and the reduce/invest benchmarks. Its work-characteristics caption also incorrectly calls Very High retention the longest-hours group (44.85 versus 45.19 for High).",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.3 — Structured report: management conclusion",
+        "dimension": "insightfulness",
+        "reason": "Separates competition from observed output and identifies actionable staffing and work-design levers, including validating real surplus and reviewing shift workload before making cuts.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.1 — Quantitative prioritization: scoring rule",
+        "dimension": "completeness",
+        "reason": "Defines a reproducible 0–10 score using low output, oversaturation, low TQI, and retention difficulty, and explains that it orders validation rather than authorizing cuts.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.2 — Quantitative prioritization: benchmark profiles",
+        "dimension": "accuracy",
+        "reason": "Some benchmark profiles and raw attributes recur, but the alternative score does not reproduce the expected priority values or ranking, and the required imbalance and ratio values are not reported.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3 — Quantitative prioritization: phased execution",
+        "dimension": "insightfulness",
+        "reason": "Offers immediate review, follow-up, and reinvestment stages, but does not translate them into the requested role-specific action tiers with measurable, time-bound goals.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+3/4): The candidate makes the scope, thresholds, and segment comparisons easy to find through bold figures, explicit definitions, and labeled tables; the baseline is easier to skim but leaves key terms and scores unexplained. Flow (+2/3): The candidate moves from an executive summary through methods and findings to recommendations and caveats; the baseline has a clean but less developed findings-to-actions structure. Takeaways (+2/2): The candidate leads with the 154 flagged profiles and the 68-profile review queue, then clearly distinguishes review from headcount action; the baseline highlights a priority list but gives less guidance on interpreting it. Concision (-1/1): The candidate repeats top-ranked profiles and their metrics across the table, prose, and priority list, while the baseline is more economical. Total: +6.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate quantifies High versus Very High competition, mixed versus low-both output, retention and shift patterns, and staffing extremes, whereas the baseline relies largely on a visual cluster and a handful of titles. Reasoning and evidence (+2/3): Explicit denominators, formulas, thresholds, profile IDs, and scoring weights make the candidate much more auditable than the baseline's unspecified composite and qualitative inferences. Still, the candidate does not state its tie-break rule or test threshold sensitivity, and its retention-chart caption incorrectly calls Very High the longest-hours group (44.85 versus 45.19 for High). Practical grounding (+2/2): The candidate conditions redeployment on verified surplus, real vacancies, and skill fit, and does not equate proxy scores with ROI; the baseline's hiring and compensation suggestions have less evidentiary support. Anticipated impact (0/1): The candidate is more careful about uncertainty but mostly describes review steps rather than explaining the likely effects of specific interventions; the baseline names plausible benefits without establishing them. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s larger typography, plain-language legends, and aligned panels are easier to scan than the baseline’s small text and crowded color/size/shape legend. The candidate still has dense gridlines, a clipped y-axis label on the staffing plot, and a red–green distinction that may be hard for some readers to see.\n\nChart appropriateness & accuracy (+2/3): The baseline’s bubble scatter usefully preserves profile-level hours and shift status, but those encodings compete with the primary comparison and there is no visible cutoff for the claimed mismatch. The candidate’s median-line scatter makes that screen explicit, and separate zero-based bars and a 1.0 staffing reference line suit their respective comparisons. However, the work-characteristics caption contradicts the bars and table: High retention difficulty has slightly longer mean hours than Very High (45.19 vs. 44.85).\n\nText–visual synergy & insightfulness (+2/3): The candidate explains what the lower-left quadrant and staffing reference line mean, and the adjacent table quantifies the High versus Very High mismatch rates (28.4% vs. 17.7%). The baseline explains its encodings but points to a general cluster without marking it or making its claims about specific job families traceable to the plot. The candidate’s hours-caption error weakens an otherwise stronger connection between text and visuals. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 6,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate’s side-by-side tables and explanatory captions make the comparisons easier to scan than the baseline’s scattered bullets, although the 12-column ranking table is dense. Flow (+2/3): The candidate moves from scope and definitions through findings to decisions, integrating figures where they are discussed; the baseline places visuals before the methodology they depend on. Emphasis (+1/2): The candidate leads with the size of the review queue and clearly distinguishes review from headcount action; the baseline already gives a prominent action sequence. Concision (−1/1): The candidate repeats individual case metrics from the table and lists the highest-priority profiles again. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate compares High and Very High competition, preserves mixed output patterns, segments by retention difficulty, and examines both staffing extremes. The baseline’s workload lens is useful, but its top-mismatch comparison partly reflects selecting cases on the same workload variables. Reasoning (+2/3): Explicit thresholds, denominators, and proxy limitations make the candidate’s screen easier to audit than the baseline’s insufficiently specified scaled ratio and weighting. The candidate still does not test threshold sensitivity or specify tie-breaking, and its caption incorrectly calls Very High retention difficulty the longest-hours group (44.85 versus 45.19 for High). Practical grounding (+1/2): Validating position counts and skills before redeployment is more defensible than treating low saturation as proof of vacancies, though the baseline provides more concrete hypotheses for receiving roles and a clearer timeline. Impact (+0/1): The candidate gives a more credible rationale for conditional interventions, but neither report substantiates likely gains or defines how to measure them. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s output scatter uses smaller, uniform markers and a clear competition legend, making it less cluttered than the baseline’s bubble scatter, which does not explain marker size in the visual. The aligned work-characteristics panels are readable, though the saturation plot uses red–green categories and its long y-axis label is slightly clipped. The baseline’s ranked bars remain easier to scan than the candidate’s wide priority table. Chart appropriateness & accuracy (+1): The candidate’s median lines make the low-output screen visible, the saturation line marks a meaningful threshold, and the work-characteristics bars start at zero. The baseline’s sorted horizontal bars are well suited to ranking, but its scatter’s unlabeled size encoding is harder to interpret. Text–visual synergy (+1): The candidate places each chart next to the relevant findings and explains what the quadrants and reference lines mean. The baseline explicitly links its ranking chart to the action sequence, but gives the scatter less interpretation. The candidate’s advantage is tempered by a caption that incorrectly calls Very High retention difficulty the longest-hours group; both the chart and table put High slightly ahead. Total: +3.",
+          "score": 3
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 3
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s comparison tables and explicit definitions make denominators, thresholds, and segment differences easier to interpret than the baseline’s standalone bullets, though the 12-column profile table is dense. Flow (+1/3): The candidate moves from scope and methods to findings and decisions; the baseline is also well organized and has an easier-to-scan implementation timeline. Takeaways (+1/2): The candidate surfaces the 68-profile review queue early and clearly distinguishes investigation from headcount action, while the baseline’s emphatic next steps are less clearly tied to evidence. Concision (−1/1): The candidate repeats several profile metrics and priority rankings in the table, prose, and numbered list. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate distinguishes High from Very High competition, preserves mixed output patterns, and compares work characteristics and retention difficulty against output. The baseline covers many of the same topics but connects them less directly; it does provide a tier comparison that the candidate omits. Reasoning and evidence (+2/3): The candidate documents the source, formulas, denominators, and review criteria, making its 900-profile scope and 660-profile high-competition subset more auditable than the baseline’s unexplained 67-profile scope. Its screening weights and within-score ordering are not fully justified, and the work-characteristics caption incorrectly gives Very High retention difficulty the longest hours (44.85 versus 45.19 for High). Grounded decisions (+2/2): Profile-level recommendations and checks on staffing definitions, criticality, and real vacancies are better supported than the baseline’s immediate hiring, bonuses, and performance plans. Anticipated impact (0/1): The candidate avoids the baseline’s unsupported numerical targets, but offers little detail on how to measure whether the recommended interventions work. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s smaller scatter markers, more distinct competition colors, and aligned work-characteristic panels are easier to scan than the baseline’s heavier markers and busier dashboard. The candidate still has dense point overlap, and the staffing scatter’s long y-axis label is clipped. Chart appropriateness & accuracy (+2): The candidate uses zero-based bars for group comparisons and explains the median and staffing reference lines. The baseline’s histogram and boxplots provide useful distribution detail that the candidate does not retain, but its health cutoff is drawn at 60 while the text names 70, and its histogram shows no bars above 1.2 despite the claim that 25% exceed that threshold. Text–visual synergy & insightfulness (+2): The candidate’s captions explain how to read the lower-left quadrant and what the staffing line means, while nearby tables quantify the group differences. The baseline’s bullets are less tightly grounded in the figures, particularly its shift claim. The candidate falls short of a top score because its work-chart caption says Very High retention difficulty has the longest hours, whereas the chart and table put High slightly ahead.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s tables, explicit units, and selective bolding make comparisons easier to scan than the baseline’s qualitative bullets, though the 12-column ranking table is dense. Flow (+1/3): Both reports progress logically from findings to recommendations; the candidate makes the screening rules easier to find by placing them before the results, but splits prioritization across overlapping sections. Takeaways (+2/2): The candidate leads with the 154-profile screen, the 68-profile review queue, and the distinction between staffing saturation and job value, whereas the baseline’s summary gives no indication of scale. Concision (−1/1): The baseline is tighter; the candidate repeats profile metrics and priorities already shown in the ranking table. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate compares competition levels, mixed output patterns, retention strata, and staffing extremes, whereas the baseline focuses mainly on a single mismatch group. The candidate does not test how its results change under the baseline’s competition-specific mean thresholds, so the reports’ shift and workload findings are not directly comparable. Evidence and reasoning (+2/3): Explicit formulas, denominators, thresholds, and profile-level metrics make the candidate’s screen more auditable than the baseline’s unsupported top-five ranking and causal retention claims. However, the candidate’s caption incorrectly says the Very High retention group works the longest hours (44.85 versus 45.19 for High), and the scoring rule does not specify how ties are broken. Decision usefulness (+2/2): The candidate distinguishes review from cuts and makes redeployment contingent on verified surplus, real vacancies, and skills fit; the baseline assumes role criticality and recommends action without comparable checks. Impact (0/1): Both suggest plausible benefits from targeted interventions, but neither establishes the likely magnitude or sets out a way to measure resulting changes in retention or output. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses more legible typography, reader-friendly labels, and well-aligned panels than the baseline, whose smaller type and raw field-name labels feel less polished. The candidate still has dense scatterplots, a clipped vertical label on the saturation chart, and a red–green distinction that could be more accessible. Chart appropriateness & accuracy (+1): Both reports use suitable scatterplots and zero-based bars, but the candidate makes its screening thresholds visible and adds a useful saturation benchmark at 1.0. The baseline's grouped bars are more direct for comparing imbalanced profiles with their broader cohort; the candidate's retention panels show group sizes and work characteristics but do not plot the low-output shares discussed in the caption. Text–visual synergy (+2): The candidate explains how to read the lower-left quadrant and saturation line, and its nearby tables quantify differences that are hard to judge from the scatter alone. The baseline refers to a lower-left quadrant without drawing its boundaries and generalizes a shift-work difference that is visible only for the Very High group. The candidate's main lapse is its claim that Very High retention difficulty has the longest hours: the bars and table both put High slightly ahead (45.19 vs. 44.85 hours). Total: +5.",
+          "score": 5
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+3/4): The candidate turns the baseline’s generic chart commentary and placeholder tables into labeled comparisons with explicit thresholds, units, and counts; the wide ranking table is harder to scan. Flow (+2/3): The candidate progresses from scope and method to findings and then decisions, whereas the baseline’s readable sections do less to connect evidence to recommendations. Emphasis (+2/2): The executive summary makes the 154 flagged profiles, 68-case review queue, and distinction between review and cuts immediately visible; the baseline emphasizes topics rather than decisions. Concision (-1/1): The candidate repeats the leading profiles and their metrics across the table, prose, and priority list, while the baseline is leaner.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate quantifies differences between High and Very High competition, retains mixed output patterns, and compares hours, shifts, retention difficulty, and staffing extremes; the baseline offers mostly unquantified observations. Reasoning and evidence (+2/3): Explicit formulas, denominators, thresholds, and named profiles substantially improve on undefined ratios and placeholder rankings. However, the candidate’s retention caption contradicts its table (High averages 45.19 hours versus 44.85 for Very High), and it gives no tie-break rule or threshold-sensitivity results. Practical grounding (+2/2): The candidate distinguishes a review queue from a cut list, calls for validating staffing counts and role criticality, and limits redeployment to verified vacancies and skill matches rather than treating saturation as proof of surplus. Impact (+1/1): It explains how targeted interventions and protecting strong-output scarce roles could avoid misallocation, whereas the baseline predicts efficiency gains generically. Neither establishes causal effects or quantifies expected gains.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s larger typography, distinct competition colors, explanatory legends, and aligned retention panels are easier to scan than the baseline’s smaller, uniform blue scatterplots. The baseline is clean and consistently styled; the candidate still has point overlap, a clipped output-index axis label, and a red–green distinction that could use a second cue. Chart appropriateness & accuracy (+2): Both reports use scatterplots appropriately for relationships, and the baseline offers a useful direct view of saturation versus talent quality that the candidate omits. The candidate makes the mismatch screen much easier to interpret by separating competition groups and drawing the median lines, uses zero-based bars for ordered retention categories, and marks saturation parity explicitly rather than leaving readers to infer a cutoff. Its staffing plot shows an output proxy, not the whole imbalance screen. Text–visual synergy & insightfulness (+2): The candidate explains how to read the lower-left quadrant and saturation line and pairs the charts with quantified segment differences; the baseline’s insights are more generic and rarely point to specific plotted features. The retention caption undermines the improvement: it says Very High has the longest mean hours, but the bars and table show High is slightly higher (45.19 vs. 44.85), and the low-output share discussed in the caption is tabulated rather than plotted. Total: +6.",
+          "score": 6
+        },
+        "readability": 6,
+        "analyticalDepth": 9,
+        "visualization": 6
+      }
+    ],
+    "completeness": 62.5,
+    "accuracy": 43.75,
+    "insightfulness": 37.5,
+    "rubric": 45.833333333333336,
+    "readability": 80,
+    "analyticalDepth": 100,
+    "visualization": 80,
+    "score": 61.5
+  }
+}

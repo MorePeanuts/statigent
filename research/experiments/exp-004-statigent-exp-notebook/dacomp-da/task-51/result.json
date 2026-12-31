@@ -1,0 +1,310 @@
+{
+  "taskId": "dacomp-051",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 99,
+    "toolCalls": 94,
+    "tokens": {
+      "input": 64336,
+      "output": 65533,
+      "cacheRead": 5114880,
+      "cacheWrite": 0,
+      "total": 5244749
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 181925,
+    "tokens": {
+      "input": 358978,
+      "output": 5264,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 364242
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 6,
+      "toolCalls": 5,
+      "tokens": {
+        "input": 11650,
+        "output": 9948,
+        "cacheRead": 63872,
+        "cacheWrite": 0,
+        "total": 85470
+      }
+    },
+    "investigator": {
+      "modelCalls": 93,
+      "toolCalls": 89,
+      "tokens": {
+        "input": 52686,
+        "output": 55585,
+        "cacheRead": 5051008,
+        "cacheWrite": 0,
+        "total": 5159279
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "Analysis complete. `final_result.md` is written at `/workspace/final_result.md`, with 6 charts and 10 supporting data files in `/workspace/report/`.\n\n## What the data actually shows\n\n**The premise doesn't hold.** On the unbiased creation-month basis (Apr–Sep 2024), delivery efficiency did not decline: completion rate rose 0.390 → 0.422, assignment-to-completion days fell 9.03 → 8.61, delay and project health were flat. Every monthly slope is insignificant (p = 0.43–0.89). The one series that *does* worsen — delay measured by completion month (0.81 → 7.41 d) — is a right-censoring artifact: only 38.8% of tasks are ever completed in this snapshot, and late tasks take 22.2 days vs 3.9 for on-time ones, so slow work mechanically drifts into later months.\n\n**The slow cohort is a symptom label, not a segment.** 191 of 1,000 users (19.10%) exceed 1.5× the mean (12.2541 d). They are statistically indistinguishable from the rest on open tasks (p = 0.221), completed tasks (p = 0.434), complexity (p = 0.670), urgency (p = 0.193) and project health (p = 0.184) — if anything their projects are healthier. They hold 19.79% of open tasks for 19.10% of headcount. The cohort is defined *by* the outcome, which makes it circular for causal claims.\n\n**Teams: two separate failure modes.** Completion rate and project health are essentially uncorrelated (r = −0.002 raw, +0.187 dedup). Nine teams are low-rate but healthy (`1158861054404`: health z +2.12, rate z −1.96); six are high-rate but unhealthy. Only 4 teams are robust bottom-decile on both bases: `1158861054404`, `4089666169022`, `9875082170329`, `8287548362685`.\n\n**Capability mismatch is systemic but not causal.** 57.8% of tasks are mismatched, yet mismatch type does not change delay (ANOVA p = 0.365) or completion (p = 0.405). This is a capacity opportunity, not a fix for the observed problem.\n\n**No measured factor explains delay.** Full OLS R² = 0.0048, logit pseudo-R² = 0.0050. Project health is the only factor with a consistent significant sign across three outcome models (~0.11 log-odds per 20 health points); month dummies carry the largest share of a negligible explained variance, with an August lateness bump (coef +0.291, p = 0.028).\n\n## Two things worth flagging\n\n- I had to choose an aggregation basis — `task_id` is not unique (3,000 ids across 3,995 rows; shared tasks appear under up to 4 teams). Both bases are reported throughout; rankings differ enough that the bottom-decile overlap is only 4 of 5.\n- Cohort-to-task matching had to use **name** (154/191 users, 554 tasks) because 52 cohort users carry `UR_...` ids that don't join at all. The id-based sensitivity check never contradicts it.\n\nThe report leads with a recommendation to re-scope the brief — from \"why did efficiency decline\" to \"why is completion rate stuck at 39%\" — since the former cannot be answered from this snapshot, while the latter can.",
+  "startedAt": "2026-12-30T20:23:30.276Z",
+  "finishedAt": "2026-12-30T20:31:33.124Z",
+  "durationMs": 481074,
+  "runDurationMs": 291200,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Direct extraction: baseline and threshold",
+        "dimension": "completeness",
+        "reason": "Uses the stored per-user `asana__user.avg_close_time_assigned_days`, averages it across users, and flags values strictly above 1.5 times that average.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Direct extraction: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The notebook computes the mean in pandas, equivalent to SQL AVG on this non-null column. It verifies 8.169388 days, a threshold of 12.254082 days, 191 users (19.1%), and Collin Carlson at 35.395019 days.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.A.3 — Direct extraction: cohort conclusion",
+        "dimension": "insightfulness",
+        "reason": "States that 191 of 1,000 users exceed the 1.5× cutoff and correctly treats the cutoff as a screen for unusually long durations, not proof of individual inefficiency.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Mean comparison: join and coverage",
+        "dimension": "completeness",
+        "reason": "The main report favors name matching, but the notebook and supporting summary also provide the ID-based comparison. Numeric ID membership is equivalent to the requested join for the matched records, and both groups have counts and means for all three task metrics.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Mean comparison: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The ID sensitivity analysis matches the anchors: 424 versus 3,571 rows, complexity 2.9741 versus 2.9053, urgency 2.3514 versus 2.3013, and project health 60.8373 versus 60.2988. The name-based figures are a separate comparison, not the benchmark figures.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.3 — Mean comparison: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Recognizes the small complexity and urgency differences and comparable project health. This supports the conclusion that measured task mix is unlikely to be the main explanation, though it does not rule out over-assignment as categorically as the report claims.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Cross-sectional process comparison: coverage",
+        "dimension": "completeness",
+        "reason": "Compares non-appropriate matches, response time, delay, and elapsed assignment-to-completion time, but substitutes `activity_score` for `avg_daily_activity_rate`. The requested activity-frequency comparison is missing.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Cross-sectional process comparison: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The ID-based mismatch, response, delay, and elapsed-time values match the anchors after converting days back to hours, including the 148 and 1,404 duration denominators. Neither the daily activity-rate means nor their sample counts were computed.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Cross-sectional process comparison: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Identifies a delay gap and reports longer elapsed completion times, but does not synthesize the higher mismatch share and lower daily activity frequency into the requested process finding. A lower activity score is not evidence of lower activity frequency.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Standard team aggregation: metrics and thresholds",
+        "dimension": "completeness",
+        "reason": "Computes task counts, completed counts, completion rates, and task-weighted project health for all 50 teams. Uses below-baseline and bottom-decile cutoffs for completion and a team-mean cutoff for health.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.2 — Standard team aggregation: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The row-basis notebook results and team export match all five benchmark teams within tolerance. The main table emphasizes globally deduplicated figures, which are useful as a sensitivity check but can drop valid team memberships for shared tasks.",
+        "score": 2
+      },
+      {
+        "criterion": "3.1.A.3 — Standard team aggregation: remediation priorities",
+        "dimension": "insightfulness",
+        "reason": "Names the four teams in the bottom decile on both bases, distinguishes low completion with healthy projects from combined low rate and low health, and separately calls out team 5107197657954 for its long completion times.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.1 — Concentration comparison: team-level flagged share",
+        "dimension": "completeness",
+        "reason": "Does not calculate flagged tasks divided by total tasks for each team or link that share to team completion rates or hours. Team mismatch share is a different metric.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Concentration comparison: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The benchmark team shares of 10.53%, 12.24%, and 9.89% are absent, as is the association between team performance and flagged-user concentration.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.1 — Linear regression: specified close-time model",
+        "dimension": "completeness",
+        "reason": "Regression is the closest path, but the report models delay as an outcome and fits separate completion-time models without delay as a predictor. It does not fit `close_days ~ delay_days` or discuss assumptions for that fit.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.2 — Linear regression: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "Does not estimate the specified slope, intercept, or R². The reported R² of 0.0048 is from a different regression and cannot be used to assess the delay–duration relationship.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.3 — Linear regression: dominant-factor conclusion",
+        "dimension": "insightfulness",
+        "reason": "Does not establish that delay closely tracks completion duration. The conclusion that measured factors explain little concerns a model of delay, not whether recorded delay explains variation in elapsed completion time.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Monthly aggregation: completion-month coverage",
+        "dimension": "completeness",
+        "reason": "The notebook calculates monthly completion counts, mean duration in days, and late shares as a sensitivity check, but does not calculate the flagged share of completions. The main series groups by creation month and reports flagged share of new work, which is not the same denominator.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Monthly aggregation: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The completion-month sensitivity matches April and August mean days and overdue rates, and October's overdue rate. It omits October's mean hours/days and the benchmark flagged shares of completions; the creation-month figures do not fill those gaps.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3 — Monthly aggregation: deterioration conclusion",
+        "dimension": "insightfulness",
+        "reason": "Notes rising completion-month delay and late shares but does not establish the joint Q3–Q4 rise in duration and overdue rate. Selection and unequal follow-up are valid cautions, but the analysis does not demonstrate that the observed rise is entirely a censoring artifact or that creation-month comparisons are unbiased.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Three-layer attribution: synthesis",
+        "dimension": "completeness",
+        "reason": "Discusses assignment fit, team bottlenecks, and time patterns, but omits the central delay–completion correlation and the cohort daily activity-rate comparison required to connect direct and intermediate findings.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Stratified governance: evidence-linked actions",
+        "dimension": "accuracy",
+        "reason": "Offers concrete team-specific actions, WIP limits, queue instrumentation, and skill-band matching. It does not tie SLA alerts or a blockage board to the benchmark delay gap, pair the benchmark mismatch rate with mentorship, or propose scheduling changes tied to the rising moving average.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Stratified governance: targets and monitoring",
+        "dimension": "insightfulness",
+        "reason": "Suggests monitoring several indicators and sets a project-health triage threshold, but provides no 30-day high-duration-share goal or 90-day completion and overdue targets, and no integrated monitoring plan for team rates, user distribution, and monthly trends.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s tables, labeled comparisons, and bold summaries make a much richer set of findings navigable, though raw field names and long team-ID lists are harder to scan than the baseline’s plain prose. Organization (+2/3): The headline findings, data caveats, analyses, and recommendations form a clearer evidence-to-decision sequence; the baseline is easy to follow but never reconciles its trend section with its conclusion. Takeaway emphasis (+1/2): The candidate puts the disputed decline up front and identifies a first action, although eight recommendation blocks dilute that priority. Concision (−1/1): The candidate repeats the same completion-rate, cohort, and mismatch findings across the headline, body, synthesis, and recommendations; the baseline is substantially tighter.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds cohort-versus-rest comparisons, linkage sensitivity, two team aggregation bases, capability-fit analysis, and alternative time views and outcome models. The baseline covers users, teams, and time but mostly descriptively. Evidence and reasoning (+2/3): Sample sizes, effect estimates, tests, model fit, and data-quality caveats make the candidate substantially more auditable than the baseline’s conjectures about motivation, leadership, and standardization. However, nonsignificance does not establish equivalence or rule out a driver; creation cohorts still need comparable follow-up, and the completion-month pattern is consistent with selection and timing effects rather than proven to be entirely an artifact. Practical grounding (+1/2): A known snapshot cutoff, queue and handoff instrumentation, join repair, and caution on small teams are better grounded than generic training and workshops. Calling 39% a structural ceiling, prescribing capacity changes, and treating project health as a causal lever go beyond the evidence. Impact anticipation (+1/1): The candidate gives a directional, quantified project-health association and proposes measuring lift before rollout, whereas the baseline promises more predictable delivery without a supported mechanism or validation plan.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned panels, labeled axes, and direct annotations are easier to scan than the baseline’s single chart with 50 rotated team IDs and a red line over the bars. The candidate still has overlapping capability labels, legends that cover some marks, and team-quadrant captions placed in the wrong corners. Chart appropriateness & accuracy (+2): The candidate’s team scatterplots show the relationship directly, unlike the baseline’s dual-axis chart that connects discrete teams in completion-rate order. Grouped share bars and monthly line panels also suit their tasks. However, the capability chart puts days and completion rate multiplied by 10 on the same scale, and the histogram cuts off the 35.4-day outlier discussed in its caption. Text–visual synergy & insightfulness (+2): The baseline calls out the lowest team rate but leaves the monthly pattern unplotted. The candidate’s captions explain what to look for across the cohort, team, and trend figures, and the driver panels put the large relative shares in context by displaying the very small model fit. The connection is not complete: the team cited in the scatterplot caption is not labeled, and the central comparison between creation-month and completion-month delay is not plotted. Total: +6.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): Side-by-side tables and descriptive captions make comparisons easier to scan than the baseline’s nested bullets, although dense test statistics and long team-ID lists slow the reader down. Organization (+1/3): The numbered progression from data constraints through findings to recommendations is easier to navigate than the baseline’s separate visuals and evidence recap. Emphasis (+1/2): The opening takeaway and explicit priority help readers see what decision should change; the baseline also has a useful executive summary. Economy (−1/1): The candidate repeats the same trend and cohort findings in the headline, body, captions, synthesis, and recommendations; the baseline is shorter despite some repetition of its own.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate extends the baseline’s cohort, team, and timing summaries with ID-versus-name sensitivity, two counting bases, capability-fit breakdowns, creation cohorts, and multivariable models. It does not explain how shared tasks are attributed to teams after deduplication, and it drops the baseline’s direct team-level correlations with slow-user share. Reasoning (+1/3): Comparing creation and completion cohorts and reporting weak model fit is a substantial improvement over inferring bottlenecks from sparse late completions; the baseline does at least recognize that those closures are unusually old. The candidate nonetheless calls creation cohorts unbiased without establishing equal follow-up, treats nonsignificance as ruling out effects, and overstates the consistency of project health, which is not significant in the delay model. Grounded decisions (+1/2): Asking for an observation cutoff, instrumenting queue waits, and flagging join and timestamp defects are better supported than the baseline’s proposed 30% delay reduction. A snapshot completion fraction does not establish a structural ceiling, however, and the analysis does not show that capacity or assignment-fit changes will raise throughput. Anticipated impact (0/1): The candidate gives a direction and small magnitude for the health association and warns against expecting delay gains from matching, while the baseline provides plausible mechanisms for WIP and queue interventions. Neither establishes the likely effects of its proposed changes.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate has stronger title hierarchy, clearer units and group labels, and well-organized small multiples. The baseline’s boxplots are clean, but its team labels crowd one another and its trend chart is harder to scan. The candidate still has overlapping category labels in the capability-fit chart and quadrant annotations placed in the wrong quadrants. Chart appropriateness & accuracy (+1): Grouped shares reveal differences on discrete scores that the baseline boxplots hide, and separate trend panels avoid the baseline’s dual axes that mix hours with days and shares with counts. However, the candidate also combines delay and arbitrarily rescaled completion rates on one axis, and its histogram cuts off the 35.4-day outlier discussed in the caption. Text–visual synergy & insightfulness (+2): The candidate places charts beside the relevant discussion and uses captions, thresholds, and fitted slopes to show readers what to look for. The baseline explains its main patterns, but puts the visuals in a separate block and ties them less directly to individual takeaways. The candidate’s team caption names a standout team without labeling its point, and its central comparison of creation-month and completion-month trends is not shown directly.",
+          "score": 5
+        },
+        "readability": 2,
+        "analyticalDepth": 5,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+1/4): Side-by-side tables, explicit denominators, and selective bolding make complex comparisons easier to scan than the baseline’s disconnected bullets, although long identifier lists and dense statistical passages slow reading. Flow (+1/3): The candidate moves from data limitations through cohort, team, and time analyses to recommendations; the baseline is also well organized and gives its action plan a clearer timeline. Takeaways (+2/2): The opening findings, section verdicts, and explicit first priority make the decision implications easier to find than in the baseline’s broad summary. Economy (−1/1): The headline, captions, synthesis, and recommendations repeat several findings without adding much. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): Unlike the baseline’s largely descriptive rankings and asserted causes, the candidate compares cohort and non-cohort distributions, checks matching and aggregation choices, contrasts creation and completion months, and fits several outcome models. Reasoning (+2/3): Explicit denominators, tests, and model fit make its conclusions much more auditable than the baseline’s unsupported trend and attribution figures. However, nonsignificance does not rule out effects, creation cohorts still have unequal follow-up, and the reported project-health significance is overstated given the null delay coefficient. Decision support (+1/2): Validating timestamps, collecting a cutoff date, and measuring queue latency are better grounded than mandatory performance plans or restructuring. But the snapshot does not establish a 39% throughput ceiling, and neither the process diagnosis nor the claim of gains from assignment matching is demonstrated. Impact (+1/1): The candidate proposes measuring lift before rollout and avoids the baseline’s unsupported 12-month improvement targets, though its own capacity expectations should be framed as hypotheses. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate has a clearer typographic hierarchy, readable units, and more focused panels than the baseline’s busy overview, though the baseline’s standalone histograms are clean and legible. Repeated legends obscure some candidate bars, capability-fit labels collide, and three team-quadrant captions sit in the wrong corners. Chart appropriateness & accuracy (+2/3): The candidate’s normalized side-by-side cohort bars support a comparison the baseline’s slow-only histograms cannot, and separate monthly panels are easier to interpret than the baseline’s dual-axis overlay. However, the candidate arbitrarily multiplies completion rates by ten to plot them alongside delay in days, and its histogram silently clips the 35.4-day outlier discussed in the caption. The baseline also has a prominent chart–text mismatch: its completion-hours series ends much lower, while the prose claims a 15% increase. Text–visual synergy & insightfulness (+2/3): Candidate captions explain what to look for in the cohort comparisons, team scatterplots, and fitted trends; the baseline mostly places figures beside bullets without tying claims to specific marks. The candidate still does not label the flagship team on the scatterplot or visually show the creation-month versus completion-month contrast central to its narrative. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s comparison tables, bolded figures, and explanatory captions make a much denser analysis easier to scan, though long ID lists and unexplained abbreviations add friction. Flow (+1/3): It moves from headline findings through data limitations and evidence to decisions; the baseline’s shorter sequence is already easy to follow. Emphasis (+1/2): The candidate makes the main decision explicit—validate the trend before intervening—and prioritizes the first action, while the baseline also clearly labels its recommendations. Concision (−1/1): The candidate repeats several findings in the headlines, captions, synthesis, and recommendations; the baseline is tighter.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Beyond the baseline’s cohort comparison and team scatter, the candidate tests monthly trends, compares task- and team-level patterns, checks name versus ID matching, and examines shared-task aggregation. Reasoning and evidence (+2/3): Explicit denominators, effect sizes, tests, and model-fit statistics substantially improve on inferring skill gaps from a boxplot. But six nonsignificant monthly slopes do not establish stability, creation-month cohorts can still have unequal follow-up, and weak model fit does not rule out causes. The rule for assigning deduplicated shared tasks to teams is also unclear. Practical grounding (+1/2): Requesting a snapshot cutoff, measuring queue and handoff times, and avoiding punitive action on the slow cohort are better supported than the baseline’s targeted training; calling the 39% snapshot completion share a structural ceiling and prescribing capacity or assignment-fit changes still outrun the evidence. Impact anticipation (+1/1): The candidate proposes measuring completion lift in a targeted pilot and explicitly tempers expectations for delay improvement, whereas the baseline largely assumes its interventions will work.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate has a stronger visual hierarchy, with informative panel titles, explicit units, and useful reference lines. The baseline is simpler and readable, and its scatter labels the named teams directly. The candidate loses some of its polish where repeated legends cover bars and capability-fit category labels overlap. Chart appropriateness & accuracy (+1): Grouped percentage bars reveal differences across the discrete complexity scores that the baseline boxplot hides, and the monthly line panels address a trend the baseline never plots. The matched-scale team panels also make the two aggregation bases easy to compare. However, the candidate histogram cuts off the reported 35.4-day outlier while claiming to show all 1,000 users, two quadrant annotations are on the wrong sides of the team plot, and the capability-fit panel puts days and arbitrarily rescaled completion rates on one axis. Text–visual synergy & insightfulness (+2): The candidate's captions explain what to look for in the cohort comparisons, trend lines, and driver bars, including that large contribution shares come from models with very little explanatory power. The baseline effectively ties its scatter to named examples, but its prose claims differences in spread and outliers that the boxplot does not show. The candidate still leaves its named team example unlabeled and does not plot the completion-month delay series central to its headline contrast. Total: +4.",
+          "score": 4
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s comparison tables, labeled metrics, and bold summaries make complex evidence easier to scan, although dense statistical notation is less accessible than the baseline’s short lists. Flow (+1/3): The candidate moves from data constraints to findings and then recommendations, with useful cross-references; the baseline is simpler to navigate but never reconciles its opening decline premise with its flat-trend finding. Takeaways (+2/2): The headline findings and explicitly prioritized next steps are much easier to locate than the baseline’s generic conclusion. Concision (−1/1): The candidate repeats the same figures and claims across headlines, captions, synthesis, and recommendations; the baseline is substantially leaner.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds comparison groups, name-versus-ID matching sensitivity, team aggregation comparisons, capability-fit tests, and two time perspectives; the baseline mostly reports isolated means and selected teams. Evidence and reasoning (+2/3): The candidate quantifies effects, uncertainty, model fit, and data anomalies rather than inferring skill or collaboration problems from descriptive figures. But non-significance does not establish equivalence or rule out causes, creation cohorts can still have unequal follow-up, and the reported delay model does not support the claim that project health is significant across outcomes. Grounded decisions (+1/2): Auditing joins, capturing a cutoff date, and instrumenting handoffs are more actionable than generic coaching, but a 39% snapshot completion share does not establish a structural ceiling, and neither capacity constraints nor gains from fit matching are demonstrated. Impact (+0/1): The candidate is more specific about what to monitor and appropriately tempers expectations for delay improvement, but its asserted throughput gains remain speculative, much like the baseline’s promised performance improvement.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s English labels match the report, and its panel titles, units, legends, and direct annotations make most figures easier to scan than the baseline’s clean but sparsely annotated Chinese-labeled charts. Overlapping capability-fit labels, repeated legends, and misplaced team-quadrant labels keep the candidate from a higher score. Chart appropriateness & accuracy (+1): Grouped percentage bars compare the cohort with its peers, and the team scatterplots show a relationship that the baseline’s separate histograms cannot. The monthly small multiples also make the trend easier to read than the baseline’s dense completion-date line. However, the candidate plots delay in days alongside completion rate multiplied by ten on a shared axis, and the cohort histogram cuts off the 35.4-day outlier cited in its caption. Text–visual synergy & insightfulness (+2): The candidate’s captions explain what to look for and connect the figures to cohort differences, team performance, and trend estimates. The baseline mostly summarizes averages, and its claim of no consistent trend does not address the pronounced late rise in its own chart. The candidate still leaves its key creation-month versus completion-month contrast unplotted. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 5
+      }
+    ],
+    "completeness": 37.5,
+    "accuracy": 61.53846153846154,
+    "insightfulness": 42.857142857142854,
+    "rubric": 50,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 62
+  }
+}

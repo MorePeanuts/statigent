@@ -1,0 +1,346 @@
+{
+  "taskId": "dacomp-080",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 39,
+    "toolCalls": 36,
+    "tokens": {
+      "input": 54496,
+      "output": 16013,
+      "cacheRead": 805320,
+      "cacheWrite": 0,
+      "total": 875829
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 160812,
+    "tokens": {
+      "input": 206701,
+      "output": 5671,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 212372
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 4,
+      "toolCalls": 3,
+      "tokens": {
+        "input": 6081,
+        "output": 245,
+        "cacheRead": 12959,
+        "cacheWrite": 0,
+        "total": 19285
+      }
+    },
+    "investigator": {
+      "modelCalls": 35,
+      "toolCalls": 33,
+      "tokens": {
+        "input": 48415,
+        "output": 15768,
+        "cacheRead": 792361,
+        "cacheWrite": 0,
+        "total": 856544
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "[Download the analysis report](final_result.md)",
+  "startedAt": "2026-12-30T15:57:50.489Z",
+  "finishedAt": "2026-12-30T16:08:56.374Z",
+  "durationMs": 664911,
+  "runDurationMs": 459332,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Response-table aggregation",
+        "dimension": "completeness",
+        "reason": "Uses one row per survey response and retains channel, timestamp, language, and coordinate fields in the event extraction. It uses raw recipient_email rather than LOWER(TRIM(recipient_email)) and does not define an empty-string or NULL key policy.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Response-grain SQL validation",
+        "dimension": "accuracy",
+        "reason": "The notebook provides a reproducible MIN-based aggregation and verifies 17,671 response IDs and 4,422 raw emails. It finds 8,850 finished rather than the rubric's 8,841, and does not verify the normalized nonblank email count. The difference is with the rubric anchor, not an established error in the extract.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Coverage metrics",
+        "dimension": "insightfulness",
+        "reason": "The report and notebook establish 4,422 raw emails, 17,671 responses, five channels, the exact maximum timestamp, and full response-level language and coordinate coverage. They do not establish the cleaned-key count or the July 15 start of the specified 90-day window.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Basic six-feature set",
+        "dimension": "completeness",
+        "reason": "Computes within-window response volume and completion rate, but does not output the six-feature set: 90-day count, progress, duration, and global-cutoff recency are missing.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Feature formulas and validation",
+        "dimension": "accuracy",
+        "reason": "The distinct-response count is reproducible using deduplicated events, and finished divided by response count is equivalent to averaging the nonmissing binary flag. The other four formulas and the prescribed verification anchors are absent.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.3 — Feature-distribution conclusions",
+        "dimension": "insightfulness",
+        "reason": "Discusses sparse activity and its effect on the score, but does not establish the requested upper-tail frequency result or diagnose extreme durations using the 667.24-second percentile.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.1 — Fallback: capped component scoring",
+        "dimension": "completeness",
+        "reason": "The only listed path is percentile scoring, which does not fit the delivered method. As an alternative, the report explicitly defines a bounded 0–100 composite with frequency, completion, and channel-breadth weights and saturation points.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.2 — Fallback: reproducibility and verification of capped scoring",
+        "dimension": "accuracy",
+        "reason": "The notebook implements the formula, independently checks cutoff assignments in SQL, and reports score summaries for the alternative baseline. It explains the unscored state and separates observation windows. It does not deliver the specified percentile benchmarks, zero imputation, or reverse-recency feature.",
+        "score": 3
+      },
+      {
+        "criterion": "2.1.3 — Fallback: interpretation of capped scores",
+        "dimension": "insightfulness",
+        "reason": "Shows that one completed response can score 56.67 and that 55 of 124 promotions rely on a single completion; uses this evidence to recommend minimum-evidence flags and independent outcome validation.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Fixed segmentation thresholds",
+        "dimension": "completeness",
+        "reason": "Uses fixed thresholds at 25, 50, and 75 rather than the required 40, 65, and 85.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Tier sizes and shares",
+        "dimension": "accuracy",
+        "reason": "Independently verifies counts for its own six-month segmentation, but does not reproduce the specified four tier counts and shares across 4,422 users.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Interpretation against the cohort table",
+        "dimension": "insightfulness",
+        "reason": "Compares the model's 5.4% Power share with the source cohort's 7.85% and explains why new definitions, window scope, and unknown cohort overlap limit comparability. It supplies the source High count and denominator, but does not explicitly develop the requested medium-to-high concentration comparison.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — Conditional comparison sample and candidates",
+        "dimension": "completeness",
+        "reason": "Follows 332 baseline Medium email identities forward rather than analyzing the prescribed 4,003 Medium-plus-High snapshot. It does not list the six specified trigger conditions.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Conditional comparisons and reproducibility",
+        "dimension": "accuracy",
+        "reason": "Provides reproducible condition-group numerators, denominators, and Wilson intervals for alternative channel, completion, and frequency comparisons. It does not reproduce the requested six contrasts or lifts, and the three-response subgroup contains only 15 users.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — Ranked behavioral levers",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes mechanically score-driving follow-up behavior from baseline predictors and appropriately avoids causal claims. It does not deliver the specified lift ranking or test the high-progress and duration concern.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Behavioral sequence",
+        "dimension": "completeness",
+        "reason": "Suggests completion support and optional channel choice, but does not specify the ordered channel expansion, diversification, three interactions in 90 days, and duration-controlled 80% completion sequence.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Operational prioritization",
+        "dimension": "insightfulness",
+        "reason": "Proposes testing channel choice and completion friction without ranking them. It does not provide the required lift-based priority or a specific warning against maximizing progress at the expense of user experience.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.1 — Language-by-tier matrix",
+        "dimension": "completeness",
+        "reason": "Provides a ten-language matrix with Low, Medium, High, Power, and no-activity outcomes for baseline Medium users. This covers the matrix structure but applies to a narrower population than the rubric's all-user profile.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.2 — Language matrix validation",
+        "dimension": "accuracy",
+        "reason": "Independent SQL verifies the table for its own population, but it does not reconcile with the required all-user language counts or High shares. The reported Spanish rate, for example, is 33.3% for High or Power among baseline Medium users, not the specified 31.25% profile share.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.3 — Language-specific implications",
+        "dimension": "insightfulness",
+        "reason": "Explains why small samples and unstable event-language labels do not justify differentiated rewards. It does not identify the rubric's high-potential and improvement groups or recommend the specified interventions for them.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.1 — Fallback: recorded-latitude transition profiles",
+        "dimension": "completeness",
+        "reason": "Neither listed geographic path fits: the report uses three explicit latitude bands and provides counts and next-tier paths for baseline Medium users, rather than longitude-defined markets or a region-by-language matrix. It omits the broader behavioral profiles.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.2 — Fallback: validation of latitude comparisons",
+        "dimension": "accuracy",
+        "reason": "Independent SQL reproduces all three latitude-band transition rows; the report provides explicit denominators and Wilson intervals. These are valid estimates for the stated event-based groups, not substitutes for Americas, APAC, and EMEA benchmarks.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.3 — Fallback: interpretation of geographic differences",
+        "dimension": "insightfulness",
+        "reason": "Shows overlapping intervals and a rank reversal in the unique-contact sensitivity subset. It draws an actionable limitation: validate geography before targeting rather than treating latitude bands as verified markets.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.1 — Four-tier operating blueprint",
+        "dimension": "completeness",
+        "reason": "Provides distinct actions for all four tiers, including an advisory panel for Power users, but does not supply the required tier baselines or the Medium and High adoption targets. Low-tier actions emphasize completion rather than channel expansion and re-engagement.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Lever alignment and outreach cadence",
+        "dimension": "accuracy",
+        "reason": "Optional channel testing and completion support align with the report's exploratory findings and consent safeguards. However, the plan does not define a timed Medium channel trial, a 30-day High follow-up, or a concrete send cap and cadence.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Quantitative performance targets",
+        "dimension": "insightfulness",
+        "reason": "Proposes tracking score migration, repeat completions, cost, and quality, but gives no quantitative promotion target, no specified trigger-metric package, and no monthly review schedule.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.B.1 — Behavioral incentive loop",
+        "dimension": "completeness",
+        "reason": "The plan is behavior-based rather than market-based, but does not specify a three-channel badge, points for three participations in 90 days, or premium access tied to 80% completion.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.B.2 — Incentive triggers, frequency, and compliance",
+        "dimension": "accuracy",
+        "reason": "Respects consent and unsubscribe status and proposes a single re-engagement message, but leaves reward triggers and recurring outreach caps unspecified for the main behavioral incentives.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.B.3 — Incentive feedback and adjustment",
+        "dimension": "insightfulness",
+        "reason": "Proposes holdouts and independent quality and value metrics, but does not define weekly score recalculation, a two-point improvement rule, or the dashboard-driven adjustment step.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate’s formula, transition matrix, and action-and-guardrail table make definitions, denominators, and decisions easier to find and compare than the baseline’s largely prose-based account. The baseline is lighter to scan, and the candidate’s executive summary would read better with 37.3% rather than 37.3494%. Logical flow (+1/3): Both reports are clearly sectioned; the candidate more explicitly moves from source and scoring rules to outcomes and then recommendations, although the long source audit delays the main analysis. Emphasis (+1/2): Both foreground key findings, but the candidate makes the distinction between exploratory findings and a production decision explicit. Concision (−1/1): The candidate repeats several qualifications about identity, geography, and interpretation; the baseline is shorter and less repetitive. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds actual next-window transitions, retains a no-activity state, distinguishes strict High from High-or-Power and all-user from active-only rates, and explores language, latitude, and identity sensitivity. The baseline mostly compares static tiers and does not analyze geography. Reasoning and evidence (+3/3): The candidate specifies the event grain, score, thresholds, time windows, counts, and uncertainty, and separates score mechanics from evidence about predictors or causes. The baseline’s tier shares, frequency and completion contrasts, and language-significance claim lack comparable methods or supporting counts. The candidate still relies on an unvalidated index and one pair of windows, and does not test sensitivity to alternative weights or cutoffs. Practical grounding (+2/2): Both suggest segment-specific incentives, but the candidate ties rollout to identity and consent checks, randomized pilots, and independent quality and cost outcomes rather than assuming that score migration creates lifetime value. Impact anticipation (+1/1): The candidate explains why a single completion can inflate the High tier and anticipates reward gaming and survey fatigue; the baseline largely assumes its recommended incentives will improve engagement and lifetime value. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses larger, more readable type, a restrained palette, clear percentage axes, and aligned count annotations. The baseline charts are legible but use smaller text and more saturated colors. Minor candidate issues include unlabeled Power slices and a missing heading for the behavior plot’s count column. Chart appropriateness & accuracy (+3/3): The 100% stacked bars suit comparisons of follow-up composition and show no observed activity explicitly. The dot-and-whisker plots show rates and uncertainty, with an overall reference line for subgroup comparisons. The baseline’s zero-based distribution chart works well, but its characteristics chart puts unlike units on one axis, making cross-channel differences hard to see, and shows static profiles rather than transitions. Text–visual synergy (+2/3): The candidate’s captions explain what to notice—similar transition mixes, substantial non-observation, and overlapping intervals—while tables provide exact counts. The baseline does connect its characteristics chart to the text, but the transition and language discussion lacks corresponding visuals. The candidate’s behavior plot also omits the response-count comparison present in its accompanying table. Total: +8.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 10,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): the candidate’s formula and tables make scoring, denominators, and transition paths easier to verify than the baseline’s nested bullets and lists of effect sizes. Logical flow (+1/3): the candidate moves coherently from data grain to scoring, outcomes, and pilot design, though dense source diagnostics delay the main analysis; the baseline is easy to skim. Takeaways (+1/2): the candidate foregrounds the observed promotion rate, the fragility of one-response scores, and the exploratory status, whereas the baseline emphasizes tactics without clearly separating findings from hypotheses. Concision (−1/1): repeated caveats about identity, geography, and causality make the candidate longer than necessary.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate replaces cross-sectional near-threshold readiness with actual next-window transitions, includes nonresponders, distinguishes strict High from High-or-Power, and checks minimum activity, behavior, language, geography proxies, and identity sensitivity. The baseline covers several angles but does not observe migration. Reasoning and evidence (+3/3): the candidate reconciles analytical grain, documents the temporal setup and denominators, quantifies uncertainty, and separates mechanical score components from predictive or causal evidence; the baseline treats score-linked group differences as drivers and gives no uncertainty for localization rankings. Practical grounding (+2/2): a consent-aware randomized pilot with independent outcomes and cost and quality metrics is better supported than default SMS and locale-specific rollout; the proposed score and latitude bands still lack operational validation. Impact anticipation (+1/1): the candidate explains how a lone completion can inflate apparent advancement and why incentives could raise the score without improving response quality, rather than assuming score lift implies business value.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate uses larger type, plain-language labels, and a consistent dot-and-whisker style. The baseline charts are clean and readable, but the small type, raw field names, and similar blue shades make them slower to scan. The candidate still leaves the narrow Power slices unlabeled and identifies the confidence intervals only in the surrounding prose. Chart appropriateness & accuracy (+2/3): The candidate’s 100% stacked bars show follow-up composition, including no observed activity, while its dot plots pair promotion estimates with denominators and uncertainty. The baseline’s stacked bars and sorted horizontal bars suit composition and effect-size ranking, respectively, but the language chart shows segment mix rather than the near-high rates discussed in the text, and the effect-size title implies transitions even though the bars show group contrasts. Text–visual synergy & insightfulness (+3/3): The candidate places each chart beside the relevant table and explains what readers should notice, especially the similar follow-up distributions and overlapping subgroup intervals. The baseline explains the effect-size ranking in prose, but parks both charts in a separate section and does not chart the language and regional readiness comparisons emphasized in the narrative.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 10,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): the candidate uses a compact formula, labeled denominators, and transition and action tables to make comparisons easier to interpret; the baseline is easier to skim but leaves key metrics undefined. Flow (+1/3): the candidate progresses from source and score design to results and pilot decisions, although the dense source audit slows the narrative; the baseline has a clear findings-to-roadmap structure too. Takeaways (0/2): both foreground findings and next steps effectively—the candidate highlights exploratory status, while the baseline makes actions especially easy to locate. Brevity (−1/1): repeated cautions about proxy identity, geography, and score interpretation, plus unnecessary headline precision, make the candidate less concise. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate shows observed transitions across all starting tiers, includes nonresponders, distinguishes strict High from High-or-Power, and checks minimum activity and identity sensitivity. The baseline covers tiers, channels, and languages but does not document comparable longitudinal paths. Reasoning and evidence (+3/3): the candidate specifies the event grain, formula, windows, denominators, and uncertainty, and separates mechanical score effects from evidence of prediction or causation. The baseline treats tier differences as transition requirements without showing how they were established. Grounded decisions (+2/2): the candidate proposes consented, randomized pilots measured against response quality, costs, and opt-outs, rather than immediate targeting and market-specific rewards based on weak proxies. Impact (+1/1): it explains why a single completion can inflate promotion and why pilots should measure genuine incremental engagement; the baseline gives precise lift and ROI forecasts without a documented basis. The candidate still offers an unvalidated score and descriptive geographic proxies, not a production-ready model. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s focused figures use readable horizontal labels, restrained colors, and consistent styling across the promotion plots. The baseline offers more visual variety, but its dashboards are busier, with overlapping labels on the pie’s small slices, rotated labels, and segment colors that change across panels. The candidate still leaves the narrow Power slices unlabeled and crowds the latitude plot’s legend against the axis title.\n\nChart appropriateness & accuracy (+3/3): The 100% stacked bars show each baseline segment’s outcome mix, including no observed follow-up, and the dot-and-whisker plots show subgroup rates alongside uncertainty and denominators. Their values agree with the accompanying tables. The baseline’s histogram and annotated transition heatmap are useful, but the single ‘Other’ domain bar offers no comparison, the ‘Transition Drivers’ panel actually plots correlations with the total score, and the channel-use bars disagree with the prose in both magnitude and the ordering of the two single-channel groups. The candidate’s behavior plot does omit the response-count comparisons available in its table.\n\nText–visual synergy & insightfulness (+2/3): The candidate explains what each figure shows and directs readers to the similar transition mixes, sizable no-activity shares, and overlapping intervals rather than merely repeating point estimates. The baseline prose does match the leading languages in the journey dashboard’s success-rate panel, but it does little to distinguish that panel from the separate transition-potential chart, and several dashboard panels go largely unexplained. The candidate could further improve the connection with numbered captions and a direct callout on the Medium row for the combined High-or-Power outcome. Total: +8.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 10,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The explicit formula, nonoverlapping score bands, and transition tables make results easier to interpret than the baseline’s underspecified scoring bullets. Organization (+1/3): The candidate progresses from data provenance to scoring, transitions, and actions; the baseline is quicker to scan, and some of the candidate’s audit detail could move to an appendix. Takeaways (+1/2): The candidate foregrounds the promotion denominator, the fragility of one-response promotions, and the pilot-only recommendation, whereas the baseline highlights findings without equally clear decision limits. Economy (−1/1): The candidate repeats several caveats and gives the headline promotion rate more decimal places than readers need. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds a full two-window transition matrix, separates strict High from High-or-Power and active-only from all-baseline rates, and examines behavioral, language, and latitude patterns with sensitivity checks. The baseline mainly compares static tiers and lists language and directory rankings. Reasoning and evidence (+3/3): The candidate defines the response grain, score, windows, and denominators, documents source discrepancies, and separates mechanical score components from prospective predictors. The baseline presents differences between tiers as drivers of migration without showing longitudinal evidence. Practical grounding (+2/2): The candidate ties incentives to testable pilots with consent, quality, cost, and holdout measures, and avoids treating directories or unverified coordinates as markets; the baseline offers actionable ideas but weaker evidence for targeting. Anticipated impact (+1/1): The candidate explains why completion support might reduce friction and tests for downsides such as gaming and over-surveying, rather than simply predicting higher engagement. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses larger, more readable type, plain-language labels, restrained colors, and consistently styled interval plots. The baseline histogram is clean, but its behavioral chart uses small text and raw field names. The candidate still leaves the narrow Power slices unlabeled and crowds the latitude chart’s legend against its axis title. Chart appropriateness & accuracy (+3): The candidate’s 100% stacked bars show the composition of follow-up states, including no observed activity, and its dot-and-whisker plots show subgroup rates and uncertainty on percentage scales. The plotted shares and rates align with the tables. The baseline’s histogram is appropriate, but its grouped bars put survey counts, completion fractions, and channel scores on one axis, making the completion differences discussed in the text nearly invisible. Text–visual synergy & insightfulness (+2): The candidate explains what readers should notice in each figure, especially the similar transition profiles and the uncertainty behind subgroup rankings. The baseline does connect its behavioral chart to specific figures, but barely interprets the histogram and provides no visual support for the language or regional comparisons. The candidate could integrate its figures more tightly by reducing duplication with adjacent tables.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 10,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s labeled formula, transition matrix, and denominator-bearing tables make complex comparisons easier to interpret than the baseline’s one-row profile and isolated language percentage. Excess decimal precision and dense source-audit paragraphs detract from that gain. Organization (+2/3): The candidate moves from an executive summary through data and score definitions to transitions and a pilot plan; the baseline is easy to skim but never follows through on the transition analysis promised in its introduction. Takeaways (+2/2): The candidate foregrounds the promotion rate, the fragility of one-response scores, and the pilot-only decision, whereas the baseline’s conclusion is generic. Concision (−1/1): The baseline is substantially shorter, and the candidate repeats caveats about identity, geography, and causal interpretation more often than needed.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds a full next-period transition matrix, distinguishes strict promotion from promotion to High or Power, retains inactive identities in the denominator, and examines prior behavior, language, latitude, and sensitivity to contact matching. The baseline offers a single segment profile and thin subgroup comparisons. Reasoning and evidence (+3/3): Explicit score normalization and windows, event-grain checks, counts and intervals, and the distinction between prior behaviors and components that mechanically determine the later score are substantial improvements over the baseline’s undefined normalization and unsupported claims of significance. The proposed weights and cutoffs remain unvalidated, a limitation the candidate acknowledges. Decision usefulness (+2/2): The candidate replaces unsupported German targeting and cross-channel nudges with consent-based pilots, evidence thresholds, holdouts, and outcomes independent of the score. Impact anticipation (+1/1): It explains why one completion can inflate a tier and why rewards could induce low-quality responses or excess contact, and pairs those risks with monitoring rather than promising an engagement lift.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses readable titles, explicit percentage axes, full category names, restrained colors, and aligned count annotations. The baseline’s single chart is clean and labeled, but its small type, language codes, and decimal rate axis are less immediately readable. The candidate still has minor layout issues: the transition bars omit labels for the narrow Power slices, and the latitude chart’s legend sits close to the axis title.\n\nChart appropriateness & accuracy (+2/3): The baseline’s zero-based bar chart fits a categorical rate comparison, and the German bar agrees with the stated 0.256%, but the chart gives no group sizes or uncertainty. The candidate’s 100% stacked bars suit transition composition and explicitly retain the no-activity state. Its dot-and-whisker plots show rates, denominators, and uncertainty, with an overall reference line on the subgroup charts. The plotted values agree with the accompanying tables, though the behavior figure omits the response-count comparison shown in its table.\n\nText–visual synergy & insightfulness (+3/3): The candidate explains what to notice in each figure: similar transition distributions, substantial no-activity shares, and broad intervals that make apparent subgroup rankings unreliable. The baseline directly explains its standout German bar, but it provides no visual support for its geographic or transition discussion and gives readers little context for interpreting the language contrast. Total: +8/10.",
+          "score": 8
+        },
+        "readability": 5,
+        "analyticalDepth": 10,
+        "visualization": 8
+      }
+    ],
+    "completeness": 30,
+    "accuracy": 33.333333333333336,
+    "insightfulness": 30,
+    "rubric": 31.57894736842105,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 52.94736842105262
+  }
+}

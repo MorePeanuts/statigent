@@ -1,0 +1,226 @@
+{
+  "taskId": "dacomp-036",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 15,
+    "toolCalls": 13,
+    "tokens": {
+      "input": 42,
+      "output": 5654,
+      "cacheRead": 141079,
+      "cacheWrite": 29915,
+      "total": 176690
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 119447,
+    "tokens": {
+      "input": 139158,
+      "output": 4016,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 143174
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 4,
+      "toolCalls": 4,
+      "tokens": {
+        "input": 12,
+        "output": 273,
+        "cacheRead": 8564,
+        "cacheWrite": 8250,
+        "total": 17099
+      }
+    },
+    "investigator": {
+      "modelCalls": 11,
+      "toolCalls": 9,
+      "tokens": {
+        "input": 30,
+        "output": 5381,
+        "cacheRead": 132515,
+        "cacheWrite": 21665,
+        "total": 159591
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The analysis is saved in [final_result.md](final_result.md). It includes the 2024 combination-level findings, recommendations, limitations, and two supporting charts in `report/`.",
+  "startedAt": "2026-12-30T11:12:32.400Z",
+  "finishedAt": "2026-12-30T11:15:58.585Z",
+  "durationMs": 205188,
+  "runDurationMs": 76286,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Detailed login-method analysis: coverage",
+        "dimension": "completeness",
+        "reason": "The trajectory computes success rates for all four login methods and splits successes and failures by pair. It does not separately report both outcome counts and both rates at the login-method level.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.1.A.2 — Detailed login-method analysis: baseline accuracy",
+        "dimension": "accuracy",
+        "reason": "All four method totals and success rates in the trajectory match the baseline, and the pair-level counts reconcile to it. The failure rates and separate method-level outcome counts are not explicitly presented.",
+        "score": 1.5
+      },
+      {
+        "criterion": "1.2.A.1 — Comprehensive two-factor analysis: coverage",
+        "dimension": "completeness",
+        "reason": "The report compares enabled and not-enabled success rates and concludes that the logs do not establish a security effect. The trajectory tabulates enablement counts by factor, but the report does not give factor-specific enablement proportions or discuss their security implications.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.2 — Comprehensive two-factor analysis: baseline accuracy",
+        "dimension": "accuracy",
+        "reason": "The reported 48.8% enabled and 47.4% not-enabled success rates match the benchmarks within tolerance. Factor-specific enablement proportions are not calculated or reported, although the trajectory supplies their numerators and denominators.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.1 — Detailed combination and event analysis: coverage",
+        "dimension": "completeness",
+        "reason": "The report calculates success rates and linked-event counts for all 12 recorded pairs and identifies the lowest-performing pairs. It pools authentication levels and 2FA statuses, so the weakest specific strata are not surfaced.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.2 — Detailed combination and event analysis: baseline accuracy",
+        "dimension": "accuracy",
+        "reason": "The pooled rates and linkage counts answer a different question. None of the four benchmark status- or level-specific success rates or the three severe-anomaly counts by login method and enablement status is verified.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.1 — Simple login-method recommendation: coverage",
+        "dimension": "completeness",
+        "reason": "The report recommends a monitored Scan Code Login pilot and names two combinations not to expand. It does not specify different login methods for low-, medium-, and high-risk scenarios.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.2 — Simple login-method recommendation: accuracy",
+        "dimension": "accuracy",
+        "reason": "The pilot recommendation is grounded in the strongest observed pair-level success rate, with incident linkage and small samples explicitly limiting the recommendation. The combinations flagged for review also have low observed success.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.B.1 — Simple two-factor strategy: accuracy",
+        "dimension": "accuracy",
+        "reason": "The report proposes measuring actual factor use and retaining current controls, but it does not recommend encouraging or requiring 2FA enablement or otherwise provide an adoption measure.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s self-contained table makes denominators, outcomes, and linkage rates easy to compare; the baseline’s ranked list is quick to scan but does not give the same overview. Organization (+1/3): Both use clear headings, but the candidate separates measurement, evidence, and decisions more coherently than the baseline’s progression from findings to asserted root causes. Takeaways (+1/2): Both highlight the weakest pair and immediate actions; the candidate makes the distinction between triage, a monitored pilot, and production adoption clear up front. Concision (−1/1): The candidate repeats several pair-level figures and caveats across the summary, findings, and verification notes; the baseline is shorter and more direct. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate compares all 12 pairs on success, anomaly linkage, and event linkage, and checks outcomes by the recorded 2FA flag. The baseline adds duration and anomaly-type breakdowns that the candidate does not pursue, but offers less systematic comparison across pairs. Evidence and reasoning (+3/3): The candidate’s counts reconcile to 85 successes and 92 failures out of 177, versus the baseline’s claim of 50 total failures. It checks join cardinality, flags the mismatch between 2FA status and method labels, and distinguishes recorded linkage from confirmed compromise; the baseline treats descriptive patterns as evidence of vulnerabilities and root causes. Practical grounding (+2/2): Record-level triage and a controlled pilot with explicit adoption and rollback criteria are better supported than immediate phase-out and rapid deployment of supposedly stronger alternatives. Impact (+1/1): The candidate explains why a higher observed success rate need not imply lower incident risk and proposes measuring both before rollout. It does not quantify expected benefits, but the baseline’s precise improvement forecasts have no shown basis. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s compact heatmap, clear typography, labeled color scale, and in-cell sample sizes make it easier to scan than the baseline’s tall, long-label bar charts. The baseline is readable and its duration legend is clear, but the failure chart does not explain its color threshold. The candidate’s risk panels still use a lot of width for repeated labels, and white text on the orange heatmap cell has weaker contrast. Chart appropriateness & accuracy (+1): Both reports use sensible chart types and zero-based bars. The candidate’s matrix preserves the two-way method structure, and its risk bars use comparable percentage scales with counts and denominators that match the table. Independently sorting the risk panels helps readers rank each metric but makes it harder to compare the same pair across panels. The baseline’s grouped duration bars are appropriate for comparing means. Text–visual synergy & insightfulness (+2): The candidate explains how to read both figures and uses them together to show a concrete trade-off: Scan Code Login + SMS has the highest observed success share but still has high anomaly linkage. The baseline connects both figures to nearby examples, but its failure narrative names three combinations above 50% while the chart shows five, and its incident-linkage claims have no corresponding visual.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s labeled table puts counts, denominators, and three outcome measures in one scannable place; the baseline is easy to skim but presents its comparisons mainly in prose. Organization (+1/3): Both use clear headings, but the candidate separates measurement, evidence, and decisions more effectively. Takeaways (+1/2): Its opening identifies the first investigation priority and distinguishes a monitored pilot from a rollout; the baseline also foregrounds actions, but does not distinguish their urgency or conditions as clearly. Concision (−1/1): The baseline is tighter; the candidate repeats the same leading pairs, rates, and caveats across the summary, findings, and recommendations.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate evaluates all 12 observed pairs across success, anomaly linkage, and security-event linkage, and checks enabled-status groups; the baseline relies almost entirely on anomaly counts. Evidence and reasoning (+3/3): The candidate defines denominators, documents join checks, and flags small samples and the mismatch between the enabled flag and populated method labels. The baseline treats raw counts as evidence of vulnerability and attributes anomalies to SMS attack mechanisms without case-level support. The candidate could still quantify uncertainty rather than merely flag it. Decision usefulness (+2/2): Record-level triage and a controlled, instrumented pilot with explicit adoption criteria are better grounded than immediate deprecation and promotion based on anomaly counts. Impact (+1/1): The candidate explains why high observed success need not translate into lower incident risk and ties rollout decisions to measured outcomes and rollback criteria, whereas the baseline predicts a significant reduction without supporting evidence.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline heatmap is clean and compact, but the candidate’s success matrix is easier to scan thanks to horizontal labels, clear cell boundaries, and visible sample sizes. The risk panels are readable, though repeated long labels make the layout wide, and the red–green heatmap palette is less accessible despite the numeric annotations. Chart appropriateness & accuracy (+3): The baseline heatmap works for showing anomaly counts, but those counts do not support direct rate comparisons across uneven login volumes. The candidate uses a matrix for pairwise success rates and zero-based bars on a common percentage scale for anomaly and event linkage, with denominators visible throughout. Independently sorting the panels helps rank each metric but makes it harder to compare the same pair across panels. Text–visual synergy & insightfulness (+3): The candidate explains how to read the figures and uses them together to show that Scan Code Login + SMS has the highest observed success share yet still has high anomaly linkage. The baseline directly references its heatmap, but its prose reverses the color scale and misidentifies the maximum: the chart shows 19 for Password Login + SMS, not 17 for Scan Code Login + APP verification code. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 10,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+3/4): The complete, consistently labeled table makes counts and rates easier to compare than the baseline’s dense bullet list and mixed decimal/percentage notation. Organization (+2/3): The candidate moves from an executive summary through metric definitions and evidence to a staged decision plan; the baseline revisits the same findings across several sections. Emphasis (+1/2): Both foreground recommendations, but the candidate more clearly distinguishes immediate triage from a pilot and a deployment decision. Concision (0/1): Both repeat key results; the candidate’s summary, weak-points section, and validation notes could be tightened.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+1/4): The candidate covers all 12 method pairs, compares success against incident linkage, and adds severity context, but drops the baseline’s method-level rollups, risk-score comparisons, and within-pair breakdowns by recorded 2FA status. Those strata would remain useful descriptively even if the status flag cannot establish actual factor use. Reasoning (+3/3): Explicit denominators, join-cardinality checks, the status/method discrepancy, and small-cell cautions make the conclusions more defensible than the baseline’s unsupported root-cause and efficacy claims. Practical insights (+2/2): Record-level triage and a controlled pilot with decision and rollback criteria are better supported than default adoption or broad fingerprint retirement based on sparse observational data. Impact (0/1): The candidate avoids unsupported promises about fewer incidents and less friction, but gives little account of the pilot’s expected directional effects beyond the observed trade-off.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s labeled heatmap is easy to scan, and the two linkage panels use short numerator/denominator labels instead of the baseline’s dense, abbreviated bar-end annotations, which spill beyond the plot. The candidate’s long labels still make the linkage figure wide, and the heatmap’s red–green palette is less accessible, though the printed values help. Chart appropriateness & accuracy (+2): The annotated matrix suits the two-way comparison, and the zero-based percentage bars distinguish anomaly linkage from event linkage while retaining sample sizes. The plotted values agree with the accompanying table at the displayed precision. The baseline’s sorted horizontal bars work well for ranking failure rates, but its secondary metrics are harder to compare as text annotations. Independently sorting the candidate’s two bar panels also makes it harder to compare the same pair across panels. Text–visual synergy & insightfulness (+2): The candidate explains what each figure shows, flags the small denominators, and uses Scan Code Login + SMS to connect the highest observed success share with high anomaly linkage. The baseline explicitly discusses its chart, but largely repeats its annotations and includes its best-performing combination among the chart takeaways even though that combination is not plotted. Total: +6.",
+          "score": 6
+        },
+        "readability": 6,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate’s labeled table and paired counts and percentages make all 12 combinations easy to compare; the baseline is scannable but scatters comparable figures across individual profiles. Organization (+2/3): The candidate moves from the decision summary through measurement and evidence to a validation plan. The baseline also has clear headings and phases, but separates its adoption recommendations from much of the evidence needed to interpret them. Emphasis (+1/2): Both make priorities visible; the candidate more clearly distinguishes what to investigate now, what to pilot, and what would justify adoption. Concision (−1/1): The candidate repeats its leading examples and several verification details across sections. Total: +5.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares all 12 pairs on success, anomaly linkage, and event linkage, checks outcomes by recorded 2FA status, and highlights the usability–risk trade-off. The baseline profiles selected pairs and breaks down anomaly categories, but does not give a comparable view across pairs. Reasoning and evidence (+3/3): The candidate reconciles 177 records and 92 failures with the pair counts, defines denominators, documents join checks, and distinguishes flags from confirmed attacks and recorded methods from actual factor use. The baseline scales the counts to 177,000 attempts and 92,000 failures and asserts root causes without supporting evidence. Grounded decisions (+2/2): Targeted triage and a monitored comparison with adoption and rollback criteria are better supported than the baseline’s standardization and migration targets. Anticipated impact (+1/1): The candidate explains why the apparent usability advantage of Scan Code + SMS may not translate into a security benefit and proposes measuring both; the baseline promises incident and cost reductions without a basis. The candidate remains descriptive and does not quantify uncertainty, but the comparative improvement is substantial. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s annotated heatmap and restrained blue/orange bars are easier to scan than the baseline’s crowded dashboard, which has truncated category labels and a legend over the top bar. The candidate’s risk panels still take up considerable space because they repeat long labels. Chart appropriateness & accuracy (+3): The matrix naturally represents the 4×3 pairing, and the zero-based percentage bars show comparable linkage shares despite uneven sample sizes, with numerator/denominator labels that match the table. Independent sorting helps rank each metric but makes pair-by-pair comparison across panels slower. The baseline’s ranked success bars are useful, but its ‘Weakest’ chart leads with the highest-success pair, and the adjacent severity stacks repeat a login-method label without identifying the factor. Text–visual synergy & insightfulness (+2): The candidate introduces each figure, explains the small samples, and uses Scan Code Login + SMS to show that the highest success share can coexist with high anomaly linkage. The baseline’s prose identifies the weakest success pairs, but gives little guidance on how its dashboard panels support the claims. The candidate’s risk-chart introduction could be more precise: bar lengths encode shares, while the annotations give counts.",
+          "score": 7
+        },
+        "readability": 5,
+        "analyticalDepth": 10,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s bold callouts and single pair-level table make the success and incident trade-offs easy to compare, though the baseline’s two smaller tables are quicker to scan. Organization (+1/3): The candidate progresses from an executive decision summary to metric definitions, evidence, and a validation plan; the baseline is logically ordered too, but its separate method sections never bring the two factors together. Takeaways (+2/2): The candidate distinguishes what to investigate now, what to pilot, and what evidence would justify adoption; the baseline highlights its recommendations but gives less guidance on priorities and next steps. Economy (-1/1): The candidate repeats several pair statistics and validation details across the summary, findings, and notes, while the baseline is shorter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Coverage (+4/4): The candidate compares all 12 observed pairs across success, anomaly linkage, and event linkage, and checks outcomes by the recorded 2FA flag. The baseline’s separate method totals mask interactions such as the weak fingerprint-plus-SMS result. Reasoning and evidence (+3/3): The baseline labels its analysis 2024, but its tables total 487 attempts, the full-history count documented by the candidate. The candidate defines the 177-record cohort, checks the joins, flags the mismatch between the 2FA status and method fields, and distinguishes small-sample associations from causal security claims. The baseline instead presents untested explanations as root causes. Practicality (+2/2): Targeted triage, a controlled pilot, and adoption and rollback criteria are better grounded than defaulting to fingerprint or moving away from APP codes on the strength of marginal rates. Impact (0/1): The candidate explains the observed usability-versus-linkage trade-off but does not establish whether a rollout would improve either outcome; the baseline predicts improvements without evidence. Neither provides a supported forecast, so caution alone does not earn a separate point. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s annotated heatmap, readable horizontal labels, and descriptive panel titles are more polished and self-contained than the baseline’s plain bars with small, rotated labels and no values on the bars. The candidate’s risk panels are nevertheless wide and dense, and the heatmap’s red–green palette is less accessible, though direct labels help. Chart appropriateness & accuracy (+2): The heatmap suits the two-way comparison, and zero-based percentage bars with numerator/denominator labels make comparisons across unequal sample sizes meaningful. The baseline’s zero-based bars work for marginal rankings but cannot show pair-level contrasts. Independent sorting helps rank each risk metric but makes it harder to compare the same pair across panels. Text–visual synergy & insightfulness (+2): The candidate explains how to read the charts, flags small samples, and connects the figures through a clear trade-off: Scan Code Login + SMS leads on success but still has high anomaly linkage. The baseline places observations beside its charts, but they mostly restate which bar is tallest. The candidate’s description of the risk chart as counting records could more precisely say that bar lengths encode shares and labels give counts.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 6
+      }
+    ],
+    "completeness": 60,
+    "accuracy": 38.888888888888886,
+    "insightfulness": 0,
+    "rubric": 40.625,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 58.375
+  }
+}

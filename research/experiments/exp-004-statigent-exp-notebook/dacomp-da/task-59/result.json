@@ -1,0 +1,334 @@
+{
+  "taskId": "dacomp-059",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 77,
+    "toolCalls": 75,
+    "tokens": {
+      "input": 66774,
+      "output": 50503,
+      "cacheRead": 2782464,
+      "cacheWrite": 0,
+      "total": 2899741
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 218927,
+    "tokens": {
+      "input": 325248,
+      "output": 5766,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 331014
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 15,
+      "toolCalls": 17,
+      "tokens": {
+        "input": 17694,
+        "output": 13470,
+        "cacheRead": 298496,
+        "cacheWrite": 0,
+        "total": 329660
+      }
+    },
+    "investigator": {
+      "modelCalls": 62,
+      "toolCalls": 58,
+      "tokens": {
+        "input": 49080,
+        "output": 37033,
+        "cacheRead": 2483968,
+        "cacheWrite": 0,
+        "total": 2570081
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "All deliverables are verified. Analysis complete.\n\n## Summary\n\n**The question:** identify and diagnose the high-CTR / low-conversion ad-group anomaly (CTR > p75 = **0.038194**, CVR < p25 = **0.033333**), quantify it with an Intent Match Index and a Traffic Quality Score, find root causes, and propose a systematic fix.\n\n**What the data showed:**\n\n| | Value |\n|---|---|\n| Problem cohort | **616 / 10,000 rows = 6.16%** (stable at 6.1–6.3% across four aggregation groupings) |\n| Share of spend / conversions | **10.52% / 3.90%** → spend index 1.71×, conversion index 0.63× |\n| Intent Match Index (cohort / rest) | **0.398 / 1.074** |\n| Traffic Quality Score (cohort / rest) | **41.93 / 46.36** of 100 |\n| CPA ratio | **2.38×** (CPC ratio 0.99 — bids aren't the problem, the objective is) |\n| Recoverable conversions | **783 = 7.20%** of all conversions, at unchanged spend |\n| Still live | 19,168.99 = **33.5% of cohort spend on ENABLED rows** |\n\n**Root causes (ranked by evidence):** the cohort buys *attention* not *intent*. Research/comparison vocabulary over-indexes sharply (`training` 1.22, `compare` 1.21, `top` 1.20, `warranty` 1.19) while transactional qualifiers under-index (`best` 0.74, `premium` 0.77) — a mid-funnel research audience hit with a hard-sell page. This concentrates in audience-led campaign cells (Search×Audience 8.25%, Brand×Keywords 7.60%, Performance×Audience 7.55% vs 6.16% base).\n\n**Ruled out:** match type (IMI flat across all four; CVR collapse identical), industry (χ²=5.51 on 11 df, n.s.), account status, currency, low-ticket traffic.\n\n**One caveat I did not paper over:** device, time-of-day, geography, landing-page quality score and bidding strategy have **no fields in this database** (no dictionary, no encoded values, `date_day` has no hour component), and the two tables cannot be joined on `ad_group_id` (agreement 0.07%). Those five dimensions are reported as unmeasurable, with proxies (campaign theme, audience word, currency) explicitly labelled, and \"instrument these fields\" is itself one of the recommendations rather than a substitute for analysis.\n\nDeliverables: `final_result.md` (336 lines) with 10 embedded PNG charts in `report/`, plus 10 supporting CSV tables. All links resolve; all chart text is English.",
+  "startedAt": "2026-12-30T21:12:13.809Z",
+  "finishedAt": "2026-12-30T21:20:38.232Z",
+  "durationMs": 503344,
+  "runDurationMs": 278404,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Ad-group summary: aggregation and eligibility",
+        "dimension": "completeness",
+        "reason": "The notebook sums full-period metrics by ad_group_id and finds 4,324 groups, all eligible because every input row has positive impressions and clicks. The report uses this only as a sensitivity check and does not present the full aggregation and eligibility rule there.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.1.B.2 — Ad-group summary: percentile accuracy",
+        "dimension": "accuracy",
+        "reason": "The sensitivity check sums impressions, clicks and conversions before calculating rates and ranking. Its P75 CTR of 0.035876 and P25 CVR of 0.038462 are both within tolerance.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.B.3 — Ad-group summary: comparison with daily scope",
+        "dimension": "insightfulness",
+        "reason": "The report compares flag rates across grains and identifies key collisions, but never compares the summary thresholds with the prescribed ad-group-day thresholds or explains how a summary scope handles misaligned dates or search terms. Similar flag rates do not establish similar cohort membership or composition.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Full-scope contribution: flagged list",
+        "dimension": "completeness",
+        "reason": "The report gives 616 raw rows (6.16%), not the 617 aggregated daily samples. The exports contain summaries rather than the requested flagged records with identifiers, account, campaign and performance fields.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Full-scope contribution: scale and efficiency",
+        "dimension": "accuracy",
+        "reason": "The raw-row screen gives 20,380 clicks (10.35%) and 57,228.46 spend (10.52%), close to the daily benchmarks, and the reported CTR and CVR means match closely. It does not report the stipulated absolute CPA and ROAS comparisons; the CPA ratio is a different within-currency statistic.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.B.1 — Search intent: classification rules",
+        "dimension": "completeness",
+        "reason": "The report gives concrete research and purported transactional token examples, but no reproducible four-class assignment rule, precedence for overlapping tokens, or validation of whole keywords.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.B.2 — Search intent: click shares and CVRs",
+        "dimension": "accuracy",
+        "reason": "Token occurrence lifts in a separately screened keyword cohort are not click-weighted shares and CVRs for the four intent classes in problem versus non-problem ad groups. None of the required class-level results is supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.3 — Search intent: interpretation and action",
+        "dimension": "insightfulness",
+        "reason": "Separating research traffic into a mid-funnel campaign and adding negatives to conversion campaigns are relevant actions. The report does not establish that Generic and Research account for roughly 48% of problem clicks or show their CVRs.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.1 — Campaign first-word mapping and metrics",
+        "dimension": "completeness",
+        "reason": "The notebook parses the first campaign-name token into all five required themes and calculates clicks, conversions and CVR, but omits theme-level ROAS.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.2 — Campaign first-word mapping: performance accuracy",
+        "dimension": "accuracy",
+        "reason": "The report substitutes raw-row flag lift and CVRs near 0.019–0.021 for the required campaign comparison. It does not provide the stipulated CVR band or problem and non-problem ROAS rankings.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Campaign first-word mapping: optimization priorities",
+        "dimension": "insightfulness",
+        "reason": "The report prioritizes audience-labelled cells instead of identifying Shopping and Display as ROAS/CVR priorities and investigating bidding or feed issues there.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.1 — Hourly analysis: granularity and acquisition",
+        "dimension": "completeness",
+        "reason": "The report correctly identifies the midnight timestamps as daily placeholders and requests an hour-of-day field, but does not specify a Google Ads Hourly or Segment by Hour report.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.3.B.2 — Hourly analysis: validation design",
+        "dimension": "insightfulness",
+        "reason": "A device-by-hour screen is proposed, but there is no specified comparison of 00:00–06:00 versus 08:00–22:00 on CVR and CPA to test the late-night traffic hypothesis.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.1 — Keyword-weighted IMI: benchmark construction",
+        "dimension": "completeness",
+        "reason": "The closest method is keyword-weighted, but the implemented baseline uses industry × match type on all keyword rows. It lacks exact keyword-text rates, the 20-click cutoff, the fallback hierarchy and non-problem-only controls. The claimed sensitivity check is not shown.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.2 — Keyword-weighted IMI: calculation and verification",
+        "dimension": "accuracy",
+        "reason": "The report correctly computes aggregate actual conversions divided by the sum of clicks times expected CVR. However, it uses a separately selected keyword-row cohort and an inclusive benchmark. It does not cover 502 matched problem groups or reproduce the benchmark means and lack of differentiation.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.3 — Keyword-weighted IMI: interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report treats separation on a cohort selected for low CVR as proof of intent mismatch. It does not identify the benchmark's limited discriminatory value or call for more granular intent labels or historical controls to address it.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Normalized weighted TQS: formula",
+        "dimension": "completeness",
+        "reason": "The report defines a transparent alternative, but it does not use the required IMI/ROAS/match-precision formula or the 0.5 backfill for missing keyword data.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Normalized weighted TQS: verification",
+        "dimension": "accuracy",
+        "reason": "The means are for a different score and cohort, so they do not verify 0.428 versus 0.523. The report also omits the required shares below 0.3 and the associated prioritization rule.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Data-driven root causes: dimensional coverage",
+        "dimension": "completeness",
+        "reason": "The report discusses symptoms across match types, keyword semantics, campaign and audience labels, industries, and IMI/TQS.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Data-driven root causes: measured evidence",
+        "dimension": "accuracy",
+        "reason": "The measured CTR and CVR comparisons match the rubric examples closely, and the report cites observed token and campaign-label lifts. These figures establish descriptive differences, not the causal claims drawn from them.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.3 — Data-driven root causes: causal synthesis",
+        "dimension": "insightfulness",
+        "reason": "The report prioritizes intent, targeting and landing experience, but does not establish time-of-day imbalance or the stipulated secondary patterns. Separate cohorts, naming proxies and view-through counts do not establish actual audience intent, landing-page design or bid objectives.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.B.1 — Phased roadmap: execution phases",
+        "dimension": "completeness",
+        "reason": "The roadmap has an immediate stop-loss wave, restructuring and page-improvement waves, and an ongoing conversion-value bidding wave. It omits the prescribed weeks 5–6 remarketing scale-up and does not specify a landing-page A/B test.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.B.2 — Phased roadmap: link to diagnostic data",
+        "dimension": "accuracy",
+        "reason": "The plan connects stop-loss to enabled-row spend, restructuring to flagged campaign cells and bidding changes to the CPA gap. It does not justify every phase with measured evidence: landing-page changes assume an unobserved page design, and Smart Bidding scale-up has no measured eligibility criterion.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.B.3 — Phased roadmap: phase gates and monitoring",
+        "dimension": "insightfulness",
+        "reason": "The plan sets portfolio IMI, TQS and CPA goals and a monthly rerun, but does not define go/no-go gates for each phase or a rollback trigger.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.1.A.1 — Field dictionary and method definitions",
+        "dimension": "completeness",
+        "reason": "The report and notebook document CTR, CVR, the implemented IMI and TQS, proxy mappings and date-prefix parsing. They do not provide a complete field dictionary with the required ROAS definition and exact date expression.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.1.A.2 — Reproduction guide: sequence, SQL and tolerances",
+        "dimension": "accuracy",
+        "reason": "The notebook provides runnable pandas steps for thresholds, tagging, segmentation and scoring. There is no SQL skeleton for the requested sequence or validation tolerances for percentiles, shares, CPA and ROAS.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.3 — Reproduction guide: boundaries and extension",
+        "dimension": "insightfulness",
+        "reason": "The report documents missing dimensions, unreliable joins and mixed currencies, and proposes collecting granular fields and rerunning the screen by segment. It makes clear that hourly bid modeling is not supported by the current export.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The executive table, formulas, and labeled comparisons make the quantitative evidence easier to scan, though the baseline is easier to read straight through and the candidate's prose sometimes contradicts its tables (1.60× CTR is not 'more than doubles'). Flow (+1/3): The progression from method to segment evidence to a phased plan is more useful than the baseline's short findings-and-solutions structure, but the separate root-cause section largely retraces the findings. Takeaways (+2/2): The executive summary and action-wave table make priorities and monitoring metrics much easier to find than the baseline's unranked recommendations. Concision (−1/1): Repeated lifts, caveats, and prescriptions add length without adding much understanding.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate goes well beyond the baseline's broad-match scatterplot, comparing match types, keyword tokens, industries, status, and campaign-name segments, checking aggregation sensitivity, and identifying unavailable dimensions and invalid joins. Reasoning (+1/3): The explicit benchmarks and modest match-type lifts make a stronger case against broad match as the dominant explanation than the baseline's visual claim. But screening on low CVR largely guarantees a low CVR-based IMI; separate keyword-table associations do not establish ad-group causes, and neither naming proxies nor view-through counts establish bidding objectives or landing-page behavior. The TQS formula also directly contradicts the claim that higher CTR causes a lower score. Practicality (0/2): Instrumentation and sequencing are more useful than generic advice, but pooled spend shares remain distorted by mixed currencies, and immediate negatives and bid cuts are insufficiently validated; the baseline's search-term review and A/B testing provide better safeguards. Impact (+1/1): The benchmark scenario and monitoring targets improve on the baseline's generic promise of better ROI, but the 783-conversion gap is a conditional scenario, not a demonstrated recovery at unchanged spend.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s takeaway titles, restrained palette, direct labels, and aligned panels make the figures easier to scan than the baseline’s dense, heavily overplotted scatter. Some callouts obscure bar-top labels, notably in the CTR and enabled-spend panels, and several panels repeat nearby tables. Chart appropriateness & accuracy (+2): Grouped bars make match-type composition and conversion-rate differences easier to compare, while the cumulative IMI plot shows distribution differences clearly against a labeled parity line. The baseline scatter is appropriate for showing the CTR–CVR relationship and thresholds, a useful view the candidate does not retain, but overlap makes match-type prevalence hard to judge. The candidate’s truncated lift bars exaggerate differences; dots or bars diverging from parity would be clearer. Text–visual synergy & insightfulness (+2): The candidate’s captions explain the spend-to-conversion imbalance, the IMI percentile separation, and the segment differences. The baseline explicitly points readers to its scatter, but calls the high-CTR, low-CVR region upper-left when it is lower-right and describes a red cluster that the overlapping points do not clearly show. The candidate also has a notable mismatch: its caption says mean CTR more than doubles, while its own values show about 1.60×. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The headline table and explicit metric formulas make the candidate easier to scan and audit than the baseline’s nested bullets, though decimal rates and dense tables sometimes slow the reader. Logical flow (0/3): The numbered progression from method to diagnosis to action is easy to navigate, but separating the segment findings, score interpretation, and root causes makes the reader revisit much of the same evidence; the baseline moves more directly to the playbook. Takeaways (+1/2): The wave table ties actions to named segments and monitoring metrics more clearly than the baseline’s 30/60/90 list. Concision (−1/1): The candidate repeatedly restates token lifts, IMI, CPA, and missing fields; the baseline also repeats its visuals and forecast, but is appreciably tighter. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds aggregation sensitivity checks, industry and status cuts, keyword semantics, theme-by-audience intersections, and a score-component breakdown; the baseline’s weekday check is a useful angle the candidate does not develop. Reasoning and evidence (+1/3): The candidate materially improves on the baseline by identifying the failed join, keeping benchmarks within table, and distinguishing naming proxies from actual settings. But low IMI largely restates selection on low CVR, similar flag rates do not prove stable cohort membership, and keyword associations in an unlinked table cannot establish ad-group causes. The claim that high CTR causes low TQS also contradicts its positive formula weight. Grounded decisions (−1/2): The phased plan is more specific, but immediate negatives and 20–30% bid cuts outpace the evidence, historical spend on enabled rows is not a forward budget estimate, and pooled currency shares and conversion values are not made comparable by labeling them indicative. The baseline also mishandles currency, but its query mining and conditional bidding tests are better framed as validation steps. Impact (0/1): The candidate states the fixed-spend upside and gives measurable targets, but the +783 is a full-gap scenario, not a demonstrated effect of the interventions; the baseline’s lower CVR hurdle is a useful conservative comparison, though its revenue projection is not defensible as dollars. Total: +3.",
+            "score": 3
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s takeaway titles, direct value labels, parity lines, and mostly consistent cohort colors make its figures easier to scan than the baseline’s smaller, more generic plots. The baseline is clean but repeats all five figures in a separate Visuals section. The candidate still has crowded labels and callouts that obscure the cohort bar tops in the CTR and enabled-spend panels. Chart appropriateness & accuracy (+1): The candidate’s spend-share index and percentile-marked IMI cumulative distribution make benchmark comparisons easier to read than the baseline’s long-tailed IMI histogram, and its segment panels show more than the baseline’s single-category ad-group-type chart. However, the baseline’s threshold scatter shows the joint CTR–CVR pattern that the candidate’s mean bars omit. Several candidate lift charts also use truncated bar axes that exaggerate differences despite the parity lines. Text–visual synergy & insightfulness (+2): The candidate places figures beside specific interpretations, notably the spend-versus-conversion imbalance and the opposing CTR and intent-match contributions to TQS. The baseline does explain several charts, but calls the flagged scatter region upper-left when it is lower-right and pairs its audience discussion with a chart showing only SEARCH_STANDARD. The candidate also has visible text–chart mismatches: 0.0437 versus 0.0273 is about 1.6×, not 'more than doubles,' and the TQS caption later calls high CTR the cause of the lower score even though the displayed formula shows it offsets part of the deficit. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 3,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): the candidate's headline table, formulas, and side-by-side comparisons make a much larger analysis navigable, though decimal rates and dense captions are less immediately legible than the baseline's percentages and short bullets. Flow (+1/3): the progression from cohort definition through evidence to a phased plan is more coherent than the baseline's overlapping solution framework and roadmap, although the candidate buries the decision plan late. Takeaways (+1/2): the executive summary and action table connect priorities to findings more explicitly than the baseline checklist. Concision (−1/1): token lifts, missing fields, spend figures, and score gaps recur across several sections without adding much. Net +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle coverage (+4/4): the candidate goes substantially beyond the baseline's match-type narrative with grouping checks, industry comparisons, theme-by-audience cells, token analysis, and explicit data gaps. Reasoning and evidence (+1/3): it defines benchmarks and checks keys and comparability where the baseline largely asserts findings, but low CVR is selected by design, so low IMI is not independent proof of intent; token and naming associations do not establish landing-page or bidding causes. The published TQS inputs imply about 42.0 vs 46.4, and higher CTR contributes positively, contrary to the claim that it causes the deficit; the CTR comparison is 1.60×, not more than double. Practical grounding (+1/2): instrumentation and testing by intent are better motivated than the baseline's blanket broad-match conversions and arbitrary quotas, but mixed-currency spend shares are not currency-neutral, and immediate bid cuts and geo actions are not justified by the proxies. Impact (+1/1): the benchmark-CVR calculation is more transparent than the baseline's unsupported ROI and break-even claims, but +783 conversions is a fixed-click scenario, not a forecast or a guaranteed gain at unchanged spend. Net +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s consistent cohort colors, takeaway titles, and direct labels are easier to scan than the baseline’s dense grids, shifting palettes, and visible newline escapes. A few candidate callout boxes obscure bar labels. Chart appropriateness & accuracy (+1): Separate CTR and CVR panels avoid the baseline’s shared scale that compresses both rates beside the Intent Match Index. The candidate’s percentile-labeled cumulative plot also makes the cohort comparison clearer, though its token, audience, and industry lift bars use truncated baselines that exaggerate differences. The baseline’s threshold-marked rate histograms remain useful. Text–visual synergy & insightfulness (+2): The candidate places figures beside the relevant analysis and uses captions to explain the spend-to-conversion imbalance, the intent-score distribution, and segment differences. The baseline summarizes relevant findings but rarely guides readers to specific panels. The candidate loses some credit because its CTR caption says ‘more than doubles’ when the plotted and tabulated values show about 1.6×.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s headline table, metric definitions, and side-by-side comparisons make a substantially larger analysis scannable, though unexplained table switches and the caption saying CTR 'more than doubles' when the table shows 1.60× undermine clarity. Organization (+1/3): The progression from method to evidence to rollout is useful, but the baseline’s shorter findings–limitations–recommendations structure is easier to read end to end. Takeaway emphasis (+2/2): The candidate makes the scale, priorities, and success metrics much easier to find than the baseline’s generic recommendations. Concision (−1/1): Findings and caveats recur across the summary, segment analysis, root causes, and action plan without consistently adding information. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s match-type comparison with industry, status, keyword semantics, theme-by-audience comparisons, and aggregation sensitivity. Reasoning and evidence (+1/3): Explicit counts, benchmark definitions, and join constraints make it more auditable than the baseline’s largely unquantified broad-match conclusion. But low IMI is partly built in by selecting low-CVR rows, and associations in a separate, unjoinable keyword table do not establish ad-group causes. The report also contradicts its TQS formula: holding other components fixed, higher CTR raises the score. Practical grounding (0/2): The staged rollout and instrumentation plan are more specific than the baseline, but unverified targeting and bidding proxies do not support immediate 20–30% bid cuts, and pooling nominal amounts across currencies does not produce a currency-neutral spend share. The baseline’s landing-page A/B testing is more cautious. Impact anticipation (+1/1): The +783-conversion benchmark scenario gives a more interpretable scale than the baseline’s generic ROI claim, but it depends on holding traffic and spend fixed and should not be presented as a forecast or recoverable volume. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s single grouped bar chart is tidy and has a title, axes, and legend, but its small, rotated labels and lack of direct values slow reading. The candidate’s consistent palette, takeaway titles, direct labels, and parity markers make most figures easier to scan. Some callout boxes obscure bar tops or labels, so the polish is uneven.\nChart appropriateness & accuracy (+1/3): The baseline uses an appropriate zero-based grouped bar chart for match-type mix. The candidate adds useful paired panels to separate mix from conversion performance and a cumulative distribution to show the intent-score gap. However, several lift charts use bars with truncated axes, exaggerating modest differences that would be better shown with dots or bars centered on parity.\nText–visual synergy & insightfulness (+2/3): The baseline explicitly references its chart, but says Broad is higher in the cohort when its plotted bar is slightly lower. The candidate’s captions explain what to notice, notably the spend-versus-conversion imbalance and the persistent conversion gap across match types. Some wording still overstates or contradicts the visuals: the CTR caption says ‘more than doubles’ when the values show about 1.60×, and the TQS discussion calls higher CTR the cause of the lower score even though the component chart shows it offsets part of the intent-match deficit. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s headline table, labeled comparisons, and explicit formulas make the evidence easier to scan than the baseline’s mostly qualitative findings, though decimal rates and dense tables slow reading. Flow (+1/3): The candidate connects methods, findings, and remediation more clearly, but the baseline’s shorter structure is easier to traverse end to end. Takeaways (+2/2): The candidate gives readers a phased action table and measurable follow-up criteria; the baseline offers an unprioritized recommendation list. Concision (−1/1): The candidate repeats the same cohort metrics and intent narrative across the summary, findings, root causes, and action plan. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds industry, status, keyword semantics, campaign interactions, and aggregation checks, and separates unavailable dimensions from observed ones; the baseline largely stops at match type and campaign examples. Reasoning (+1/3): Explicit benchmarks and cohort-versus-rest comparisons improve on the baseline’s unspecified expected CVR and broad-match inference. But low IMI is partly built into selection on low CVR, keyword-table associations cannot establish causes for unlinked ad groups, and the stated TQS formula makes higher CTR raise the score, contrary to the causal claim. Practical grounding (+1/2): Export instrumentation and validating audience labels are more actionable than the baseline’s unsupported dayparting advice, but immediate bid cuts and reallocations are not justified by the proxies, and mixed-currency spend shares are not currency-neutral simply because they are ratios. Impact (+0/1): The +783 calculation is more informative than the baseline’s generic uplift claim as a fixed-traffic benchmark scenario, but the action plan presents it alongside unsupported CPA and IMI targets without estimating what the interventions would actually deliver. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s takeaway titles, direct labels, and consistent cohort colors make most figures easy to scan. The baseline’s match-type chart is readable, but its campaign labels overlap so heavily that individual campaigns are nearly impossible to identify. The candidate still has crowded panels, and callout boxes obscure the cohort bar labels in the CTR and enabled-spend charts. Chart appropriateness & accuracy (+2/3): The candidate’s grouped bars show cohort-versus-overall differences that the baseline’s cohort-only counts cannot establish, and the cumulative IMI plot makes the distribution and parity benchmark visible. However, the token, campaign-theme, and industry lift charts use truncated bar axes that exaggerate differences in bar length; dots or bars centered on parity would be more faithful. Text–visual synergy & insightfulness (+2/3): The candidate’s captions explain what to notice, including the spend–conversion imbalance, the CVR gap across match types, and the separation in IMI percentiles. The baseline names campaign standouts that are hard to locate and leaves IMI and TQS unvisualized. The candidate loses some credit because its CTR caption says the rate more than doubles, while the plotted values show about a 1.60× increase. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 7
+      }
+    ],
+    "completeness": 40,
+    "accuracy": 42.10526315789474,
+    "insightfulness": 35.714285714285715,
+    "rubric": 40.27777777777778,
+    "readability": 20,
+    "analyticalDepth": 80,
+    "visualization": 100,
+    "score": 54.16666666666667
+  }
+}

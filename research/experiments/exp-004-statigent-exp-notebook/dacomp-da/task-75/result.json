@@ -1,0 +1,370 @@
+{
+  "taskId": "dacomp-075",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 105,
+    "toolCalls": 98,
+    "tokens": {
+      "input": 91431,
+      "output": 52436,
+      "cacheRead": 4823680,
+      "cacheWrite": 0,
+      "total": 4967547
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 199542,
+    "tokens": {
+      "input": 470551,
+      "output": 6126,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 476677
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 30,
+      "toolCalls": 29,
+      "tokens": {
+        "input": 42452,
+        "output": 7351,
+        "cacheRead": 915456,
+        "cacheWrite": 0,
+        "total": 965259
+      }
+    },
+    "investigator": {
+      "modelCalls": 75,
+      "toolCalls": 69,
+      "tokens": {
+        "input": 48979,
+        "output": 45085,
+        "cacheRead": 3908224,
+        "cacheWrite": 0,
+        "total": 4002288
+      }
+    }
+  },
+  "investigations": 6,
+  "answer": "All deliverables are complete and verified. Here's a summary of the analysis:\n\n## What was built\n\n**Scope (evidence-driven decision).** The 93-row table is two disjoint vendor populations. The **13 vendors dated 2024-01-01** carry real signals — $1.3–7.4M spend each ($43.99M portfolio), 124–292 transactions over 6–70 active months, $0.30–2.33M payables at 22–38% overdue, real categories, Tier 1/2 labels — and **all 13 pass the selection filter**. The other 80 rows (2025-09-20) are single-transaction, dormant, zero-payable records whose contracts expired 5.7–17.3 months before their own analysis date, with a completely non-overlapping label vocabulary. Scoring them would only produce placeholder-driven numbers, so they are reported separately (chart g) and excluded.\n\n**Scoring.** 17 sub-indicators min–max scaled to 0–100 within the 13-vendor group → four dimensions → `VRI = 0.30·FR + 0.25·OR + 0.25·MR + 0.20·SR`, plus a separate Exposure/Vulnerability index for the 2×2 matrix. Top of the ranking: Global Steel 59.8, Pacific Logistics 59.3, Metro Construction 59.0; bottom: Industrial Components 33.6, Strategic Mfg 38.0, Industrial Technologies 39.5.\n\n**Early warning.** A 10-component score (contract runway 0.20, overdue severity 0.15, delay, payables-at-risk, relationship stability, inactivity, alt-supplier scarcity, switching cost, volatility, dimension weakness) puts **Industrial Components in Critical (72.1)** and **Precision Electronics (66.0), Adv Mfg Solutions (58.8), Industrial Technologies (58.4) in High**. It is genuinely dynamic: re-computing at 3/6/9/12/15/18 months forward shows every vendor crossing the Critical threshold by 18 months. All 13 contracts expire inside 18 months; 9 inside 9 months (Industrial Technologies in 3.6 months, Metro in 3.4) — the binding constraint.\n\n**Personalised paths.** Each of the 13 gets actions tied to its own two weakest dimensions, staged 0–3 / 3–6 / 6–12 months, with named alternates and switching cost, plus a trigger condition for the contingency plan.\n\n**ROI.** Six strategies costed against `p × exposure` expected loss. Best buys: **payment restructuring (BCR 29.4)**, **contract restructuring (15.6)**, remediation (4.3), safety stock (3.3), alternate sourcing (2.2); geographic diversification is last (1.6) and only justified in the crowded regions. The S1–S5 bundle gives $38.74M 3-year NPV on $8.76M one-time and $1.52M/yr run cost. Sensitivity at ±30% probability and 8–12% discount keeps the ranking stable.\n\nAll figures are model-based estimates under stated assumptions, not measured outcomes — the report says so explicitly, and flags that `compliance_rating` is a constant, `spend_concentration_ratio` is a stored label rather than a real portfolio share, and the min–max scores are relative to this 13-vendor group.",
+  "startedAt": "2026-12-30T22:31:13.694Z",
+  "finishedAt": "2026-12-30T22:39:55.216Z",
+  "durationMs": 520781,
+  "runDurationMs": 304662,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Sampling verification",
+        "dimension": "completeness",
+        "reason": "The notebook displays five raw records with the requested fields and identifies their SQLite data types.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.2 — Sampling verification",
+        "dimension": "accuracy",
+        "reason": "The trajectory shows approximate extrema by date cohort, but does not verify the full-table minimum and maximum to the required precision or calculate the −8.26 mean.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.B.3 — Sampling verification",
+        "dimension": "insightfulness",
+        "reason": "The report identifies January 2024 as the baseline only for the 13 scored vendors. It correctly documents a second analysis date rather than calling the entire table a January 2024 snapshot, but does not establish a baseline for the requested vendor population.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Rule-based filtering",
+        "dimension": "completeness",
+        "reason": "The trajectory applies the exact OR rule and explicitly checks that there are no duplicate vendor IDs.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Rule-based filtering",
+        "dimension": "accuracy",
+        "reason": "The trajectory verifies 91 qualifying vendors and the 82/1/8 strategic breakdown. The cohort and exclusion counts support the target activity breakdown, but the six regional spend shares are not calculated for the target set.",
+        "score": 3
+      },
+      {
+        "criterion": "1.2.A.3 — Rule-based filtering",
+        "dimension": "insightfulness",
+        "reason": "Although the trajectory identifies 91 of 93 qualifying records, the report uses only 13 as the risk-management list and leaves 78 qualifying vendors outside the framework.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Indicator and weighting method",
+        "dimension": "completeness",
+        "reason": "The implementation has at least three directed indicators per dimension, but omits seasonal demand from Market and puts concentration and dependency in a separate exposure index rather than the Strategic score.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Indicator and weighting method",
+        "dimension": "accuracy",
+        "reason": "Min–Max normalization and inversion are implemented correctly, but the indicator weights differ across all dimensions and the required portfolio means are not reproduced.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.3 — Indicator and weighting method",
+        "dimension": "insightfulness",
+        "reason": "The report explains how solvency, delivery capability, market substitution and structural exposure contribute to resilience and uses dimension weaknesses in the warning model.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Min–Max and risk inversion",
+        "dimension": "completeness",
+        "reason": "The report documents scaling, inversion and weighted dimension aggregation.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Min–Max and risk inversion",
+        "dimension": "accuracy",
+        "reason": "Some extrema appear in the inspection, but the specified means and extrema are not verified together for the target sample; the scoring model uses 13 vendors instead.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Min–Max and risk inversion",
+        "dimension": "insightfulness",
+        "reason": "Vendor examples explain why extreme observations score poorly, but the normalization discussion does not connect those scores to business thresholds.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Weighted aggregation",
+        "dimension": "completeness",
+        "reason": "A bounded 0–100 composite is implemented, but the weights are 30/25/25/20 rather than 25% each.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Weighted aggregation",
+        "dimension": "accuracy",
+        "reason": "The required overall and Strategic means and the two threshold counts are not verified for the 91 vendors.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.3 — Weighted aggregation",
+        "dimension": "insightfulness",
+        "reason": "The report identifies short contract runway for individual vendors, but does not establish that dependency and short contracts are the main drivers of the overall score distribution.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.1 — Time window and scenario combination",
+        "dimension": "completeness",
+        "reason": "Contract runway is tabulated for 13 vendors with 9- and 18-month flags, not the required five bins with counts and spend.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.2 — Time window and scenario combination",
+        "dimension": "accuracy",
+        "reason": "The stress simulation does not calculate the required expiry-by-delay, expiry-by-volatility or expiry-by-alternatives intersections and associated expected loss.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.3 — Time window and scenario combination",
+        "dimension": "insightfulness",
+        "reason": "Some plans combine renewal and alternate sourcing, but the report does not identify their joint trigger as the portfolio priority or quantify its 37% coverage.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.1 — Probability mapping and expected loss",
+        "dimension": "completeness",
+        "reason": "The report defines expected loss as exposure times a probability proxy, but uses the warning score divided by 100 rather than the required capped trigger-sum mapping.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.2 — Probability mapping and expected loss",
+        "dimension": "accuracy",
+        "reason": "The $17.47M estimate is reproducible under the alternate assumptions, but does not reproduce the required $2.851M total, $2.121M high-risk contribution or regional breakdown.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.3 — Probability mapping and expected loss",
+        "dimension": "insightfulness",
+        "reason": "No hazard ≥75 monthly watch list or 97.70% expected-loss coverage is established.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Trigger-to-action library",
+        "dimension": "completeness",
+        "reason": "The report links contract expiry to urgent re-tendering and maps payment, volatility and sourcing weaknesses to concrete actions, with owners and staged timelines.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Trigger-to-action library",
+        "dimension": "accuracy",
+        "reason": "All five named vendors receive plans, and several actions respond to documented signals such as payment delay, low alternatives or short runway. However, the specified loss estimates and week-level milestones are not reproduced, and some actions do not address the indicated triggers.",
+        "score": 2
+      },
+      {
+        "criterion": "4.1.A.3 — Trigger-to-action library",
+        "dimension": "insightfulness",
+        "reason": "Some entries mention quarterly monitoring, but there is no portfolio-wide quarterly execution review or one-to-one action tracking against the triggers.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.B.1 — Scenario analysis",
+        "dimension": "completeness",
+        "reason": "Contract and payment strategies are included in three probability scenarios, but the upside multiplier is 1.3 rather than 1.2 and the report primarily presents aggregate NPV sensitivity.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.B.2 — Scenario analysis",
+        "dimension": "accuracy",
+        "reason": "The analysis calculates alternate NPV scenarios, not the required contract and payment ROI ranges under the specified effect assumptions.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.B.3 — Scenario analysis",
+        "dimension": "insightfulness",
+        "reason": "Payment and contract restructuring are prioritized, but the conclusion does not connect deployment to the conservative ROI >4.5 test or recommend validating hedging through a pilot before broader deployment.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 — Focused versus broad-based",
+        "dimension": "completeness",
+        "reason": "The comparison is S1–S5 versus S1–S6; it does not compare contract plus payment against the four-strategy broad portfolio.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.2 — Focused versus broad-based",
+        "dimension": "accuracy",
+        "reason": "The required portfolio costs, avoided losses and ROI are absent. The alternative bundles sum overlapping benefits for the same vendors, yielding $20.62M in annual avoided loss against a $17.47M annual baseline.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.3 — Focused versus broad-based",
+        "dimension": "insightfulness",
+        "reason": "The report ranks payment and contract actions first separately, but does not establish or recommend a focused two-strategy portfolio on the basis of a valid portfolio comparison.",
+        "score": 0
+      },
+      {
+        "criterion": "6.1.A.1 — Executive summary",
+        "dimension": "completeness",
+        "reason": "The report covers core risks, actions, financial rankings and key metrics, but does not provide an integrated governance cadence.",
+        "score": 0
+      },
+      {
+        "criterion": "6.1.A.2 — Executive summary",
+        "dimension": "accuracy",
+        "reason": "The report correctly records 80 Dormant rows in the full table, but omits the 91 near-expiry and 74 concentration counts, seven hazard-high vendors, Tier A loss and regional expected-loss figures.",
+        "score": 1
+      },
+      {
+        "criterion": "6.1.A.3 — Executive summary",
+        "dimension": "insightfulness",
+        "reason": "There is no monthly warning review, quarterly action and ROI validation, annual budget reallocation cycle, or stated 12-month target for high-risk count and expected loss.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+1): The candidate makes comparisons easier with a scope table, a ranked scorecard, and explicit formulas; the baseline’s short lists are easier to scan, but convey much less. The candidate’s wide warning and action tables partly offset that gain. Flow (0): Both follow a sensible progression from method to findings to action; the candidate’s numbered sections aid navigation, while the baseline’s executive summary and closing recommendations give readers a clearer route through the report. Emphasis (+1): The candidate names the Critical and High vendors and highlights concrete deadlines, making the priorities easier to identify than in the baseline’s generic recommendations, although they appear well into the report. Concision (−1): The candidate repeats much of the action table in the vendor narratives and restates ROI figures at several levels of precision.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4): The candidate contrasts the two date cohorts, profiles all 13 scored vendors, distinguishes exposure from resilience, and compares strategies and sensitivity scenarios. The baseline largely illustrates its framework with one vendor. Reasoning and evidence (+2): Explicit weights, formulas, and vendor-level evidence make the candidate much more auditable than the baseline, although the additional date restriction needs to be distinguished from the original eligibility rule, and the score and tier thresholds are not validated against outcomes. Practical grounding (−1): Named owners, deadlines, and triggers improve on the baseline’s generic advice, but the investment case has a consequential flaw: it treats an uncalibrated warning score as a disruption probability and adds overlapping strategy benefits, yielding about $20.6M in annual avoided loss against $17.47M in modeled annual loss. The reported bundle totals therefore cannot support the spending recommendation. Anticipated impact (0): The candidate shows how expiring contracts and worsening payment indicators would drive escalation, going beyond the baseline’s static flags, but the uniform deterioration assumptions make the result a stress scenario, not evidence that every vendor is on track to become Critical.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s seven figures generally have readable titles, labeled axes and units, restrained styling, and useful value labels or color scales. The baseline’s single radar is compact and legible at a glance, but its radial scale is unlabeled. The candidate still has some polish issues: the stacked-bar legend covers part of the data, the heatmap’s dark cells reduce number contrast, and the bubble chart lacks a spend-size key. Chart appropriateness & accuracy (+2/3): The candidate uses a heatmap for indicator comparisons, lines for time trends, sorted bars for contract runway, and separate aligned panels for NPV and benefit–cost ratio. These are more informative than the baseline’s single-vendor radar. The candidate’s VRI line duplicates the stack totals, however, and the cohort chart labels $0.03M of spend as 0.0M. Text–visual synergy & insightfulness (+3/3): Captions explain how to read the priority quadrant, warning thresholds, and expiry bars; the nine contracts inside the urgent window are immediately visible. The baseline explicitly refers to its radar, but the prose describes Industrial Components Group while the figure is titled Vendor_NET71245, and the prose does not reflect the chart’s strongest spoke. The candidate has smaller mismatches: Precision Electronics reaches Critical by month 3, while Industrial Components is already Critical at month 0, and the ROI caption glosses over safety stock ranking second on NPV.",
+          "score": 8
+        },
+        "readability": 1,
+        "analyticalDepth": 5,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (−2/4): The candidate’s scope comparison and scoring-weight tables make the methods easier to scan, but its 20-column warning table and text-heavy action matrix are harder to read than the baseline’s bullets and compact playbooks. Flow (0/3): The candidate follows a coherent scope → scoring → warning → action → ROI sequence, while the baseline offers a clearer executive entry point but splits recommendations across several sections. Takeaway emphasis (−2/2): The baseline opens with headline exposure and risk and distinguishes first- and second-wave actions; the candidate buries its most urgent vendors and renewal decisions below detailed tables. Economy (−1/1): The candidate repeats the improvement matrix in 13 vendor narratives and restates ROI totals at unnecessary precision. Total: −5.",
+            "score": -5
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate separates two dated strata using spend, activity, and payment evidence instead of treating a filter pass as evidence of comparability. It also adds a separate exposure index, covers all 13 scored vendors, and tests ROI across multiple assumptions. Reasoning and evidence (+1/3): Explicit weights, formulas, and the January 2024 anchor make the candidate easier to audit than the baseline’s partially specified risk boosts and unclear contract reference date. Confidence is limited by unvalidated thresholds, repeated use of financial signals in the warning index, and internal inconsistencies (e.g., Metro has the shortest listed runway, not Industrial Technologies). Decision grounding (−1/2): Vendor owners and triggers are useful, but the recommended bundle adds overlapping benefits to claim $20.62M in annual avoided loss against only $17.47M in modeled annual loss, and portfolio-wide returns do not establish returns for the targeted rollout. The baseline explicitly cautions about overlap and provides a stronger monitoring cadence. Impact anticipation (0/1): The candidate shows when scores cross thresholds under stated deterioration assumptions, but universal escalation is a stress-case result, not a validated forecast; the baseline provides less timing detail but clearer operational responses. Both reports use uncalibrated probability proxies. Total: +3.",
+            "score": 3
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s labeled values, restrained palettes, and aligned panels make comparisons easier to scan than the baseline’s heavily overlapping spend bubbles and unlabeled ROI bars. The baseline’s horizontal top-12 ranking is clean and readable. The candidate still has crowded diagonal labels, low-contrast heatmap numbers on dark cells, and a legend covering part of the resilience bars. Chart appropriateness & accuracy (+2/3): Threshold lines make the escalation and contract-runway charts useful for judging timing, while the heatmap supports vendor-by-indicator comparisons and separate NPV and benefit-cost panels avoid mixing units. The baseline’s expiry histogram barely shows the overdue cohort, and its spend bubbles obscure many low-spend vendors. The candidate’s VRI line duplicates the stack totals, its bubble chart lacks a size key, and the scope chart rounds nonzero spend to 0.0M. Text–visual synergy & insightfulness (+1/3): The candidate’s captions explain how to read the charts and connect them to decisions, notably by highlighting urgent renewals and the high-exposure, low-resilience quadrant. The baseline also gives a useful reading cue for its bubble chart, but offers little interpretation alongside its top-12 ranking. The candidate’s ROI caption weakens that advantage: it groups payment restructuring among the NPV leaders even though safety stock ranks second, and mentions upfront costs that neither panel shows. Total: +5.",
+          "score": 5
+        },
+        "readability": -5,
+        "analyticalDepth": 3,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (−2/4): The candidate’s scope comparison and scoring tables explain the framework more concretely, but the 20-column warning table and wide action-plan table are much harder to scan than the baseline’s short bullets. Organization (+0/3): The candidate follows a logical scope-to-scoring-to-action sequence, while the baseline’s executive summary and staged recommendations give readers a quicker route through the report. Emphasis (−1/2): The candidate names and bolds priority vendors, but readers must get through substantial methodology before seeing who needs action; the baseline surfaces portfolio priorities at the start and collects actions in one place. Concision (−1/1): The candidate repeats vendor actions in both table and prose and restates bundle figures at multiple levels of precision. Total: −4.",
+            "score": -4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds a quantified comparison of the two dated cohorts, separates exposure from resilience, and covers every scored vendor with time-phased stress results and ROI sensitivity. The baseline offers useful segment and quadrant views but much less vendor-level detail. Reasoning and evidence (+2/3): Explicit weights, formulas and component values make the candidate more auditable than the baseline’s largely unexplained scores and returns. The data support treating the cohorts separately, but do not prove the excluded records are synthetic or placeholders; neither report validates its warning thresholds. Practical grounding (+0/2): Named vendors, contract runways, owners and triggers make the candidate more actionable, but the proposed investment bundle adds overlapping benefits to claim $20.62M in annual avoided losses against only $17.47M of modeled annual loss, and it presents portfolio-wide economics for a targeted rollout. The baseline’s investment claims are also poorly substantiated. Impact anticipation (+0/1): The candidate explains why risk rises under shorter contract runway and worsening payment conditions, but those deteriorations are imposed assumptions, not a forecast, and the warning score is not a calibrated probability. The baseline’s scenario probabilities are likewise unsupported. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3): The candidate’s restrained colors, legible typography, direct value labels, and four clearly named quadrants make it easier to scan than the baseline, whose scatter labels overlap heavily and whose expiry chart is crowded. The candidate still has a dense red–green heatmap with low-contrast numbers on dark cells, and the VRI legend covers part of the bars.\n\nChart appropriateness and accuracy (+2): Sorted, zero-based expiry bars with explicit thresholds, vendor-level escalation lines, and aligned NPV and benefit–cost panels suit their respective tasks. The baseline’s expiry chart instead shows negative days and all-red bars despite describing three future expiry windows, and its forecast legend names a threshold outside the plotted range. The candidate is not flawless: the VRI line duplicates the stack totals, bubble sizes lack a quantitative key, and $0.03M of excluded spend is labeled 0.0M.\n\nText–visual synergy and insightfulness (+2): The candidate’s captions explain how to read the encodings and point to practical takeaways, such as nine vendors falling inside the urgent renewal window and named vendors crossing the critical warning threshold. The baseline’s concise summaries are easy to scan, but its warning pie shows 0% critical versus 8.4% in the prose, and its ROI chart names a different top strategy from the text. The candidate also has a few mismatches: the ROI caption glosses over safety stock ranking second by NPV, and the vendor narrative calls Industrial Technologies the shortest runway even though the chart shows Metro Construction expiring first. Total: +7.",
+          "score": 7
+        },
+        "readability": -4,
+        "analyticalDepth": 5,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (−1/4): The candidate’s formula tables and captions make the methods easier to inspect than the baseline’s prose, but the very wide warning and action tables are hard to scan. Logical flow (0/3): Both progress coherently from assessment to action and ROI; the candidate’s numbered sections aid navigation, while the baseline gets to the decision faster. Key takeaways (−1/2): The candidate names urgent vendors and highlights investment priorities, but buries them after substantial detail; the baseline makes its watchlist and management recommendation easy to find. Concision (−1/1): The candidate repeats rankings, mitigation actions, and ROI totals across tables and prose. The added detail is often useful, but the repetition is not.",
+            "score": -3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s single detailed vendor plan and single ROI example: it compares two data strata, separates exposure from resilience, covers all 13 vendors, and tests six strategies across multiple horizons and assumptions. Reasoning and evidence (+1/3): Explicit weights, thresholds, and vendor-level inputs make the candidate much more auditable than the baseline’s largely unexplained watchlist, although its narrative incorrectly calls Vendor_NET71245 the highest Elevated case when Central Supply Systems scores higher. Practical grounding (−2/2): Owners, triggers, and timelines are useful, but the portfolio recommendation treats an uncalibrated warning score as a probability and adds overlapping benefits: the five-strategy bundle claims $20.62M in annual avoided losses against $17.47M in modeled annual losses. That makes the headline bundle ROI unreliable for budgeting. The baseline’s narrower ROI has its own limitations, notably an unclear comparison horizon, but avoids this aggregation error. Anticipated impact (0/1): The candidate gives clearer escalation timing and drivers, but all vendors becoming Critical follows from imposed deterioration assumptions and should be presented as a stress scenario, not a forecast. The baseline’s 12–18-month warning is also unsupported by validation.",
+            "score": 3
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s figures have readable titles, units, value labels, and threshold markers, whereas the baseline’s only figure is an empty plotting frame with small type and a color scale unrelated to any visible points. Crowded angled labels, low-contrast numerals in dark heatmap cells, and the missing bubble-size key keep the candidate short of full marks. Chart appropriateness & accuracy (+2/3): The baseline’s bubble chart is sensible in principle but plots no vendors and gives an implausible negative-to-positive scale for supplier counts. The candidate’s heatmap, time-series lines, sorted expiry bars, and separate NPV and benefit–cost panels fit their tasks. Its VRI line duplicates the stacked bar totals, and the stratum chart rounds nonzero excluded spend to 0.0M. Text–visual synergy & insightfulness (+2/3): The baseline explains how to read the top-right quadrant, but the empty plot cannot support that interpretation or connect it to the watchlist. The candidate’s captions and surrounding text connect visible evidence to priority quadrants, warning-threshold crossings, and the nine contracts expiring within nine months. The ROI caption is less precise: S2 leads on NPV and S3 on benefit–cost ratio, while S4—not S3—is second on NPV. Total: +7/10.",
+          "score": 7
+        },
+        "readability": -3,
+        "analyticalDepth": 3,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Complex information (−1/4): The candidate's scope comparison and scoring tables explain more than the baseline's short bullets, but the 20-column warning table and wide action matrix are difficult to scan. Logical flow (+1/3): Scope → scoring → warnings → actions → ROI is a stronger progression than the baseline's parallel topic summaries. Takeaways (−1/2): The candidate names priority vendors and deadlines, but buries them deep in the report; the baseline's standalone management recommendations are easier to find. Concision (−1/1): The candidate repeats action plans in table and prose and gives ROI figures at both dollar and million-dollar precision without adding useful meaning. Total: −2.",
+            "score": -2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate substantially extends the baseline's descriptive summaries by comparing the two dated cohorts, scoring individual vendors, distinguishing exposure from resilience, and testing intervention economics under multiple assumptions. Reasoning and evidence (+1/3): Explicit formulas, weights, and vendor-level evidence are more auditable than the baseline's broad claims, but the warning score is not calibrated as a disruption probability, and some narrative claims contradict the tables (Metro has the shortest runway, not Industrial Technologies; Central Supply has the highest Elevated warning score, not Vendor_NET71245). Practical grounding (−1/2): Named owners, triggers, and deadlines improve on the baseline's generic recommendations, but the investment case is materially misleading: adding S1–S5 benefits produces about $20.62M in annual avoided loss against $17.47M in modeled annual loss, without accounting for overlapping effects. Anticipated impact (0/1): The candidate quantifies timing and explains the direction of risk, but its universal Critical outcome is driven by imposed deterioration assumptions and is presented too much like a forecast rather than a stress scenario. Total: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned panels, labeled thresholds, direct value labels, and more restrained palette make comparisons easier than the baseline’s long gallery of individually readable but visually repetitive charts. The candidate still has crowded angled labels, a legend covering part of the VRI bars, and a dense red–green heatmap with low-contrast numbers in dark cells. Chart appropriateness & accuracy (+2): The baseline’s histograms and categorical bars generally suit distribution questions, though the histogram for discrete supplier counts creates artificial gaps. The candidate matches encodings more closely to each task: stacked bars for weighted contributions, a heatmap for vendor profiles, a quadrant scatterplot for exposure versus resilience, and separate zero-based panels for NPV and benefit–cost ratio. The VRI line duplicates the bar tops, bubble sizes lack a quantitative key, and the stratum chart rounds $0.03M to 0.0M. Text–visual synergy & insightfulness (+2): The candidate places charts beside the claims they support and uses captions to explain the mitigation quadrant and expiry thresholds. The baseline puts charts at the end and misses visible patterns, notably the near-zero overdue cluster; its claim that most financial health scores are 50–70 also conflicts with the histogram. The candidate has mismatches of its own: the ROI caption blurs the distinction between S2 leading on NPV and S3 leading on benefit–cost ratio, and the runway narrative calls Industrial Technologies shortest even though Metro Construction’s bar is shorter. Total: +6.",
+          "score": 6
+        },
+        "readability": -2,
+        "analyticalDepth": 4,
+        "visualization": 6
+      }
+    ],
+    "completeness": 33.333333333333336,
+    "accuracy": 17.073170731707318,
+    "insightfulness": 7.6923076923076925,
+    "rubric": 18.181818181818183,
+    "readability": 0,
+    "analyticalDepth": 60,
+    "visualization": 100,
+    "score": 36.909090909090914
+  }
+}

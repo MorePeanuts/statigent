@@ -1,0 +1,310 @@
+{
+  "taskId": "dacomp-014",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 122,
+    "toolCalls": 120,
+    "tokens": {
+      "input": 101185,
+      "output": 56551,
+      "cacheRead": 6860160,
+      "cacheWrite": 0,
+      "total": 7017896
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 215493,
+    "tokens": {
+      "input": 309609,
+      "output": 5066,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 314675
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 10,
+      "toolCalls": 12,
+      "tokens": {
+        "input": 17634,
+        "output": 6419,
+        "cacheRead": 136832,
+        "cacheWrite": 0,
+        "total": 160885
+      }
+    },
+    "investigator": {
+      "modelCalls": 112,
+      "toolCalls": 108,
+      "tokens": {
+        "input": 83551,
+        "output": 50132,
+        "cacheRead": 6723328,
+        "cacheWrite": 0,
+        "total": 6857011
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "The analysis is complete. Here's what I delivered.\n\n## Deliverables\n\n- **`final_result.md`** — the full report in English, with 10 embedded charts via relative links (`report/fig01…fig10.png`), each with a one-to-two sentence caption tying it to a business conclusion.\n- **`report/`** — 10 PNG charts, all English-labelled, colorblind-safe palette, 160 dpi; all visually verified for legibility.\n\n## What the data allowed and what it didn't\n\nThe database is **one table, 5,200 rows — and every row is already a top-100 leaderboard entry**. There is no denominator of failed uploads, no publish date, no duration. So I framed the answer as \"what hits look like conditional on having charted,\" and explicitly flagged that viral *rates* and velocity claims aren't computable. I also found and worked around three traps: the four snapshots differ ~4.6× in absolute view level (so comparisons are done within-snapshot), the same video recurs up to 8 times (counts and medians aren't 5,200 unique videos), and one snapshot is missing the Film-and-TV board while another duplicates it. No data was cleaned, as instructed.\n\n## The core findings\n\n**Virality here is a reach story.** Top-10 videos have 2.6× the median views of rank 11–100 but only 1.37× the engagement rate. Reach and engagement are nearly uncorrelated (Spearman +0.045), so engagement is a margin-decider, not an entrance ticket.\n\n**The platform score is engagement-weighted.** The Score tracks Likes (+0.605) and Coins/Favorites/Shares nearly as strongly as raw Views (+0.589), and score-per-view rises monotonically with rank. Coins show the single largest top-10 gap of any metric (4.5×), making them the most diagnostic signal — which is why \"engineer the coin\" is the top recommendation.\n\n**Category choice is a market choice.** Median views vary 7× across categories (Life 1.37M → digital 0.19M), and reach and engagement quality rank completely differently (animation and Music lead on engagement; entertainment trails at 0.056). Persistence adds a third axis: Guochuang/Guichu/Fashion boards recycle ~77–79% of slots across snapshots, while entertainment/[cn] churn at ~50%.\n\n**Beginner-friendliness is real.** 48% of top-10 rows come from unverified accounts, ~25% from creators under ~28k followers, and upload frequency has essentially no relationship with winning (Spearman +0.041). Title length is a small but consistent negative (−0.173, 751k views at 1–20 characters vs 358k at 151+); punctuation \"tricks\" are largely myth — the bracket effect flips sign by category, meaning it's a convention signal, not a lever.",
+  "startedAt": "2026-12-30T18:13:40.839Z",
+  "finishedAt": "2026-12-30T18:28:33.587Z",
+  "durationMs": 891203,
+  "runDurationMs": 672180,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Mean views by Video Category (Path 1.1.A)",
+        "dimension": "completeness",
+        "reason": "Mean views were computed for Main Category leaderboards, not for the finer-grained Video Category field required by the rubric.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Median views by Video Category (Path 1.1.A)",
+        "dimension": "completeness",
+        "reason": "The report and category chart compare Main Category medians, which are not medians for the requested Video Category groups.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Occurrence counts by Video Category (Path 1.1.A)",
+        "dimension": "completeness",
+        "reason": "The notebook computes counts from the correct Video Category field and displays the 25 most frequent groups, although the report itself switches to Main Category.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.4 — Accuracy of category statistics (Path 1.1.A)",
+        "dimension": "accuracy",
+        "reason": "The exploratory occurrence counts match the reference for more than five categories, including Daily (220), Comedy (176), Esports (132), Single-player Games (217), and Film and TV Talk (102). No mean or median for the requested grouping was verified.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.1 — Tag occurrence counts (Path 1.2.A)",
+        "dimension": "completeness",
+        "reason": "The notebook splits the comma-separated tags, removes empty tokens, counts raw and lowercased occurrences, and presents selected counts in the report and chart.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Accuracy of leading tag counts (Path 1.2.A)",
+        "dimension": "accuracy",
+        "reason": "The reported counts do not meet the five-tag reference threshold. Digital matches at 418, but case folding alone leaves mismatches for leading tags such as Dance (439 vs. 437), Comedy/Funny, and the Rising Star and Check-in campaign variants. The chart's minimum frequency filter is not a different video sample.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — Title keyword occurrence counts (Path 1.3.A)",
+        "dimension": "completeness",
+        "reason": "The analysis counts punctuation and structural features, not title words or phrases with punctuation excluded.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — Views by title keyword (Path 1.3.A)",
+        "dimension": "completeness",
+        "reason": "No mean or median views are computed for title keywords. Tag results and title punctuation comparisons do not substitute for keyword analysis.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.3 — Views by title-length range (Path 1.3.A)",
+        "dimension": "completeness",
+        "reason": "The notebook and title-length chart present median views for seven explicit character-length ranges.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.4 — Accuracy of title keyword counts (Path 1.3.A)",
+        "dimension": "accuracy",
+        "reason": "No title keyword counts or shares are available to verify against the five-keyword minimum.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.5 — Accuracy of views by title keyword (Path 1.3.A)",
+        "dimension": "accuracy",
+        "reason": "No keyword-level view statistics are available to verify.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.6 — Accuracy of views by title-length range (Path 1.3.A)",
+        "dimension": "accuracy",
+        "reason": "The seven plotted medians match the notebook's direct character-length aggregation, including 751,177 for 1–20 characters and 357,692 for 151 or more.",
+        "score": 2
+      },
+      {
+        "criterion": "1.4.A.1 — Interaction data analysis (Path 1.4.A)",
+        "dimension": "completeness",
+        "reason": "The analysis compares likes, coins, favorites, comments, shares, and danmaku across rank bands and reports rank correlations, exceeding the three-metric minimum.",
+        "score": 1
+      },
+      {
+        "criterion": "1.5.A.1 — Follower distribution by category (Path 1.5.A)",
+        "dimension": "completeness",
+        "reason": "Follower quintiles are studied overall and linked to views and rank, but no follower distribution is linked to Video Category or compared across categories. Verification share by board is not a follower distribution.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Positive category recommendations (Path 2.1.A)",
+        "dimension": "completeness",
+        "reason": "The report recommends Life, Guichu, and Music for reach, with alternatives for engagement and persistence. The recommendations are actionable, though based on broad boards rather than the requested finer categories.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Positive tag recommendations (Path 2.1.A)",
+        "dimension": "completeness",
+        "reason": "The report identifies usable tags and themes such as daily life, fitness, and humor, and distinguishes those associated with reach from those associated with engagement.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.3 — Positive title guidance (Path 2.1.A)",
+        "dimension": "completeness",
+        "reason": "The playbook recommends 20–60 characters, putting the hook first, and making one clear promise.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Categories to avoid",
+        "dimension": "completeness",
+        "reason": "The report identifies digital as a poor choice if reach is the goal, flags other low-view boards, and warns infrequent creators away from fast-churn boards.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Tags or tag counts to avoid",
+        "dimension": "completeness",
+        "reason": "The avoidance section names low-performing tags such as hardware, digital, and mobile phone, plus low-engagement celebrity tags.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.3 — Title lengths to avoid",
+        "dimension": "completeness",
+        "reason": "The report warns against padding titles, recommends staying within 20–60 characters, and highlights the notably weaker 151+ character group.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.1 — Beginner-friendly path without a large following",
+        "dimension": "insightfulness",
+        "reason": "The report advises beginners not to wait for verification or a large audience, but does not establish which high-view categories are accessible to smaller creators. It also misstates the share below roughly 28,000 followers as 25%; the first two quintiles account for about 40% of rows.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.2 — Engagement rate and explicit interaction prompts",
+        "dimension": "insightfulness",
+        "reason": "The report gives useful advice for earning coins and saves, but emphasizes coins over like rate and does not offer explicit in-video prompts for likes, comments, and shares or explain their potential role in recommendations.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.3 — Steady posting cadence for audience growth",
+        "dimension": "insightfulness",
+        "reason": "The report suggests posting often on fast-churn boards, but does not recommend a sustainable, steady schedule for audience retention and growth. It also treats lifetime upload count as upload frequency, which cannot be inferred without dates.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+1/4): The candidate’s category-strategy table and bold comparisons make trade-offs easier to scan than the baseline’s separate metric lists, though terms like ‘[cn]’ and the engagement-rate formula are left unexplained. Flow (0/3): Both have clear topic headings; the candidate usefully opens with scope, but the baseline’s executive summary gives readers a faster overview. Takeaways (+1/2): The candidate’s playbook connects choices to specific creator goals more clearly than the baseline’s general checklist, although ‘distribution and click-through first’ clashes with ‘engineer the coin, not the click.’ Concision (−1/1): Repeated takeaways in captions, body text, and the playbook make the candidate less economical than the baseline. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The baseline covers several content attributes, but the candidate goes further by comparing rank bands, follower tiers, verification status, category persistence, and category-specific reversals in title punctuation. Reasoning and evidence (+1/3): The candidate identifies the missing upload denominator, repeated videos, and snapshot differences, whereas the baseline infers temporal cascades and exponential growth from evidence that does not establish either. The gain is limited: the candidate pools some absolute metrics despite its stated comparison rule, and correlations with an opaque score do not identify ranking weights. Practical grounding (+1/2): Goal-based category choices and category-specific title conventions are better supported than the baseline’s prescribed thumbnail polish, first-30-second calls to action, or fixed viral threshold. But medians among ranked videos are not entry thresholds, and higher median views for a tag do not mean it charts with fewer views. Impact anticipation (0/1): Both give directional advice, but neither establishes likely intervention effects; the candidate’s claim that a sticky niche keeps a video earning for weeks is not supported by snapshots scraped over roughly five hours. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s consistent blue-for-reach and green-for-engagement palette, direct value labels, and clear panel headings make comparisons easier to scan than the baseline’s smaller type, rotated labels, and crowded duration bins. The candidate’s tag panels are dense, and the muted scatter colors make the lower rank bands hard to distinguish. Chart appropriateness & accuracy (+3): Sorted, zero-based bars, separate panels for metrics on different scales, and a labeled log–log scatter with median guides suit the comparisons. The baseline uses a sensible heatmap and scatterplot, but its category chart puts views, comments, and shares on one scale, making the smaller counts nearly unreadable; its engagement chart also plots watch rate near 0.56 on an axis labeled percent, versus 54–56% in the text. Text–visual synergy & insightfulness (+2): The candidate’s captions point readers to specific visual evidence, notably the 3.3× reach gap versus the 1.5× engagement gap and the overlap among rank bands. The baseline also places takeaways beside its charts, but it reports a views–likes correlation of 0.85 where the heatmap shows 0.71, and claims a duration advantage where the viral-potential bars are flat. The candidate is not fully consistent either: its score caption says coins, favorites, shares, and comments track score at least as strongly as views, although their plotted coefficients are all lower.",
+          "score": 8
+        },
+        "readability": 1,
+        "analyticalDepth": 5,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s category-strategy table, bolded comparisons, and self-contained captions make more complex evidence easier to scan than the baseline’s prose summaries. Organization (0/3): The candidate progresses logically from scope to findings to a creator playbook, but the baseline’s executive summary and simpler three-part structure orient readers faster. Takeaways (0/2): Both make actions easy to find; the candidate offers more specific steps, but ‘optimize for distribution and click-through first’ and ‘engineer the coin, not the click’ leave the priority unclear. Economy (−1/1): The candidate repeats caveats and recommendations across captions, the playbook, and the closing limitations; the baseline is tighter. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate goes beyond the baseline’s category averages, creator profiles, and engagement ratios by examining rank bands, follower quintiles, repeat appearances, and category-specific title patterns. Reasoning and evidence (+2/3): It explicitly addresses leaderboard selection, duplicate videos, and snapshot differences, and distinguishes associations with score from associations with rank. The baseline is less careful about what correlations establish, but the candidate still infers ranking weights from observational relationships and does not consistently separate pooled summaries from snapshot-adjusted results. Practical grounding (0/2): The candidate’s advice is more specific, but its playbook gives a Life/Guichu view range inconsistent with its own medians and treats charted-video medians as entry thresholds. The baseline’s advice is more generic and also overpromises improved viral odds. Impact (0/1): The candidate offers clearer directional trade-offs, but repeat appearances over a short scrape window do not establish weeks of visibility or justify a daily posting cadence; the baseline likewise does not substantiate the expected gains from its recommendations. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s consistent typography, restrained metric colors, direct value labels, and aligned panels make it easier to scan than the baseline’s clean but plain bars, which use scientific-notation multipliers and include an unexplained dot category. The candidate’s tag panels are dense, and the lighter scatterplot groups are hard to distinguish. Chart appropriateness & accuracy (+1): Both reports use sensible zero-based bars for comparisons. The candidate adds useful side-by-side panels, a log–log scatterplot with median guides, and explicit 1× reference lines for tag lift. However, the score chart’s headline downplays views even though views have the second-highest plotted correlation, and the tag-lift caption describes higher observed views as a lower threshold for charting. Text–visual synergy & insightfulness (+2): The baseline explains its leading bars and the negative comment correlation, but its verification discussion has no matching visual. The candidate’s captions guide readers through specific marks and contrasts, especially the 3.3× versus 1.5× rank-band gaps and the substantial overlap around the scatterplot medians. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate's labeled comparisons, bold figures, and category strategy table make the evidence easier to scan than the baseline's generic benchmarks and long code block. Flow (+2/3): The candidate moves from sample limits to findings to a creator playbook; the baseline's recurring Observation → Root Cause → Recommendation format is clear locally, but the scaffold interrupts the narrative. Takeaways (+1/2): Section-level summaries and a final playbook make the candidate easier to act on, though 'distribution and click-through first' conflicts with 'engineer the coin, not the click.' Concision (0/1): Both repeat advice; the candidate also restates caveats and repeats findings across captions, prose, and the playbook.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate reports actual segment comparisons by rank, category, repeat appearances, creator size, title, and tags; the baseline mostly proposes analyses it could not run. Reasoning and evidence (+2/3): The candidate quantifies associations and flags selection bias and repeated rows, unlike the baseline's unsourced effect sizes, but pooled metrics weaken its normalization claim, and score correlations do not establish ranking weights. Grounded decisions (+1/2): Category-specific title advice and the distinction between reach and engagement are more useful than generic posting schedules, but medians among charted videos are not entry thresholds, and the Life/Guichu figures in the playbook conflict with earlier medians. Anticipated impact (0/1): Both give directional rationales, but neither validates the effects of its recommendations; in particular, repeat appearances across snapshots do not establish weeks of visibility or a required posting cadence.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+4): The baseline provides plotting code but no rendered chart. The candidate delivers a cohesive set of figures with readable typography, directly labeled bars, restrained colors, and well-spaced panels. The tag panels are dense and the lighter scatterplot groups are hard to distinguish, but most figures are easy to scan. Chart appropriateness & accuracy (+2): Sorted, zero-based bars suit category comparisons, separate panels avoid dual axes, and the log–log scatterplot with median guides shows overlap across a wide range. The signed correlation bars are clearer than the baseline scaffold’s proposed absolute bars with sign conveyed by color and labels. However, the score chart’s claim that it tracks engagement ‘not raw reach’ overstates what the bars show: views (+0.589) are second only to likes (+0.605). Text–visual synergy & insightfulness (+2): Unlike the baseline’s prose and hypothetical chart, the candidate’s captions point to specific visual evidence, notably the steeper decline in views than in engagement across rank bands and the heavy overlap in the scatterplot. Some captions go beyond the displayed evidence: the tag chart shows higher median views for fitness and daily-life tags, not that they can chart with fewer views. Total: +8.",
+          "score": 8
+        },
+        "readability": 6,
+        "analyticalDepth": 7,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2): The candidate’s comparison table, highlighted statistics, and explanatory captions make it easier to distinguish reach, engagement, and persistence. The baseline is easy to skim, but gives less context for interpreting its headline numbers. Flow (+1): The candidate moves from sample limitations to findings to a creator playbook; the baseline’s executive summary and phased plan are useful, but its findings read more like separate tips. Takeaway emphasis (0): Both highlight actions effectively. The candidate’s conflicting advice to prioritize clicks first and later to ‘engineer the coin, not the click’ makes its priorities less clear. Concision (−1): The candidate repeats findings across captions, takeaways, the playbook, and the closing caveats; the baseline is more compact. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3): The candidate compares rank bands, categories, creator segments, titles, and tags, and shows where patterns differ by category. The baseline covers several topics but draws broad conclusions from 15 ranked videos, including just one collaboration. Evidence and reasoning (+2): The candidate discloses selection bias, repeat entries, missing fields, and snapshot differences, and gives concrete comparisons. The baseline generalizes from its small sample without comparable safeguards. The candidate still leaves engagement rate undefined, pools some values despite warning against cross-snapshot comparisons, and infers ranking weights from correlations. Grounded decisions (+1): Category-specific title conventions and the distinction between reach and engagement are better grounded than the baseline’s timing prescriptions and promised collaboration uplift. But leaderboard medians are not entry thresholds, and the playbook’s Life/Guichu targets conflict with the earlier medians. Impact (+1): The candidate gives a clearer account of how reach, audience response, and repeat appearances could matter for different goals. Its posting-cadence advice remains speculative because snapshots scraped hours apart do not establish how long a video stays on a board. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses consistent blue for reach and green for engagement, readable horizontal category labels, compact value labels, and well-aligned panels. The baseline has clear titles and axes, but rotated labels, overlapping full-length numbers, and a repeated four-panel figure make it harder to scan. The candidate’s tag panels are still dense, and the lighter scatter groups are hard to distinguish. Chart appropriateness & accuracy (+3): Both use zero-based bars for comparisons, but the candidate makes better use of sorted bars, labeled benchmarks, and a log–log scatter with median guides. Several baseline charts contradict their prose: Thursday, not Monday, leads uploads; solo, not collaboration, leads average views; and short, not medium, videos lead on views. Text–visual synergy & insightfulness (+3): The candidate’s captions explain what to notice, especially the steeper drop in reach than engagement across rank bands and the substantial overlap in the scatter. The baseline places figures near relevant topics but often does not explain what the panels actually show, including the flat 5% like rate. The candidate is not flawless—the score chart’s “not raw reach” headline overstates what its own bars show—but its visuals and narrative reinforce each other much more consistently.",
+          "score": 9
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 9
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+3/4): The candidate makes a much larger body of evidence navigable with descriptive headings, bold comparisons, captions, and a compact strategy table. The baseline is easy to scan but conveys little beyond two observations. Logical flow (+2/3): The candidate moves from scope to findings to a playbook, whereas the baseline reads like a script status update and ends with a stray 'Action:'. Key takeaways (+1/2): Both offer explicit recommendations, but the candidate ties them more directly to the preceding findings; the shift from 'click-through first' to 'engineer the coin, not the click' blurs the priority. Concision (−1/1): The candidate repeats findings and caveats across captions, the playbook, and the final limitations; the baseline is terser. Total: +5.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares rank bands, categories, snapshots, creator segments, titles, and tags, including a category-level reversal for brackets. The baseline offers only two comparisons on mock data. Reasoning and evidence (+2/3): The candidate quantifies associations, flags repeated observations and the missing denominator, and correctly notes that the data cannot support upload-timing claims. The baseline acknowledges its mock data but still recommends June. The candidate nonetheless infers ranking weights from correlations and does not reconcile its stated snapshot controls with several pooled comparisons. Practical grounding (+1/2): Category and title findings offer more useful starting points than the baseline's generic advice, but median views among charted videos are not entry thresholds, and the playbook's Life/Guichu benchmarks conflict with the earlier medians. Anticipated impact (0/1): The candidate offers a clearer rationale for matching posting cadence to board turnover, but a roughly five-hour scrape cannot establish weeks of visibility or a need to post daily; neither report credibly estimates the impact of its recommendations. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+4): The candidate provides ten readable, consistently styled figures with clear axes, direct value labels, restrained colors, and well-aligned panels. The tag panels are dense and the lower-rank scatter points are faint, but the baseline only names two plot files and supplies no images to inspect. Chart appropriateness & accuracy (+2): The baseline’s described scatter and bar chart are sensible in principle. The candidate demonstrates stronger execution with sorted zero-based bars, separate panels for different metrics, and a labeled log–log scatterplot with median guides. One notable mismatch is that the Overall Score headline downplays views even though views have the second-highest plotted correlation (+0.589). Text–visual synergy & insightfulness (+2): The candidate’s captions explain specific visual contrasts, such as views falling about 3.3× versus engagement falling about 1.5× between the top and bottom rank bands, and the scatterplot caption calls out overlap rather than just separation. The baseline offers only brief observations about its two plots. Some candidate prose still smooths over visible exceptions, such as calling the rise in views across follower quintiles steady despite the Q4 dip. Total: +8.",
+          "score": 8
+        },
+        "readability": 5,
+        "analyticalDepth": 7,
+        "visualization": 8
+      }
+    ],
+    "completeness": 66.66666666666667,
+    "accuracy": 27.272727272727273,
+    "insightfulness": 33.333333333333336,
+    "rubric": 46.875,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 62.125
+  }
+}

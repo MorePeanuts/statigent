@@ -1,0 +1,274 @@
+{
+  "taskId": "dacomp-033",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 87,
+    "toolCalls": 81,
+    "tokens": {
+      "input": 69306,
+      "output": 46496,
+      "cacheRead": 3195392,
+      "cacheWrite": 0,
+      "total": 3311194
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 163310,
+    "tokens": {
+      "input": 209729,
+      "output": 4672,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 214401
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 21,
+      "toolCalls": 20,
+      "tokens": {
+        "input": 26739,
+        "output": 5379,
+        "cacheRead": 381312,
+        "cacheWrite": 0,
+        "total": 413430
+      }
+    },
+    "investigator": {
+      "modelCalls": 66,
+      "toolCalls": 61,
+      "tokens": {
+        "input": 42567,
+        "output": 41117,
+        "cacheRead": 2814080,
+        "cacheWrite": 0,
+        "total": 2897764
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "The analysis is complete and verified. Summary of what was delivered:\n\n## Deliverables\n\n**`final_result.md`** — the analysis report, with 8 embedded charts and a supporting numbers appendix.\n\n**`report/`** — 8 PNG charts (all English text) plus `report/profile_numbers.md`, which holds every figure with its denominator.\n\n## Key decisions and findings\n\n**Population definition.** The transaction table has only `Paid` / `Pending Payment` / `Failed` — no \"Completed\" value anywhere — and `Customer ID` is unique (483 rows, 483 distinct), so \"cumulative over 5,000\" is the single transaction amount. I took **completed = Paid, amount > 5,000 → 71 customers** (total 481,739.59 CNY, mean 6,785, median 6,742). I flagged the alternative (220 customers, all statuses) and used it as a robustness check throughout.\n\n**What characterises these 71 customers:**\n\n- **Membership is the strongest signal.** Diamond Member is 30.3% of the matched 71 vs 15.7% of base (lift 1.93) — and it is the only level above lift 1 in *both* the 71 and the 220 group (1.38), i.e. the most replicable result. Platinum (0.57x) and Silver (0.67x) are under-represented.\n- **Tags point to Key Account (1.53x) and High-Value Customer (1.44x)**, but only High-Value Customer replicates across both populations (1.36 in the 220). The sharpest contrast: **zero** \"Existing Customer\" tags among the 51 tagged, vs 9.3% base — high spend is not coming from the long-tenured base.\n- **Loyalty points do not discriminate.** The group sits inside the base point cloud. Screening on points would surface ordinary members.\n- **Channels: Douyin Short Video (1.68x) and Offline Store (1.50x)**, at slightly below-base acquisition cost.\n- **Credit cannot be concluded.** Only 7 of 71 resolve to a credit record (via the Account ID path), and the two grade fields disagree on 98 of 131 matched accounts database-wide. Stated as an evidence gap, not a finding.\n\n**The most actionable finding** emerged from the funnel: 149 of the 220 high-amount customers (67.7%) never paid, and their ticket-size distributions are indistinguishable from the 71 (medians 7,338 / 7,400 vs 6,742). The gap is collection, not purchase propensity — 1,076,859.86 CNY of high-value transactions sits pending or failed.\n\n**Caveat carried throughout:** descriptor table coverage is 40–72% (credit 9.9%, segments 0% and unjoinable), so every profile describes the matched subset with its n stated, and the report notes the sensitivity of \"base share\" to whether the group is included in the denominator (Diamond lift 1.93 vs 1.81).",
+  "startedAt": "2026-12-30T19:12:27.415Z",
+  "finishedAt": "2026-12-30T19:19:45.076Z",
+  "durationMs": 433574,
+  "runDurationMs": 264067,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Full population statistical filtering",
+        "dimension": "completeness",
+        "reason": "Filtered transaction history to Paid and verified by grouping on Customer ID and applying SUM(Transaction Amount) > 5000. The result is 71 customers; the report explains why a row-level filter is equivalent in this dataset.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.1 — Tag extraction and feature summarization",
+        "dimension": "completeness",
+        "reason": "Matched the cohort to customer_tag_table by Customer ID, extracted Tag Name and Tag Count, and verified that each of the 51 matched customers has one tag row.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.2 — Tag extraction and feature summarization",
+        "dimension": "accuracy",
+        "reason": "Correctly matched 51 of 71 customers (71.83%, shown rounded) and reported the correct frequencies for all nine observed tags. However, the proportions use 51 tagged customers rather than the required 71, and the 20 unmatched customers are not reported as a No Tag category.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.3 — Tag extraction and feature summarization",
+        "dimension": "insightfulness",
+        "reason": "Identifies High-Value Customer as the most frequent tag, followed by Key Account and Newly Registered, and recommends prioritizing High-Value-tagged customers in outreach.",
+        "score": 2
+      },
+      {
+        "criterion": "1.3.A.1 — Membership tier and related conditions association",
+        "dimension": "completeness",
+        "reason": "All five named fields appear in the analysis: Membership Level, numeric Transaction Amount, Upgrade Requirements Met, Member Status, and Automatic Renewal. The missing tier-level transaction averages are scored separately.",
+        "score": 2
+      },
+      {
+        "criterion": "1.3.A.2 — Membership tier and related conditions association",
+        "dimension": "accuracy",
+        "reason": "Matched 33 of 71 customers by Customer ID (46.48%, shown rounded), covered five levels, and listed all 33 matched IDs in the analysis history.",
+        "score": 2
+      },
+      {
+        "criterion": "1.3.A.3 — Membership tier and related conditions association",
+        "dimension": "accuracy",
+        "reason": "All five tier counts and shares of the 33 matched members are correct to the displayed precision. Average Transaction Amount by tier is missing; cohort-wide spend and points summaries do not replace it.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.4 — Membership tier and related conditions association",
+        "dimension": "accuracy",
+        "reason": "Reports 19 Yes and 14 No overall for upgrade eligibility, but no frequencies or proportions by tier.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.5 — Membership tier and related conditions association",
+        "dimension": "accuracy",
+        "reason": "Reports the overall status totals, but does not break Frozen, De-registered, and Normal statuses down by tier.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.6 — Membership tier and related conditions association",
+        "dimension": "accuracy",
+        "reason": "Reports 20 Yes and 13 No overall for automatic renewal, but no frequencies or proportions by tier.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.7 — Membership tier and related conditions association",
+        "dimension": "insightfulness",
+        "reason": "Identifies Diamond as the largest tier among matched customers (10 of 33, 30.3%) and shows its overrepresentation relative to the comparison group.",
+        "score": 2
+      },
+      {
+        "criterion": "1.4.A.1 — Credit rating and transaction association",
+        "dimension": "completeness",
+        "reason": "Extracts Credit Grade and Credit Score from customer_credit_rating_table for the seven customers matched through the account-table route, and provides grade counts. The incomplete coverage is scored separately.",
+        "score": 2
+      },
+      {
+        "criterion": "1.4.A.2 — Credit rating and transaction association",
+        "dimension": "accuracy",
+        "reason": "Reports seven matches rather than the required 32 (45.07%). The analysis used the customer account table as its only bridge and did not test the Account ID already present in transaction_history_table.",
+        "score": 0
+      },
+      {
+        "criterion": "1.4.A.3 — Credit rating and transaction association",
+        "dimension": "accuracy",
+        "reason": "The grade counts sum to seven instead of 32, and average Credit Score by grade is not reported for the required matched group.",
+        "score": 0
+      },
+      {
+        "criterion": "1.4.A.4 — Credit rating and transaction association",
+        "dimension": "accuracy",
+        "reason": "Lists individual credit limits and overdue values for seven records but does not report overdue rate, average credit limit, or average overdue amount by grade for the 32 matched customers.",
+        "score": 0
+      },
+      {
+        "criterion": "1.4.A.5 — Credit rating and transaction association",
+        "dimension": "insightfulness",
+        "reason": "Describes the grade mix in the seven-record subset and appropriately cautions against generalizing from it, but the incomplete linkage prevents a supported conclusion about the cohort’s overall credit profile or its relationship to high-amount transactions.",
+        "score": 1
+      },
+      {
+        "criterion": "1.5.A.1 — Summary analysis",
+        "dimension": "insightfulness",
+        "reason": "Combines tag and membership findings into targeting recommendations and calls for reconciling the credit sources before using them. The collection recommendations are actionable, but there is no explicit repeat-purchase plan for the 71 customers who already paid.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s tables separate counts, shares, and comparison rates, making the findings easier to interpret than the baseline’s isolated lists, though shifts between full-table and non-cohort bases are hard to track. Organization (+1/3): The candidate moves logically from cohort definition to profiles, limitations, and actions; the baseline gets to its findings faster with an executive summary. Emphasis (+1/2): Bold findings and numbered next steps make priorities visible, but a short opening synthesis would bring the strongest results forward. Economy (−1/1): Captions and recommendations often restate numbers already presented, making the candidate less concise than the baseline.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): Beyond the baseline’s membership, credit, and tag counts, the candidate profiles payment outcomes, channels, and other characteristics and compares the cohort with non-cohort customers and a broader high-ticket group. Reasoning (+2/3): It correctly distinguishes the 71 qualifying customers from the 33 membership matches, uses base rates to contextualize counts, and flags sparse credit coverage. However, the 220-customer comparison includes the 71, so it is a sensitivity check, not independent replication. Practicality (+1/2): Testing channel hypotheses and reconciling credit records are better grounded than the baseline’s proposed credit policy changes, but the observed channel mix does not yet justify shifting spend. Impact (+1/1): Quantifying unpaid high-ticket transactions gives collections a concrete opportunity to investigate, unlike the baseline’s unsupported 15–20% lifetime-value uplift. The unpaid balance is exposure, not a recovery forecast, and similar ticket sizes do not establish willingness to pay.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s three-panel figure is clean and consistently styled, but repeating the entire wide figure under three headings makes readers hunt for the relevant panel, and the angled tag labels slow scanning. The candidate places each figure beside its discussion and uses readable horizontal category labels, explicit units, sample sizes, and direct annotations. Dense lift labels and the red–green palette keep it short of full marks. Chart appropriateness & accuracy (+2/3): The baseline’s zero-based bars work for raw counts, though fractional credit-count ticks add clutter. The candidate uses boxplots for amount distributions, grouped shares for composition, a scatterplot for points, and a 1× reference for lift. The lift charts switch between bars anchored at 1× and bars anchored at zero, and the membership chart uses the full table while the adjacent table uses the non-target remainder; the labels disclose the latter difference, but it still makes comparison less seamless. Text–visual synergy & insightfulness (+3/3): The baseline’s prose largely repeats counts from the composite, while the candidate’s numbered captions guide readers to specific contrasts: Diamond’s higher share, the absence of the Existing Customer tag, and the overlap in points balances. The credit chart also puts the one- and two-customer counts directly on the bars, reinforcing the caveat in the text. Total: +8/10.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+3/4): The candidate’s tables, explicit denominators, and descriptive captions make comparisons easier to interpret than the baseline’s prose and chart references. The opening is dense, and ‘whole table’ initially blurs the distinction between full-table and complement benchmarks. Flow (+1/3): The candidate moves logically from cohort definition to findings, limitations, and decisions; the baseline’s repeated Observation/Why It Matters/Recommendation structure is easier to skim. Emphasis (0/2): Bold findings and numbered actions are useful, but the baseline puts takeaways and recommendations up front, while the candidate makes executives wait for the synthesis. Concision (-1/1): The baseline is tighter; the candidate repeats coverage and lift figures and includes several secondary metrics that do little to change the decisions. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate expands the baseline’s three descriptive cuts with an explicit payment funnel, amount and status comparisons, acquisition channels, and other customer attributes. The all-status comparison is useful as a sensitivity check, not independent replication, because it includes the 71 paid customers. Evidence (+2/3): Matched-subset counts, base rates, and lifts support substantially better conclusions than the baseline’s unsupported retention and creditworthiness claims. The candidate still mixes some full-table and complement benchmarks and overstates the similarity of amount distributions without quantifying uncertainty. Practicality (+1/2): Avoiding credit-based targeting on seven records and proposing a channel holdout are better grounded than the baseline’s credit offers and Platinum promotions. But channel concentration does not establish incremental return, and the evidence does not establish that the account rating field is dependable. Impact (+1/1): Quantifying the face value of high-amount pending and failed transactions makes payment follow-up more concrete than the baseline’s generic revenue upside. That value is not a recovery forecast, and deal size alone does not establish willingness to pay or the cause of nonpayment. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): Both reports have clean, readable charts, but the candidate makes comparisons easier to scan with horizontal labels for long tag names, direct annotations, and legends that show matched sample sizes. The baseline’s diagonal tag labels and fractional ticks for credit counts are less polished. The candidate still has some crowded annotations and uses different bar conventions for its two red/green lift charts.\n\nChart appropriateness & accuracy (+3/3): The baseline’s count bars and pie are suitable for describing a single cohort, but they do not show whether a category is overrepresented. The candidate’s 1× lift reference, grouped percentage bars, and threshold-marked boxplots directly support those comparisons. Its credit chart orders grades and shows both percentages and raw counts. One caveat: the membership chart uses the full membership table while the adjacent table uses the non-cohort remainder; both are labeled, but readers must reconcile the two denominators.\n\nText–visual synergy & insightfulness (+3/3): The baseline explicitly references its charts, but its prose gives Diamond membership as 28.6% while its pie shows 30.3%, and its credit takeaway goes beyond what seven observations can show. The candidate’s numbered captions explain what to notice and why, distinguishing the most common tag from the tag with the highest lift, pointing out the overlap in points balances, and making clear that each credit bar represents only one or two customers. Total: +8/10.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Information design (+2): the candidate's labeled tables and explicit matched denominators make comparisons easier to scan than the baseline's prose lists. Flow (+1): it progresses logically from cohort definition to profiles, limitations, and actions, although its opening is method-heavy and the baseline's executive summary is a better entry point. Takeaway emphasis (0): bolded findings and numbered actions are useful, but the candidate drops the baseline's prominent headline that 47.3% of Paid customers account for 70.3% of Paid revenue. Concision (-1): the candidate repeats coverage caveats and several table findings in prose, captions, and recommendations; the baseline also repeats itself, but is shorter overall.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4): the candidate adds complement-based lifts, payment-status comparisons, and channel and operational profiles, while the baseline mostly reports within-cohort counts. Reasoning and evidence (+2): it verifies one transaction per customer and handles sparse credit coverage more cautiously than the baseline, but the 220-person check contains the target cohort, so it is not independent validation and cannot establish signals specific to payment. Practical grounding (+1): testing channel findings and reconciling credit fields are better grounded than the baseline's unsupported enrollment and credit-coverage targets, though the observed channel mix and cost do not justify reallocating spend yet. Impact anticipation (0): the candidate quantifies unpaid transaction value but does not establish recoverability or show that collections, rather than willingness to pay, explain the gap; the baseline foregrounds observed revenue concentration but likewise does not substantiate its predicted retention and revenue gains.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s two bar charts are clean and readable, but their long diagonal labels slow scanning. The candidate’s horizontal category labels, direct annotations, and sample sizes make most figures easier to read. Long titles, reliance on red and green, and different bar origins across the two lift charts keep the set from feeling fully consistent. Chart appropriateness & accuracy (+2/3): The baseline’s zero-based count bars correctly show within-cohort rankings. The candidate’s grouped share bars, 1×-centered tag lift, boxplots, and points scatter are better suited to comparing cohorts and distributions. However, the membership chart uses the full table while the adjacent lift table uses the non-cohort remainder; the labels disclose this, but readers must reconcile the two benchmarks. Text–visual synergy & insightfulness (+2/3): Both reports place takeaways beside their figures, but the baseline largely repeats the rankings. The candidate’s captions direct readers to specific contrasts, such as Diamond’s higher share and the overlap in points balances, and the credit caption makes clear that each cohort bar represents just one or two people. The amount caption overstates the overlap as near identity despite visibly lower Paid medians. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate’s funnel and side-by-side count, share, and lift tables make comparisons easier to interpret than the baseline’s prose; some headings still blur cohort size and matched sample size. Flow (+1/3): The progression from cohort definition to profiles, limitations, and decisions is more traceable, though the baseline’s executive summary gets to the point faster. Takeaways (0/2): Both use bold conclusions and explicit recommendations; the candidate’s priorities are more specific but arrive late in a seven-item list. Concision (−1/1): The candidate repeats findings across tables, prose, captions, and recommendations more often than the baseline. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate distinguishes 71 paid high-ticket customers from the baseline’s 220 all-status customers and adds comparisons by payment status, ticket size, and descriptor, including acquisition channel. The 220-person sensitivity cohort includes the 71, so agreement is not independent replication. Evidence and reasoning (+2/3): Unique-ID checks, matched denominators, base-rate lifts, and explicit credit-coverage limits improve substantially on the baseline’s inferences from raw counts and average ticket sizes. However, the candidate alternates between full-table and non-cohort baselines, and the claim that Key Account lift ‘flips’ from 1.53 to 1.01 is incorrect. Grounded decisions (+1/2): Reconciling credit sources and testing channel hypotheses are better supported than the baseline’s proposals to loosen credit terms or infer wealth from account type. Still, descriptive channel lift does not justify shifting spend, and the Diamond and High-Value tag findings warrant validation before targeting. Anticipated impact (0/1): The candidate quantifies the unpaid transaction pool, but similar ticket sizes establish neither willingness to pay nor recoverability; neither report credibly estimates the impact of its recommendations. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s section-level figures are easier to scan than the baseline’s dense four-panel dashboard, with readable horizontal category labels, direct annotations, and visible sample sizes. The baseline still has clear axes, useful value labels, and consistent colors across its membership panels. The candidate has some long titles, saturated red/green fills, and crowding around the boxplot’s 5,000 CNY line. Chart appropriateness & accuracy (+2/3): The baseline’s zero-based bars and histogram suit its descriptive tasks, but its histogram legend gives a median of 7,103 CNY while the prose says 7,084. The candidate’s boxplots, grouped share bars, and scatter overlay better support the comparisons in its narrative. However, the two lift charts use different bar origins despite sharing a 1× benchmark, and the membership chart uses the full-table comparator while the adjacent lift table uses the non-cohort remainder. Text–visual synergy & insightfulness (+3/3): The candidate places numbered figures beside their interpretation and uses captions to highlight the Diamond membership gap, the overlap in points balances, and the one- or two-customer credit bars. The baseline’s membership discussion aligns with its chart, but the tag prose singles out a category tied for first and the credit prose leads with average amounts while the chart shows counts. The candidate’s captions make the evidence easier to locate and interpret. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate makes cohort definitions, counts, denominators, and lifts easy to scan through labeled tables and selective bolding. The baseline is accessible but gives bare counts with little context; the candidate's opening denominator discussion is comparatively dense. Flow (+1/3): The progression from cohort definition to profiles, limitations, and actions is logical, though the baseline's shorter overview–findings–recommendations structure gets to the point faster. Takeaway emphasis (+1/2): The candidate highlights Diamond membership and the credit evidence gap where they arise and gives specific action headings, but a short executive summary would make the strongest findings easier to find. Concision (-1/1): Several lifts and coverage caveats recur in the findings, captions, robustness section, and recommendations; the baseline is less repetitive. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate explicitly isolates paid transactions above CNY 5,000 and compares matched subsets with base rates and other payment-status groups. It also examines channels, contracts, financials, and payment methods, while the baseline largely stops at tag and membership counts and a credit-data gap. Reasoning and evidence (+2/3): Join coverage, denominators, and lifts make claims much more interpretable than the baseline's inference from raw frequencies. However, the 220-customer comparison contains the 71 target customers, so it is a sensitivity check, not independent replication; mixed comparator definitions also reduce precision. Practical grounding (+1/2): The candidate gives more concrete next steps, particularly reconciling credit fields and testing channel differences, but recommends shifting spend before demonstrating channel-level conversion or return, and descriptive points comparisons do not rule out predictive usefulness. Anticipated impact (0/1): The unpaid high-ticket pool quantifies the scale of a possible follow-up, not recoverable revenue; pending and failed statuses do not establish willingness to buy or a collection problem. The baseline's implied effect of membership promotion is also untested. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s two bar charts are clean and titled, but the small type, steeply rotated tag labels, and lack of direct values slow comparisons. The candidate’s horizontal labels, direct annotations, and legends with sample sizes make its figures easier to scan. Some titles are crowded, and the black labels on red channel bars reduce contrast. Chart appropriateness & accuracy (+2/3): The baseline’s zero-based bars suit count comparisons but cannot show whether a category is over-represented. The candidate’s lift plots with 1.0 reference lines, grouped membership shares, and threshold-marked boxplots better match the comparisons in the text. The two lift plots use different bar origins, however, and the full-table comparator in the membership chart differs from the non-target comparator in the adjacent table, even though both are labeled. Text–visual synergy & insightfulness (+3/3): The candidate’s numbered captions direct readers to specific patterns—the Diamond share, the overlap in points balances, and the one- or two-customer credit bars. The baseline places charts beside the relevant claims, but its tag narrative singles out Long-term cooperation without acknowledging that High-Value Customer ties it at 21. Total: +8/10.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 8
+      }
+    ],
+    "completeness": 100,
+    "accuracy": 22.22222222222222,
+    "insightfulness": 75,
+    "rubric": 52.94117647058823,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 63.76470588235294
+  }
+}

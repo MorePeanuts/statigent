@@ -1,0 +1,316 @@
+{
+  "taskId": "dacomp-057",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 16,
+    "toolCalls": 14,
+    "tokens": {
+      "input": 32465,
+      "output": 10809,
+      "cacheRead": 222720,
+      "cacheWrite": 0,
+      "total": 265994
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 146841,
+    "tokens": {
+      "input": 187183,
+      "output": 5172,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 192355
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 2,
+      "toolCalls": 1,
+      "tokens": {
+        "input": 946,
+        "output": 214,
+        "cacheRead": 3775,
+        "cacheWrite": 0,
+        "total": 4935
+      }
+    },
+    "investigator": {
+      "modelCalls": 14,
+      "toolCalls": 13,
+      "tokens": {
+        "input": 31519,
+        "output": 10595,
+        "cacheRead": 218945,
+        "cacheWrite": 0,
+        "total": 261059
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "Completed the analysis in [final_result.md](final_result.md). It includes the supporting charts, risk assessment, and conditional budget recommendations.\n\n**Key limitation:** The available tables cannot defensibly identify individual campaigns meeting the requested criteria because the acquisition table lacks a campaign identifier and the available join produces many-to-many duplication. The report therefore presents three account-channel combinations as provisional investigation leads, not confirmed campaign findings.",
+  "startedAt": "2026-12-30T15:02:07.883Z",
+  "finishedAt": "2026-12-30T15:09:09.197Z",
+  "durationMs": 420386,
+  "runDurationMs": 264439,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Account × Channel Weighted Method",
+        "dimension": "completeness",
+        "reason": "Uses the December 31 anchor and retains source observations, but uses first-observed age rather than distinct report days, aggregates directly by window, and uses different window boundaries.",
+        "score": 0.25
+      },
+      {
+        "criterion": "1.1.A.2 — Account × Channel Weighted Method",
+        "dimension": "accuracy",
+        "reason": "Correctly computes CAC as summed spend divided by summed conversions. The primary ratio uses estimated LTV mass divided by spend rather than averaging the supplied ratio; neither the reference window values nor the eligible-campaign proxy join is delivered.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.3 — Account × Channel Weighted Method",
+        "dimension": "insightfulness",
+        "reason": "Clearly explains the missing campaign ID, shared proxy grain, and join fanout, but does not specify deduplicating by date when attaching the shared metrics.",
+        "score": 0.75
+      },
+      {
+        "criterion": "1.2.A.1 — Fixed Global Window + Metric Checklist",
+        "dimension": "completeness",
+        "reason": "Reports both windows’ CAC and LTV/CAC with changes and provides sophistication, efficiency percentile, diversity, retention, and scale context. Omits the campaign checklist for CPC, CTR, observed run days, and both spend windows.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.2 — Fixed Global Window + Metric Checklist",
+        "dimension": "accuracy",
+        "reason": "No reference campaign IDs or campaign-level metric rows are provided. Some recent account-channel sophistication, efficiency, and diversity values match, and FIN’s alternative decline estimate matches, but the main metrics differ.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.3 — Fixed Global Window + Metric Checklist",
+        "dimension": "insightfulness",
+        "reason": "Uses FIN/SHOPPING and ECOM/SEARCH trends in the diagnosis and correctly labels them as proxies, but concludes with three account-channel leads, including HLTH/DISPLAY, rather than three campaigns from the two reference pairs.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.1 — Flagged Set vs. Baseline Comparison",
+        "dimension": "completeness",
+        "reason": "Provides lifecycle-channel profiles, diagnostic fields, and pooled acquisition-row context, but not the three flagged versus 30 eligible campaign comparison or measured CPC/CTR changes.",
+        "score": 0.25
+      },
+      {
+        "criterion": "2.1.A.2 — Flagged Set vs. Baseline Comparison",
+        "dimension": "accuracy",
+        "reason": "The pooled row statistics are not the reference flagged and baseline campaign means. The requested CPC/CTR and baseline diagnostic averages are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Flagged Set vs. Baseline Comparison",
+        "dimension": "insightfulness",
+        "reason": "Recognizes FIN Decline × Shopping and Revival observations in ECOM Search and identifies weak efficiency signals, but does not quantify the two campaign patterns or establish lower sophistication and efficiency versus the eligible baseline.",
+        "score": 0.25
+      },
+      {
+        "criterion": "2.2.B.1 — Strategic Customer Segment Analysis",
+        "dimension": "completeness",
+        "reason": "Shows segment counts within flagged account-channel leads and a broader segment table with value and source signals, but not segment-specific decay metrics or proportions for the flagged campaigns.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.B.2 — Strategic Customer Segment Analysis",
+        "dimension": "accuracy",
+        "reason": "Does not produce the High Value B2B and Bargain Hunters campaign shares, growth/decline estimates, CPC changes, and segment-level flag pairings. The FIN cluster’s zero signals are consistent with one reference finding, but are measured at another grain.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.3 — Strategic Customer Segment Analysis",
+        "dimension": "insightfulness",
+        "reason": "Protects high-value coverage, freezes discretionary increases, and separates Search scaling leads from recovery work. It does not make the required Bargain Hunters-specific connection between scale, retention risk, and tighter loss controls.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.B.1 — Rule-Based Flag Accumulation",
+        "dimension": "completeness",
+        "reason": "Defines four explicit rules with equal one-point weights and tier cutoffs, short of six rules.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.B.2 — Rule-Based Flag Accumulation",
+        "dimension": "accuracy",
+        "reason": "Verifies proxy scores of 4, 3, and 3 across the three leads, with other pairs lower. It does not verify four triggers for each required campaign or compare trigger counts across campaigns.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.3 — Rule-Based Flag Accumulation",
+        "dimension": "insightfulness",
+        "reason": "Links weak efficiency and retention signals to diagnosis, holdouts, and quality checks, but does not map each individual flag to a specific operational action.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2.B.1 — Budget Linkage Matrix",
+        "dimension": "completeness",
+        "reason": "Provides a risk-led conditional pilot but no matrix crossing risk with last-30-day spend share or split at the 3% share threshold.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.2 — Budget Linkage Matrix",
+        "dimension": "accuracy",
+        "reason": "No campaign-level risk scores, spend shares, risk-weighted spend, or campaign-specific budget classifications are validated.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.3 — Budget Linkage Matrix",
+        "dimension": "insightfulness",
+        "reason": "Proposes a 10% discretionary holdout and 30-day review. Does not deliver differentiated cuts or the reference spend exposure and risk-weighted amount; appropriately avoids treating proxy spend as cash available to reallocate.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.1 — Phased Remediation + Scaling Guardrails",
+        "dimension": "completeness",
+        "reason": "Addresses both channel leads with audience, creative, and scaling ideas, but lacks a complete set of bidding, structure, frequency, and diversification actions for those combinations.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.2 — Phased Remediation + Scaling Guardrails",
+        "dimension": "accuracy",
+        "reason": "Grounds Shopping caution in weak efficiency and no scale signals and separates Search opportunities from recovery cohorts. Does not give Shopping bid, listing, negative-keyword, or margin actions, or the specified Search bidding, segmentation, and remarketing controls.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.3 — Phased Remediation + Scaling Guardrails",
+        "dimension": "insightfulness",
+        "reason": "Includes an immediate freeze, a 30-day review, and rollback conditions, but no two-week checkpoint or numerical CAC, LTV/CAC, CPC, and CTR targets.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.A.1 — Budget Migration + High-Value Segment Prioritization",
+        "dimension": "completeness",
+        "reason": "Quantifies a 10% discretionary pilot with an equal split between high-value tests and verified low-risk alternatives, but does not give campaign-specific reductions or a 10% reserve specifically for those alternatives.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.A.2 — Budget Migration + High-Value Segment Prioritization",
+        "dimension": "accuracy",
+        "reason": "Provides measured CAC and scale flags for two plausible recipient cells, but does not identify or validate recipient campaign IDs, risk scores, or capacity to absorb budget.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.3 — Budget Migration + High-Value Segment Prioritization",
+        "dimension": "insightfulness",
+        "reason": "Coordinates conditional reallocation with protection of high-value coverage and evidence-based scaling, but does not quantify funds freed or give a ranked, dollar-denominated campaign allocation.",
+        "score": 0.5
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s comparison tables and explicit metric definitions make the findings easier to check than the baseline’s plot-dependent prose, although the detailed join audit is dense. Flow (+1/3): The candidate progresses from the decision to the evidence, segment profiles, and next steps; the baseline has a simpler structure that is already easy to skim. Takeaways (+2/2): The candidate puts the decision not to move campaign budgets up front and clearly distinguishes investigation leads from confirmed findings. Concision (−1/1): It repeats attribution and sample-size caveats more often than necessary, whereas the baseline is substantially shorter. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate quantifies differences by account, channel, lifecycle, customer segment, and account stage, and tests an alternative aggregation that reverses the Health/Display ratio finding. The baseline names several dimensions but rarely substantiates comparisons. Evidence and reasoning (+3/3): The candidate defines the windows and metrics, quantifies join duplication, and separates observed reporting span from verified campaign age. The baseline does not show that its join supports the claim of 15 qualifying campaigns. Practical grounding (+2/2): The candidate ties actions to specific screening leads, requires verified budgets and attribution before transfers, and proposes a reversible pilot with rollback criteria; the baseline recommends reallocation on unverified campaign flags. Anticipated impact (0/1): The candidate is better at specifying what to measure and when to stop, but does not explain in much detail why the proposed interventions should improve incremental CAC or retained value in each case. Neither report offers a well-supported directional impact assessment. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3/4): The candidate uses readable percentage axes, restrained colors, selective point labels, and neatly aligned segment panels. The baseline’s campaign labels overlap and one runs into the color bar; its bubble sizes have no on-chart key. The candidate’s scatter still relies on its caption to explain the colors and threshold lines.\n\nChart appropriateness and accuracy (+2/3): The candidate’s scatter shows all 17 comparable pairs and marks both cutoffs, making it easier to distinguish qualifying points from near misses. Its zero-based horizontal bars support segment comparisons and agree with the accompanying table. The baseline’s bubble scatter is a reasonable choice for showing two change metrics plus context, but its title says “Relaxed Criteria” while the prose says “strict,” and it does not mark the cutoffs. The candidate also has an encoding flaw: the shaded area extends above the LTV/CAC cutoff, suggesting a broader qualifying region than the actual lower-right intersection.\n\nText–visual synergy and insightfulness (+2/3): The candidate explains what each dot represents, names the three flagged pairs in a nearby table, and uses the segment panels to highlight Enterprise’s high estimated value-to-cost ratio and frequent scale signals. The baseline does explain bubble size and color and refers readers to the top right, but it neither marks that region nor makes the relevant campaign labels easy to read. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s side-by-side tables make prior-to-recent movements and sample sizes easier to compare than the baseline’s long list, although the audit section is dense and reverses the 124/127 window counts relative to later sections. Organization (+1/3): The candidate leads with what can and cannot be concluded, then moves from evidence to decisions; the baseline is also clearly sectioned, but places important methodological qualifications in the appendix. Takeaways and actions (+1/2): The candidate clearly separates screening leads, actions that can be taken now, and transfers that require verification; the baseline’s action headings are clear but do not make that distinction. Concision (−1/1): The candidate repeats its attribution and provisionality caveats more often than necessary. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds window coverage, a weighting sensitivity check that reverses one signal, and joint lifecycle, channel, customer and account profiles. The baseline addresses similar business dimensions but relies on a narrower, purportedly flagged set; the candidate’s small cells still limit comparisons. Reasoning and evidence (+3/3): The candidate quantifies join fanout, distinguishes observed span from actual runtime, and explains how it computes CAC and estimated LTV/CAC. The baseline does not establish campaign-level attribution or explain its repeated −100% results, and its ten displayed CAC changes average 146.7%, not the reported 176.7%. Practical grounding (+2/2): Verified campaign identity, live budgets, and a reversible pilot with guardrails are better decision inputs than immediate cuts based on unverified campaign results; the candidate appropriately labels its 10% cap illustrative. Anticipating impact (+1/1): The candidate explains how to detect worsening incremental CAC or retention and when to roll back, whereas the baseline predicts stabilization without establishing the underlying cause. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses readable horizontal labels, aligned segment panels, a restrained palette, and direct labels for the three flagged points. The baseline has clear titles and axes, but black values are harder to read on its darkest heatmap cells, and its two-category bar chart needlessly rotates the labels. Chart appropriateness & accuracy (+2): The candidate’s scatterplot makes the joint CAC and LTV/CAC screen visible, and its sorted, zero-based bars support segment comparisons and match the adjacent table. The scatterplot does shade the area above the decline cutoff as well as below it, weakening the threshold cue. The baseline’s chart types are reasonable for grouped scores and counts, but its blank Shopping–Decline cell is not distinguished from the low end of the color scale. Text–visual synergy & insightfulness (+2): The candidate explains the thresholds, identifies what the red points represent, and ties the segment panels to the Enterprise result while clarifying that flag shares are shares of rows. The baseline correctly identifies Video–Decline as the highest heatmap cell, but its segment takeaway suggests an SMB Premium/VIP skew when the chart shows six Unknown, two SMB Premium, and no VIP category.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The candidate’s comparative tables and explicit labels make the evidence easier to interpret than the baseline’s scattered headline statistics, although the audit detail is dense. Flow (0/3): Both have clear headings; the candidate progresses logically from attribution limits to screening to action, but the long methods section slows that progression, while the baseline is easier to skim. Takeaways (+1/2): The candidate leads with the decisive limitation and distinguishes investigation leads from authorized budget moves; the baseline’s action tiers are also easy to find. Concision (−1/1): The candidate repeats several caveats that could have been stated once and referenced later. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate combines adjacent-window comparisons, lifecycle and customer/account/channel profiles, segment economics, retention and scale signals, and a weighting sensitivity check that reverses one flag. The baseline names several of these angles but supplies little comparable evidence across them. Reasoning and evidence (+3/3): The candidate defines metrics and denominators, quantifies join fanout, and correctly separates account-channel screening from campaign attribution and observed span from verified age. The baseline does not substantiate its eight-campaign population, decay classifications, or risk probabilities. Practical grounding (+2/2): A conditional pilot with verified budgets, eligibility checks and rollback criteria is more defensible than immediate 25–40% increases and assumed saturation; the candidate labels its pilot cap and triage cutoffs as conventions. Impact (+1/1): The candidate explains how verification and controlled testing could protect valuable acquisition while limiting exposure to worsening marginal CAC, without presenting benefit as guaranteed; the baseline gives percentage gains and dollar savings without a supporting calculation. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable horizontal labels, clear units, aligned panels, and restrained highlighting. The baseline has titles and legends but relies on rotated labels, raw field names, faint scatter markers, and inconsistent recommendation colors across panels. Chart appropriateness & accuracy (+2): The candidate’s scatterplot makes the two-threshold screen easy to check, and its sorted, zero-based segment bars agree with the adjacent table. The scatterplot shades the entire area right of +25%, though only the lower-right region meets both thresholds. The baseline uses sensible chart types in several places, but the blank Optimization heatmap row is unexplained. Text–visual synergy & insightfulness (+3): The candidate explains what the red points represent, qualifies them with sample sizes, and calls out Enterprise’s high estimated value-to-cost ratio and concentration of scale signals. The baseline’s budget counts match its prose, but its lifecycle and risk narratives discuss Growth and Mature stages that are not shown and cite 60% high risk for Decline where the heatmap shows 33.3%. Its priority matrix is left largely unexplained. Total: +8.",
+          "score": 8
+        },
+        "readability": 1,
+        "analyticalDepth": 10,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s tables make prior-to-recent changes, sample sizes, and segment trade-offs easier to scan than the baseline’s prose and pooled averages, though the data-audit section is dense. Flow (+1/3): The candidate moves from an executive assessment through methods and findings to a staged action plan; the baseline is shorter and cleanly organized, while the candidate makes readers pass through substantial validation detail before reaching the screen. Emphasis (+2/2): The opening distinguishes campaign-level conclusions from account-channel leads, and the numbered plan makes clear what to do now and what must wait. The baseline highlights actions too, but gives the headline campaign count without a corresponding list. Concision (−1/1): Repeated warnings about attribution, sample sizes, and source flags make the candidate less economical than the baseline. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The baseline names lifecycle, channel, and customer/account maturity dimensions but largely reports pooled summaries. The candidate quantifies their intersections, separates retention and scale signals by segment, identifies missing or sparse stages, and shows that one of three screening leads reverses on LTV/CAC under an alternative aggregation. Evidence and reasoning (+2/3): The baseline does not show how it identified 15 campaigns or substantiate its proposed drivers. The candidate specifies dates, formulas, and threshold rules, and uses join-cardinality and spend-reconciliation evidence to explain why campaign attribution is unsupported. Its methods section nevertheless appears to reverse the recent/prior row counts (124/127 versus 127/124 elsewhere), which should be reconciled. Practical grounding (+2/2): A conditional pilot with verification, holdouts, and rollback rules is more decision-ready than drastic cuts to an unsubstantiated campaign list; the test allocation is explicitly illustrative. Impact (+1/1): The candidate explains how protecting existing high-value coverage limits downside and ties expansion to incremental CAC and retention outcomes, whereas the baseline promises broader improvement without making the conditions for it clear. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3/4): The candidate uses larger, more legible typography, restrained colors, and aligned horizontal panels. The baseline has a clear title, axes, and legend, but its small type and angled labels are harder to scan. The candidate’s scatterplot could label the thresholds directly, and its shading would be clearer if it covered only the qualifying quadrant. Chart appropriateness and accuracy (+3/3): The scatterplot directly shows which account–channel pairs cross both thresholds, and the zero-based segment bars use a consistent category order across panels. The plotted leads and segment values agree with the accompanying tables. The baseline’s stacked bars are suitable for showing composition, but its two tallest stacks each approach 700 on an axis labeled ‘Number of Decaying Campaigns,’ contradicting the narrative’s total of 15. Text–visual synergy (+3/3): The candidate explains the thresholds and red points, connects the segment panels to the Enterprise finding, and clarifies that source flags are shares of rows rather than customer-level outcomes. The baseline’s prose identifies the dominant stages and channels, but it neither reconciles the count mismatch nor visualizes the two metrics that define decay. Total: +9.",
+          "score": 9
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 9
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s tables, explicit units, and bold distinction between screening leads and campaign findings make the evidence easier to interpret than the baseline’s mostly qualitative bullets, though the methods section is dense. Organization (+2/3): Both reports have clear headings, but the candidate builds a stronger progression from the executive finding through measurement, segment profiles, and decisions. Takeaways (+2/2): The candidate makes the immediate decision—no campaign-level transfer—and the next validation steps unmistakable; the baseline’s recommendations are easy to scan but less clearly prioritized. Concision (−1/1): The baseline is substantially tighter, and the candidate repeats attribution, small-sample, and source-flag caveats more often than needed. Total: +5.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares paired account-channel windows, checks sensitivity to weighting, and examines lifecycle, customer segment, and account stage jointly without treating sparse cells as trends. The baseline names several factors but does not substantiate the comparisons. Evidence and reasoning (+2/3): Explicit windows, formulas, thresholds, and a quantified join-fanout audit support the candidate’s refusal to infer campaign-level decay. The baseline asserts widespread deterioration and strong correlation without providing estimates or defining the comparison. The candidate does reverse the recent/prior row counts in one methods sentence, which should be reconciled with the later 127 recent and 124 prior counts. Grounded decisions (+2/2): The candidate separates investigation leads from authorized budget moves, labels the pilot cap illustrative, and specifies eligibility and rollback criteria; the baseline recommends shifts without establishing eligible recipients or validating its metrics. Potential impact (+1/1): The candidate explains how the pilot would limit exposure and protect high-value acquisition while testing incremental CAC and retention, rather than assuming that diversification or refreshes will improve efficiency. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline scatter is uncluttered and readable, but its points are anonymous and its decimal rate axes lack units and a comparison period. The candidate uses explicit percent axes, restrained colors, direct labels for flagged pairs, and aligned segment panels with a clear legend. One scatter label sits close to the threshold line, and the shading would be clearer if confined to the qualifying quadrant. Chart appropriateness & accuracy (+3/3): Both use scatterplots appropriately for paired changes, but only the candidate marks both screening cutoffs and plots the signed changes in a way readers can verify against the adjacent table. Its zero-based horizontal bars use a consistent segment order and separate ratios from row percentages. The baseline shows neither screening cutoffs nor a clear visual pattern supporting its claim of strong correlation. Text–visual synergy & insightfulness (+3/3): The baseline names accounts that readers cannot locate in its plot. The candidate explains what each dot and panel represents, links the three labeled leads to exact values and sample counts, and uses the segment panels to highlight Enterprise’s high estimated value-to-cost ratio and prevalence of scale flags without presenting those flags as verified outcomes. Total: +9.",
+          "score": 9
+        },
+        "readability": 5,
+        "analyticalDepth": 9,
+        "visualization": 9
+      }
+    ],
+    "completeness": 50,
+    "accuracy": 18.75,
+    "insightfulness": 66.66666666666667,
+    "rubric": 31.944444444444443,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 55.166666666666664
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "taskId": "dacomp-077",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 108,
+    "toolCalls": 104,
+    "tokens": {
+      "input": 86486,
+      "output": 52622,
+      "cacheRead": 5251968,
+      "cacheWrite": 0,
+      "total": 5391076
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 172776,
+    "tokens": {
+      "input": 321741,
+      "output": 5605,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 327346
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 21,
+      "toolCalls": 22,
+      "tokens": {
+        "input": 22967,
+        "output": 9554,
+        "cacheRead": 468992,
+        "cacheWrite": 0,
+        "total": 501513
+      }
+    },
+    "investigator": {
+      "modelCalls": 87,
+      "toolCalls": 82,
+      "tokens": {
+        "input": 63519,
+        "output": 43068,
+        "cacheRead": 4782976,
+        "cacheWrite": 0,
+        "total": 4889563
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "All numbers verified. The report is complete and internally consistent.\n\n**`/workspace/final_result.md`** — with figures in `/workspace/report/`.\n\n## Key findings\n\n**The hidden-value hypothesis is confirmed for exactly one feature.**\n\n`FEAT_00109` **Quick Actions** (Mobile Features): 198 monthly active visitors, **+192 CLV points** (SE 60.6, p = 0.0016, 95% CI 73–311), the 4th of only 4 features surviving Benjamini–Hochberg FDR across 180 tests. It is the sole feature that is simultaneously low-usage, positive, FDR-significant, and confirmed under a second outcome (`user_value_score`: +9.83, p = 0.0003) and ridge shrinkage.\n\n**The candidate pool is tiny.** Only **8 of 180** features fall below the 200-MAV threshold (median MAV is 2,318), so the low-usage search space is small by construction. Of those 8, 5 have positive point estimates and 1 is significant.\n\n**The rest is a power problem, not proof of no value.** Standard errors for low-usage features are 60–119 CLV points — a minimum detectable effect of ±120–240, *larger than the effects being sought*. 5-fold cross-validated R² is **−0.32**, so these coefficients are diagnostic within a 1,000-visitor sample, not predictive.\n\n## Three constraints that shaped the analysis\n\n1. **The MAV definition matters, and I chose deliberately.** `pendo__feature_daily_metrics` is a perfectly balanced 180×90 panel, so **MAV = Σ(daily `count_visitors`)/3**. Under two alternative readings the below-threshold count swings from 8 to 47 to 134 — **but Quick Actions appears in the hidden-value set under all three**, so the conclusion is robust even though the candidate pool is not.\n2. **Linkage is 12.5%.** `pendo__visitor_feature` connects only 1,000 of 8,000 visitors to features. Every coefficient is conditional on that subsample.\n3. **Several shipped columns are internally inconsistent and were excluded.** `feature_adoption_rate` × 180 implies 80.8 features/visitor while the actual is 14.3; `average_daily_*` is not `sum/count_active_days` on any row; `usage_intensity` carries no usage signal; 30 of 47 CLV columns are 100% NULL. There is also **no monetary column anywhere** — CLV here is a score proxy.\n\n## Two corrections worth noting\n\n- The product team's \"12 features per visitor\" is **understated** — actual mean is 14.3, median 14, only 27.9% of visitors use ≤12.\n- Adoption breadth is uncorrelated with CLV (corr 0.02) and click volume is near-uniform (80% from the top 125 of 180) — so the standard \"most-used feature\" ranking would have missed Quick Actions entirely.",
+  "startedAt": "2026-12-30T22:39:55.219Z",
+  "finishedAt": "2026-12-31T01:28:34.651Z",
+  "durationMs": 566148,
+  "runDurationMs": 376386,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Four-table field mapping",
+        "dimension": "completeness",
+        "reason": "The report and schema inspection identify the four core tables and the requested fields for visitor value, feature usage, catalogue metadata, and daily counts.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Four-table join process",
+        "dimension": "accuracy",
+        "reason": "The analysis links outcomes by visitor_id and merges metadata and aggregated daily counts by feature_id. It does not filter last_click_at or aggregate daily counts over the specified 30 days.",
+        "score": 2
+      },
+      {
+        "criterion": "1.1.A.3 — Closed loop and NULL handling",
+        "dimension": "insightfulness",
+        "reason": "The report explains the feature-to-visitor-to-value linkage and leaves unpopulated value fields unused rather than imputing them.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.1 — Unified 30-day window",
+        "dimension": "completeness",
+        "reason": "Inspection found October 14 as the latest lifecycle event date, but the report did not adopt September 15–October 14 as its fixed window.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Active sample SQL and count",
+        "dimension": "accuracy",
+        "reason": "No active_30 query or 7,749-visitor result was produced. The models instead use 1,000 linked visitors without the prescribed activity filter.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Consistent active_30 reuse",
+        "dimension": "insightfulness",
+        "reason": "The analysis does not construct or reuse active_30; usage and value estimates use different scopes.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.B.1 — Daily-metrics approximation",
+        "dimension": "completeness",
+        "reason": "The response computes a daily mean over 90 days, but does not describe the prescribed 30-day daily mean or explain that summing daily counts counts repeat visitors on multiple days.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.B.2 — Approximation comparison and ratio quantiles",
+        "dimension": "accuracy",
+        "reason": "The analysis computes daily-count aggregates and compares alternative usage measures, but never compares the 30-day daily mean to deduplicated MAU_30d or reports the required ratio quantiles. Its primary proxy is visitor-days scaled to 30 days, not unique monthly visitors.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.B.3 — Proxy versus standard MAU",
+        "dimension": "insightfulness",
+        "reason": "The report treats the daily-count proxy as the preferred measure rather than using deduplicated visitor_feature counts as the standard.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — 30-day treatment and control",
+        "dimension": "completeness",
+        "reason": "Users and non-users are defined within the linked subset, not within the same 30-day active cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Welch test and raw uplift anchors",
+        "dimension": "accuracy",
+        "reason": "The notebook computes group sizes, means, and raw differences. It does not compute Welch standard errors or t-statistics, and the raw uplift values do not match the anchors.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.3 — Raw ranking and activity bias",
+        "dimension": "insightfulness",
+        "reason": "Four of the expected features lead the raw ranking, but Quick Actions replaces Customer Surveys in fifth place. The report discusses co-usage and checks feature breadth, but does not establish the requested high-activity concentration caveat.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Usage-intensity stratification",
+        "dimension": "completeness",
+        "reason": "The response excludes usage_intensity and does not report active_30 stratum sizes or weights.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Stratified formula and anchors",
+        "dimension": "accuracy",
+        "reason": "No stratum-specific differences, population-weighted estimates, or required anchors are produced.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Raw versus weighted interpretation",
+        "dimension": "insightfulness",
+        "reason": "The comparison is raw versus feature-indicator OLS, not raw versus usage-intensity weighting.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3 fallback — Advanced model coverage (closest to 2.3.A)",
+        "dimension": "completeness",
+        "reason": "The response fits a joint 180-indicator OLS model and adds ridge and cross-validation. This is a substantive adjustment approach, but neither prescribed advanced path is implemented.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3 fallback — Advanced model accuracy (closest to 2.3.A)",
+        "dimension": "accuracy",
+        "reason": "Coefficients, uncertainty, multiplicity checks, and held-out scores are supplied, but the no-intercept OLS absorbs baseline value into feature coefficients. There is no control-model residualization, Lasso selection, HC3 inference, or matching, and the required anchors are absent.",
+        "score": 2
+      },
+      {
+        "criterion": "2.3 fallback — Advanced model conclusion (closest to 2.3.A)",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately distinguishes poor held-out predictive performance from in-sample association, and Advanced Reporting ranks highly in both analyses it ran. It does not establish agreement across raw, stratified, and residualized estimates or validate the Security Audit result.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — Hidden-value screening rule",
+        "dimension": "completeness",
+        "reason": "There is an explicit low-usage, positive, FDR-significant screen, but it substitutes a visitor-day proxy and OLS for deduplicated MAU, weighted uplift, and inverse-variance z, and omits the minimum 30-day treated count.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Hidden-value leaderboard anchors",
+        "dimension": "accuracy",
+        "reason": "The report selects Quick Actions under its alternative screen and does not reproduce the qualifying Shipping Calculator, Customer Segmentation, and Email Campaigns rows or their anchor statistics.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Business meaning of low usage and high value",
+        "dimension": "insightfulness",
+        "reason": "The report illustrates low engagement share and a positive association for Quick Actions, but does not identify the fulfillment, targeting, and outbound automation themes of the specified qualifying features.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Gain-to-200 scenario definition",
+        "dimension": "completeness",
+        "reason": "No incremental gain-to-200 formula or scenario is defined.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Feature and area gain anchors",
+        "dimension": "accuracy",
+        "reason": "No feature-level or product-area potential gains are calculated.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Investment and marginal-effect validation",
+        "dimension": "insightfulness",
+        "reason": "The recommendation is to promote Quick Actions, not to prioritize fulfillment and customer segmentation and gradually validate marginal gains.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.1 — MAU–uplift correlation coverage",
+        "dimension": "completeness",
+        "reason": "The usage-versus-coefficient scatter is relevant, but the report does not calculate the requested Pearson correlation on the n_treat_30 ≥5 sample.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.2 — Correlation and window sensitivity anchors",
+        "dimension": "accuracy",
+        "reason": "The cited correlations concern other quantities. Neither the MAU–uplift correlation near 0.120 nor the 90-day treatment-label sensitivity is reported.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.3 — Scale versus value conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report argues for looking beyond popularity, but does not substantiate the specified weak feature-level scale–value relationship or recommend balancing hidden-feature activation with foundational expansion.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Feature-specific activation strategies",
+        "dimension": "completeness",
+        "reason": "Surfacing Quick Actions in primary navigation is one concrete activation tactic; the report does not provide at least three strategies for the leading features.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Data-linked experiment design",
+        "dimension": "accuracy",
+        "reason": "The report ties the Quick Actions navigation test to the observed association, but does not specify randomization, primary and secondary metrics, observation length, or a comparable design for Shipping Calculator.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.3 — Quarterly goals and causal validation",
+        "dimension": "insightfulness",
+        "reason": "The report correctly warns that associations are not causal and suggests a test, but sets no quantitative next-quarter adoption or incremental CLV goals.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s executive table and side-by-side estimates make uncertainty and competing definitions easier to scan, although the baseline’s single table is simpler. Flow (+1/3): The candidate progresses from the finding through data constraints and results to decisions; the baseline flows cleanly too, and the candidate’s out-of-order figure references interrupt its progression. Emphasis (+1/2): The candidate more clearly separates the main finding, its caveats, and what to do next. Concision (−1/1): It repeats the Quick Actions result and sample-size caveats across several sections, while the baseline is notably leaner.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s user averages, comparing users and non-users, adjusting for co-usage, varying the usage definition and outcome, and checking out-of-sample performance. Reasoning and evidence (+2/3): Confidence intervals, multiple-testing correction, and explicit sample coverage are substantial gains over the baseline’s untested claims of significant impact. But summing daily visitor counts measures visitor-days, not distinct monthly visitors, so the exact one-feature conclusion applies only to the chosen proxy. The candidate also mislabels an approximate confidence-interval half-width as a minimum detectable effect. Practical grounding (+1/2): Retesting other candidates and improving linkage are better supported than the baseline’s broad investment recommendation, but the candidate’s own directive to fund Quick Actions and claim that it is cheap to improve go beyond the evidence. Impact anticipation (0/1): The candidate is clearer about what should not be expected from the predictive model, but neither report establishes that promotion would improve customer value; a controlled rollout with a prespecified outcome would address that question.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate uses readable type, numbered figures, labeled axes, and a distinctive star that makes Quick Actions easy to find. The baseline is compact, but its small type and nearly all-red scatter make the legend distinction ineffective. The candidate still has visible polish issues: Figure 2’s title is clipped and its legend covers intervals, Figures 3–4 have overlapping labels, and Figure 1’s long leader lines add clutter. Chart appropriateness & accuracy (+2/3): The baseline scatter is suitable for showing usage against average CLV, but the 200 threshold lies outside the displayed range and red marks low usage alone, not high value. The candidate’s log-scale scatter places the usage and zero thresholds in view, its ranked chart shows uncertainty, and its equality line and cumulative curve suit their comparisons. Figure 1’s overlaid histograms use different bin widths, however, and Figure 2 does not clearly distinguish nominal significance from the report’s FDR criterion. Text–visual synergy & insightfulness (+2/3): The baseline names its highest points and supplies a matching table; the candidate goes further with figure-specific takeaways, clear links between the starred point and the headline, and panel-level references to adoption and concentration. Those links are weakened by textual mismatches: the Figure 3 discussion blurs the entire low-usage region with the positive-value quadrant, and the Figure 4 discussion says Shipping Calculator’s interval crosses zero when the plotted interval and table put its lower bound just above zero. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s executive table, side-by-side comparisons, and ‘What it shows / Why it matters’ captions make complex results easier to scan than the baseline’s mostly list-based presentation, though the main results table is dense and partly incomplete. Flow (+1/3): The candidate ties data constraints to usage screening, modeling, and recommendations more explicitly; the baseline is shorter and has a clear conventional structure of its own. Takeaways (+1/2): The candidate keeps Quick Actions and the measurement gap in view, while the baseline also provides prominent, actionable recommendations. Concision (−1/1): Repeating the same finding and caveats across the summary, results, limitations, and recommendations adds length without much clarity. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+3/4): The candidate adds usage-definition sensitivity, naive versus co-usage-adjusted estimates, ridge and cross-validation checks, a second outcome, and portfolio engagement diagnostics. The baseline offers useful engagement controls and a negative-feature audit, but fewer executed checks. Evidence (+1/3): Documenting linkage coverage, uncertainty, and multiple-testing correction is a material improvement over the baseline’s nominal tests. However, summed daily visitor counts divided by three measure monthly visitor-days, not distinct monthly visitors; that distinction is decisive at a cutoff of 200, especially for Quick Actions at 198. The candidate also counts five positive low-usage estimates but lists four, mistakes confidence-interval widths for minimum detectable effects, and uses an apparently related outcome as corroboration rather than independent validation. Decision grounding (+1/2): The candidate avoids presenting the baseline’s 258,219-point extrapolation as an investment opportunity and makes a stronger case for better measurement, but ‘fund Quick Actions’ and the claim that it is cheap to improve go beyond the evidence. Impact anticipation (0/1): The baseline’s adoption scenario has clearer direction and the baseline gives more explicit experiment guardrails, but its projected gains are unsupported; the candidate proposes a concrete navigation test without a well-supported forecast of its effects. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1/4): The candidate uses clearer typography, explicit scale labels, and more informative legends than the baseline, whose scatter has crowded labels and only one labeled x-axis tick. However, the baseline’s top-10 bar chart is cleaner than the candidate’s top-20 chart, whose title is clipped and whose legend covers some confidence intervals. The candidate also has overlapping scatter labels and long leader lines in its histogram. Chart appropriateness & accuracy (+1/3): Both reports use suitable scatterplots and sorted horizontal bars. The candidate adds useful confidence intervals, zero and threshold reference lines, and a cumulative click-share curve. Its histogram overlays differently binned counts across the cutoff, though, and Figure 2 does not clearly distinguish nominal significance from FDR significance. Text–visual synergy & insightfulness (+2/3): The candidate places figures beside the relevant findings, explains how to read them, and explicitly cites Figure 5 panels later. The baseline’s charts support its ranking and adoption findings, but are largely grouped in a separate section with descriptive captions. The candidate’s lead is tempered by its Figure 4 commentary: many points lie above the equality line, and Shipping Calculator’s plotted interval stays just above zero rather than crossing it. Total: +4.",
+          "score": 4
+        },
+        "readability": 3,
+        "analyticalDepth": 5,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s executive table and side-by-side estimates make complex results easier to inspect, though the wide, partly incomplete rankings table is harder to scan than the baseline’s top-10 list. Organization (+1/3): The progression from data constraints to screening, modeling, and decisions makes the argument easier to trace, although the adoption discussion interrupts the thread and some cross-references are off. Takeaway emphasis (+1/2): The candidate foregrounds both Quick Actions and the measurement gap; the baseline also makes its priorities and next steps easy to find. Concision (−1/1): The candidate repeats the main estimate and several caveats across the summary, results, limitations, and recommendations.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds usage-definition sensitivity, raw versus adjusted comparisons, an alternate outcome, ridge, and cross-validation; the baseline’s product-area breakdown is useful but its median quadrants are largely descriptive. Reasoning and evidence (+2/3): Sample coverage, intervals, multiple-testing correction, and the association-versus-causation distinction substantially improve on the baseline’s opaque scoring. But summing daily distinct counts does not yield monthly unique visitors, so the eight-feature screen is proxy-dependent; roughly twice the SE is not a power-based minimum detectable effect, and the correlated alternate outcome is not independent validation. Grounded decisions (+1/2): Testing Quick Actions and improving linkage are better supported than funding the baseline’s top five on an assumed return, but the candidate itself jumps from association to funding and assumes low usage means low improvement cost. Impact (+1/1): The candidate gives a testable direction for promotion and reports poor out-of-sample performance rather than treating doubled usage as $1.49M of incremental value and 2x ROI without causal lift or cost evidence. The baseline’s explicit A/B testing safeguard is worth retaining.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s restrained palette, numbered figures, and consistent Quick Actions highlight make the main finding easier to locate than in the baseline’s crowded dashboards, which include literal newline markers and an empty customer-tier panel. The candidate still has a clipped Fig. 2 title, long leader lines in Fig. 1, and overlapping scatterplot labels. Chart appropriateness & accuracy (+1/3): Ranked coefficients with confidence intervals, a y=x reference line, and a cumulative click-share curve fit their tasks well. The baseline also uses sensible histograms and scatterplots, but its top-ten priority chart encodes CLV rather than priority score in bar length. The candidate’s Fig. 1 overlays differently binned counts on a log axis, and Fig. 2 does not say whether its significance colors reflect raw or FDR-adjusted tests. Text–visual synergy & insightfulness (+2/3): The candidate’s 'What it shows / Why it matters' captions and panel-specific references connect the threshold, Quick Actions outlier, and adoption patterns to visible marks more directly than the baseline’s generic image captions. The gain is tempered by the Fig. 4 commentary: several highlighted points sit above the diagonal, and Shipping Calculator’s displayed interval does not cross zero as claimed.",
+          "score": 5
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The opening scorecard, labeled tables, and figure explanations make a much more technical report navigable; the baseline is easier to scan, and the candidate's wide results table and shifting terminology add friction. Logical flow (+1/3): The candidate proceeds from data constraints through modeling to decisions and reproducibility, while the baseline has a clean, simpler arc; out-of-order figure numbering and a muddled quadrant description interrupt the candidate's flow. Takeaways (+1/2): Both foreground Quick Actions, but the candidate also highlights the measurement priority and distinguishes the lead candidate from features worth retesting. Economy (−1/1): The baseline is tighter; the candidate repeats the headline estimate, significance, and caveats across several sections. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline's low-usage/top-quartile screen by comparing raw and co-usage-adjusted estimates, testing alternative usage definitions and outcomes, checking out-of-sample performance, and examining engagement breadth and concentration. Reasoning and evidence (+2/3): Sample coverage, uncertainty intervals, and multiple-testing correction make the evidence materially stronger than the baseline's unsupported claim of significance. However, summed daily counts measure visitor-days, not distinct monthly visitors, so the exact hidden-feature count is conditional on a proxy. The candidate also treats roughly two standard errors as a minimum detectable effect without specifying power, sometimes labels nonsignificant results 'no effect,' and overstates independence of the correlated outcome check. Grounded decisions (+1/2): Improving linkage and retesting selected features are more evidence-based than immediately expanding and promoting the feature, and the navigation experiment is concrete. Still, the recommendation to fund Quick Actions and the claims about low improvement cost and future sample size are not established; the baseline's user interviews remain a useful low-risk step. Anticipated impact (0/1): The candidate is more cautious than the baseline about lift, but neither establishes what promoting Quick Actions would do to customer value or clearly specifies how to measure that impact. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1/4): The baseline scatter is clean and restrained, but its small type and linear usage axis crowd the points near the cutoff. The candidate uses larger labels, a log usage axis, and a distinctive star that makes Quick Actions easy to find. Long leader lines in Fig. 1, a clipped title and legend over error bars in Fig. 2, and overlapping labels in Figs. 3–4 limit the gain in polish. Chart appropriateness & accuracy (+1/3): The baseline’s threshold scatter suits its screening question. The candidate adds useful encodings for other comparisons: ranked bars with confidence intervals, a scatter with an equality line, and a cumulative click-share curve. However, Fig. 1 overlays differently binned counts and lets the first overall bin straddle the cutoff, making the below-threshold count hard to read. Fig. 2 also leaves the significance criterion unclear in its legend. Text–visual synergy & insightfulness (+2/3): The baseline clearly introduces its scatter and identifies Quick Actions. The candidate ties each figure to a specific takeaway, including the narrow candidate pool, ranking changes, and the 80% click-share marker. The gain is tempered by two text–chart mismatches: Fig. 3’s discussion conflates all eight low-usage points with the five in the positive-value quadrant, and the text says Shipping Calculator’s interval crosses zero even though the plotted interval starts just above it.",
+          "score": 4
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The executive table, explicit definitions, and figure explanations make a much more complex analysis scannable than the baseline, although some result tables are dense and the quadrant description conflates all eight low-usage features with the five positive ones. Flow (+1/3): The candidate progresses from headline to data constraints, evidence, and decisions; the baseline is already logically organized and faster to navigate. Takeaways (+2/2): The candidate prominently names Quick Actions and separates the finding from the need for better measurement, whereas the baseline gives four names and mostly generic actions. Brevity (−1/1): The candidate repeats the Quick Actions result and sample and power caveats more often than needed; the baseline is tighter. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Compared with the baseline’s single usage and top-quartile screen, the candidate compares usage definitions, raw and adjusted associations, alternative outcomes, regularization, and out-of-sample performance. The alternative outcome is correlated with the primary proxy, so it is not independent validation. Reasoning and evidence (+2/3): Sample coverage, uncertainty, multiple-testing correction, and the distinction between association and causation substantially improve on the baseline’s unsupported lift claims. However, summed daily unique counts measure visitor-days, not distinct monthly visitors, weakening the headline threshold classification; roughly two standard errors describe a confidence-interval half-width, not a power-based minimum detectable effect. Grounded decisions (+1/2): Retesting candidates and expanding linkage are more concrete than generic upsells, but the observational result supports testing Quick Actions promotion, not funding on the assumption that low volume makes improvements cheap or that a longer window guarantees the target sample. Impact anticipation (0/1): The candidate is more cautious than the baseline’s promise of higher ROI, but neither establishes the likely direction of incremental customer value from promotion. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable axes, restrained colors, and clear focal cues, particularly the Quick Actions star and the three-panel layout in Figure 5. The baseline scatter has labeled axes but dense, overlapping annotations and no visual distinction for qualifying features. The candidate still has a clipped Figure 2 title, overlapping labels in Figures 3–4, and long leader lines in Figure 1. Chart appropriateness & accuracy (+2): The candidate pairs a threshold scatter with ranked estimates and confidence intervals, an identity-line comparison, and a cumulative-share curve. The baseline’s scatter is appropriate in principle, but neither cutoff is shown and the table’s CLV values (11,000–12,000) are far outside the plotted range (roughly 250–630). The candidate loses some credit because Figure 1’s broad first bin straddles the 200-MAV cutoff, and Figure 4’s Shipping Calculator interval stays just above zero despite the prose saying it crosses zero. Text–visual synergy & insightfulness (+2): The candidate’s figure-by-figure explanations and panel references connect the visuals to specific findings, especially Quick Actions and the 80% click-share marker. The baseline claims its listed features are labeled on the plot, but the image does not substantiate that list. The candidate’s quadrant wording also blurs the distinction between all eight low-usage features and the five in the positive upper-left quadrant. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 7
+      }
+    ],
+    "completeness": 20,
+    "accuracy": 17.5,
+    "insightfulness": 20,
+    "rubric": 18.333333333333332,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 43
+  }
+}

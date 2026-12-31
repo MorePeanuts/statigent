@@ -1,0 +1,358 @@
+{
+  "taskId": "dacomp-026",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 95,
+    "toolCalls": 89,
+    "tokens": {
+      "input": 96423,
+      "output": 57708,
+      "cacheRead": 5836032,
+      "cacheWrite": 0,
+      "total": 5990163
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 218218,
+    "tokens": {
+      "input": 455559,
+      "output": 5754,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 461313
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 13,
+      "toolCalls": 12,
+      "tokens": {
+        "input": 18012,
+        "output": 10758,
+        "cacheRead": 201856,
+        "cacheWrite": 0,
+        "total": 230626
+      }
+    },
+    "investigator": {
+      "modelCalls": 82,
+      "toolCalls": 77,
+      "tokens": {
+        "input": 78411,
+        "output": 46950,
+        "cacheRead": 5634176,
+        "cacheWrite": 0,
+        "total": 5759537
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "The analysis is complete and saved to `/workspace/final_result.md`, with 11 charts in `report/charts/`.\n\n**What the assessment found**\n\nI identified the **202 Level 5 events** (of 999) via `disaster_events.Disaster Severity Level`, verified that all six resource tables join 1:1 on the event ID with zero nulls, and assessed effectiveness in four dimensions. I deliberately did *not* use `operations1.Emergency Level` for selection — it's a separate coding that splits the same 202 events across Black/Orange/Red/Yellow.\n\nThe headline results:\n\n- **The mix is transport-heavy and care-light.** Against documented anchors, 94.5% of events meet a transport-volume norm and 74.8% meet a food norm, but only 25.2% meet the shelter norm, 11.9% water, 9.4% staffing, 5.0% medical staffing. The median event has 0.47 personnel per 1,000 affected and 0.93 L of water per affected person.\n- **Readiness, not headcount, is the human-resources constraint** — ~70% of events are not in the top readiness state on PPE, comms equipment, or training, while staff availability averages a healthy 85.1%.\n- **Financial labels don't organise anything measurable.** Utilization is flat across funding states (51.3 / 51.5 / 47.9%), and the ten largest absolute resource gaps split 4 Adequate / 4 Critical / 2 Limited. The cost-benefit ratio is orthogonal to spend (r = −0.014).\n- **No resource anchor predicts delivery success.** Max |r| with DSR is 0.13 (inventory accuracy); max R² = 0.018; no categorical anchor reaches significance. Counter-intuitively, \"Sufficient\" allocation has the *lowest* DSR.\n\n**Two data-integrity findings I flagged rather than silently fixed** (no cleaning, as instructed): `personnel.total` is never the sum of its four sub-categories (corr −0.006; volunteers exceed `total` in 160/202 rows), so composition shares use the sub-category sum as denominator; and `Available Capacity` exceeds `Storage Capacity` in 9 rows, so that ratio is reported as a median only.\n\nI also carried one calibration caveat into the report: the water and food anchors are per-day norms compared against a single point-in-time stock, so the hit-rates are generous upper bounds — time-scaling by the implied ~9.9 delivery days cuts water from 11.9% to 4.0%.\n\nA verification pass caught one error in my draft (logistics/security shares were misstated and summed to 97.6%); that's been corrected to 16.4% and 8.2%. All other 44 spot-checked figures matched the computed CSVs, and all 11 image links resolve.",
+  "startedAt": "2026-12-30T18:51:22.430Z",
+  "finishedAt": "2026-12-30T19:51:22.834Z",
+  "durationMs": 699372,
+  "runDurationMs": 457065,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Event source and filter",
+        "dimension": "completeness",
+        "reason": "Names the SQLite source, the disaster_events table, and the exact text filter on Disaster Severity Level. Correctly distinguishes this field from operations1.Emergency Level.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Verified count",
+        "dimension": "accuracy",
+        "reason": "The reproducible filter returns exactly 202 rows and 202 distinct IDs. The analysis also verifies the five disaster-type counts and preserves the event roster in the event-level CSV.",
+        "score": 3
+      },
+      {
+        "criterion": "2.1.A.1 — Human-resource efficiency model",
+        "dimension": "completeness",
+        "reason": "Parses all five staffing fields, joins operations data, and computes staffing and readiness metrics. It does not measure resource-state transitions or construct the required normalized score with a labor-cost penalty.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Human-resource anchors",
+        "dimension": "accuracy",
+        "reason": "The notebook's 191.11-day estimated duration matches the duration anchor, but declared staffing averages 258.3 versus 140±7. The raw medical-to-total ratio averages 34.0% but exceeds 100% in some records; the reconciled category-based share is 9.1%. Sufficient allocation is 74/202 (36.6%), outside the stated band.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Staffing cases and implementation",
+        "dimension": "insightfulness",
+        "reason": "Offers readiness and staffing recommendations but not three ranked configurations with efficiency scores, at least three quantified success factors, and a concrete Level 4–5 implementation plan.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Staffing archetypes",
+        "dimension": "completeness",
+        "reason": "Descriptive comparisons by emergency level, response phase, and disaster type are not K-means clustering of staffing allocations.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Clustering validation",
+        "dimension": "accuracy",
+        "reason": "No k=3–5 procedure, centroids, silhouette threshold check, cross-validation, or cluster profiles are provided.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Golden configuration and decision flow",
+        "dimension": "insightfulness",
+        "reason": "The type comparisons describe observed service ratios, not optimal staffing share ranges. No golden cluster or type–scale–geography decision flow is delivered.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.1 — Basic financial statistics",
+        "dimension": "completeness",
+        "reason": "The basic-statistics path fits: reports budget, utilization, component costs and shares, total cost, funding status, and per-person costs. It does not compute outcome-per-dollar ROI or a financial composite.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.B.2 — Financial computation accuracy",
+        "dimension": "accuracy",
+        "reason": "Source-backed calculations reproduce the $5.196M mean budget, 50.2475% mean utilization, $1.815M mean summed cost, and component shares. The report inconsistently rounds utilization to 50.3% in some passages, but the main table gives the correct 50.25%.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.B.3 — Preliminary financial assessment",
+        "dimension": "insightfulness",
+        "reason": "Interprets utilization, funding-state differences, and the skew in gap and cost ratios. It also distinguishes the stored costbene field from a measured return, although calling it a ratio and asserting that labels convey no risk ordering go beyond the evidence.",
+        "score": 1
+      },
+      {
+        "criterion": "2.4.A.1 — Financial risk model",
+        "dimension": "completeness",
+        "reason": "Compares funding states and gap ratios with delivery success, but does not combine them into a financial risk score.",
+        "score": 0
+      },
+      {
+        "criterion": "2.4.A.2 — Funding-status tests and gap impact",
+        "dimension": "accuracy",
+        "reason": "Computes group means, an omnibus ANOVA, and a gap-ratio correlation. It does not supply the required group mean±SD output, t-tests, gap-impact coefficient β, or risk matrix.",
+        "score": 0
+      },
+      {
+        "criterion": "2.4.A.3 — Risk mitigation and escalation",
+        "dimension": "insightfulness",
+        "reason": "The evidence includes a critical-funding event with 98% delivery success, but does not explain its mitigations or provide the required safeguards and three-tier warning and funding flow.",
+        "score": 0
+      },
+      {
+        "criterion": "2.5.B.1 — Basic material statistics",
+        "dimension": "completeness",
+        "reason": "Parses Inventory resources JSON and reports stock statistics, linked hub measures, and demand-normalized reserves. This is the basic-statistics path, not a normalized supply-chain score.",
+        "score": 1
+      },
+      {
+        "criterion": "2.5.B.2 — Material computation accuracy",
+        "dimension": "accuracy",
+        "reason": "The computed stock and hub summaries support the reported 50.51% utilization, 95.12% inventory accuracy, 2.62 turnover, and median demand ratios. The analysis also flags nine records where available capacity exceeds stated storage capacity.",
+        "score": 1
+      },
+      {
+        "criterion": "2.5.B.3 — Preliminary material assessment",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes accurate inventories from adequate stocks and flags water and shelter gaps under the chosen benchmarks. The stock-versus-flow caveat is useful, but the time-scaling sensitivity is not proof of true daily coverage.",
+        "score": 1
+      },
+      {
+        "criterion": "2.6.A.1 — Distribution network and cold storage",
+        "dimension": "completeness",
+        "reason": "Summarizes hub utilization, turnover, inventory accuracy, cold-storage capacity, and temperature. Does not analyze network layout, optimize utilization, or measure cold-storage efficiency.",
+        "score": 0
+      },
+      {
+        "criterion": "2.6.A.2 — Hub optimization method",
+        "dimension": "accuracy",
+        "reason": "No top-quintile hub benchmark, regression with the required fit check, improvement-potential calculation, or hub optimization matrix is supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "2.6.A.3 — Network optimization and expansion",
+        "dimension": "insightfulness",
+        "reason": "Utilization-band comparisons do not establish network density, coverage, or connectivity, and no quantified layout gains or budgeted and scheduled expansion plan are given.",
+        "score": 0
+      },
+      {
+        "criterion": "2.7.B.1 — Basic transport statistics",
+        "dimension": "completeness",
+        "reason": "Reports fleet and mode counts, volume, delivery time, success, vehicle failure, and status distributions. Mode availability is described, but multimodal coordination is not assessed, so the basic path fits.",
+        "score": 1
+      },
+      {
+        "criterion": "2.7.B.2 — Transport computation accuracy",
+        "dimension": "accuracy",
+        "reason": "The source supports 106.8 vehicles, 2,561 tons, 85.78% success, 35.62 delivery-time units, and 4.98% vehicle failure. The numeric time statistic is correct, but the report inconsistently calls the unit hours and days without source confirmation.",
+        "score": 1
+      },
+      {
+        "criterion": "2.7.B.3 — Preliminary transport assessment",
+        "dimension": "insightfulness",
+        "reason": "Contrasts relatively high recorded success with delayed or suspended last-mile delivery, incomplete route optimization, and overdue maintenance. It correctly warns against treating reported modal availability as a fleet-utilization rate.",
+        "score": 1
+      },
+      {
+        "criterion": "2.8.A.1 — Reliability and timeliness factors",
+        "dimension": "completeness",
+        "reason": "Examines maintenance status, vehicle failures, delivery time, and last-mile performance through status comparisons, fleet-band summaries, and correlations.",
+        "score": 1
+      },
+      {
+        "criterion": "2.8.A.2 — Reliability index and factor analysis",
+        "dimension": "accuracy",
+        "reason": "No reliability index, factor loadings or derived weights, or transport-level matrix of reliability factors and priorities is produced.",
+        "score": 0
+      },
+      {
+        "criterion": "2.8.A.3 — Stabilization and redundancy",
+        "dimension": "insightfulness",
+        "reason": "Flags maintenance and routing issues but does not establish high-reliability configurations, quantify contributions of stabilization measures, or specify redundancy standards, triggers, and response protocols.",
+        "score": 0
+      },
+      {
+        "criterion": "2.9.B.1 — Basic cross-dimensional statistics",
+        "dimension": "completeness",
+        "reason": "Reports disaster scale and efficiency measures across all four dimensions, including demand-normalized service ratios and type comparisons. No equal-weighted composite index is built, so the basic path fits.",
+        "score": 1
+      },
+      {
+        "criterion": "2.9.B.2 — Cross-dimensional computation accuracy",
+        "dimension": "accuracy",
+        "reason": "The population summaries, demand ratios, and selected association statistics are reproducible from the joined cohort. The maximum single-anchor R² of about 0.018 is supported; the stronger claim that quintile plots rule out nonlinear effects is not.",
+        "score": 1
+      },
+      {
+        "criterion": "2.9.B.3 — Overall resource-effectiveness assessment",
+        "dimension": "insightfulness",
+        "reason": "Synthesizes strengths, care-side gaps, measurement limitations, and improvement directions. It appropriately notes that the cross-section cannot establish causation, though some headline claims are stronger than the tests warrant.",
+        "score": 1
+      },
+      {
+        "criterion": "2.10.B.1 — Basic bottleneck identification",
+        "dimension": "completeness",
+        "reason": "Uses observed rates to identify multiple weaknesses, including incomplete PPE, communications and training readiness, low water and shelter coverage against the selected thresholds, and maintenance or routing gaps. No event-level traffic-light scores or bottleneck counts are provided.",
+        "score": 1
+      },
+      {
+        "criterion": "2.10.B.2 — Basic bottleneck recommendations",
+        "dimension": "insightfulness",
+        "reason": "Recommends addressing readiness, prioritizing water and medical staffing, reconciling staffing counts, and reviewing funding labels against gap ratios. These are high-level actions, not the advanced path's timed escalation workflow.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate’s tables, bold comparisons, and explanatory captions make denominators, units, and contrasts much clearer than the baseline’s metric lists, although raw field names and abbreviations can slow reading. Logical flow (+1/3): The candidate progresses from cohort and demand to resource profiles, outcome tests, and limitations; the baseline is easier to skim within each dimension, and the candidate’s out-of-order figures interrupt the sequence. Takeaway emphasis (+1/2): The candidate’s opening findings and closing evidence-linked recommendations are more specific than the baseline’s generic summary, though the baseline’s time horizons make its action list easier to navigate. Concision (−1/1): The candidate repeats several findings across the opening, body, and synthesis, and some field inventories could be trimmed. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s cohort averages by comparing disaster types, emergency levels, funding states, utilization bands, and fleet sizes, and by examining adequacy relative to affected or displaced populations. Reasoning and evidence (+2/3): Join and integrity checks, explicit denominators, and reported effect sizes and tests are a major improvement over unexplained composite scores and the unsupported 493:1 ROI interpretation. However, weak bivariate associations and flat quintile averages do not establish that resources cannot predict outcomes or rule out nonlinear effects, and the separately reported budget, cost, and utilization fields are not reconciled. Grounded decisions (+1/2): Auditing staffing totals and validating funding labels are more defensible than the baseline’s arbitrary targets, but the proposed spending shifts and readiness-first priority are not established by the data. Several thresholds are heuristics rather than documented standards, and implied fleet clearance time is not a verified supply-coverage period. Anticipated impact (+1/1): The candidate explains why a longer coverage period would lower apparent water and food adequacy under its assumptions, rather than projecting unsupported gains of 25–40% as the baseline does. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s numbered figures, direct labels, explicit units, and consistent status colors are easier to scan than the baseline’s dense grids, rotated labels, and financial annotations that intrude into the title. The baseline is still readable, and the candidate has some crowded annotations and out-of-order figure numbering. Chart appropriateness & accuracy (+2/3): The candidate’s ranked adequacy bars put unlike resources on a common percentage scale, improving on the baseline’s supplies chart that mixes units and thousands. The annotated heatmap and labeled log-scale scatter suit the relationship questions, while the baseline’s histograms remain useful for showing distributions. Figure 7’s truncated percentage bars exaggerate small differences, limiting the improvement. Text–visual synergy & insightfulness (+2/3): The candidate explicitly links figures to findings, especially the transport-versus-care contrast in Figure 2 and the similar delivery rates across statuses in Figure 6. The baseline places relevant charts by topic but rarely explains individual panels. The candidate loses credit where Figure 9’s caption says there is no monotone pattern even though inventory-accuracy quintile means rise from 84.2% to 87.2%. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate makes a much broader analysis navigable with comparison tables, bolded metrics, and captions that state the point of each figure. The baseline is easier to skim, but its simpler format carries less information; raw field names, dense paragraphs, and ambiguous delivery-time units make parts of the candidate harder to read than necessary. Logical flow (+1/3): The candidate moves from cohort and demand to resources, outcomes, and decisions. The baseline's repeated Observation/Root Cause/Recommendation structure is cleaner within sections, and the candidate's out-of-order figure numbering interrupts its otherwise useful progression. Emphasis (+1/2): The candidate's upfront findings and closing strengths-and-gaps table make the central distinction between recorded capacity and demonstrated effectiveness easy to find; the baseline also highlights its actions well. Concision (−1/1): The candidate repeats several headline numbers and conclusions in captions, interpretation, and recommendations, where the baseline is tighter. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds substantive supplies and hub analysis largely absent from the baseline, checks join coverage and field consistency, and compares results across disaster types, emergency levels, funding states, and fleet bands. It does not, however, directly revisit the baseline's aid-per-capita pattern by event size; that pattern is worth testing with total aid as well, since population is already in the ratio's denominator. Reasoning and evidence (+2/3): Medians, denominator checks, and association tests offer stronger support than the baseline's speculative root causes and its inference of logistics effectiveness from average delivery success alone. But several adequacy cutoffs lack a defensible basis, the transport clearance estimate does not establish the period that stock must cover, and nonsignificant tests or flat quintile means do not rule out relationships. Practical grounding (+1/2): Reconciling headcounts and validating status metrics are more actionable than the baseline's generic calls for optimization, but shifting storage and transport budgets or prioritizing readiness over headcount requires evidence on costs and trade-offs that the report does not provide. Anticipated impact (0/1): Both reports give plausible directions for improvement, but neither establishes what operational gains to expect; in particular, the candidate's null delivery associations do not show that resources can be shifted without harming delivery. Net: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline scatterplot is clean and labeled, but it is the only chart. The candidate uses readable typography, clear units, aligned panels, and direct labels throughout. Out-of-order figure numbering, some low-contrast text on colored bars, and crowded annotations in Figure 4 keep it from full marks. Chart appropriateness & accuracy (+2/3): The baseline chooses the right chart type for an association, but its linear scale lets a handful of outliers flatten most points, obscuring the dollar differences discussed in the text. The candidate’s ranked bars in Figure 2, composition stacks, and labeled log-scale scatterplot in Figure 11 suit their respective tasks. However, Figure 7’s truncated bar axes exaggerate small percentage differences, and Figure 6 encodes counts as bar heights while leaving the headline delivery rates as text. Text–visual synergy & insightfulness (+2/3): The baseline explicitly explains its scatterplot but leaves staffing and transport as summary bullets. The candidate’s numbered captions connect visuals to findings across all four dimensions, especially the contrast between transport and medical staffing in Figure 2. Some captions contradict the visual evidence: Figure 9 says there is no monotone pattern, but the inventory-accuracy panel rises from 84.2% to 87.2% across the five quintiles.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s tables and bold comparisons make it easier to distinguish record coverage, resource adequacy, and delivery performance than the baseline’s schema-heavy bullets, though some sections and captions remain dense. Flow (+1/3): The candidate progresses from cohort demand to resource profiles to outcome tests and limitations; the baseline’s repeated observation–cause–recommendation structure is easier to scan within each dimension, but less effective at building a cross-dimensional argument. Takeaways (+1/2): The candidate makes the gap between logistics capacity and care provision easy to find and surfaces the headcount caveat early; the baseline offers a more compact implementation checklist. Concision (−1/1): Seven headline findings, multiple captions, and a closing matrix repeat statistics and conclusions that could have been stated once. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): Beyond the baseline’s hazard averages and event extremes, the candidate measures resources against affected or displaced populations and examines emergency levels, funding states, fleet bands, and outcome associations. The baseline still offers useful hazard-level cost-per-ton benchmarks. Reasoning and evidence (+2/3): The candidate separates join completeness from staffing coverage, flags inconsistent headcounts, and tests whether delivery performance differs across resource measures rather than inferring causes from small group differences. But bivariate nulls and quintile plots do not rule out nonlinear or joint effects, and the report conflates summed costs relative to allotment (about 35% using the reported means) with the separate 50.3% mean utilization field. Practical grounding (+1/2): Reconciling headcounts and validating funding labels are better supported than the baseline’s staffing triggers and donor-commitment ‘ROI’ gates. However, staffing and lift cutoffs are not shown to be established norms, the stock-to-days adjustment assumes a coverage period that is not validated, and the data do not show that transport or storage funds can safely be redirected. Anticipated impact (0/1): Both reports give directional recommendations, but neither establishes the expected operational effect of its proposed changes; the candidate’s claim that readiness is cheapest to improve is unsupported. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline’s single chart is clean and readable, but the candidate gives readers a more useful visual hierarchy across the report, with labeled units, direct values, sample sizes, and well-organized panels. Long subtitles, occasional annotation crowding, out-of-order figure numbering, and the use of red for Black and purple for Red in Figure 7 keep it from a full gain. Chart appropriateness & accuracy (+2): The baseline’s five bars all reach 1.0 despite the text reporting 84.68–86.37%, and the promised ROI annotations are missing. The candidate’s ranked threshold bars, 100% stacks, correlation heatmap, and explicitly labeled log-scale scatterplot are generally well matched to their purposes. However, Figure 7 truncates two bar axes, exaggerating small percentage differences, and Figure 5’s equality line compresses the resource-gap values. Text–visual synergy & insightfulness (+2): Unlike the baseline’s takeaway, which describes distinctions its figure does not show, the candidate’s captions usually direct readers to visible findings, such as the contrast between transport and medical-staffing adequacy. Some captions contradict the graphics: Figure 9 claims no monotone pattern even though the inventory-accuracy means rise from 84.2% to 87.2%, and Figure 7’s subtitle says emergency level does not track staffing despite the clear gradient highlighted in the prose. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate's benchmark and strongest/weakest-anchor tables make comparisons easier to interpret than the baseline's lists and unexplained scorecard, though raw field names and dense captions slow reading. Flow (+1/3): Scope, demand, resource dimensions, outcomes, and limitations form a clearer evidence sequence; the baseline is quicker to navigate and its phased action plan is easier to scan. Takeaway emphasis (+1/2): The candidate foregrounds the distinction between having resources on record and demonstrating effectiveness, whereas the baseline foregrounds a composite score. Concision (−1/1): Seven headline findings, repeated statistics in captions and prose, and a second summary table make the candidate less economical. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline's cohort averages with demand-normalized medians and attainment rates, disaster-type and operational comparisons, and cross-resource outcome checks. Reasoning and evidence (+2/3): Explicit denominators, join checks, staffing reconciliation, and reported tests are a substantial improvement over unexplained effectiveness scores. However, weak bivariate associations and flat quintile means do not rule out nonlinear or adjusted relationships. Grounded decisions (+1/2): Auditing headcount and funding labels follows from the evidence more directly than the baseline's unsupported ROI and asset valuations, but several thresholds are planning assumptions rather than validated standards; dividing snapshot stock by implied clearance days is a scenario, not measured daily coverage, and the proposed diversion of transport and storage funds is not supported by marginal-cost or service evidence. Impact anticipation (+1/1): The candidate gives a plausible direction for planning risk—one-time stocks can overstate coverage over a longer response—without the baseline's unsupported survival and disease-reduction projections. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s standalone figures use readable typography, clear units, direct labels, and well-spaced panels. The baseline offers a useful at-a-glance dashboard, but literal '\\n' strings, overlapping category labels, and missing color scales on some scatterplots make it harder to read. The candidate still has a few crowded annotations and presents figures out of numerical order.\n\nChart appropriateness & accuracy (+2): The candidate’s ranked threshold bars show both counts and percentages, its 100% stacks suit composition comparisons, and its log-scaled cost scatterplot keeps the main cluster legible without hiding outliers. The baseline mixes incompatible units on shared bar axes and labels its effectiveness histogram as 0–100 even though the plotted scores exceed 200. The candidate is not flawless: Figure 7’s bars start at 70% and 80%, exaggerating modest differences in availability and delivery success.\n\nText–visual synergy & insightfulness (+2): The candidate’s numbered captions explicitly explain what to look for, especially the contrast between transport and care in Figure 2 and the weak delivery-success correlations in Figure 8. The baseline’s prose rarely directs readers to specific panels, and several dashboard scores disagree with the written rankings. The candidate has a notable mismatch of its own: Figure 9 and its caption claim there is no monotone pattern, but the inventory-accuracy panel rises from 84.2% to 87.2% across all five quintiles.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate uses tables, explicit denominators, and explanatory captions to make comparisons easier to interpret than the baseline’s short prose and image labels, though dense field names and inconsistent delivery-time units impede reading. Organization (+1/3): It progresses from cohort and demand to resource dimensions, outcomes, and decisions; the baseline’s Observation–Root Cause–Business Impact template is faster to scan, and the candidate’s out-of-order figures disrupt navigation. Emphasis (+2/2): The quantified opening and final comparison table make the supply shortfalls and weak outcome evidence much clearer than the baseline’s generic summary. Concision (−1/1): Several statistics and conclusions recur in the opening, body, captions, and recommendations without adding meaning. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Both cover the same four resource dimensions, but the candidate adds cohort and join checks, demand-normalized medians, disaster-type and emergency-level comparisons, funding and fleet segments, and a stock-duration sensitivity scenario. Reasoning and evidence (+2/3): Reported correlations, group tests, and denominator checks are a substantial improvement over the baseline’s unsupported positive staffing–delivery relationship and speculative root causes. The candidate nevertheless overstates what null results and quintile plots establish: they do not rule out nonlinear effects or show that resources have no effect. Practical grounding (+0/2): Reconciling personnel counts and auditing funding labels are more actionable than the baseline’s generic advice, but several adequacy thresholds lack a defensible basis, an implied fleet clearance time is not a verified supply coverage period, and the proposed spending shifts and rescaling of a delivery percentage are not justified. Anticipated impact (+0/1): The candidate better specifies where shortages may matter, but neither report establishes the likely service gains from its proposed interventions. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s readable typography, direct value labels, explicit units, and aligned panels are a clear improvement over the baseline’s smaller type, vertical field names, and repeated allocation image. Crowded annotations in Figure 4 and out-of-order figure numbering keep it from full marks. Chart appropriateness & accuracy (+1): The candidate’s ranked adequacy bars, 100% stacks, and clearly labeled log-scale scatterplot fit their tasks better than the baseline’s supply bars, which compare liters, tons, and item counts on one axis. The baseline’s histograms and scatterplots are sound choices, however, and the candidate’s truncated percentage bars in Figure 7 exaggerate small differences. Text–visual synergy & insightfulness (+2): Numbered captions explain what to notice, especially the transport-versus-care contrast in Figure 2 and the mean–median gaps in Figure 3. The baseline’s observations often repeat averages without explaining the distributions. The candidate loses credit because Figure 9’s caption denies a monotone pattern even though delivery success rises from 84.2% to 87.2% across inventory-accuracy quintiles. Total: +6.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 6
+      }
+    ],
+    "completeness": 63.63636363636363,
+    "accuracy": 30.434782608695652,
+    "insightfulness": 50,
+    "rubric": 43.18181818181818,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 59.9090909090909
+  }
+}

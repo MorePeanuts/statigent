@@ -1,0 +1,346 @@
+{
+  "taskId": "dacomp-053",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 59,
+    "toolCalls": 58,
+    "tokens": {
+      "input": 51120,
+      "output": 32838,
+      "cacheRead": 1570304,
+      "cacheWrite": 0,
+      "total": 1654262
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 189189,
+    "tokens": {
+      "input": 324347,
+      "output": 5721,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 330068
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 12,
+      "toolCalls": 14,
+      "tokens": {
+        "input": 22083,
+        "output": 3786,
+        "cacheRead": 202880,
+        "cacheWrite": 0,
+        "total": 228749
+      }
+    },
+    "investigator": {
+      "modelCalls": 47,
+      "toolCalls": 44,
+      "tokens": {
+        "input": 29037,
+        "output": 29052,
+        "cacheRead": 1367424,
+        "cacheWrite": 0,
+        "total": 1425513
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "Analysis complete. `final_result.md` is written, all five charts are in `report/` with English text and relative links, and every number in the report traces to the database.\n\n## What the data actually says\n\n**The phenomenon, as stated, is not in this dataset.** I tested it directly: `overall_health_score` and `roi_efficiency_ratio` rank near-identically (Spearman ρ = 0.9204, p ≈ 3e-205), and grade A averages 14.9× the ROI of grade F (0.928 vs 0.062). The literal HHLV quadrant (`health>80 & ROI ≤ Q1 = 0.061`) contains **0 projects** — the lowest ROI among healthy projects is 0.430. The literal LHHV quadrant (`health≤60 & ROI ≥ Q3 = 0.330`) also contains **0** — the highest ROI among low-health projects is 0.298. No grade-A project falls below the sample median ROI (0/45); 12 of 226 F-grade projects sit above it (5.3%), and those 12 are still far below healthy-grade medians.\n\n**What is real, and worth acting on:**\n\n- **Requirement 1** — the grade profile is cleanly monotone: ROI 0.93 → 0.06, completion 96.0% → 28.8%, and schedule slippage (>20% over planned) rises from 26.1% at grade B to **96.0% at grade F** (68.4% overall; defined as `elapsed_days > 1.2 × planned_duration_days`).\n- **Requirement 2** — A relative inversion exists: 76 projects rank materially below their health (rank gap ≤ −0.10) and 80 above. The distinguishing support is **not** team or domain (team_name p=0.53, focus_areas p=0.31) but **lifecycle stage and schedule arithmetic**: planning-phase high-priority complex work (47.1% HHLV) and low-risk projects running ahead of schedule (32.2% LHHV). HHLV = big, high-quality, slow (0.29 tasks/day); LHHV = long-planned, small-team, fast (0.56 tasks/day). Regression confirms the mirror symmetry — `planned_duration_days` and `elapsed_days` carry opposite signs in both models.\n- **The decisive defect** — ROI correlates ~0 with quality (0.086), complexity (0.028), team size (−0.016) and collaboration (−0.019), but 0.91 with completion rate per day. It is a pace metric wearing a value label, and the `planned_duration_days` (+) / `elapsed_days` (−) pair means it rewards being planned long relative to time actually consumed — i.e. it can reward padding.\n\n**Requirement 3** recommendations are in §5–6 of the report: make ROI price quality/complexity/collaboration, normalise the duration term, add phase-aware scoring, use overdue *ratios*, and flag the high-priority × high-complexity × planning cell for review.\n\nTwo caveats I carried through unchanged (no cleaning, per your instruction): `elapsed_days` is internally inconsistent with the stored dates (383/500 rows have `remaining_days=0`), and `overdue_tasks > active_tasks` in 217 rows — both are documented in the report's caveats section along with the consequence for each definition.",
+  "startedAt": "2026-12-30T20:31:33.127Z",
+  "finishedAt": "2026-12-30T20:38:07.136Z",
+  "durationMs": 389614,
+  "runDurationMs": 188551,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Simplified actual duration: sample and method",
+        "dimension": "completeness",
+        "reason": "The trajectory verifies that all 500 records are valid and planned duration is strictly positive (minimum 14 days). Using all rows is therefore equivalent to applying both filters. The report compares stored elapsed days with planned duration.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.2 — Simplified actual duration: overrun logic",
+        "dimension": "accuracy",
+        "reason": "The report gives the strict elapsed_days > 1.2 × planned_duration_days test, and the notebook averages the resulting Boolean flag within grade.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.3 — Simplified actual duration: limitation",
+        "dimension": "insightfulness",
+        "reason": "The report discusses inconsistencies in the duration fields but does not explicitly explain that elapsed time can understate eventual overruns for ongoing projects. This leaf is unweighted.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Grade metrics: coverage",
+        "dimension": "completeness",
+        "reason": "The report gives mean ROI, mean completion, and the elapsed-time overrun proportion for all five grades.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Grade metrics: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "All 15 requested values fall within tolerance. For example, A is 0.9277, 96.00%, and 33.3%; F is 0.0621, 28.84%, and 96.0%.",
+        "score": 4
+      },
+      {
+        "criterion": "1.2.A.3 — Grade metrics: baseline trend",
+        "dimension": "insightfulness",
+        "reason": "The report identifies higher ROI and completion at better grades and generally lower overrun rates. It correctly notes the exception that A overruns more often than B.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.1 — Global ROI quantiles",
+        "dimension": "completeness",
+        "reason": "The global Q1, median, and Q3 are reported as 0.061150, 0.132900, and 0.330200.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.2 — Global thresholds and alternative",
+        "dimension": "accuracy",
+        "reason": "The report verifies zero cases in both global-quartile groups, gives the observed ROI bounds that explain the empty groups, and defines a reproducible percentile-rank-gap alternative with 76 negative and 80 positive gaps. These are not the intra-grade anchor cohorts.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.3 — Global thresholds: interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report shows that strong between-grade separation makes global cutoffs uninformative and that substantial variation remains within grades. However, its chosen replacement is a portfolio-wide rank gap, not a return to an intra-grade baseline.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — High-health peer comparison: coverage",
+        "dimension": "completeness",
+        "reason": "The profile compares portfolio-wide rank-gap groups with a pooled normal group, not HHLV versus non-HHLV within high health. It also substitutes overdue tasks divided by total tasks for the elapsed-duration overrun flag.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — High-health peer comparison: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The required peer means are not reported. For example, the rank-gap HHLV mean ROI is 0.140, not the high-health cohort anchor of 0.577.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — High-health peer comparison: interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report finds larger teams and slower progress in the rank-gap group, but does not establish the high-health pattern of complexity, handoffs, and severe duration overruns relative to high-health peers.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Low-health peer comparison: coverage",
+        "dimension": "completeness",
+        "reason": "The report does not compare LHHV with non-LHHV within low health. The pooled normal group is not the required comparator, and the elapsed overrun flag is missing from the profile.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Low-health peer comparison: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The required low-health peer means are not reported. The portfolio-wide LHHV mean ROI of 0.355 and daily completion rate of 0.560 do not match the specified cohort’s 0.138 and 0.235.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.3 — Low-health peer comparison: interpretation",
+        "dimension": "insightfulness",
+        "reason": "The alternative group is described as leaner and faster, but its reported efficiency is below the pooled normal group’s. The report does not establish the specified within-low-health pattern of higher efficiency and relatively better ROI despite risk and incomplete delivery.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Pearson correlations: coverage",
+        "dimension": "completeness",
+        "reason": "The trajectory lists Pearson coefficients for seven of the eight required variables. It omits the elapsed-duration overrun flag; elapsed days and overdue-task share are different measures.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Pearson correlations: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "All seven available Pearson coefficients meet tolerance, but the required −0.548 coefficient for the elapsed overrun flag is absent, so the full anchor set is not reproduced.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Pearson correlations: interpretation",
+        "dimension": "insightfulness",
+        "reason": "The evidence and report identify completion velocity and time discipline as strong ROI correlates and collaboration and complexity as weak ones. These are associations, not proof of causal effects.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2 — Fallback combination analysis; neither specified path fits: coverage",
+        "dimension": "completeness",
+        "reason": "The report supplies several sample-screened cross-tabs, but neither schedule × team size × project size nor management priority × schedule forecast. Its rates use all projects in each cell rather than the relevant high- or low-health subgroup.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2 — Fallback combination analysis; neither specified path fits: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "The reported cells use different dimensions and denominators, so they do not verify either path’s benchmark percentages.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2 — Fallback combination analysis; neither specified path fits: interpretation",
+        "dimension": "insightfulness",
+        "reason": "The alternative cells reveal useful rank-gap patterns, including high priority × high complexity, but they do not establish the specified schedule, team-size, and project-size patterns. The headline also adds a planning-stage qualifier to the 47.1% cell that was not part of that calculation.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Mechanism and evidence chain: synthesis",
+        "dimension": "completeness",
+        "reason": "The report combines profiles, cell rates, correlations, and regression results to explain both directions of its relative rank-gap measure, contrasting slow, long-elapsed work with faster work that had longer planned durations.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Mechanism and evidence chain: data consistency",
+        "dimension": "accuracy",
+        "reason": "The stipulated within-health evidence chains and numerical baselines are missing. The report discusses schedule incentives, but does not establish that the health score neglects the time value of money, and some claims about what the score rewards go beyond the observational evidence.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Mechanism and evidence chain: conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report distinguishes a delivery-pace proxy from business value and connects that distinction to redesigning portfolio evaluation rather than treating health and ROI as independent votes.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1 — Fallback recommendations; neither specified path fits: score structure and alerts",
+        "dimension": "completeness",
+        "reason": "The report offers an adjusted ROI formula and phase-aware reviews, but not the specified VHS structure or paired HHLV and LHHV alerts.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1 — Fallback recommendations; neither specified path fits: weight justification",
+        "dimension": "accuracy",
+        "reason": "The proposed quality and complexity adjustments are not calibrated against outcomes. The report does not justify the prescribed VHS weights or explain its component normalization methods.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1 — Fallback recommendations; neither specified path fits: expected benefit",
+        "dimension": "insightfulness",
+        "reason": "The report does not define a measurable pilot target for reducing HHLV from 16.4% to below 10% or explain how the proposed score would surface LHHV opportunities for resource allocation.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1 — Fallback recommendations; neither specified path fits: action matrix",
+        "dimension": "completeness",
+        "reason": "The recommendation to review high-priority complex work does not provide distinct HHLV and LHHV triggers, interventions, deadlines, or measurable targets.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1 — Fallback recommendations; neither specified path fits: closed-loop governance",
+        "dimension": "accuracy",
+        "reason": "The report recommends a second review before escalation but does not specify a complete alert, verification, action, and score re-evaluation cycle.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s four-line opening, labeled thresholds, and tables make the quantitative findings easier to interpret than the baseline’s largely qualitative account. Flow (−1/3): The baseline has a cleaner progression from findings to recommendations; the candidate’s second opening, out-of-order figures, and incorrect section links make it harder to navigate. Takeaways (+1/2): The candidate foregrounds the distinction between zero strict inversions and measurable rank gaps, then ties that distinction to concrete actions. Concision (−1/1): The same findings recur in the opening, captions, synthesis, and recommendations without adding much. Net: a small improvement in readability.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s grade comparison and collaboration narrative, examining within-grade patterns, alternate thresholds, lifecycle and segment intersections, and multivariable associations. Reasoning and evidence (+2/3): Explicit cutoffs, counts, effect sizes, and data caveats make the conclusions far more auditable. However, the zero strict LHHV count does not directly refute the baseline’s differently defined LHHV group, and an overall near-zero collaboration correlation does not rule out a low-health subgroup association. The headline also conflates the 47.1% high-priority/high-complexity cell with planning, and the 32.2% minimal-risk cell with the distinct low-risk category. Practical insight (+1/2): Phase-specific review and relabeling the pace metric are better grounded than the baseline’s collaboration watchlist, but the proposed weights lack validation and deriving risk from schedule could discard information. Impact (0/1): The candidate identifies a plausible incentive to pad schedules, but does not test whether padding occurred or whether the proposed changes would improve decisions; neither report establishes downstream impact.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s two charts are readable and compact, but the candidate’s aligned grade panels, consistent group colors, and direct labels make comparisons easier. The dense 15-panel grid, database-style labels, and crowded correlation labels keep it from feeling fully polished. Chart appropriateness & accuracy (+2/3): The candidate replaces the baseline’s dual-axis grade chart with separate panels, uses a threshold-annotated scatterplot to show the empty strict-inversion regions, and uses a sorted, zero-centered bar chart for signed correlations. However, log-scale ROI bars make bar lengths hard to interpret, and the two heatmaps use different color ranges, limiting comparison across panels. Text–visual synergy & insightfulness (+2/3): The candidate’s captions explain what to look for, including the A-versus-B slippage exception and the difference between empty strict-inversion regions and relative rank-gap groups. The baseline also introduces and interprets its charts, but its collaboration scatter does not clearly show the positive relationship the prose claims. The candidate’s main scatter appears well after the discussion it would best support. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "+2 total. Conveying complex information (+1/4): The candidate’s grade table and explicit threshold definitions make comparisons easier to scan than the baseline’s bullet lists, although the long driver and cell tables are dense. Organization (0/3): The candidate sensibly establishes the strict result before introducing a relative measure, but duplicated opening summaries, incorrect section references, and figures appearing out of sequence offset that gain over the baseline’s simpler structure. Takeaways (+2/2): The four-line opening makes the zero strict cases and the decision implications immediately visible, whereas the baseline saves its executive summary for the end. Concision (−1/1): The candidate repeats the same findings in the opening, captions, synthesis, and recommendations.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "+5 total. Multi-angle analysis (+3/4): The candidate extends the baseline’s grade and subgroup profiles with whole-portfolio and within-grade correlations, alternative cohort definitions, interaction cells, adjusted models, and concrete data-quality checks. Evidence and reasoning (+1/3): Verifying that both strict cohorts are empty and separating rank gaps from absolute inversions is stronger than treating the baseline’s roughly 25% quartile-defined tails as evidence of prevalence. But the candidate’s headline conflates the priority-by-complexity cell with planning, its synthesis omits several predictors reported significant in its own model, and associations do not establish what the ROI formula rewards. Practical insight (+1/2): Phase-specific readiness gates and avoiding double-counting closely aligned scores are better grounded than the baseline’s proposal to add ROI directly to health and cut quartile-defined rates by 40–60%. The candidate’s example weights and proposal to derive risk from schedule still need validation. Anticipated impact (0/1): Both reports explain plausible directions of improvement, but neither shows what the proposed changes would do to rankings or outcomes in a backtest.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): Both grade dashboards are clean, but the candidate is easier to scan overall: direct value labels, consistent cohort colors, and heatmap cells labeled with both rates and sample sizes. The 15-panel driver grid is dense, and raw field names and a crowded label on the correlation chart detract from the polish.\n\nChart appropriateness & accuracy (+2/3): The candidate's log-scale scatter makes low ROI values distinguishable and separates the strict threshold regions from the color-coded rank-gap cohorts. Its diverging correlation bars and populated heatmaps suit the comparisons. The baseline's zero-based ROI bars are better for comparing magnitudes than the candidate's log-scale bars, and the candidate's heatmaps use different color ranges, limiting cross-panel comparison. Nevertheless, the baseline's scatter and boxplots show only Others, its heatmaps show zero rates, and its priority-rate plot has no visible bars, so those figures cannot display the cohort comparisons described.\n\nText–visual synergy & insightfulness (+3/3): The candidate's captions point to visible evidence, including the A-versus-B overrun exception, the empty strict-inversion regions, and the contrast between strong pace correlations and near-zero quality and collaboration correlations. The main scatter appears later than it should, after Figure 4 and Figure 3. The baseline explains its grade chart well, but its other captions claim clusters, elevated rates, and group differences that the figures do not show. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 5,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): the four-line answer, labeled thresholds, and tables with counts and denominators make the central comparison easier to interpret than the baseline's unexplained 0.310 gap, although the candidate's wide tables and regression blocks are harder to scan. Flow (−1/3): the baseline has a cleaner executive-summary-to-action sequence; the candidate separates definitions, evidence, and caveats usefully but repeats the opening and misdirects readers to §§5–6. Takeaway emphasis (+1/2): the candidate clearly distinguishes zero strict cases from relative rank gaps and highlights what to change; the baseline's phased action list remains easier to navigate. Economy (−1/1): the candidate restates results across the opening, cell rankings, synthesis, and recommendations, whereas the baseline is substantially shorter. Total: 0.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate goes well beyond the baseline's grade and priority averages, testing explicit thresholds and rank-gap alternatives and examining within-grade patterns, lifecycle, interaction cells, and adjusted models. Reasoning and evidence (+2/3): it distinguishes rank disagreement from absolute inversion and offers stronger evidence for a pace interpretation than the baseline offers for attention fatigue or overmanagement. But it conflates the 47.1% high-priority/high-complexity cell with planning, and its adjusted HHLV quality coefficient is negative despite the positive adjusted-quality summary; the models establish associations, not causes. Grounded decisions (+1/2): phase-specific benchmarking, metric relabeling, and denominator checks are better supported than cutting oversight by 50% or prescribing an optimal team size, but the proposed weights are unvalidated and risk need not duplicate schedule status. Anticipated impact (+1/1): the candidate explains why capping the benefit of longer baselines and benchmarking within phase should reduce misleading comparisons, without the baseline's unsupported numerical improvement forecasts. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses consistent red/gray/blue group colors, direct labels, and a scatterplot legend that identifies the point colors. The baseline’s grade bars and boxplots are readable, but its priority scatterplot does not identify the priority colors, and several legends compete with the data. The candidate’s 15-panel driver grid and raw field names still make parts of the report dense. Chart appropriateness & accuracy (+2): The candidate’s log-scale scatterplot makes low ROI values and the threshold regions easier to inspect, while its sorted diverging bars and separate driver panels make comparisons clearer than the baseline’s repeated dual axes and mixed-unit bars. The baseline’s ROI boxplots do show spread and outliers that the candidate’s grade summaries omit. The candidate also uses log-scaled ROI bars, whose lengths do not represent raw magnitudes, and different heatmap scales that limit comparisons across panels. Text–visual synergy & insightfulness (+3): The candidate places figures alongside relevant findings and explains what to notice, including the A-versus-B slippage exception, the empty strict inversion regions, and the near-zero correlations. The baseline’s separate visualization section mostly lists panel topics without guiding readers to specific marks or patterns. The candidate could still move its central scatterplot earlier, where the thresholds are introduced. Total: +7.",
+          "score": 7
+        },
+        "readability": 0,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): the candidate’s opening summary, explicit thresholds, and labeled tables make a more complex result interpretable, although the baseline’s smaller tables are easier to scan. Organization (−1/3): the baseline moves cleanly from finding to explanation to action; the candidate duplicates its opening in §§0 and 0b, delays the driver synthesis, and points readers to §6 for recommendations that are in §5. Takeaways (+1/2): the candidate more clearly separates the main finding (no cases under the strict definition) from the exploratory rank-gap finding and puts both up front. Concision (−1/1): repeated cell rankings and driver findings make the candidate longer than needed. The gains in clarity largely offset the loss of economy.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): the candidate goes well beyond the baseline’s grade averages and priority narrative with within-grade correlations, alternative thresholds, lifecycle and interaction tables, and adjusted models. Reasoning and evidence (+2/3): the strong overall rank correlation and explicit zero counts support the narrower conclusion that the strict quadrants are empty, while the baseline gives no cohort counts to substantiate its priority and strategic-value claims. The candidate does not directly tabulate the baseline’s different cutoffs, however, and its headline incorrectly ties the 47.1% rate to planning: the reported cell is high priority × high complexity, without a phase restriction. Practical grounding (+1/2): phase-specific evaluation and renaming a pace-like metric are better supported than folding the existing ROI ratio into health or terminating projects by quadrant. The proposed weights are unvalidated, and risk and schedule need not agree. Anticipated impact (0/1): the candidate explains why a longer planned baseline could improve the metric, but does not establish actual padding or test whether the proposed changes improve decisions; the baseline likewise asserts benefits without testing them.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s consistent group colors, direct value labels, and annotated thresholds make its figures easier to scan than the baseline’s smaller typography and partially overlapping legend. Both are clean overall, but the candidate’s 15-panel grid is dense and raw field names make several labels harder to read. Chart appropriateness & accuracy (+2/3): The candidate’s project-level scatter directly tests the stated thresholds, the heatmaps show both rates and sample sizes, and the sorted diverging bars make correlation direction and magnitude easy to compare. The baseline’s grade strip plot is useful for showing spread and outliers, but its priority-colored mean bars do not show how common each priority is. The candidate loses some ground for using log-scaled ROI bars with no meaningful zero baseline and different color scales across the paired heatmaps. Text–visual synergy & insightfulness (+2/3): The candidate’s numbered captions explain the empty threshold regions, the A-versus-B slippage exception, and the contrast between strong pace correlations and near-zero quality correlations. The baseline references both charts, but its priority narrative draws a prevalence conclusion from charts of averages. The candidate’s strongest scatterplot would work better beside the initial inversion discussion rather than after the regression tables. Total: +6.",
+          "score": 6
+        },
+        "readability": 0,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The opening summary, explicit thresholds, and labeled tables make the findings easier to verify than the baseline’s mostly qualitative chart commentary, although the long variable names and dense tables slow scanning. Organization (0/3): The candidate builds a clearer argument from grade profiles to inversion tests and recommendations, but duplicate opening sections, incorrect cross-references, and out-of-order figures offset that gain relative to the baseline’s simple structure. Takeaways (+1/2): The candidate foregrounds the distinction between zero cases under the strict definitions and measurable rank gaps; its eight recommendations could be prioritized more sharply. Concision (−1/1): The baseline is leaner, and the candidate repeats its headline results and segment rankings more often than necessary. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes substantially beyond the baseline’s grade summaries and qualitative factor comparisons with explicit thresholds, within-grade correlations, alternative group definitions, lifecycle and interaction analysis, multivariable checks, and data-quality notes. Reasoning and evidence (+2/3): The reported thresholds, counts, and correlations directly test an inversion the baseline largely assumes, and provide stronger evidence than its claim that collaboration improves ROI. However, the candidate conflates the 47.1% high-priority/high-complexity cell with planning in the headline, calls the 32.2% minimal-risk cell low-risk, and omits several significant Model C terms when summarizing what remains associated. Grounded decisions (+1/2): Phase-specific evaluation, clearer labeling of ROI as a pace measure, and scrutiny of planned durations are better tied to the results than the baseline’s generic collaboration advice. The proposed weights are unvalidated, and the observed duration association does not establish actual padding. Anticipated impact (0/1): The candidate explains why phase separation and a cap on baseline benefits might help, but neither report tests how its proposed changes would alter rankings or improve decisions. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s aligned panels, readable annotations, and consistent group colors are a clear improvement over the baseline’s cramped dual-axis factor chart and overlapping category labels. Raw field names and the dense 15-panel grid still slow scanning. Chart appropriateness & accuracy (+2/3): Separate grade panels make ROI and delay rates visible instead of flattening them against completion percentages. The threshold scatterplot, annotated heatmaps, and sorted diverging correlation bars fit their respective comparisons. However, log-scale ROI bars make bar heights hard to interpret, and different heatmap color ranges weaken cross-panel comparison. Text–visual synergy & insightfulness (+3/3): Both reports discuss their figures, but the candidate ties specific visual features to its findings: it calls out the A-versus-B overrun exception, labels the empty strict-inversion regions, and identifies near-zero correlations. The baseline’s factor narrative is difficult to verify against its crowded chart. Total: +8.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 8
+      }
+    ],
+    "completeness": 40,
+    "accuracy": 46.15384615384615,
+    "insightfulness": 33.333333333333336,
+    "rubric": 40.625,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 54.375
+  }
+}

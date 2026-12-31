@@ -1,0 +1,388 @@
+{
+  "taskId": "dacomp-078",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 202,
+    "toolCalls": 197,
+    "tokens": {
+      "input": 148757,
+      "output": 100534,
+      "cacheRead": 20113024,
+      "cacheWrite": 0,
+      "total": 20362315
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 187538,
+    "tokens": {
+      "input": 427615,
+      "output": 6271,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 433886
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 13,
+      "toolCalls": 16,
+      "tokens": {
+        "input": 33823,
+        "output": 13754,
+        "cacheRead": 367232,
+        "cacheWrite": 0,
+        "total": 414809
+      }
+    },
+    "investigator": {
+      "modelCalls": 189,
+      "toolCalls": 181,
+      "tokens": {
+        "input": 114934,
+        "output": 86780,
+        "cacheRead": 19745792,
+        "cacheWrite": 0,
+        "total": 19947506
+      }
+    }
+  },
+  "investigations": 8,
+  "answer": "All corrections verified and applied. The analysis is complete.\n\n**`final_result.md`** (workspace root) — full report with 10 embedded charts in `report/`.\n\n## What the analysis establishes\n\n**The label problem comes first.** The database has no revenue, contract, or value column — so \"high-value\" had to be constructed. Defined as the top 30% (300 of 1,000 accounts) of an equal-weight composite over both orthogonal activity blocks, and tested against 75th/80th-percentile and volume-only variants (agreement 0.868–0.950).\n\n**The 68% baseline is not reproducible.** A duration × frequency logistic scores 84.3% accuracy / 0.903 AUC — and the majority-class guess alone is 70.0%. An exhaustive search of all 378 two-feature pairs (range 0.674–0.921, median 0.812) puts ~68% in the territory of weak ratio-based rules. The brief's improvement claim therefore isn't like-for-like; the defensible statement is **0.843 → 0.950 accuracy, 0.903 → 0.990 AUC** on the same label and folds.\n\n**The new model clears the 85% target** — 0.950 CV accuracy / 0.990 AUC with the label's own component columns removed (leakage control), shuffled-label check at 0.484. Hold-out 0.943.\n\n**What drives value:** breadth of the user base (ΔAUC −0.0258) and consistency of engagement (−0.0232) — precisely the two dimensions that are mutually uncorrelated in this data (|r| ≤ 0.014), which is the structural reason a two-variable score under-fits. **NPS adds nothing** (+0.0003) and should be kept out of the score.\n\n**Operating output:** a 0–100 score, 5 tiers, 3.26× lift in T1 (232 accounts, 97.8% high-value) versus 0.0% in T5_low (588 accounts).\n\n**The 3–6 month trend asks more than the data holds.** The only monthly panel covers 11 of 1,000 accounts and has fully decayed by September (last-three-month share 0.000 for 9 of 11). For the full base the deliverable is a recency-based risk proxy — Active_now 267 / Slowing 249 / Dormant 484 — clearly labelled as a proxy, plus the specific data export needed to make a real forecast possible.\n\nArtefacts: `scripts/build_model.py` (reproducible, seed 42, read-only DB), `report/model_results.json` (every cited number), `report/scored_accounts.csv` (1,000 × 30), 10 English-only PNGs. A verification pass caught four numeric slips in §2 and §7.1, all corrected against recomputed source values.",
+  "startedAt": "2026-12-30T22:41:25.796Z",
+  "finishedAt": "2026-12-30T23:21:55.386Z",
+  "durationMs": 2425488,
+  "runDurationMs": 2228240,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Table inventory and key mapping",
+        "dimension": "completeness",
+        "reason": "The schema audit covers all five tables, their logical keys and purposes, and shows the visitor-to-account roll-up through pendo__visitor. It also correctly flags that visitor-feature IDs cannot be joined directly and that the apparent remap remains unverified.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Reproducible inventory statistics",
+        "dimension": "accuracy",
+        "reason": "Executed SQL in the trajectory reproduces all five row counts, both daily date bounds, and the exact visitor-feature timestamp extrema.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.3 — Coverage diagnosis and modeling decision",
+        "dimension": "insightfulness",
+        "reason": "The report recognizes that only two accounts are active in July–September and requests broader telemetry, but does not report 33 distinct visitors for the combined window or switch to visitor-level training or an extended evaluation window. Visitor-feature coverage is not established for these cohorts.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Fixed-window definitions and coverage",
+        "dimension": "completeness",
+        "reason": "The closest path is fixed-window analysis, but the explicit comparison is Jan–Apr versus May–Sep. The specified Apr–Jun and Jul–Sep windows and their combined distinct counts are not reported together; monthly counts are not window-level deduplication.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Past-window-only feature construction",
+        "dimension": "accuracy",
+        "reason": "The classifier uses account snapshot totals and recency derived from last_event_on, not an Apr–Jun daily-field whitelist. Removing raw label components leaves same-period derivatives.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Fixed-window deployment decision",
+        "dimension": "insightfulness",
+        "reason": "The report recognizes account sparsity, but does not recommend a visitor-level fixed-window model or explicitly extend the outcome window before deployment. It instead substitutes snapshot scoring and requests wider account coverage.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — Future Top-K and multi-indicator labels",
+        "dimension": "completeness",
+        "reason": "The primary label is the top 30% of a same-period account composite, not the top decile of future minutes by window. No future multi-indicator percentile whitelist is defined.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — Thresholds, ties, and positives",
+        "dimension": "accuracy",
+        "reason": "The snapshot composite thresholds and counts do not supply any W1–W6 future-minute thresholds, tied-positive counts, or four-indicator percentile thresholds.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.3 — Label distribution and drift",
+        "dimension": "insightfulness",
+        "reason": "Snapshot percentile sensitivity and overall activity decay are discussed, but not the specified rolling label distributions, late-window future minutes, or drift in the high-value cutoff.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Behavioral feature framework",
+        "dimension": "completeness",
+        "reason": "The report supplies six snapshot dimensions with examples. It does not construct the required past-window visitor framework: in particular, recency is not month-over-month momentum, and adoption shares are not the requested windowed feature-click breadth.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Window feature checks and NPS missingness",
+        "dimension": "accuracy",
+        "reason": "No W1 or W6 feature means are verified. The NPS missingness figures are for the full account or visitor inventories, not the specified 32.24% modeling-cohort rate, although the pipeline does add missingness indicators.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Momentum and NPS implications",
+        "dimension": "insightfulness",
+        "reason": "The snapshot ablation addresses account NPS, but does not establish the W4–W6 momentum reversal, W5 mean delta, or W6 NPS correlation with future minutes.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.4 — Visitor-window verification code",
+        "dimension": "accuracy",
+        "reason": "The script computes account-level ratios and aggregates daily data by account-month. It does not derive and verify visitor-window minutes per active day and month-over-month minutes delta.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Supervised model and temporal split",
+        "dimension": "completeness",
+        "reason": "Supervised models, including seed-42 Gradient Boosting, were fitted, but the headline model is logistic regression on account snapshots. There is no W1–W5 training/W6 test, past-window whitelist, or future-minutes Top 10% target.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Training and rolling validation",
+        "dimension": "accuracy",
+        "reason": "The implementation uses median imputation and shuffled stratified folds, not the specified zero-filling and W1→W2 through W5→W6 validation.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Five rolling-fold metrics",
+        "dimension": "accuracy",
+        "reason": "The reported scores are from stratified snapshot validation, not the five temporal folds. They cannot verify the specified fold results.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.4 — Baseline comparison and threshold outcome",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately qualifies the comparison to the legacy 68% figure, but its new baseline is for a different target. It does not demonstrate the W6 precision improvement or the precision–recall trade-off at 0.91.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.5 — Training feature importance",
+        "dimension": "accuracy",
+        "reason": "Snapshot Random Forest importances and logistic coefficients do not provide the eight specified rolling-model importances or substantiate intensity and momentum as that model’s main drivers.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — W6 test metrics and confusion matrix",
+        "dimension": "completeness",
+        "reason": "There is a random account holdout and a metric table, but no W6 test split, W6 metrics, or threshold-0.5 confusion matrix.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — W6 precision at the adjusted threshold",
+        "dimension": "accuracy",
+        "reason": "No 0.91 threshold experiment, corresponding confusion matrix, or comparison with the rubric’s 0.3235 baseline precision is shown.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.3 — Drivers and operating thresholds",
+        "dimension": "insightfulness",
+        "reason": "The report links snapshot results to breadth and consistency and proposes separate tiers, but does not establish the momentum/stickiness explanation or the 0.91 versus 0.5 operating strategy.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Three-month ratio trend labels",
+        "dimension": "completeness",
+        "reason": "Ratio-based comparison is the nearest path: the trajectory computes early/late event ratios, but assigns trend buckets using recency and slope. It does not build T1 and T2 with the 1.2 and 0.9 visitor-label cutoffs.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — T1/T2 distributions and zero handling",
+        "dimension": "accuracy",
+        "reason": "The account momentum counts are not the required visitor trend-label distributions. The 1e-6 denominator treatment is absent.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Class imbalance implications",
+        "dimension": "insightfulness",
+        "reason": "The report identifies inactivity and sparse coverage, but does not quantify decline prevalence for T1/T2 or connect it to macro F1 and a sampling or decline-risk modeling strategy.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.C.1 — Simple time-series or smoothing model",
+        "dimension": "completeness",
+        "reason": "The implementation fits a log-linear monthly trend and smooths projections using a recent run rate. It does not implement either specified method: a two-month visitor minutes_delta extrapolation or a 30-day moving average.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.C.2 — Extrapolation backtest",
+        "dimension": "accuracy",
+        "reason": "The event projections are illustrative and have no held-out W1–W6 R² evaluation against future minutes.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.C.3 — When extrapolation works",
+        "dimension": "insightfulness",
+        "reason": "The report usefully warns about unstable projections from sparse series, but does not show that W3 is the sole positive-R² window or substantiate the stable-activity exception.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.C.4 — Visitor slope verification",
+        "dimension": "accuracy",
+        "reason": "The pipeline outputs account-level slopes and recency correlations, not visitor two-month coefficients or the W6 Spearman check against future minutes.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.1 — Account-level decline table",
+        "dimension": "completeness",
+        "reason": "The closest output is the scored-account file with recency and momentum fields. It does not aggregate visitor decline predictions into an account table with visitor count, mean decline probability, and declining proportion.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Actions for high-risk accounts",
+        "dimension": "insightfulness",
+        "reason": "The report recommends acting on recency tiers, but does not identify accounts above the 0.55 mean decline probability cutoff or prescribe follow-up or feature reactivation within 30 days for those accounts.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Temporal splits for both models",
+        "dimension": "completeness",
+        "reason": "Snapshot classification uses random splits, and the exploratory trend projections have no temporal test split. Neither prescribed split nor source-time feature boundary is implemented.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Leakage audit and fold checks",
+        "dimension": "accuracy",
+        "reason": "Label shuffling is a useful sanity check but cannot exclude leakage from same-period label derivatives. There is no past-field audit or rolling-fold accuracy/AUC check; several snapshot AUCs exceed 0.99.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Leakage anomaly response",
+        "dimension": "insightfulness",
+        "reason": "The report compares feature sets with raw label inputs removed, but gives no process triggered by anomalous validation scores to rebuild point-in-time features, remove leaking inputs, and retrain.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Top eight feature importances",
+        "dimension": "completeness",
+        "reason": "The feature-importance chart and coefficients explain a different snapshot model; they do not provide the eight specified rolling-model importances and values.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Key drivers and NPS alert evidence",
+        "dimension": "accuracy",
+        "reason": "The report offers useful snapshot ablation evidence, but does not establish the combined importance of past minutes and momentum or the W6 NPS–future-value correlation of 0.464.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3 — Operational feedback loop",
+        "dimension": "insightfulness",
+        "reason": "The report routes top accounts to expansion and middle tiers to intervention, and reserves NPS for relationship health. It does not specify feature nurturing for high-potential, low-momentum accounts or a low-NPS trigger for CS intervention.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+3/4): the candidate's executive Q&A and labeled comparison tables make metrics and caveats easy to scan; the baseline is approachable but offers little comparable synthesis. Flow (+2/3): the candidate traces data limits through label design, validation, tiers, and forecasting, whereas the baseline has a clean but less explanatory methods-to-segments structure. Takeaways (+1/2): the candidate foregrounds the proxy-label caveat and ties tier counts to actions; the baseline's consistent per-segment recommendations are already easy to find. Concision (−1/1): the candidate repeats the baseline discrepancy, NPS result, and tier counts across summaries, captions, and recommendations; the baseline is tighter.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate adds label sensitivity, multiple models, dimension ablations, tier lift, and a separate analysis of the 11-account panel; the baseline gives three qualitative K-means profiles without cluster diagnostics. Evidence and reasoning (+2/3): same-label, same-fold comparisons improve markedly on the baseline's unverified 68% and unsupported accuracy claim, but dropping direct label inputs does not make the evaluation leakage-free: related activity measures still predict an activity-defined target. The reported hold-out class mix is unexplained, and the tier caption confuses 97.8% within-tier prevalence with capture of all positives. Practical grounding (+1/2): the candidate gives sized routing groups and a concrete data request, and correctly notes the lack of revenue data; unlike its measured engagement evidence, claims about expansion potential or intervention leverage remain unvalidated. Impact (+0/1): the candidate gives a clearer rationale for inactivity risk and distinguishes it from a forecast, but the fragile extrapolations and untested business outcomes do not establish likely intervention effects; the baseline's impact claims are also speculative.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s figures generally have readable titles, labeled axes, clear legends, and restrained styling; the ROC and tier charts are particularly easy to scan. The baseline scatter has clear labels and a legend, but outliers compress most points into a dense corner. The candidate’s crowded heatmap labels and overlapping account traces keep it short of full marks.\n\nChart appropriateness & accuracy (+2/3): The candidate uses histograms for distributions, lines for monthly trends, and a zero-based tier comparison with counts and a 30% reference line. The baseline scatter is appropriate for showing the relationship between minutes and events, but overlap limits segment comparison. The candidate’s truncated bar axes exaggerate differences, the monthly chart compresses account counts against visitor counts, and the score histogram omits the 10-point cutoff and uses labels that do not match the five-tier table.\n\nText–visual synergy & insightfulness (+2/3): The candidate’s captions identify specific takeaways, such as the recall gain and A08’s sustained activity. The baseline barely explains its only figure and does not reconcile the low-value points at the highest usage levels with its segment descriptions. The candidate still misreads two of its own charts: 97.8% is the high-value share within T1, not the share of all high-value accounts captured, and the near-zero cross-block correlations are light, not dark. Total: +7.",
+          "score": 7
+        },
+        "readability": 5,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s question-and-answer summary and comparison tables make the main results and caveats easier to scan than the baseline’s mostly bulleted presentation, although the dense feature-set table is better suited to a technical reader. Flow (+1/3): The candidate establishes data limitations and defines the target before interpreting model performance, a clearer progression than the baseline’s early success claims. Takeaways (0/2): Both make decisions easy to find; the candidate foregrounds the limits of the evidence, while the baseline offers more scannable playbooks with success measures. Concision (−1/1): The baseline is tighter. The candidate repeats the benchmark discrepancy, tier counts, and forecast caveat across the summary, body, captions, and recommendations. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate goes well beyond the baseline’s single holdout comparison and feature-importance list, with join diagnostics, alternative label definitions, cross-validation, model comparisons, ablations, and a separate analysis of the 11-account time panel. The cutoff sensitivity mostly tests nested labels, not independent definitions of value. Reasoning and evidence (+2/3): It correctly treats the activity label as a proxy rather than ground truth and compares models on the same label and folds. But removing direct label components does not make evaluation leakage-free: related counts and derived rates still encode the same activity, and shuffled labels do not resolve that circularity. The tier caption also confuses 97.8% within-tier precision with the share of all positives captured. Practical grounding (+1/2): Recency bands and a request for broader longitudinal data are more defensible than the baseline’s unvalidated Up/Flat/Down forecasts, but inactivity is not confirmed churn, and neither tier purity nor current usage establishes where intervention pays off. The baseline’s proposals for controlled tests and outcome tracking are worth retaining. Anticipated impact (+1/1): The candidate explains how higher recall could reduce missed accounts in usage-based targeting and why sparse, concentrated histories undermine extrapolation, without having established any retention or revenue lift. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline’s single sorted horizontal importance chart is clean and readable, though its uncertainty whiskers are unexplained. The candidate brings that level of polish to model performance, score distributions, tiers, and trends, with clear titles, axes, legends, and reference lines. Dense technical labels in the heatmap and overlapping account trajectories prevent a top score. Chart appropriateness & accuracy (+1): ROC curves, histograms, a diverging correlation heatmap, and time-series lines are well matched to their tasks, while the baseline’s importance bars are also appropriate. The candidate’s bar charts starting at 0.50 and 0.93 exaggerate relative differences despite the ablation note; the shared visitor/account scale flattens the account trend, and the score histogram omits the 10-point boundary used in the five-tier table. Text–visual synergy & insightfulness (+2): The baseline explains its importance chart but leaves performance and trend comparisons in prose. The candidate’s numbered captions direct readers to specific findings, including the recall gain, the February activity peak and subsequent decline, and the persistent A08 outlier. Some captions nonetheless misread their own visuals: the heatmap’s near-zero cross-block cells are light, not dark, and 97.8% is the share of T1 accounts that are high-value, not the share of all high-value accounts captured by T1. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s executive Q&A and side-by-side metric tables make the comparison easier to scan and distinguish accuracy, recall, and AUC; the baseline is shorter but leaves the relationship between its 82.6% precision and 85%+ accuracy claim unclear. Organization (0/3): The candidate builds logically from data constraints to labels, validation, and deployment, while the baseline offers a simpler narrative and a clearer phased roadmap. Takeaway emphasis (+2/2): The candidate puts the missing ground-truth label and forecast limitations up front and ties recommendations to specific tiers; the baseline foregrounds targets more than the evidence behind them. Concision (−1/1): The candidate repeats the baseline comparison, caveats, and tier counts across the summary, captions, and recommendations. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds label and feature-set sensitivities, multiple model comparisons, dimension ablations, account tiers, and a separate examination of the 11-account panel. The baseline describes usage segments and clusters but gives little evidence of their validation. Reasoning and evidence (+2/3): The candidate defines an account-level activity proxy and compares models on the same label and folds, rather than treating the baseline’s 68% and 85%+ figures as established. But removing the five source columns does not make the evaluation leakage-free: related counts and derived rates can still encode the target, and the shuffle check does not resolve that circularity. Practical grounding (+1/2): The candidate’s routing rules and request for broader monthly data are better supported than the baseline’s pricing and deployment proposals. Still, the T1 caption confuses precision with capture: 97.8% of T1 meets the proxy label, but T1 captures only about 76% of all proxy positives. Low scores and stale usage also do not establish churn or intervention leverage. Impact anticipation (+1/1): The candidate explains how higher recall could reduce missed accounts under the proxy and limits the recency analysis to triage, whereas the baseline gives unsupported percentage gains for retention, expansion, and efficiency. Neither establishes business impact against actual customer outcomes. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s focused figures use readable axes, restrained gridlines, and consistent model colors across the ROC and metric comparisons. The baseline has useful titled panels, but its dense multipanel layouts, heavy scatter overplotting, and overlapping recency-pie labels make it harder to scan. The candidate’s raw field names and crowded 11-account legend still add friction. Chart appropriateness & accuracy (+2/3): ROC curves, histograms, and chronological line charts answer the candidate’s comparison, distribution, and trend questions more directly than the baseline’s mixed-unit feature bars and adoption scatterplots that collapse to a point or a vertical line. The candidate still exaggerates differences with bars starting at 0.50 and 0.93, compresses the active-account series against visitor counts, and omits the 10-point tier boundary from the score histogram. Text–visual synergy & insightfulness (+3/3): Numbered captions direct readers to the low-false-positive ROC gap, the recall gain, and the A08 exception, while distinguishing the 11-account time series from the population-wide recency proxy. The baseline rarely explains individual panels and calls cluster 0 highest-value even though cluster 3 has the tallest bar. The candidate has a notable caption error of its own: 97.8% is the high-value share within T1, not the share of all high-value accounts captured by T1.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s executive Q&A, side-by-side metrics, and tier tables make a much more complex analysis navigable; the baseline is easy to skim but gives readers less concrete information. Logical flow (+2/3): The candidate progresses from data coverage and target definition to evaluation, operational tiers, and forecasting limits, while the baseline jumps from descriptive group differences to a claim of improved accuracy. Takeaways (+2/2): The candidate puts the missing ground truth and forecast limitation up front and translates tiers into explicit actions, rather than leaving recommendations broad. Concision (−1/1): The baseline is substantially tighter; the candidate repeats the same performance figures and caveats in the summary, body, captions, and recommendations. Total: +5.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares label definitions, model families and feature sets, tests dimension ablations, and segments accounts by value and recency; the baseline mainly compares groups on the same inputs used to define them. Reasoning and evidence (+2/3): Same-fold comparisons and a majority-class benchmark materially improve on the baseline’s unverified 68% and unsupported improvement claim. However, removing exact label components does not make closely related activity features leakage-free or validate commercial value, and the reported 60 hold-out positives out of 300 need reconciliation with the 30% primary-label prevalence. Practical grounding (+1/2): The candidate gives concrete routing counts and diagnoses the failed join more thoroughly, but does not establish out-of-sample tier lift or intervention benefit; the T1 caption also confuses 97.8% within-tier precision with capture of all high-value accounts (roughly 76% from the table). Anticipated impact (+1/1): The candidate makes the retention trade-off tangible through recall gains and distinguishes a recency proxy from a forecast on a tiny, nonrandom panel, whereas the baseline offers generic trend monitoring. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s charts are generally cleaner and easier to read, with descriptive titles, legible axes, and useful legends and reference lines. The baseline’s single chart is uncluttered, but its small, rotated field names make it harder to scan. The candidate’s densely annotated heatmap and crowded 11-account trend chart keep it from a maximum score.\n\nChart appropriateness & accuracy (+2/3): The candidate uses ROC curves for model comparison, histograms for distributions, and line charts for monthly trends. In contrast, the baseline’s unexplained normalization makes the minutes bars look equal despite the stated 4.7× gap and compresses the other comparisons near zero. The candidate still exaggerates differences with truncated bar axes, flattens the active-account trend by sharing a scale with visitor counts, and omits the 10-point tier boundary from the score histogram.\n\nText–visual synergy & insightfulness (+2/3): The baseline directly references its chart and lists concrete differences, but the visual does not substantiate them. The candidate’s captions guide readers to the low-false-positive ROC gap, the two largest ablation effects, and the one account with sustained activity. Some captions misread their own visuals: 97.8% is the share of T1 accounts that are high-value, not the share of all high-value accounts captured by T1, and the near-zero correlations appear in the pale cells between the heatmap’s dark blocks. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 5,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveyance (+2/4): The executive Q&A, side-by-side metric tables, and explicit definitions make the candidate’s more complex results easier to interpret than the baseline’s qualitative bullets. Some dense schema detail and long captions slow the main read. Flow (+2/3): The candidate moves from data limits to label definition, comparison, deployment, and forecasting; the baseline is easy to scan but jumps from observations to performance claims without explaining the evaluation. Takeaways (+2/2): The candidate foregrounds the proxy-label caveat and links tier sizes to specific actions, whereas the baseline offers generic recommendations. Concision (−1/1): The baseline is tighter; the candidate repeats the headline metrics, the disputed 68% benchmark, and several caveats across the summary, body, and recommendations.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Unlike the baseline’s single composite and qualitative correlations, the candidate examines alternative labels, multiple models, feature-set restrictions, dimension ablations, tiers, and temporal coverage. Evidence and reasoning (+2/3): Matched-fold comparisons, multiple metrics, and join reconciliation materially improve on the baseline’s unsupported accuracy expectations. But dropping direct label components does not make the analysis leakage-free or establish external validity: related counts and derived rates still recover a same-period usage proxy. The stated 60 hold-out positives also needs reconciliation with the 30% primary-label prevalence. Practical grounding (+1/2): Tier counts and a concrete data-export request make the recommendations more usable, but 97.8% is T1 precision, not the share of all positives captured (about 76%); low usage alone does not establish churn or the benefit of an intervention. Impact (+1/1): The candidate explains how improved recall could change retention outreach and why sparse, nonrepresentative history limits forecasting, rather than merely proposing future machine learning as the baseline does.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses larger, more readable typography, clearer titles and axes, and consistent model colors across the ROC and metric charts. The baseline histograms are straightforward, but their small labels and the clipped heatmap labels make them less polished. The candidate still has dense technical labels and a crowded 11-series trend chart. Chart appropriateness & accuracy (+1): Both reports use suitable histograms and heatmaps; the candidate adds well-matched ROC curves, monthly line charts, and a tier comparison with a 30% reference line and sample sizes. However, the grouped metric bars start at 0.5 and the ablation bars at 0.93, exaggerating differences in bar length even though the latter truncation is disclosed. The score histogram also uses lettered boundaries and omits the 10-point cut shown in the five-tier table. Text–visual synergy & insightfulness (+2): Unlike the baseline’s separate gallery and general takeaways, the candidate places charts beside the relevant discussion and calls out the recall gain, score polarization, and persistence of account A08. Some captions misread their own visuals: 97.8% is the share of T1 accounts labeled high-value, not the share of all high-value accounts captured by T1, and the near-zero cross-block correlations are in light, not dark, cells. Total: +6.",
+          "score": 6
+        },
+        "readability": 5,
+        "analyticalDepth": 8,
+        "visualization": 6
+      }
+    ],
+    "completeness": 9.090909090909092,
+    "accuracy": 7.142857142857143,
+    "insightfulness": 0,
+    "rubric": 5.555555555555555,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 39.33333333333333
+  }
+}

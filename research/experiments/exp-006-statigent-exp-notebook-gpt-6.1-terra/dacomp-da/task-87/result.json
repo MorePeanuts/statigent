@@ -1,0 +1,328 @@
+{
+  "taskId": "dacomp-087",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 36,
+    "toolCalls": 33,
+    "tokens": {
+      "input": 47464,
+      "output": 18500,
+      "cacheRead": 697260,
+      "cacheWrite": 0,
+      "total": 763224
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 150037,
+    "tokens": {
+      "input": 161693,
+      "output": 5163,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 166856
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 5,
+      "toolCalls": 4,
+      "tokens": {
+        "input": 10380,
+        "output": 490,
+        "cacheRead": 16694,
+        "cacheWrite": 0,
+        "total": 27564
+      }
+    },
+    "investigator": {
+      "modelCalls": 31,
+      "toolCalls": 29,
+      "tokens": {
+        "input": 37084,
+        "output": 18010,
+        "cacheRead": 680566,
+        "cacheWrite": 0,
+        "total": 735660
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "[Download the analysis report](final_result.md)\n\nThe report includes representative-level scores, a diagnostic chart, an illustrative transfer and a time-bounded global optimization attempt. **The attempt did not produce a fully feasible plan**, and the available data do not support a defensible estimate of the transfer’s effect on efficiency or retention. These limitations and the supporting audit files are documented in the report.",
+  "startedAt": "2026-12-30T16:15:37.852Z",
+  "finishedAt": "2026-12-30T16:29:39.520Z",
+  "durationMs": 836982,
+  "runDurationMs": 680425,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Python/Pandas: source mapping",
+        "dimension": "completeness",
+        "reason": "The notebook reads Customer 360 and groups by owner_id to count accounts, sum revenue and contacts, and count distinct states and cities. It does not zero-fill; the audit establishes that none of these inputs is missing, so no fill is needed for these data.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.2 — Python/Pandas: workload calculation",
+        "dimension": "accuracy",
+        "reason": "The reproducible Pandas calculation uses the correct revenue scale, capped coverage, and geographic terms and exports all 1,000 owner scores. Mean 8.74098643, sample SD 2.96323764, and bounds 7.42983847–10.05213440 are within tolerance.",
+        "score": 3
+      },
+      {
+        "criterion": "1.1.B.3 — Python/Pandas: high-workload drivers",
+        "dimension": "insightfulness",
+        "reason": "The report defines the components but does not profile typical high-workload reps or show how account count, revenue, and geographic spread drive their scores.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.B.1 — Dashboard metrics: inputs",
+        "dimension": "completeness",
+        "reason": "Maps all four dashboard fields and divides both percentage fields by 100. No cycles are zero in the data, but the specified zero-to-120 rule is not documented or implemented.",
+        "score": 0.75
+      },
+      {
+        "criterion": "1.2.B.2 — Dashboard metrics: efficiency calculation",
+        "dimension": "accuracy",
+        "reason": "Applies the correct formula, explains complete-case handling, and reproduces the dashboard benchmark mean (1.50935) and notebook SD (2.31299). The four component means are not reported, and no opportunity-based cross-check was calculated. The rubric’s two benchmark means are themselves incompatible with its ±0.05 cross-path check.",
+        "score": 1.5
+      },
+      {
+        "criterion": "1.2.B.3 — Dashboard metrics: ranking and drivers",
+        "dimension": "insightfulness",
+        "reason": "The audit export contains per-rep scores, but the report neither ranks reps nor explains the win-rate, sales-cycle, or conversion patterns of high and low scorers.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Mean–SD method: summary statistics",
+        "dimension": "completeness",
+        "reason": "Reports the full-population mean and sample SD alongside the separately scoped active-owner scenario. The full-population values match the benchmarks within tolerance.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Mean–SD method: threshold and outliers",
+        "dimension": "accuracy",
+        "reason": "The notebook verifies the full-population 30% test and reproduces both ±15% bounds. The report gives 346 below and 307 above among 1,000 owners, implying 65.3% outside, though it does not explicitly state this percentage.",
+        "score": 1.75
+      },
+      {
+        "criterion": "2.1.A.3 — Mean–SD method: imbalance interpretation",
+        "dimension": "insightfulness",
+        "reason": "Confirms imbalance and correctly distinguishes a cohort-level dispersion test from individual flags, but does not characterize the revenue, geographic, and contact profiles of either tail.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.1 — Absolute differences: donor and recipient sets",
+        "dimension": "completeness",
+        "reason": "Identifies the above-upper and below-lower groups, with counts of 307 and 346 for all owners, and uses the same definitions in the active-owner transfer search.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Absolute differences: gap calculation",
+        "dimension": "accuracy",
+        "reason": "Reproducible code verifies both group counts, but never sums donor surplus above the upper bound or recipient deficit below the lower bound.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.3 — Absolute differences: allocation priorities",
+        "dimension": "insightfulness",
+        "reason": "Does not compare aggregate surplus and deficit, estimate the roughly 600 workload points to move, or propose a teamwide priority based on those gaps.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Rules engine: constraint definitions",
+        "dimension": "completeness",
+        "reason": "Specifies same-state priority with out-of-state candidates, a 60% industry floor, and hard workload bounds. The size proxy accepts any historically served segment and exempts Unknown rather than limiting recipients to their top two segments; cross-state expansion is not restricted to neighbors.",
+        "score": 0.75
+      },
+      {
+        "criterion": "3.1.A.2 — Rules engine: transfer validation",
+        "dimension": "accuracy",
+        "reason": "The notebook independently recalculates both portfolios’ customer, revenue, contact, geography, and industry metrics after the example move. It does not show updated size counts or a reusable per-move validation enforcing the same fixed historical expertise rule as the MILP.",
+        "score": 0.75
+      },
+      {
+        "criterion": "3.1.A.3 — Rules engine: business rationale",
+        "dimension": "insightfulness",
+        "reason": "Explains why geographic and segment familiarity and historical industry exposure are useful operational proxies. It does not fully connect the rules to retention, delivery cost, and overload control.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2.B.1 — MILP: decision variables and objective",
+        "dimension": "completeness",
+        "reason": "Defines binary account–rep assignments and a concrete lexicographic objective minimizing cross-state moves, then all moves. The executed objective is an operational proxy, not workload dispersion or expected efficiency and retention improvement.",
+        "score": 0.75
+      },
+      {
+        "criterion": "3.2.B.2 — MILP: formulation and solve",
+        "dimension": "accuracy",
+        "reason": "Implements unique ownership, both workload bounds with exact coverage and geography, the fixed top-three industry share, and a dominating cross-state penalty in SciPy/HiGHS. The size filter is historical segment exposure rather than Top 2. The broader restricted solve timed out without an incumbent.",
+        "score": 2.5
+      },
+      {
+        "criterion": "3.2.B.3 — MILP: trade-offs and fallback",
+        "dimension": "insightfulness",
+        "reason": "Explains the value of solving assignments jointly, quantifies model scale, documents candidate pruning and solver limits, and proposes feasibility-first solving and independent verification. Correctly distinguishes restricted-model infeasibility from an inconclusive timeout.",
+        "score": 1
+      },
+      {
+        "criterion": "3.3.A.1 — Transfer samples: record coverage",
+        "dimension": "completeness",
+        "reason": "Provides one identifiable transfer with source attributes, rationale, and before/after workloads from which deltas can be derived. The rubric requires at least ten records.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Transfer samples: compliance verification",
+        "dimension": "accuracy",
+        "reason": "Independently verifies the one example’s recipient workload and post-transfer top-three concentration. The move is not verified under the historical alphabetical-tie rule used by the MILP, and the benchmark sample set was not supplied or checked.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.3.A.3 — Transfer samples: business reasonableness",
+        "dimension": "insightfulness",
+        "reason": "Explains the same-city and Enterprise familiarity and identifies the uncertain Technology match and suitability of the $31.9m account. It does not propose a handover mitigation for that large customer or establish a retention benefit.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.1 — Before/after: metric coverage",
+        "dimension": "completeness",
+        "reason": "Compares workload SD and band coverage for the illustrative move. Discusses why retention is unmeasured, but does not provide the requested revenue-weighted efficiency or retention comparisons; the unchanged unweighted dashboard mean is not a substitute.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.2 — Before/after: numeric targets and scripts",
+        "dimension": "accuracy",
+        "reason": "Provides reproducible workload calculations, including full-population baseline SD within tolerance and 347 of 1,000 inside the baseline band. The illustrative active-owner result has SD 2.96249 and coverage of 317/902, far from the required targets, and neither weighted outcome benchmark is calculated.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.3 — Before/after: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Explains why the one move improves two portfolios but barely changes team dispersion and avoids claiming unsupported causal gains. Does not quantify or explain a demonstrated revenue-weighted efficiency gain or retention benefit.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.A.1 — Execution roadmap: phases and ownership",
+        "dimension": "completeness",
+        "reason": "Lists preparation inputs and suggests a pilot, but does not provide a three-phase roadmap with owners, timelines, customer communication, CRM changes, and KPI monitoring.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Execution roadmap: risks and mitigations",
+        "dimension": "insightfulness",
+        "reason": "Flags data-quality and causal-measurement risks and proposes backtesting and a randomized pilot, but omits operational mitigations such as joint handovers, training, and rollback.",
+        "score": 0.25
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1): The candidate’s before/after table and explicit distinction between the teamwide dispersion test and the individual workload band make the results more interpretable, though long decimals and solver details crowd the main narrative. Flow (−1): The baseline’s problem–solution–impact–recommendation sequence is easier to scan; the candidate usefully leads with the decision but places the illustrative move before the full explanation of why no plan was validated. Emphasis (+1): Both highlight headline findings, but the candidate more clearly distinguishes what can be used now from what requires a business decision. Concision (−1): The candidate repeats that the example is not deployable and that no outcome uplift can be estimated; those cautions could be consolidated. Net: comparable readability, with better explanations offset by a heavier narrative.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4): The candidate compares active and full owner populations, tests alternative conversion definitions and workload-band conventions, and distinguishes post-assignment industry concentration from historical expertise. The baseline presents one allocation scenario with no comparable sensitivity checks. Evidence and reasoning (+3): The candidate documents formulas, reconciles the illustrative move, identifies source inconsistencies, and correctly distinguishes a solver timeout from infeasibility. The baseline reports 144 transfers and a 28.33% efficiency uplift without showing how the uplift was derived or whether the final assignment satisfies every constraint. Decision support (+1): The candidate provides checkable next steps and specifies the inputs needed before deployment, although its restricted solve leaves feasibility unresolved and yields no executable plan. The baseline’s implementation and monitoring advice is more direct but depends on an insufficiently validated plan. Impact (+1): The candidate quantifies the local improvement and shows why it barely changes teamwide dispersion; it appropriately declines to forecast retention or efficiency from historical scores alone, whereas the baseline asserts benefits without establishing a transfer effect.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s aligned panels, readable typography, restrained palette, and clear legends are substantially easier to scan. The baseline’s workload histograms are orderly, but its scatterplot labels overlap so heavily that the main cluster is nearly unreadable, and the point colors are unexplained. Chart appropriateness & accuracy (+2): The candidate uses a histogram with mean and threshold markers for team dispersion and zero-based paired bars with a target band for the two-owner comparison; the bar heights agree with the accompanying table. The baseline’s scatterplot is an appropriate choice for showing workload versus efficiency, but its before/after histograms use different horizontal scales and bin widths, making the change in spread harder to judge visually. Text–visual synergy & insightfulness (+2): The candidate explains both panels, gives exact before/after values in a nearby table, and uses teamwide counts to distinguish a local improvement from a teamwide result. The baseline also references its charts and quantifies the change in dispersion, but its scatterplot commentary points to a cluster the labeling obscures. Total: +7.",
+          "score": 7
+        },
+        "readability": 0,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (0/4): The candidate's before/after table makes the example easier to verify, but dense solver details and excessive decimal precision make the report harder to scan than the baseline's bullet-led summary. Flow (+1/3): The candidate progresses from decision to source audit, example, and feasibility testing without the baseline's separate recap of already-reported impacts. Takeaways (+1/2): The opening non-deployment decision and closing list of required inputs distinguish findings from next steps more clearly than the baseline's recommendation to proceed despite unmet targets. Concision (−1/1): The candidate repeats the no-incumbent and no-impact caveats more often than needed.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares active and full-population scopes, tests alternative conversion definitions and workload bands, and distinguishes historical industry expertise from post-assignment concentration. The baseline largely presents one greedy scenario. Reasoning and evidence (+3/3): The candidate reconciles account totals, documents source anomalies that undermine outcome modeling, and correctly distinguishes a timed-out exact solve from infeasibility in a narrower approximation. The baseline treats recipient-level industry checks as evidence of a constrained plan even though most portfolios remain noncompliant. Practical grounding (+2/2): The candidate reports a checkable local move without recommending deployment and identifies the inputs needed to proceed; the baseline's retention uplift comes from unvalidated bonuses, and its revenue-weighted efficiency change does not establish improved rep performance. Impact (+0/1): The candidate quantifies the local workload improvement and negligible teamwide change but cannot establish future efficiency or retention effects. The baseline offers more explicit business impact hypotheses and monitoring steps, but does not substantiate the claimed direction or magnitude of those outcome gains.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned panels, readable labels, muted palette, and distinct threshold markers are easier to scan. The baseline has clear titles and legends, but its nearly coincident mean lines and heavily overlapping scatter points make the two series harder to distinguish. Chart appropriateness & accuracy (+2): The candidate pairs a histogram with zero-based grouped bars and marks the relevant ±15% bands in both panels. The bar heights agree with the accompanying table. The baseline offers broader visual coverage, including a useful teamwide before/after comparison, but its overlaid count histograms appear to use different bin widths and omit the target band, making the comparison less direct. Text–visual synergy (+2): The candidate explains what each panel shows and uses teamwide counts to clarify why two owners moving into range does not demonstrate teamwide balance. The baseline summarizes the reduction in dispersion but leaves the scatterplot’s main pattern unexplained.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s before/after table and explicit separation of the cohort-wide imbalance test from the individual workload band make the numbers easier to interpret than the baseline’s overlapping adjustment counts. Excess decimal precision and dense solver statistics blunt that advantage. Flow (+1/3): The candidate leads with the decision and moves from scope and definitions to a worked example, the global attempt, and next steps; the baseline has a cleaner implementation timeline, but moves from findings to recommendations without showing how the plan was validated. Takeaways (+1/2): The candidate clearly labels the example as non-deployable and identifies what leadership must resolve, while the baseline is more immediately scannable about who should do what and when. Concision (−1/1): Repeated cautions about feasibility and unestimated outcomes could be consolidated.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares active and full cohorts, tests two conversion definitions, distinguishes historical expertise from post-transfer concentration, and examines both a local move and restricted global formulations. The baseline names several techniques but does not show comparable scenario tests. Reasoning and evidence (+3/3): The candidate specifies the workload calculation, reconciles the example to source totals, identifies ownership and date anomalies, and correctly distinguishes a timeout without an incumbent from infeasibility. The baseline’s own SD of 1.43 is below 30% of its mean of 8.31, so that cohort test does not support its imbalance conclusion. Grounded decision support (+2/2): The candidate bounds its recommendation to validating inputs and feasibility rather than executing transfers; the baseline lists 68 transfers from one owner without reconciling them to that owner’s portfolio or validating recipient constraints. The baseline’s transition and monitoring ideas are useful once a feasible plan exists. Impact (+1/1): The candidate quantifies the modest modeled decline in workload dispersion for the example and explains why it cannot infer retention or efficiency gains; the baseline’s percentage and dollar forecasts have no demonstrated basis.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s two-panel figure is easier to scan, with clear axes, restrained colors, and distinct treatments for the mean and target bounds. The baseline is labeled and organized, but its two dashboards repeat several views, and the large, overlapping scatter markers and angled impact labels add clutter. The candidate could improve its figure with direct labels for bar values and band limits. Chart appropriateness & accuracy (+2/3): The candidate pairs a histogram for dispersion with zero-based grouped bars for a like-for-like workload comparison. The bars and shaded band agree with the adjacent table. The baseline’s scatterplots and ranked bars provide useful views the candidate does not offer, but its impact chart places mean efficiency and workload standard deviation on one generic ‘Score’ axis, and its top-efficiency chart shows different leaders from those named in the text. Text–visual synergy & insightfulness (+2/3): The candidate explains both panels explicitly and uses cohort counts to show why bringing two owners into range is not a teamwide improvement of comparable scale. The baseline’s workload ranking does reinforce the named high-workload examples, but the prose does little to guide readers through the scatterplots or distinguish the repeated views. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 10,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): the candidate’s side-by-side transfer table and explicit separation of measured results, proxies, and unknowns make the technical findings easier to interpret, though excessive decimal precision and solver detail slow the reader. Flow (0/3): both have clear headings and a logical progression; the baseline is easier to scan end to end, while the candidate is easier to navigate as an audit. Takeaways (+1/2): the candidate leads with the decision not to deploy and closes with the inputs needed to revisit it; the baseline also foregrounds its recommendation. Concision (−1/1): the candidate repeats the limits of the example and solver result instead of stating them once and relegating detail to the audit materials. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate tests roster scope and conversion definitions, distinguishes industry concentration from expertise, and examines both a local move and restricted teamwide models; the baseline presents a single reallocation scenario. Evidence and reasoning (+3/3): the candidate specifies the workload calculation, reconciles account totals, identifies source inconsistencies, and correctly distinguishes a time limit without a feasible assignment from proof of infeasibility. The baseline asserts success after 1,403 transfers without reporting post-transfer band compliance or verifying the industry and size constraints. Decision usefulness (+2/2): the candidate clearly marks the example as non-deployable and identifies the rules, validation, and outcome data needed before implementation; the baseline recommends rollout without showing that the plan meets its requirements. Impact (+1/1): the candidate quantifies the local workload benefit and shows how little it changes teamwide imbalance, while explaining why efficiency and retention effects are not identifiable. The baseline attributes a projected 0.19% gain and better retention to the transfers without showing evidence for either effect. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): Both figures are orderly and labeled, but the candidate’s larger typography, descriptive panel titles, and restrained palette make it easier to scan than the baseline’s small labels. The shaded target band is useful, though it slightly washes out the bars where they overlap. Chart appropriateness & accuracy (+2/3): The candidate pairs a histogram for teamwide spread with zero-based grouped bars for the two-owner example, and marks the relevant workload bounds in both panels. The baseline’s paired histograms suit a before/after comparison and share a count scale, but different horizontal ranges and bin widths make the change in spread harder to judge directly; it also omits the stated target band. Text–visual synergy & insightfulness (+2/3): The candidate explicitly walks readers through both panels and uses the remaining out-of-band counts to distinguish local improvement from teamwide balance. The baseline references its figure, but describes the result as concentrated around the mean without addressing the visible clusters near either end of the post-reallocation distribution. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 10,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s summary, before/after table, and explanation of the two thresholds make the results more interpretable than the baseline’s chart references and placeholder rep table, though excessive precision and solver detail make it slower to scan. Organization (+1/3): Both use clear headings; the candidate builds a more useful sequence from diagnosis to example to feasibility, but buries some decision inputs at the end. Takeaways (+2/2): The candidate leads with the decision not to deploy, labels the example unmistakably, and names what would unblock a decision; the baseline highlights expected impacts but does not clarify their validation status. Concision (−1/1): The candidate repeats the limits of the illustrative move and solver result, whereas the baseline is substantially tighter. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Unlike the baseline’s generic clustering proposal, the candidate compares active and full-owner cohorts, tests conversion definitions, contrasts local and teamwide effects, and reports two distinct feasibility attempts. It still does not quantify the workload–efficiency relationship highlighted by the baseline. Reasoning and evidence (+3/3): It distinguishes cohort CV from individual workload bands, gives reproducible calculations and reconciliation checks, and correctly treats a solver timeout without an incumbent as inconclusive; the baseline supplies neither validated account-level assignments nor evidence that its plan meets the constraints. Practical grounding (+2/2): It identifies policy and data gaps and proposes validation steps rather than treating placeholder recipients and unsupported uplift figures as decision-ready. Impact anticipation (+1/1): The checked example explains why a transfer can improve balance for two owners while barely moving teamwide dispersion; it appropriately withholds efficiency and retention forecasts without credible response data. This is a much stronger analysis, not a completed allocation plan. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s aligned two-panel figure has readable labels, a restrained palette, and clear legends. The baseline charts are legible, but prominent gridlines, dense overlapping points, and a continuous colorbar for a binary flag make the scatter harder to read. Chart appropriateness & accuracy (+1): The candidate pairs a histogram with mean and target markers and zero-based before/after bars with a shaded target band; the bar heights agree with the accompanying table. The baseline’s histogram and scatter are appropriate chart types, and the scatter covers a workload–efficiency relationship the candidate does not visualize. However, the baseline’s ±30% lines show individual departures from the mean rather than the cohort-level dispersion criterion. Text–visual synergy (+3): The candidate explicitly explains both panels, supplies exact values in the adjacent table, and uses teamwide counts to show why the two owners entering the band is only a local improvement. The baseline introduces its plots but does not explain the scatter’s dense low-efficiency cluster or high outliers, and its expected-impact claims are not illustrated by either figure. Total: +6.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 10,
+        "visualization": 6
+      }
+    ],
+    "completeness": 63.888888888888886,
+    "accuracy": 68.75,
+    "insightfulness": 36.111111111111114,
+    "rubric": 58.8235294117647,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 67.29411764705883
+  }
+}

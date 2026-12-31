@@ -1,0 +1,352 @@
+{
+  "taskId": "dacomp-061",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 109,
+    "toolCalls": 107,
+    "tokens": {
+      "input": 64414,
+      "output": 45833,
+      "cacheRead": 3693184,
+      "cacheWrite": 0,
+      "total": 3803431
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 149356,
+    "tokens": {
+      "input": 236108,
+      "output": 5199,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 241307
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 10,
+      "toolCalls": 12,
+      "tokens": {
+        "input": 18783,
+        "output": 8360,
+        "cacheRead": 144000,
+        "cacheWrite": 0,
+        "total": 171143
+      }
+    },
+    "investigator": {
+      "modelCalls": 99,
+      "toolCalls": 95,
+      "tokens": {
+        "input": 45631,
+        "output": 37473,
+        "cacheRead": 3549184,
+        "cacheWrite": 0,
+        "total": 3632288
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "The report is complete and verified. Final deliverable written to `final_result.md` with five embedded charts in `report/figures/`.\n\n**Summary of what the analysis found:**\n\nThe core finding is an integrity finding, not a health finding. Three claims in the premise don't survive contact with the database:\n\n- **`team_stability_percentage` does not exist** in any table — there is no stability/turnover/tenure column at project level, so the \"shown as 100%\" phenomenon can't be tested or redefined here.\n- **The \"fast\" cohort is 5 of 200 projects (2.5%)**, all sitting on just two project names, with n=5 bounding every inference.\n- **The apparent quality penalty is `project_name` leakage.** The two fields that look like quality/rework signals (`lifecycle_quality_score`, `regression_ratio`) have ICC = 0.994 / 0.996 across project names — a single threshold classifies all 8,000 deduplicated issues with 100% accuracy and zero overlap. They encode which of four project names an issue belongs to, not any measured outcome. Identical-named slow projects (`API Gateway V3`, 57–81 days) score exactly like the fast ones (t = −0.01, p = 0.991).\n\nWhat *is* real: fast projects carry half the open backlog (14.0 vs 25.5 issues) with comparable closed volume — but they still hold open tickets averaging 1,171 days old, the same as everyone else. And 4 of 5 have `count_open_assigned_issues` > `count_open_issues`, a counter inconsistency 8× more common in this group than the portfolio norm.\n\nSupporting analysis surface: the issue table is ~1,725× duplicated (13.8M rows → 8,000 issues, scores randomized per row); the team table covers only 5 project names with `resolved_issues` NULL everywhere; and the tables share no usable key (`project_id` is the literal `'all_projects'`). ~13 supporting CSVs/pickles and the deduplicated issue table are in `report/`.",
+  "startedAt": "2026-12-30T21:23:58.312Z",
+  "finishedAt": "2026-12-30T21:49:08.884Z",
+  "durationMs": 1507976,
+  "runDurationMs": 1333446,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Three-table mapping",
+        "dimension": "completeness",
+        "reason": "Identifies all three tables, their roles and row counts, the 70-name project grain, five-name team coverage, and project_name as the only cross-table linking field.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Join verification",
+        "dimension": "accuracy",
+        "reason": "The notebook verifies 70/70/5 distinct names, a 70-name project–issue overlap and constant health_status. It finds one distinct team project_id, not the five required by the rubric; the observed value is the literal all_projects, so rejecting an ID join was justified.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Set comparison and aggregation grain",
+        "dimension": "accuracy",
+        "reason": "The notebook retrieves distinct name sets and intersects them in Python, then aggregates project and issue metrics by project_name while documenting raw-join fan-out.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.B.1 — Issue-behavior proxy definition",
+        "dimension": "completeness",
+        "reason": "Mentions an assignee-based churn proxy as future work but does not define both requested proxies or supply their 75th-percentile cutoffs.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.B.2 — Proxy computation and labeling",
+        "dimension": "accuracy",
+        "reason": "Does not compute the requested project-level churn and engagement proxies, estimate their quantiles, or assign low-stability labels.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.B.3 — Proxy interpretation and validation",
+        "dimension": "insightfulness",
+        "reason": "Explains why actual turnover is unverified, but does not interpret measured proxy results as knowledge or collaboration risks or cross-check them against a stable-contributor ratio.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — Fixed fast threshold",
+        "dimension": "completeness",
+        "reason": "The notebook applies the under-15-day cutoff and establishes the two fast project names and their mean close times: Data Analytics Delta at 12.6 days and Mobile App Delta at 13.67 days. The report foregrounds five qualifying ID rows instead.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.2 — Four-quadrant tagging",
+        "dimension": "accuracy",
+        "reason": "The report's cross-tab is speed by quality-score band, not speed by stability. It gives neither the four stability quadrants nor the corresponding tagging logic.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Core issue-quality metrics",
+        "dimension": "completeness",
+        "reason": "The notebook constructs project-name bug share, mean regression ratio, mean lifecycle quality and mean lifecycle deviation from issue-level data, with additional risk and completion metrics.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Fast/slow quality benchmark",
+        "dimension": "accuracy",
+        "reason": "Produces per-name metrics and compares four low-score names with 66 others, but does not deliver the required two-fast versus 68-slow benchmark for all four metrics.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Quality baseline interpretation",
+        "dimension": "insightfulness",
+        "reason": "Recognizes the descriptive rework and quality-score split and raises a valuable provenance concern. It does not synthesize the requested fast-versus-slow baseline covering rework, quality and deviations.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Team dashboard aggregates",
+        "dimension": "completeness",
+        "reason": "Notebook output includes project-name consistency, estimate accuracy and sprint completion, but not the complete set with project-level churn-risk share, tenure and collaborator counts.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Five-project team benchmarks",
+        "dimension": "accuracy",
+        "reason": "Several displayed team means match anchors, but the full six-metric profiles for the five projects are not delivered.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Open backlog ratio definition",
+        "dimension": "completeness",
+        "reason": "Uses open counts and open divided by closed, not the required open divided by open plus closed.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Open-ratio benchmarks and pressure",
+        "dimension": "accuracy",
+        "reason": "The open-ticket age analysis is useful, but the five project-name open ratios and their sustained-pressure interpretation are missing.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Fast/slow comparison setup",
+        "dimension": "completeness",
+        "reason": "The notebook establishes the two under-15-day names at the aggregated grain and separates the five qualifying raw project-ID rows from that name-level sample.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.2 — Fast/slow comparison values",
+        "dimension": "accuracy",
+        "reason": "The evidence includes both fast names' metrics, but not the complete two-versus-68 group comparison for regression, quality, deviation, bug share and unusually fast share.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Speed–quality conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately warns that the score separation could reflect how the fields were derived, but it does not deliver the rubric's descriptive fast/slow conclusion across rework, deviation and quality.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Pearson correlation coverage",
+        "dimension": "completeness",
+        "reason": "Computes Pearson correlations for backlog and age on 200 rows, not the requested speed, stability-proxy and quality relationships across 70 project names.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Pearson numerical anchors",
+        "dimension": "accuracy",
+        "reason": "None of the five required project-name Pearson coefficients is reported.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Pearson direction and interpretation",
+        "dimension": "insightfulness",
+        "reason": "Does not interpret the requested speed–quality or stability–rework correlations because it does not estimate them.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.B.1 — Stability split within the fast group",
+        "dimension": "completeness",
+        "reason": "Profiles both fast names but does not classify them using the 60% stability threshold.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.B.2 — Within-fast comparison values",
+        "dimension": "accuracy",
+        "reason": "Some bug and consistency figures are available in the notebook, but the stability-labeled comparison with both churn-risk shares and both open ratios is missing.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.B.3 — Within-fast intervention priority",
+        "dimension": "insightfulness",
+        "reason": "Recommends auditing the fast cohort as a whole rather than identifying a fast, low-stability team for targeted intervention.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Evidence-chain coverage",
+        "dimension": "completeness",
+        "reason": "The conclusion addresses speed and quality/rework, explains why stability and its relationship to quality remain unverified, and covers backlog and sample limitations.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Quantitative support for conclusions",
+        "dimension": "accuracy",
+        "reason": "Backlog, sample size and score separation are quantified, but there is no anchored stability–quality comparison. The report also gives fast proportions of 14.3% and 2.7% where its own cross-tab implies 5/14 and 0/186.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Differentiated health judgment",
+        "dimension": "insightfulness",
+        "reason": "Provides a defensible caution against labeling either cohort healthy or unhealthy from these data, but does not give the requested differentiated assessments and governance priorities for Data Analytics Delta and Mobile App Delta.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.1 — Knowledge-retention measures",
+        "dimension": "completeness",
+        "reason": "Recommends measurement and data repairs, not three team practices such as cross-training, pairing, documentation or mentorship.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.2 — Data-aligned team recommendations",
+        "dimension": "accuracy",
+        "reason": "Does not tie Data Analytics Delta's churn-risk share and consistency to concrete team interventions or monitoring metrics.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.3 — Long-term goal and review cadence",
+        "dimension": "insightfulness",
+        "reason": "Recommends tracking backlog age alongside speed, but does not connect team practices to becoming fast and stable or specify a review cadence.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s cohort tables and bolded comparisons make sample sizes and trade-offs easier to verify than the baseline’s chart-dependent summary, though statistical jargon makes it less accessible. Flow (0/3): The progression from cohort to proxy audit to recommendations is logical, but the baseline’s shorter summary–findings–conclusion sequence is easier to scan. Emphasis (+1/2): The candidate foregrounds what cannot be concluded and clearly labels the highest-priority fix; the baseline also highlights its central message and lists actions. Concision (−1/1): The candidate repeats the same backlog, aging, and project-name findings across the headlines, body, and conclusion. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate improves on the baseline’s churn buckets with near-speed peers, a name-stratified comparison, portfolio-wide sensitivity checks, and audits of coverage and join grain. Reasoning and evidence (+2/3): It shows why the baseline’s bug totals and churn comparisons do not substantiate a project-level turnover effect, and it reports sample sizes and statistical checks. But the candidate misstates subgroup rates (5/14 vs 0/186, not 14.3% vs 2.7%), calls 80% vs 19.5% an eightfold difference, and treats near-perfect name separation as proof of deterministic derivation. Practical grounding (+2/2): Stable project IDs, validated counters, and a defined continuity measure are more actionable than intervening on turnover before it has been measured. Anticipated impact (+1/1): The candidate explains how name leakage can mislead dashboards and how average close time can hide old open work, whereas the baseline predicts quality debt from unvalidated measures. The snapshot does not, however, establish that new debt is no longer accumulating. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses readable axes, restrained colors, and well-placed callouts that make the fast cohort easy to spot. The baseline’s four-panel grid is clean and consistently color-coded, but its small, repeated diagonal labels slow scanning. The candidate still has some long titles and redundant legends. Chart appropriateness & accuracy (+2): The baseline’s zero-based bars suit group averages, while the candidate uses histograms for distributions, grouped bars for cohort comparisons, and scatterplots for relationships. The candidate also gives cohort sizes, which the baseline chart omits. However, Figure 2 labels the rest cohort’s mean of project-level median assigned ages as 115 days versus 110.4 in the table, and Figure 5’s subtitle implies an exclusion result that the plotted fit does not show. Text–visual synergy & insightfulness (+2): The baseline’s bullets explain its panels and identify the key contrasts. The candidate goes further by pairing captions with on-chart evidence: the 15-day cutoff and five fast projects, the smaller backlog despite similarly old open work, and the slower projects in the same low-score band. This makes the main comparisons easier to verify directly from the figures.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The candidate’s cohort tables and descriptive captions make comparisons easier to scan than the baseline’s bullet lists, although the technical audit is dense. Organization (+1/3): The progression from headline findings through evidence, limitations, and recommendations is clearer, with methods in an appendix; the baseline is shorter but its cohort chart caption conflicts with the surrounding text. Takeaway emphasis (+1/2): The candidate foregrounds what cannot be concluded and identifies a first action, whereas the baseline emphasizes a quality trade-off that its own caveats undermine. Concision (−1/1): The candidate repeats the sample-size, name-confounding, and stale-backlog points across the summary, body, and conclusion; the baseline is quicker to read.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds near-peer and portfolio comparisons, checks data coverage and join granularity across all three tables, and tests sensitivity to excluding the five fast projects. The baseline relies largely on a fast/slow split under an index that yields no unstable cohort despite a bottom-quartile rule. Reasoning and evidence (+2/3): The candidate’s issue-level aggregation and name-separability checks make a much stronger case against treating the quality gap as independent evidence, but near-perfect separation does not prove deterministic construction. The report also contradicts its own cross-tab (5/14 versus 0/186 fast, not 14.3% versus 2.7%), misstates the counter anomaly as 8×, and incorrectly says duplication inflates AVG. Practicality (+2/2): Auditing counters, establishing shared IDs, and measuring continuity directly are better supported than setting alerts on the baseline’s unvalidated proxies. Impact (0/1): Both discuss downstream risks; the candidate gives a concrete mechanism for misleading dashboards, but its claim that fast projects are not accumulating new debt is not supported by a cross-sectional backlog snapshot, just as the baseline’s hidden-quality-cost inference is not established.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s five figures use readable labels, restrained colors, and well-organized panels. The baseline has legible titles and axes, but its empty scatterplot leaves the colorbar and legend unexplained. Some candidate annotations are redundant or crowded, especially around the overlapping markers in Figures 1 and 4.\nChart appropriateness & accuracy (+2/3): The candidate uses histograms for distributions, zero-based grouped bars for cohort comparisons, and scatterplots for relationships. The baseline scatter shows no project points and has a bug-rate scale extending below zero; its bar chart puts unlike metrics on one scale and omits the slow cohort discussed in the text. The candidate still has a visible chart–table discrepancy: Figure 2 labels the rest cohort’s median assigned-open age as 115 days versus 110.4 in the table.\nText–visual synergy & insightfulness (+3/3): Candidate captions and nearby tables explain what to look for, especially the smaller backlog alongside similarly old open tickets and the slower projects that share the low-score band. The baseline explains how to read its charts, but neither shows the evidence for the comparison the prose asks readers to make. Figure 5’s title could be clearer about which correlations disappear when fast projects are excluded. Total: +8.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presenting complexity (+1/4): The candidate’s cohort tables, cross-tab, and explicit evidence limits make comparisons easier to check than the baseline’s scattered bullets, but its field names and statistical detail make it harder to scan. Organization (+2/3): It moves from the headline answer through cohort comparisons and measurement checks to recommendations, with technical methods in an appendix; the baseline is shorter but repeats the same claims across several sections. Emphasis (+1/2): The candidate clearly separates what the evidence supports from what it cannot establish and puts measurement repair first, though the six dense headline findings dilute that hierarchy. Concision (−1/1): The candidate repeats the small cohort, name confound, and backlog finding more often than necessary. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds nearest-speed peers, slow projects in the same quality band, portfolio-wide checks, and sensitivity analysis, where the baseline relies mostly on a fast/slow split. Reasoning and evidence (+2/3): Missing stability data, join and coverage limits, and near-separation of the two quality proxies by project name substantially undermine the baseline’s causal conclusions. The candidate nevertheless overstates what clustering proves, and its cross-tab implies fast shares of 5/14 and 0/186, not the percentages stated in the prose. Practical grounding (+2/2): Auditing counters, establishing shared keys, and reporting open-work age alongside close time are better supported than using the disputed scores to set quality gates. Anticipated impact (0/1): The candidate identifies a plausible dashboard risk from name-linked proxies, but its assertion that fast teams are not accumulating new debt needs longitudinal evidence; the baseline’s projected costs likewise lack support. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s numbered figures, restrained palette, labeled axes, and selective callouts are easier to scan than the baseline’s overlapping project labels, title-obscuring legend, and literal newline markers. Some candidate titles are long, and the histogram rug overlaps. Chart appropriateness & accuracy (+2): The candidate uses histograms for distributions, zero-based grouped bars for cohort comparisons, and scatterplots for relationships. The baseline’s basic chart types are sensible, but its dual axes make 27.3% churn risk and 82.5% consistency look equal in height, and its completion plot magnifies a tiny range. The candidate still has a chart–table mismatch (115 vs. 110.4 days in Figure 2), and Figure 5 does not show the exclusion comparison mentioned in its title. Text–visual synergy & insightfulness (+3): The candidate’s captions explain what to look for, especially the smaller backlog alongside similarly aged open work and the slow projects that share the fast projects’ low-score band. The baseline references its panels, but its trade-off narrative overlooks the slow projects visible in that same band. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s cohort tables, metric-audit table, and bold labels make a more complex comparison easier to scan than the baseline’s single quality table, though the six-item opener is dense. Flow (+1/3): The candidate moves from cohort definition through measurement checks to decisions and places technical details in an appendix; the baseline has a simpler, faster executive-summary-to-recommendations progression. Takeaways (+1/2): The candidate clearly distinguishes what is supportable from what is not and names the highest-priority action, while the baseline also makes its conclusion and recommendations easy to find. Concision (−1/1): The candidate repeats the missing stability metric, name confounding, and stale backlog across several sections; the baseline is materially tighter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate replaces a single named-group-versus-rest comparison with fast, near-peer, and portfolio-wide comparisons, checks the grain and coverage of all three tables, and tests sensitivity to excluding the fast cohort. Evidence and reasoning (+2/3): Its aggregation and join checks make the limits of the evidence much clearer than the baseline’s unsupported causal conclusion from a churn-risk proxy. However, near-perfect name separation does not prove the scores were generated from names, and nonsignificant correlations do not establish no relationship. The candidate also misstates its own crosstab percentages and calls 80% versus 19.5% an eightfold difference. Practical grounding (+1/2): Shared keys, counter audits, an explicit stability definition, and reporting open-ticket age alongside close time are more actionable than monitoring the baseline’s unvalidated indicators. But a backlog snapshot cannot establish that recent work was cleared or that new debt is not accumulating. Impact anticipation (+1/1): The candidate explains how name-linked metrics could mislead downstream dashboards and portfolio decisions, rather than predicting quality deterioration from a single comparison. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered figures use readable axes, restrained colors, and useful cohort labels and sample sizes. The baseline’s four-panel grid is clean but has small, repetitive labels and no direct value labels. Some candidate titles and callouts are crowded, and fast-project markers overlap. Chart appropriateness & accuracy (+2): The candidate uses histograms for distributions, zero-based grouped bars for cohort comparisons, and scatterplots for relationships. The baseline’s separate zero-based panels are sensible, but its regression bars do not match the table values and its lifecycle-quality bars reverse the direction reported in the text. The candidate also has a discrepancy: Figure 2 labels the rest cohort’s median-age summary as 115 days versus 110.4 in the table. Text–visual synergy & insightfulness (+3): The candidate places figures alongside the relevant discussion and uses captions and annotations to explain the small fast cohort, the contrast between backlog size and backlog age, and the two quality-score bands. The baseline gives its chart a generic narrative reference, and the chart–table conflicts make its takeaway harder to trust. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate's comparison tables, captions, and highlighted denominators make a much more complex evidence base navigable, though the six-point opening is dense compared with the baseline's quick read. Organization (+2/3): The progression from cohort definition to proxy validation to recommendations, with methods in an appendix, is more useful than the baseline's simple observations–implications–recommendations structure. Takeaways (+1/2): The candidate gives a direct answer, separates supported from unsupported conclusions, and identifies a first priority; the baseline also makes its takeaways easy to find. Concision (−1/1): The candidate repeats the missing stability metric, name confounding, and ageing backlog across several sections, while the baseline is substantially tighter.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Unlike the baseline's reading of one scatter plot, the candidate compares fast projects with near peers and the broader portfolio, tests sensitivity to the fast cohort, and audits metric coverage and join granularity. Reasoning and evidence (+2/3): The schema check directly challenges the baseline's unsubstantiated stability comparisons, and the issue-level aggregation and variance decomposition show that the quality proxies are dominated by project name. But near-separation does not prove deterministic encoding, nonsignificance does not establish no relationship, and the fast-share percentages contradict the candidate's own cross-tab (5/14 versus 0/186). Grounded decisions (+2/2): Repairing project identifiers and metric definitions and pairing close time with the age distribution of open work are more actionable than the baseline's generic retention advice. Impact anticipation (0/1): The candidate explains how name leakage could mislead dashboards, while the baseline identifies plausible turnover costs. Neither establishes a long-term effect, and the candidate's claim that fast teams are not accumulating new debt goes beyond what a backlog snapshot can show.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3/4): The baseline scatterplot is clean and legible, but its five visible points are unannotated and the sample size is unstated. The candidate uses consistent colors, numbered figures, labeled units, and legends with cohort sizes. Some callouts are redundant, and several highlighted markers overlap. Chart appropriateness and accuracy (+2/3): The baseline uses an appropriate chart type for a two-variable relationship. The candidate goes further by matching histograms to distributions, zero-based grouped bars to cohort comparisons, and scatterplots to relationships. However, Figure 2 shows 115 days for the rest cohort’s median-age metric while the table reports 110.4, and Figure 3’s stated 1.29-point gap appears to describe the difference between group means, not the gap between the plotted distributions. Text–visual synergy (+2/3): The baseline explicitly references its scatterplot, but its observations do not identify particular points or quantify the visible comparisons. The candidate’s captions direct readers to the five-project threshold, the smaller backlog alongside similarly old open issues, and the two quality-score bands. Figure 5 weakens that alignment by asserting an exclusion result that the plotted full-sample fit does not show. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 7
+      }
+    ],
+    "completeness": 45.45454545454545,
+    "accuracy": 5.882352941176471,
+    "insightfulness": 0,
+    "rubric": 16.666666666666668,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 42
+  }
+}

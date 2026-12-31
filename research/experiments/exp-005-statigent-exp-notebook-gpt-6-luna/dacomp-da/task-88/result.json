@@ -1,0 +1,406 @@
+{
+  "taskId": "dacomp-088",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 54,
+    "toolCalls": 49,
+    "tokens": {
+      "input": 156,
+      "output": 22885,
+      "cacheRead": 1435053,
+      "cacheWrite": 70472,
+      "total": 1528566
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 148272,
+    "tokens": {
+      "input": 195406,
+      "output": 5436,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 200842
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 8,
+      "toolCalls": 7,
+      "tokens": {
+        "input": 24,
+        "output": 610,
+        "cacheRead": 47485,
+        "cacheWrite": 11717,
+        "total": 59836
+      }
+    },
+    "investigator": {
+      "modelCalls": 46,
+      "toolCalls": 42,
+      "tokens": {
+        "input": 132,
+        "output": 22275,
+        "cacheRead": 1387568,
+        "cacheWrite": 58755,
+        "total": 1468730
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "Completed the analysis and saved it as **`final_result.md`** in the current working directory. It includes the state metric definitions and results, the full Investment Efficiency Score ranking, competition and investment-return model designs, and a three-year expansion recommendation.\n\nSupporting files are in `report/`: `state_metrics.csv` and three PNG charts, embedded in the report with relative links.\n\nThe report notes key data limitations: state-level CAC and population density cannot be calculated from the available data, and the investment ranking is a screening index—not measured ROI or a validated forecast.",
+  "startedAt": "2026-12-30T12:36:29.203Z",
+  "finishedAt": "2026-12-30T12:43:08.331Z",
+  "durationMs": 397120,
+  "runDurationMs": 241464,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — 12-month close-date scope",
+        "dimension": "completeness",
+        "reason": "The reported close-date range is exactly 2024-10-13 through 2025-10-13, and all analyzed opportunity rows fall within it, although the code uses the full extract rather than an explicit date predicate.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — First-win acquisition counts",
+        "dimension": "accuracy",
+        "reason": "The audit finds the close-date extrema for all opportunities, not for won opportunities specifically. It neither calculates MIN(close_date) per won account nor verifies the 978 acquisitions and state counts.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Window implications",
+        "dimension": "insightfulness",
+        "reason": "The report cautions that coverage is short but does not connect the window to annual budgeting or explain how a shorter window would increase CAC volatility.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Account-state mapping",
+        "dimension": "completeness",
+        "reason": "Uses a direct, uncleaned billing-state match for customer metrics, but not for all state aggregates: sales metrics use opportunity owner state.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — State coverage and validation",
+        "dimension": "accuracy",
+        "reason": "The raw audit confirms all 50 billing-state names, counts of 489/336/204 for CA/TX/NY, and no missing economic populations. The actual metric pipeline instead uses 46 states and 72/62/40 Customer-tagged accounts for those states.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.3 — Geographic interpretation",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes customer metrics by billing state from sales metrics by owner state and quantifies the 14.015% attribution mismatch.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — CAC inputs and formula",
+        "dimension": "completeness",
+        "reason": "Closest path is the rep-count ratio, but the report divides its illustrative proxy by current customers, not 24-month first wins, and does not assign reps to primary states.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — CAC calculations",
+        "dimension": "accuracy",
+        "reason": "All CAC values are blank; distinct opportunity owners are not assigned to primary states, and no acquisition denominators or benchmark CAC values are verified.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — CAC interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately warns that owner IDs are not headcount but cannot link state CAC differences to rep density and acquisition volume or recommend reallocations on that basis.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Mean and median revenue",
+        "dimension": "completeness",
+        "reason": "Computes and exports both statistics by billing state using the only account snapshot, with the Customer-only restriction disclosed.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Revenue benchmark values",
+        "dimension": "accuracy",
+        "reason": "The subset changes the benchmark figures materially: California is $12.04M/$3.81M rather than $8.76M/$3.10M, and New York also misses the specified tolerance.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Revenue skew and segmentation",
+        "dimension": "insightfulness",
+        "reason": "Identifies skew and warns against treating the mean as typical, but does not translate it into separate flagship and mid-market operating strategies.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Penetration formula",
+        "dimension": "completeness",
+        "reason": "Uses customer count divided by economic-table population per 10,000 and correctly labels the units as accounts per 10,000 residents.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.A.2 — Penetration benchmark values",
+        "dimension": "accuracy",
+        "reason": "The Customer-only numerator changes the results; California is 0.01821 rather than 0.12368, and the required high and low groups are not verified.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.3 — Penetration implications",
+        "dimension": "insightfulness",
+        "reason": "Notes the difference between footprint and market share and warns about small denominators, but does not contrast mature markets with low-penetration entry opportunities subject to CAC/ROI checks.",
+        "score": 0
+      },
+      {
+        "criterion": "2.4.A.1 — Won-deal cycle and probability scope",
+        "dimension": "completeness",
+        "reason": "Uses won-only amounts and all-opportunity mean probability divided by 100, but the cycle mean includes all opportunities, not just won deals.",
+        "score": 0
+      },
+      {
+        "criterion": "2.4.A.2 — Sales-efficiency benchmarks",
+        "dimension": "accuracy",
+        "reason": "The alternate geography and cycle scope do not reproduce the benchmarks: California is 522.91 versus 576.21 and Utah is 657.34 versus 1,024.87.",
+        "score": 0
+      },
+      {
+        "criterion": "2.4.A.3 — Sales-efficiency implications",
+        "dimension": "insightfulness",
+        "reason": "Flags cycle and stage-mix limitations, but does not synthesize the traits of high-efficiency states or propose concrete remedies for low-efficiency states.",
+        "score": 0
+      },
+      {
+        "criterion": "2.5.A.1 — Top-three industry share",
+        "dimension": "completeness",
+        "reason": "Counts customers by state and industry, sorts the shares, and sums the three largest; California's worked example shows the denominator.",
+        "score": 1
+      },
+      {
+        "criterion": "2.5.A.2 — Industry-concentration benchmarks",
+        "dimension": "accuracy",
+        "reason": "The computation is traceable, but results for the restricted cohort do not verify the benchmark shares, such as California 0.611 versus 0.636 and Texas 0.548 versus 0.601.",
+        "score": 0
+      },
+      {
+        "criterion": "2.5.A.3 — Industry portfolio strategy",
+        "dimension": "insightfulness",
+        "reason": "Rewards diversification and proposes selected vertical pilots, but does not distinguish concentrated-state cyclical exposure from a multi-industry strategy for diversified states.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Competition directions and weights",
+        "dimension": "completeness",
+        "reason": "The directions are correct, but the model uses equal thirds rather than 0.4/0.3/0.3.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Competition scores and worked calculation",
+        "dimension": "accuracy",
+        "reason": "The alternative score is computed and exported, but the specified scores are not reproduced or verified and there is no worked competition normalization example. California's intensity is 45.07 rather than 40.18.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Competition-based allocation",
+        "dimension": "insightfulness",
+        "reason": "Identifies several favorable states and explains the proxy's limits, but does not characterize both competition extremes and tie them to distinct resource actions.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Competition model documentation",
+        "dimension": "completeness",
+        "reason": "The report and code together identify the three inputs, the fitted min–max reference group, equal weights, and the order of normalization, averaging, and inversion.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.2 — Competition weight sensitivity",
+        "dimension": "accuracy",
+        "reason": "Removing inputs from the investment screening index and inspecting zero-day cycles are not a ±10% competition-weight test. Top/bottom-five stability and maximum displacement are unreported.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Handling unstable competition ranks",
+        "dimension": "insightfulness",
+        "reason": "Discusses limitations but provides no competition sensitivity results or rules for handling unstable mid-tier ranks.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — ROI model specification (fallback: proposed regression)",
+        "dimension": "completeness",
+        "reason": "Neither prescribed ROI path fits. The proposed state-year regression defines a target, GDP, density and industry inputs, and temporal validation; this earns design credit as an alternative, not as the prescribed weighted index.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Numeric ROI verification (fallback: proposed regression)",
+        "dimension": "accuracy",
+        "reason": "The regression was not fitted and no alternative numeric ROI score, benchmark check, or expanded example was delivered.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — ROI findings and strategy (fallback: proposed regression)",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes a genuine forecast from a screening index, but does not identify high- and low-ROI states or derive targeted strategies from ROI outputs.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Composite and eligibility thresholds",
+        "dimension": "completeness",
+        "reason": "Uses a different linear composite, omitting CAC and ROI, rewarding current penetration rather than penetration gap, and not applying the account and new-customer minimums.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Eligible sample and score benchmarks",
+        "dimension": "accuracy",
+        "reason": "Reports 45 scored states rather than 39; California leads and Utah ranks 35th, so the specified top/bottom rankings and scores are not reproduced.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3 — Small-sample governance",
+        "dimension": "insightfulness",
+        "reason": "Flags Nevada as a small pilot and excludes missing data, but still ranks small samples such as West Virginia and does not designate insufficient samples as observation-only.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Ranking table and metric columns",
+        "dimension": "completeness",
+        "reason": "Lists all 45 ranks and provides a supporting CSV, but CAC is blank, ROI is absent, and the report ranking table contains only rank, state, and composite score.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Ranking and metric accuracy",
+        "dimension": "accuracy",
+        "reason": "The rankings are internally checked for the alternate index but not aligned with the required results: Utah scores 0.3583 and Delaware 0.1065 on a comparable unit scale, rather than about 0.666 and 0.158.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Top versus bottom insights",
+        "dimension": "insightfulness",
+        "reason": "Explains GDP and footprint effects among leaders but does not compare the shared strengths of top states with CAC, competition, and ROI limitations among bottom states.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 — Priority tiers and coverage",
+        "dimension": "completeness",
+        "reason": "Provides three annual phases with two, three, and two named states, not three priority tiers with at least three states each.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.2 — Executable actions tied to evidence",
+        "dimension": "accuracy",
+        "reason": "Controlled campaigns and data collection, sector pilots, and conditional scale-up are actionable and supported by the report's figures. The plan lacks a distinct remediation tier and actions grounded in verified CAC and ROI.",
+        "score": 2
+      },
+      {
+        "criterion": "5.2.A.3 — Quantified KPIs and review cadence",
+        "dimension": "insightfulness",
+        "reason": "Names CAC, payback, and capacity as gates and suggests reassessment after a year, but supplies no numeric targets or recurring KPI review cadence.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s formulas, worked examples, and comparison table make complex metrics easier to interpret, though the baseline is easier to scan at a glance. Flow (+1/3): The candidate moves logically from the executive decision to evidence, methods, and action; the baseline’s shorter insights-to-recommendations structure is also effective. Takeaway emphasis (+1/2): The candidate puts both the recommended sequence and the limits of the score up front, then highlights the conditions for scaling. Concision (−1/1): The full ranking and repeated deal-size figures and definitions could largely live in the linked CSV or methods section; the baseline is notably tighter. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds state and industry comparisons, mean-versus-median analysis, geographic attribution checks, and sensitivity tests that show how the ranking changes without GDP. Reasoning and evidence (+3/3): It documents formulas, inputs, exclusions, and reconciliation checks and distinguishes observed metrics from proxies. The baseline gives return and competition scores without showing how they were derived. The candidate’s equal weights and stage-dependent probabilities still limit interpretation, but it makes those limitations explicit. Decision usefulness (+2/2): Rather than recommending a majority-budget commitment on unvalidated scores, the candidate treats CAC as unestimable and ties expansion to measured CAC and payback. Impact anticipation (+1/1): It explains how GDP favors larger markets, why small customer bases warrant limited tests, and when to scale or consolidate without inventing a forecast. Total: +10.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s horizontal bars keep state names easy to scan, and its charts use readable type, restrained colors, and clear units. The baseline’s tilted bar labels are less convenient, and overlapping scatter labels obscure several states. The candidate still has some point crowding, and California’s scatter label extends beyond the plot border. Chart appropriateness & accuracy (+2): Both use sensible chart types, but the candidate’s zero-based ranking and paired mean–median bars match the reported values, while the baseline plots California near 0.73 despite citing 0.82 and shows Texas and New York eighth and tenth despite presenting them as leaders. The candidate’s scatter redundantly encodes GDP by color and size without a size key. Text–visual synergy & insightfulness (+2): The candidate explains the tightly grouped middle ranks, distinguishes footprint from population-scaled penetration, and names states where the mean substantially exceeds the median. The baseline references its charts directly, but its claimed positive return–competition trend is not apparent, and its description of the bottom-right as low return and high competition reverses the axes. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 10,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The selected-state table and worked examples make comparisons easier than the baseline’s scattered diagnostic lists, though the wide table and full ranking are dense. Organization (+1/3): Both reports have clear headings, but the candidate connects the data checks, scoring method, and roadmap more coherently. Takeaway emphasis (+2/2): The candidate leads with the priority markets, the distinction between a screening score and ROI, and the conditions for scaling; the baseline’s summary mostly previews methods. Concision (−1/1): The candidate repeats the all-opportunity versus won-deal distinction and restates many table values in the roadmap. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds rank sensitivity to GDP and concentration, quantifies the divergence between owner and billing geography, and tests sensitivity to zero-day cycles. It does not show whether changing geography or cycle treatment changes the rankings. Reasoning and evidence (+3/3): The candidate backs definitions with reconciliation checks and worked examples, leaves CAC blank rather than imputing it from unverified rep counts and an acquisition history a single snapshot cannot establish, and distinguishes the heuristic score from an unvalidated return model. Practical grounding (+2/2): Controlled pilots, spend and margin measurement, and CAC/payback gates are better supported than the baseline’s 15–25% capacity increase or its inference that low population-scaled penetration establishes room to grow. Impact anticipation (+0/1): Both connect market characteristics to possible outcomes; the candidate is more cautious about downside, but does not provide a materially stronger estimate of how its recommended investments would affect growth or payback. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate uses readable typography, restrained colors, light gridlines, and clear units across three charts. The baseline’s single ranking chart is also clean and has useful bar-end values that the candidate’s ranking lacks. The candidate’s scatter has some overlap among small states, and the California label extends beyond the plot frame. Chart appropriateness & accuracy (+2): Both reports use sorted, zero-based horizontal bars that agree with their own written rankings. The candidate additionally shows the full 0–100 score scale and uses suitable paired bars for mean–median comparisons and a scatterplot for footprint versus population-scaled penetration. The scatter redundantly encodes GDP by size and color, with a key only for color. Text–visual synergy & insightfulness (+2): The baseline points readers to its ranking and discusses state differences later, but the candidate places interpretation beside each figure, explaining the narrow gaps around ranks 5–9, why a few accounts can yield high penetration in a small state, and why the mean can overstate what is typical in California, Texas, and New York. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+1/4): The candidate’s selected-state table, explicit units, and worked examples make comparisons clearer than the baseline’s scattered metric lists, but dense formulas and the 45-row ranking interrupt the main narrative. Organization (0/3): Both use clear headings and a staged plan; the candidate’s definitions-before-results sequence aids verification, while the baseline is easier to skim. Takeaways (+1/2): The candidate puts the decision and its limits up front and makes the conditions for expansion explicit; the baseline also highlights actions, but spreads priorities across tiers and several time horizons. Economy (−1/1): The candidate repeats the all-opportunity versus won-deal distinction and several state figures more often than needed. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate compares customer footprint, deal economics, selling conditions, and concentration, and tests how removing GDP or concentration changes priorities. The baseline covers several themes but does little to test them against one another; the candidate still does not recompute rankings under alternate geographic attribution. Reasoning and evidence (+3/3): Explicit formulas, sample counts, join checks, and cycle diagnostics make the conclusions traceable, unlike the baseline’s proprietary score and contradictory Arkansas CAC entries. Practical grounding (+2/2): The candidate leaves CAC unestimated and proposes controlled pilots with measured CAC and payback gates, rather than recommending unsupported budgets and ROI multiples. Impact (+1/1): It explains why validating large markets first and limiting small-market exposure reduces downside, and ties scaling to observed results rather than asserting percentage gains. Net: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s three standalone charts use readable labels, restrained colors, and clear units. The baseline’s six-panel dashboard offers a useful overview and exact labels on its ranking bars, but its CAC annotations crowd together and its GDP scatter leaves point colors unexplained. The candidate could add score labels and give the California annotation more room. Chart appropriateness & accuracy (+2): The candidate uses sorted, zero-based ranking bars on the full 0–100 scale, paired bars for mean versus median, and a scatterplot to distinguish customer footprint from population-scaled penetration. These encodings match the accompanying numbers and explanations, although encoding GDP by both size and color is redundant and there is no size key. The baseline also uses generally suitable chart types, but its industry panel is titled ‘ROI’ while plotting an efficiency score, and its GDP trend line is unexplained. Text–visual synergy & insightfulness (+2): The candidate explains each figure directly, highlighting the close mid-tier ranks, the difference between customer scale and penetration, and the mean–median gaps. The baseline’s top-five list aligns with its ranking panel, but the prose does little to interpret the sales-velocity, positioning, and industry panels.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The selected-state table, explicit units, and concrete formula examples make the metrics easier to interpret than the baseline’s pillar labels alone, although the wide table and 45-row ranking are less scannable than the baseline’s top 15. Flow (+1/3): The candidate progresses from data checks to definitions, rankings, models, and recommendations; the baseline reaches its strategy faster, but does not explain the models invoked there. Takeaway emphasis (+1/2): Both lead with priorities, but the candidate makes the distinction between screening and ROI, and the conditions for scaling, prominent. Economy (−1/1): The distinction between all-opportunity and won-deal means is useful but repeated more often than necessary. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds billing-versus-owner geography, mean-versus-median comparisons, cycle sensitivity, and alternative index specifications beyond the baseline’s four-pillar snapshot. It still does not rerank by geography or quantify rank uncertainty. Reasoning and evidence (+3/3): Explicit formulas, join checks, and treatment of missing inputs make the results auditable. The baseline asserts low CAC, a leading North Dakota rank, and a density-return relationship without showing the inputs or fitted evidence; the candidate reports no North Dakota customer accounts and explains why CAC and return prediction are not currently estimable. Practical grounding (+2/2): Pilots, holdouts, and CAC/payback gates are more defensible than expanding headcount on unvalidated cost rankings, though the gates lack numeric thresholds. Anticipated impact (+1/1): The candidate explains why removing GDP favors smaller markets and how pilot outcomes should change allocation, rather than assuming rapid expansion will capture share. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s horizontal state labels, light gridlines, and restrained colors make its charts easier to scan than the baseline’s stacked chart with angled all-caps labels and heavier gridlines. Both have clear titles and legends where needed, though the candidate’s scatter crowds low-count states and places California’s label outside the plot frame. Chart appropriateness & accuracy (+3): Zero-based sorted bars and paired mean–median bars suit the comparisons and agree with the candidate’s tables. The scatter distinguishes footprint from penetration, although using both size and color for GDP is redundant. The baseline’s stacked bars are useful for showing component contributions, but their summed scale is not reconciled with the table’s composite scale, and the chart shows a different top-15 lineup (for example, California and Texas appear in the chart but not the table). Text–visual synergy (+1): Both reports interpret their figures directly. The candidate connects the charts to the near-ties in the ranking, the difference between scale and penetration, and why the mean can misrepresent a typical customer. The baseline offers more explicit commentary on individual score drivers, a useful feature the candidate’s ranking chart does not retain. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate labels units, distinguishes similar metrics, and uses tables and worked examples to make the numbers interpretable; the baseline is easier to scan but leaves several columns unexplained. Organization (+1/3): The candidate progresses from findings to definitions, models, and decisions, although the full ranking slows the main narrative; the baseline also has a clear structure. Takeaway emphasis (+1/2): The candidate leads with both the decision and its limits, then makes the conditions for expansion easy to find. Concision (−1/1): It repeats the distinction between all-opportunity and won-deal amounts and restates figures already in the tables, whereas the baseline is compact.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares scale, penetration, deal outcomes, and concentration, and shows how rankings change without GDP or the concentration penalty; the baseline largely interprets a single ranking. Reasoning and evidence (+3/3): The candidate provides reproducible formulas, join checks, and evidence on geography mismatches and zero-day cycles, while the baseline leaves its scoring method and several striking results unexplained. Equal weights and stage-dependent probabilities still limit the candidate’s index. Practical grounding (+2/2): It treats CAC as unestimable rather than zero, separates the screening index from ROI, and ties expansion to controlled pilots and measured payback instead of assuming that high scores justify hiring. Anticipated impact (+1/1): It explains why removing GDP favors some smaller markets and how pilot outcomes would change rollout, without making an unsupported financial forecast.",
+            "score": 10
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s horizontal ranking is much easier to scan than the baseline’s crowded vertical bars and rotated state names. Readable titles, restrained colors, and clear units make the additional figures useful, though some scatter points overlap and the California label extends past the plot border. Chart appropriateness & accuracy (+2): Both rankings use sorted, zero-based bars that agree with their respective tables. The candidate adds appropriate paired bars for mean versus median and a scatterplot that distinguishes customer count from population-scaled penetration. GDP is encoded redundantly by color and bubble size without a size key, and the top-12 chart sacrifices the full distribution shown by the baseline, though the full ranking remains available in a table. Text–visual synergy & insightfulness (+3): The baseline uses its chart to support the ranking but offers little guidance on how to read it. The candidate explains what to notice in each figure: the closely grouped ranks 5–9, the difference between customer scale and penetration, and the large mean–median gaps in California, Texas, and New York.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 10,
+        "visualization": 8
+      }
+    ],
+    "completeness": 46.15384615384615,
+    "accuracy": 7.6923076923076925,
+    "insightfulness": 7.6923076923076925,
+    "rubric": 14.102564102564102,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 38.46153846153847
+  }
+}

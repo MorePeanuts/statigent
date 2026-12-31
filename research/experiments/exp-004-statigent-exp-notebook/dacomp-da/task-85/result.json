@@ -1,0 +1,316 @@
+{
+  "taskId": "dacomp-085",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 55,
+    "toolCalls": 53,
+    "tokens": {
+      "input": 56990,
+      "output": 38991,
+      "cacheRead": 1542272,
+      "cacheWrite": 0,
+      "total": 1638253
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 192810,
+    "tokens": {
+      "input": 327664,
+      "output": 5719,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 333383
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 19,
+      "toolCalls": 21,
+      "tokens": {
+        "input": 24153,
+        "output": 15144,
+        "cacheRead": 462080,
+        "cacheWrite": 0,
+        "total": 501377
+      }
+    },
+    "investigator": {
+      "modelCalls": 36,
+      "toolCalls": 32,
+      "tokens": {
+        "input": 32837,
+        "output": 23847,
+        "cacheRead": 1080192,
+        "cacheWrite": 0,
+        "total": 1136876
+      }
+    }
+  },
+  "investigations": 4,
+  "answer": "The report is complete. Summary of what was delivered:\n\n**`/workspace/final_result.md`** — the job value re-evaluation report, plus 8 supporting PNG charts in `report/charts/` (embedded with relative links and captions) and 8 supporting CSV exports in `report/tables/`.\n\n**Key findings:**\n\n1. **Saturation vs. quality are independent** — saturation mean 0.719 (157 profiles over 1.0, 6 with zero employees, 223 below half), TQI mean 0.0624, correlation r = −0.017 (p = 0.60). The *best* talent pools (JP00000845, JP00000812, JP00000040) are staffed at only 37–47%.\n2. **25.2% of the 660 High/Very High-competition profiles underdeliver** — 166 below their own competition-level median on both output measures, 38 of them below the 25th percentile on both; 46 beat the 75th percentile.\n3. **Competition level buys health, not growth** — Very High profiles score +5.0 health (d = 0.54, p = 1.7e-11) but no career-development advantage (p = 0.39).\n4. **Work characteristics do not explain the mismatch** — hours differ by 0.7 h, shift share χ² p = 0.53, retention composition χ² p = 0.79; rarity is actually *lower* among top performers.\n5. **127 overloaded-low-output profiles** (47.0 h, 60% shift, 77% Very High competition) against **209 underloaded-high-output** ones (40.5 h, 0% shift) — the imbalance is one-sided and matches the mismatch classification.\n6. **All top-25 priority candidates are Tier 1 / Very High competition** (Security, DevOps, Data Science); Tier 1 pays +3.9 h/week and 32% shift burden for health gains but *lower* development than Tier 2.\n\nThe report closes with a P0–P7 priority ranking for resource reallocation, six concrete optimization cohorts (with job profile IDs), and five personnel redeployment recommendations, plus documented caveats on benchmark choice, fraction-scaled percentages, and non-reconciling position counts.",
+  "startedAt": "2026-12-30T23:34:23.148Z",
+  "finishedAt": "2026-12-30T23:41:07.913Z",
+  "durationMs": 403774,
+  "runDurationMs": 208222,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Competitive stratification: scope",
+        "dimension": "completeness",
+        "reason": "The report restricts mismatch analysis to 660 High/Very High profiles in the Tier 1/2 sample and gives both stratum counts. The remaining 240 Medium profiles are confirmed in the notebook.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.2 — Competitive stratification: baseline figures",
+        "dimension": "accuracy",
+        "reason": "High and Very High counts are 349 and 311; respective mean health scores are 70.07 and 75.08. Overall saturation and TQI are 0.7186 and 0.0624, calculated without cleaning or exclusions.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.B.3 — Competitive stratification: business interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report distinguishes the higher mean health score in Very High competition from the separate question of whether individual profiles fall below their own market-peer benchmarks. It uses the same underlying data definitions.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.1 — Per-profile saturation and TQI",
+        "dimension": "completeness",
+        "reason": "Both formulas were applied directly to all 900 profiles and the results exported. Every denominator was positive, with a minimum of three active positions.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Tier-level means",
+        "dimension": "accuracy",
+        "reason": "Tier 1 saturation, TQI and hours are 0.7207, 0.0617 and 45.00; Tier 2 values are 0.7168, 0.0630 and 41.11. All are within tolerance and derived from the original fields.",
+        "score": 4
+      },
+      {
+        "criterion": "1.2.A.3 — Operational meaning of tier differences",
+        "dimension": "insightfulness",
+        "reason": "The report highlights Tier 1's longer hours, but treats saturation and TQI as effectively equal rather than explicitly noting that Tier 1 is marginally closer to full staffing and has slightly lower TQI. The statistical caveat is reasonable, but the requested descriptive interpretation is missing.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Quantile method, fallback assessment",
+        "dimension": "completeness",
+        "reason": "The report defines explicit, independently calculated peer thresholds for both competition strata and uses both output measures. It thresholds the measures separately rather than defining the required combined-output average.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Mismatch thresholds and counts, fallback assessment",
+        "dimension": "accuracy",
+        "reason": "The notebook verifies 166 profiles under the joint-median rule and 38 under the joint-Q25 rule. Those are valid counts for the alternative method, but neither verifies the required combined-output Q25 values or the 164-profile split of 86 High and 78 Very High. Numerical proximity of 166 to 164 does not establish cohort agreement.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.3 — Meaning of mismatch, fallback assessment",
+        "dimension": "insightfulness",
+        "reason": "The report makes clear that high competition does not guarantee strong output and judges profiles relative to their own competition level. Its conclusion applies to the joint-score rule, not the required bottom quartile of a combined score.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Inter-group feature coverage",
+        "dimension": "completeness",
+        "reason": "The report compares health, development, hours, shifts, retention, saturation and TQI across its mismatch groups. It does not calculate or compare combined output, so the required feature set is incomplete.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Inter-group benchmark figures",
+        "dimension": "accuracy",
+        "reason": "Under the alternative cohort definition, hours of 44.27 versus 43.56 are close to the benchmark. Shift shares are 21.7% versus 19.0%, with the mismatch share outside tolerance. The required combined-output means are absent, and the reported output means do not reproduce the benchmark comparison.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.3 — Work burden and calibration implication",
+        "dimension": "insightfulness",
+        "reason": "The report identifies slightly higher hours and shift prevalence among underdeliverers and appropriately notes weak evidence for retention differences. It does not draw the requested input-burden calibration conclusion for the benchmark mismatch cohort, and its statement that workload design does not explain mismatch goes beyond the descriptive tests.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.B.1 — Input burden minus output, fallback assessment",
+        "dimension": "completeness",
+        "reason": "The report constructs a profile-level input-minus-output score using staffing, hours, shifts, retention, health and development. It uses an alternative percentile-based method over 900 profiles rather than the specified normalized, weighted method for the competitive subset.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.2 — Imbalance calculations, fallback assessment",
+        "dimension": "accuracy",
+        "reason": "The notebook supports the alternative model's 127 positive-tail and 209 negative-tail profiles and corresponding workload summaries. The required imbalance mean, median and Top 25 benchmarks are not reproduced. The report also describes the input components ambiguously: the code percentile-ranks hours only, leaving the other inputs as a flag or scaled values.",
+        "score": 2
+      },
+      {
+        "criterion": "3.1.B.3 — Heavy input and low output interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report identifies that the most overloaded profiles cluster in shift-required Security/DevOps roles with Very High retention difficulty and recommends workload and shift redesign. This captures the governance implication under the alternative score.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.1 — Concentration by role or family",
+        "dimension": "completeness",
+        "reason": "The family rollup covers all profiles, and the named overloaded examples are individual rows. Neither supplies the requested counts and average burden, staffing and imbalance metrics by title or family within the affected cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.2 — Representative role statistics",
+        "dimension": "accuracy",
+        "reason": "Verified profile examples support Security and DevOps concentration, but no title-level averages for groups of at least five are shown, and the requested Product Manager and Sales Manager imbalance statistics are absent.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.3 — Contrasting role patterns",
+        "dimension": "insightfulness",
+        "reason": "The report contrasts high-burden Security/DevOps with some lower-load roles, including an HR business partner, but does not establish the distinct non-shift workload pattern for Product/Sales or complete the HRBP/UX contrast.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Report structure and coverage",
+        "dimension": "completeness",
+        "reason": "The report includes methodology, population, thresholds, mismatch and imbalance scale, role examples, redeployment and priorities. It gives time windows for actions but no measurable KPI targets, so the full required structure is not met.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Verified report anchors and profile evidence",
+        "dimension": "accuracy",
+        "reason": "The 900 and 660 counts are correct, and the report names actual profiles with some verified staffing and workload metrics. It omits the required ratio, reduce/invest, correlation and high-load benchmarks, and some claims contradict the evidence: JP00000109 is exactly at 1.00, and several P1 profiles are not below both peer Q25 thresholds.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.3 — Management direction",
+        "dimension": "insightfulness",
+        "reason": "The report shows that higher competition does not guarantee stronger output and identifies shift and workload redesign as practical levers for the most burdened profiles, while distinguishing them from profiles that merit investment.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.1 — Quantitative priority logic",
+        "dimension": "completeness",
+        "reason": "The report presents an explicit alternative weighted score using peer output shortfall, input intensity, staffing gap, retention and TQI, and explains how it orders interventions.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.2 — Priority scores and profile anchors",
+        "dimension": "accuracy",
+        "reason": "Several required profiles appear with verified hours or saturation, including JP00000740 at 52.3 hours and about 1.111 saturation. The priority values do not match the benchmarks, and the published alternative formula does not reproduce its own ranking: the code uses the unscaled absolute saturation gap and pooled competitive standard deviations, unlike the report.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.3 — Phased priorities and measurable goals",
+        "dimension": "insightfulness",
+        "reason": "The P0–P7 schedule gives named action cohorts and time windows, but no measurable goals for reducing Security/DevOps hours or imbalance, or improving output in receiving roles. The schedule therefore lacks the requested success criteria.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate's labeled tables, explicit denominators, and metric definitions make comparisons easier to interpret than the baseline's largely qualitative account, though several tables are dense. Organization (0/3): The candidate proceeds logically from findings to methods to actions, but the baseline's shorter progression is easier to navigate; the long rankings and ID list are better suited to an appendix. Takeaway emphasis (+2/2): The quantified opening findings and timed action matrix make the scale and urgency of the issues much clearer than the baseline's five-title shortlist. Concision (−1/1): Tier differences, vacancy counts, and staffing examples recur across the findings, analysis, and recommendations. Net: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline's single competitive-role view, comparing tiers, competition levels, job families, staffing bands, and input–output cohorts. Reasoning and evidence (+1/3): Explicit benchmarks, effect sizes, tests, and a priority formula improve on the baseline's undefined composite and visual inference. However, the pooled-median check establishes similar counts, not stable cohort membership; the claimed cross-validation reuses the same output measures and cites 35 outperformers after reporting 46. Several conclusions also give cross-sectional associations or nonsignificant tests a stronger interpretation than warranted. Grounded decision support (−1/2): Profile IDs and distinct intervention categories are useful, but the candidate recommends transfers out of high-burden roles without establishing surplus staffing, skill fit, or coverage feasibility, and labels outperformers 'under-priced' without pay data. The baseline's proposed workload and rotation reviews are more proportionate to the evidence. Impact anticipation (0/1): Both suggest plausible benefits, but neither demonstrates the likely net effect of reallocating staff on service coverage, development, or retention. Net: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline scatterplot has labeled axes and a useful size key, but its small type, raw field names, and overlapping color, size, and shape encodings make the mismatch hard to spot. The candidate generally uses clearer titles, readable axes, and well-organized panels. The crowded mismatch legend, low-contrast heatmap labels, and repetitive ranking labels keep it from full marks. Chart appropriateness & accuracy (+2): The candidate uses histograms for distributions, peer thresholds on the mismatch scatter, an equality diagonal for input versus output, and sorted horizontal bars for rank. These are more targeted than the baseline’s single scatterplot. However, the tier chart puts unlike units on one axis and divides hours by ten, visually burying most differences; the staffing scatter also labels profiles above the median as ‘over-staffed’ even though full staffing is 1.0. Text–visual synergy (+2): The baseline explains its encodings but describes a low-output cluster without marking its boundaries. The candidate’s captions direct readers to specific patterns, such as the Very High competition box shifting right on health without a comparable shift in development. Some captions go beyond their evidence: separate histograms cannot establish independence, and the imbalance scatter does not directly encode hours or shift work. Total: +7.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 4,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): the candidate’s side-by-side tables and bold labels make tier and cohort comparisons easier to scan than the baseline’s prose and lists, though several tables are dense. Flow (+1/3): it moves from headline findings to definitions, evidence, ranking, and actions, with charts introduced where relevant; the baseline places its visuals before the methodology. Takeaways and actions (+1/2): the candidate’s priority matrix links each cohort to a timeframe, action, and rationale, improving on the baseline’s simpler but clear three-wave plan. Concision (−1/1): it repeats vacancy counts and tier contrasts and puts a 90-ID list in the narrative that would work better as an export. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate adds full-population distributions, tier and job-family comparisons, peer-relative severity bands, and a pooled-benchmark sensitivity check. The baseline focuses on the 660 competitive profiles and contrasts a top-ranked subset with the rest; because workload helps define that subset, the comparison is less informative about the relationship between workload and output. Reasoning and evidence (0/3): explicit thresholds, effect sizes, and tests improve on the baseline’s evidence, but the candidate treats weak associations as ruling out workload effects, calls agreement between metrics that share outcomes cross-validation, and reports 35 top-quartile outperformers in that check after defining 46. The reported mean imbalance of −0.045 also needs reconciliation with the stated method: conventional average-tie percentile ranks over the same 900 rows would give both composites the same mean. Grounded decisions (−1/2): the candidate usefully distinguishes vacancies from overstaffed roles, but its transfer-out recommendation covers the entire overloaded cohort without establishing surplus headcount or skill fit, includes a profile at exactly 1.00 in a strictly overstaffed action list, and infers underpricing without pay data. The baseline’s named destinations at least pair high output with explicit staffing gaps, although it too assumes transfer feasibility. Anticipated impact (0/1): both explain why reallocation might help, but neither estimates the effect or adequately addresses the risk of removing capacity from already stretched roles. Total: +3.",
+            "score": 3
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1/4): The candidate’s aligned panels, readable axes, and labeled benchmarks make the broader report easy to navigate. The baseline is already clean, though, and its shorter ranking is easier to scan than the candidate’s 25 bars with repeated tier and competition labels. The candidate’s mismatch legend is crowded, and some heatmap values have poor contrast against dark cells. Chart appropriateness & accuracy (+1/3): Histograms, a 100% stacked retention chart, and an input–output scatter with an equality diagonal answer questions the baseline’s scatter and ranking do not cover. But the mixed-unit tier chart flattens most differences on a single scale, and the quality scatter labels profiles above the 0.71 median as ‘over-staffed’ even though full staffing is 1.0. The baseline ranking also makes better use of color by distinguishing over-saturation. Text–visual synergy & insightfulness (+2/3): The candidate places figures beside the relevant analysis and explains specific patterns, notably that the Very High benchmark shifts right on health but barely moves on development. The baseline ties its ranking to the action sequence, but gives less guidance on reading the scatter. Some candidate captions still overreach: separate histograms cannot establish independence, and the imbalance scatter does not encode shifts or hours separately. Overall, the candidate is 4 points better.",
+          "score": 4
+        },
+        "readability": 2,
+        "analyticalDepth": 3,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The candidate makes definitions, denominators, and comparisons easier to look up with labeled tables and inline formulas, though its wide tables and long strings of profile IDs are less scannable than the baseline’s short bullets. Organization (+1/3): It follows a clearer path from scope and metrics through peer comparisons to ranking and action; the baseline has a simpler timeline but moves from findings to recommendations without explaining how priorities were derived. Takeaway emphasis (+1/2): The candidate’s headline findings and cohort-to-action table make it easier to see which cases warrant review and why; the baseline’s closing next steps are clear but less specific. Concision (−1/1): The candidate repeats vacancy counts, tier differences, and examples across several sections, whereas the baseline gets to its recommendations faster. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate separates the full 900-profile staffing analysis from the 660-profile competition analysis, compares profiles against competition peers, and adds tier, family, and workload views. The baseline gives a much narrower 67-profile view without explaining the selection. Evidence and reasoning (+1/3): Formulas, effect sizes, and a pooled-benchmark check improve auditability over the baseline’s unexplained thresholds and mismatch rate. But a near-zero Pearson correlation does not establish independence; the claimed cross-validation reuses the same output measures and cites 35 outperformers after identifying 46; and the reported nonzero mean imbalance needs reconciliation with the stated percentile-rank construction. Practical grounding (+1/2): Named vacancies and explicit ranking inputs make the candidate more actionable than generic hiring and training recommendations. Still, the ranking partly builds in Tier 1’s shift and retention burden, and a high input score does not establish transferable surplus. Verify staffing demand, shift coverage, and skill fit before moving people. Impact anticipation (0/1): The baseline offers numerical improvement targets without support; the candidate gives a rationale for where to intervene but calls transfers the highest-return option without estimating benefits, costs, or trade-offs. Neither establishes likely impact convincingly. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s typography, lighter scatter markers, and consistent mismatch-group colors make its figures easier to scan than the baseline’s heavy gridlines and overlapping orange/red markers. The baseline still has readable titles and axes; the candidate’s crowded mismatch legend and long, repetitive ranking labels keep the improvement moderate. Chart appropriateness & accuracy (+1): The candidate’s benchmarked scatterplots, shift-rate bars, and stacked retention shares better support the comparisons than the baseline’s unlabeled health cutoff, raw shift counts, and pooled retention pie. The baseline’s boxplots are useful, however, and the candidate’s tier chart puts incompatible units on one axis, flattening most differences. Its staffing scatter also labels above-median saturation as overstaffing even below 1.0. Text–visual synergy & insightfulness (+2): The candidate’s captions explain where to look, notably the rightward shift of the Very High competition benchmark and the separation of imbalance groups around the diagonal. The baseline’s bullets are topical but rarely explain specific marks or reference lines, and its shift bars do not support the stated 93% no-shift figure. The candidate still overstates what some figures show: separate histograms cannot establish independence, and the tier chart does not display the retention metric discussed in its caption. Total: +5.",
+          "score": 5
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s formulas, denominators, and labeled tables make complex comparisons easier to interpret than the baseline’s largely qualitative prose, but wide tables and long ID lists slow scanning. Organization (+1/3): The numbered progression from population and metrics to diagnosis, ranking, and action is easier to navigate, although the baseline is more compact. Takeaway emphasis (+1/2): The quantified headline findings and time-banded action table make the main decisions easier to locate than the baseline’s broader priority labels. Concision (−1/1): Vacancy counts, tier contrasts, and profile examples recur across the summary, findings, and recommendations without consistently adding context. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The candidate adds full-population saturation and quality analysis, tier and family comparisons, weighted staffing ratios, and both tails of the input–output distribution; the baseline focuses mainly on underperformers in high-competition roles. Evidence and reasoning (+1/3): Explicit thresholds, effect sizes, statistical tests, and a pooled-median sensitivity check improve on the baseline’s unsupported workload and retention claims. However, the candidate switches from 46 outperformers to 35 in its purported cross-validation, where both measures also reuse the same outcome variables. Its ranking is not fully reproducible as written: it omits some peer-group scaling details, does not show sensitivity to weights, and counts retention both directly and through input intensity. Decision grounding (+0/2): Named vacancies and explicit ranking criteria improve actionability, but the report mislabels one vacancy’s tier, includes a profile at exactly 1.00 in an overstaffing list, and infers spare capacity, underpricing, and transfer feasibility without the necessary capacity, pay, or skills data. Impact anticipation (+0/1): Both reports give plausible directions for improvement, but neither establishes likely effects; the candidate’s ‘highest-return’ redeployment claim is not supported by a cross-sectional snapshot. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses larger, more readable typography, descriptive axis labels, and well-organized panels. The baseline’s two figures are clean but use smaller type, and its scatter has a heavier grid. The candidate still has a crowded mismatch legend, repetitive labels on the 25-bar ranking, and low-contrast heatmap annotations on some dark cells. Chart appropriateness & accuracy (+1/3): The candidate adds useful distribution histograms, explicit peer thresholds, a retention-composition chart, and a sorted horizontal ranking. The baseline’s scatter and zero-based bars are appropriate, and its scatter more directly distinguishes competition levels by color. The candidate loses ground by calling profiles above the 0.71 median ‘over-staffed’ when full staffing is 1.0, and by putting unlike tier metrics on one scale, where health dwarfs the other measures. Text–visual synergy & insightfulness (+2/3): Both reports explain their figures, but the candidate’s captions more directly connect plotted features to findings, notably the rightward shift in health without a corresponding shift in development and the color-coded imbalance counts. The baseline discusses a lower-left quadrant without marking its thresholds and describes retention difficulty without plotting it. The candidate also overstates what some figures show: separate histograms cannot establish independence, and the tier-chart caption cites retention pressure that is not plotted. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 5,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): labeled tables, explicit formulas, and explanatory captions make the evidence easier to interpret than the baseline’s generic chart commentary and placeholder tables, although several tables are dense. Flow (+1/3): the headline summary and progression from measurement to diagnosis, ranking, and action improve on the baseline’s already logical topical structure. Takeaways (+2/2): bold findings and the P0–P7 action matrix make priorities much easier to locate than the baseline’s broad recommendations. Concision (−1/1): recurring figures and profile IDs across the summary, findings, and recommendations, plus the long inline ID list, make the candidate harder to scan than the succinct baseline. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate adds tier and family rollups, competition-peer benchmarks, workload and retention comparisons, and a pooled-median check, whereas the baseline offers mostly qualitative observations. Reasoning and evidence (+1/3): denominators, effect sizes, and explicit score weights improve auditability, but the claimed cross-validation reuses the same output metrics and cites 35 outperformers after identifying 46. The report also presents insignificant associations as evidence of no relationship, and the stated percentile-rank construction needs clarification to explain the nonzero mean imbalance. Grounded decision support (+1/2): named vacancies and ranked profiles are more actionable than placeholders, but the recommendations mislabel a Tier 2 vacancy as Tier 1 and include a profile reported at 1.00 saturation in a strictly overfilled cohort. Impact anticipation (0/1): the candidate gives a clearer direction for redeployment but does not establish that low-input, high-output roles have spare capacity or that moving staff would improve results; its ‘highest-return’ claim exceeds the cross-sectional evidence. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The baseline's three scatterplots are readable and consistent, but use small type, prominent grids, and uniform markers. The candidate has stronger typography, clearer visual hierarchy, and useful legends and direct labels. Its crowded mismatch legend, overlapping bubbles, and low-contrast labels in the darkest heatmap cells limit the gain. Chart appropriateness & accuracy (+1): The candidate adds well-chosen histograms, composition bars, a sorted ranking, and a diagonal reference that makes input–output imbalance easier to interpret than the baseline's hours-versus-ratio scatter. However, the tier chart puts unlike units on one scale, compressing most differences, and the saturation scatter labels profiles above the 0.71 median as ‘over-staffed’ even though full staffing is 1.0. Text–visual synergy & insightfulness (+2): The baseline references its charts but leaves the reader to locate the mismatches and uses placeholder ranking tables. The candidate points readers to specific clusters, counts, and family-level contrasts, backed by a populated ranking. Some captions overreach: the tier caption highlights retention pressure, which the chart does not plot. Total: +5.",
+          "score": 5
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 5
+      }
+    ],
+    "completeness": 62.5,
+    "accuracy": 50,
+    "insightfulness": 50,
+    "rubric": 52.083333333333336,
+    "readability": 20,
+    "analyticalDepth": 80,
+    "visualization": 100,
+    "score": 61.25
+  }
+}

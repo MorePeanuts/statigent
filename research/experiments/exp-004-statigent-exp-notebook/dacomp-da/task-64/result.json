@@ -1,0 +1,334 @@
+{
+  "taskId": "dacomp-064",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 84,
+    "toolCalls": 82,
+    "tokens": {
+      "input": 58564,
+      "output": 47204,
+      "cacheRead": 3001472,
+      "cacheWrite": 0,
+      "total": 3107240
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 263910,
+    "tokens": {
+      "input": 371449,
+      "output": 6030,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 377479
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 15,
+      "toolCalls": 18,
+      "tokens": {
+        "input": 25687,
+        "output": 11864,
+        "cacheRead": 316800,
+        "cacheWrite": 0,
+        "total": 354351
+      }
+    },
+    "investigator": {
+      "modelCalls": 69,
+      "toolCalls": 64,
+      "tokens": {
+        "input": 32877,
+        "output": 35340,
+        "cacheRead": 2684672,
+        "cacheWrite": 0,
+        "total": 2752889
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "The report is complete and verified. `final_result.md` is at `/workspace/final_result.md`, with seven PNG charts embedded from `report/`.\n\n**What the analysis concluded:**\n\n- **The contradiction is real but mis-framed.** The cohort (impact ≥ 3 & cross-functional ≥ 3, n = 1,502) has a breadth–depth gap of **+14.20** vs **−6.47** for others (d = 1.89; 94.9% vs 26.1% positive). But within each group the breadth–depth correlation is zero — the negative association (ρ = −0.308) exists only in the pooled population. These are two disjoint operating regimes, not a continuous trade-off.\n- **The mechanism is per-contact strength, not quality.** `avg_outbound_influence_strength` is the largest decrement (0.585 vs 1.013, d = −0.78) while `total_outbound_influence` is 2.2× higher — broadcasting to 3.4× more contacts at half the strength each. `engagement_quality_score` is flat (d = −0.05). Outbound/inbound flips from 1.01 to 1.65.\n- **`response_pattern_type` is not a driver** (χ² = 8.08, df = 9, p = 0.53; all 10 types within ±3.5pp of the 33.2% base) — nor is project type (flat 27.9–28.9 d median duration, uniform 32–35% cohort share; 53/70 project names map ambiguously to 2–5 categories, so the obvious join is invalid).\n- **Network connections is the strongest correlate but is collinear with the cohort definition** (cohort min 24 vs others max 25 connections) — so the apparent dose-response is a relabelling of cohort status, not independent evidence.\n- **`strategic_value_score` is itself the incentive defect**: +0.795 with breadth, −0.252 with depth, −0.269 with efficiency. The organisation's priority metric rewards exactly the broadcast behaviour producing the paradox. 436 stakeholders fall in \"Low strategic value / High contribution\".\n- **The efficiency penalty does not reach issue-level delivery.** User-level close time is 30% worse (5.09 vs 3.90 d), but resolve rate (p = 0.529), open duration, comments, sprint changes, work ratio and bad-resolution share are all indistinguishable — and a stakeholder's breadth–depth gap correlates with *nothing* about their own issues. What *is* visible at delivery level: weekly Done share stuck at 2–10% while in-flight issues rose 155 → 515.",
+  "startedAt": "2026-12-30T21:49:08.890Z",
+  "finishedAt": "2026-12-30T21:58:31.037Z",
+  "durationMs": 558013,
+  "runDurationMs": 259797,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Snapshot proxy: data availability and derived fields",
+        "dimension": "completeness",
+        "reason": "Uses the undated stakeholder snapshot and defines the breadth–depth gap and both ratios. It does not establish zero coverage in the rubric’s January-anchored window or define comments per connection and the depth–quality composite.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.B.2 — Snapshot proxy: baseline statistics and reproducibility",
+        "dimension": "accuracy",
+        "reason": "The trajectory verifies 4,524 stakeholders, 27.268 direct connections on average, and mean strategic value of 70.853. The other required overall means are not explicitly verified, and the two prescribed proxy calculations and SQL outline are missing.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.3 — Snapshot proxy: limits of inference",
+        "dimension": "insightfulness",
+        "reason": "Explicitly distinguishes cross-sectional scorecard contrasts from temporal trends and calls for longitudinal measurement before inferring direction.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.B.1 — Snapshot index: threshold rule",
+        "dimension": "completeness",
+        "reason": "Defines an eligibility cohort by impact and cross-functional projects, not the contradiction flag. The three cutoffs and their mean ± 0.5σ derivation are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.2 — Snapshot index: flagged population and SQL",
+        "dimension": "accuracy",
+        "reason": "The 1,502 eligible stakeholders and positive-gap shares do not establish the 1,412 high-gap cases, 856 flagged cases, or the flagged group’s strategic-value and influence-ratio means. No flagging SQL is supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.3 — Snapshot index: structural interpretation",
+        "dimension": "insightfulness",
+        "reason": "Identifies a high-breadth, low-depth structural profile in the alternative cohort. That supports the qualitative interpretation, though it does not establish below-threshold metrics for the prescribed flagged set.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Aggregated means: side-by-side profile",
+        "dimension": "completeness",
+        "reason": "Compares the gap, issue volumes, comments, projects and assignment/reporting ratio for eligible stakeholders versus others. Comments per connection and the depth-efficiency composite are missing, and neither group is defined by the prescribed flag.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Aggregated means: anchors and grouping",
+        "dimension": "accuracy",
+        "reason": "The notebook provides reproducible mean comparisons for the alternative cohort, but the reported gaps (+14.20 and −6.47) and other values are not the flagged-set anchors. It does not provide SQL grouped by contradiction_flag or a rationale for using means.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.3 — Aggregated means: profile synthesis",
+        "dimension": "insightfulness",
+        "reason": "The alternative comparison shows higher breadth, lower depth, longer user close times and more than twice the comment volume. The report appropriately notes that the assignment/reporting comparison is sensitive to denominator handling.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — Response patterns: counts and rates",
+        "dimension": "completeness",
+        "reason": "The trajectory gives denominators, counts and rates for all ten patterns, but the numerators count eligibility-cohort members rather than contradiction-flagged members.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Response patterns: anchors and proportion test",
+        "dimension": "accuracy",
+        "reason": "Correctly applies and verifies a chi-square test for the alternative cohort (χ² = 8.08, df = 9, p = 0.526), but does not compute the expected flagged counts or rates or describe the required LEFT JOIN flagging process.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — Response patterns: execution risk",
+        "dimension": "insightfulness",
+        "reason": "The null result concerns eligibility-cohort membership and does not answer whether flagged Strategic Advisors or Technical Experts have weaker execution depth. It cannot rule out that association.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Network load: side-by-side measures",
+        "dimension": "completeness",
+        "reason": "Across the report and notebook, compares all six requested workload and network measures side by side for its operational cohort and reference group, although those groups are not the rubric’s flagged and unflagged sets.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.2 — Network load: anchors and pressure chain",
+        "dimension": "accuracy",
+        "reason": "Quantifies a useful workload chain through projects, connections, comments and assignment/reporting ratios, but uses different groups. For example, connections are 51.52 versus 15.21 rather than 46.261 versus 22.836.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.3 — Network load: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Connects wider collaboration with heavier communication and a lower unguarded assignment/reporting ratio. It flags the near-separation of cohort membership by network size, so the association is not independent causal evidence.",
+        "score": 1
+      },
+      {
+        "criterion": "3.3.A.1 — Strategic value: stratification",
+        "dimension": "completeness",
+        "reason": "Uses a median split at 72 and contribution-percentile quadrants, not the required strategic-value split at 85 and contradiction flag.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Strategic value: counts, roles and query",
+        "dimension": "accuracy",
+        "reason": "Provides alternative quadrant counts and rank correlations, but none of the required ≥85/<85 contradiction rates, role-specific flagged counts, or CASE-based GROUP BY logic.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.3 — Strategic value: reprioritization",
+        "dimension": "insightfulness",
+        "reason": "Links the high-strategic/high-contribution quadrant to lower depth and longer close times and recommends reviewing priorities and re-scoping work. This is directionally useful, but the snapshot does not establish that the score mechanically causes overload.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.1 — Project impact: project-set construction",
+        "dimension": "completeness",
+        "reason": "Joins issues to projects by project_id and examines assignee eligibility. It does not union assignee and reporter links or construct distinct project memberships using the contradiction flag.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.2 — Project impact: coverage and timing anchors",
+        "dimension": "accuracy",
+        "reason": "Verifies that both alternative assignee groups span all 200 projects, identifying the lack of an unexposed comparison under that definition. Does not verify flagged-set coverage, either required project close-time statistic, or the project-flag grouping SQL.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.3 — Project impact: governance conclusion",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes issue-level outcomes from user aggregates, but does not establish concentration of flagged stakeholders in long-cycle projects or propose a project-level priority list. The pooled WIP pattern is not attributable to the cohort on the evidence shown.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Restructuring: strategy and role coverage",
+        "dimension": "completeness",
+        "reason": "Proposes several actions for alternative role clusters: cap coordination assignments, separate liaison from deep-delivery work, and review assignments for strategic-value/contribution mismatch groups. It does not map them to the named leadership and expert tiers.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.2 — Restructuring: targets and operating logic",
+        "dimension": "accuracy",
+        "reason": "Provides concrete alternative targets: 3–4 concurrent cross-functional projects, 1–2 deep workstreams, per-contact strength ≥0.9, and WIP ≤5. It lacks a reassignment queue, execution-anchor and pairing triggers, and pseudocode. The projected close-time gain is extrapolated from cross-sectional bands rather than validated.",
+        "score": 2
+      },
+      {
+        "criterion": "5.1.A.3 — Restructuring: governance outcome and milestones",
+        "dimension": "insightfulness",
+        "reason": "Suggests a quarter-long cap and a close-time goal, but sets neither the eight-week reduction to ≤599 flagged people nor the depth-efficiency goal of ≥18.5, and provides no review milestones.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.1 — Monitoring: continuous metric set",
+        "dimension": "completeness",
+        "reason": "Recommends monthly measurement of connections and depth plus a ratio sensitivity check. It does not define continuous monitoring for the full set of depth, influence, workload, delivery and strategic-value measures.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.2 — Monitoring: thresholds, persistence and audit",
+        "dimension": "accuracy",
+        "reason": "The proposed staffing and WIP caps are not the required two-period alert or resource and leadership review thresholds. There is no periodic query-to-alert-to-audit procedure.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.A.3 — Monitoring: closed loop and success criteria",
+        "dimension": "insightfulness",
+        "reason": "Calls for longitudinal remeasurement but does not specify how alerts lead to interventions and review, or give the required success bounds for flagged population size, leadership rate and depth efficiency.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate's labeled tables, explicit cohort sizes, and bold contrasts make the evidence easier to inspect than the baseline's mostly prose account, although the opening is dense with statistics. Logical flow (+1/3): It progresses from cohort comparison through candidate explanations and delivery outcomes to recommendations and reproducibility; the baseline has a shorter, already coherent narrative. Takeaways (+1/2): The candidate makes the snapshot caveat and the difference between scorecard and issue-level findings easy to locate, though its numerous recommendations dilute prioritization. Concision (−1/1): The baseline is noticeably tighter; the candidate repeats several figures and interpretations across its summary, captions, body, and recommendations.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline's pooled correlations and response-pattern narrative by comparing within- and between-cohort associations, checking denominator sensitivity, examining network bands and project categories, and testing issue-level outcomes. Professional reasoning (+2/3): Effect sizes, explicit null tests, the ambiguous-join audit, and the snapshot caveat materially improve on the baseline's unsupported communication-pattern and time-trend claims. However, failure to detect differences is not proof of equivalence, and strategic-score correlations do not establish the scoring formula. Practical grounding (+1/2): Longitudinal measurement and validating the scorecard before redesigning it are better grounded than the baseline's pattern-based training, but personnel exit and fixed workload limits are not established by these data. Impact anticipation (0/1): The candidate better distinguishes measured delivery outcomes from risk, but its predicted close-time improvement after capping projects and its attribution of rising WIP to the cohort are unsupported; the baseline's claims about velocity and morale are likewise speculative.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered panels, readable horizontal category labels, and direct annotations are easier to scan than the baseline’s clipped heatmap labels and small, rotated boxplot labels. The candidate still has crowded legends in Figure 6, duplicate panel labels and no color key in Figure 5, and out-of-order figure numbering. Chart appropriateness & accuracy (0): The candidate’s 100% stacked bars suit weekly composition, and the paired hexbin panels reveal cohort distributions. But Figure 1a mixes scores, ratios, and days on one scale; Figure 2b truncates a bar axis; several panels use dual axes; and Figure 7b shifts several annotations one category left. These flaws offset the broader chart coverage relative to the baseline’s appropriate, though imperfectly presented, heatmap and distribution-preserving boxplots. Text–visual synergy & insightfulness (+2): The candidate’s panel-specific captions explain what to look for, notably the step between connection bands in Figure 3 and the flat delivery outcomes in Figure 6b. The baseline effectively cites two heatmap coefficients, but its response-pattern discussion names groups absent from the boxplots and barely addresses the overlap they show. The candidate also overstates some patterns: Figure 7a shows a small uptick in the efficiency ratio rather than a steady decline, and Figure 6a shows shares, not the growth in total issue-days discussed in the caption.",
+          "score": 4
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1): tables and explicit definitions make comparisons easier to audit, though the executive summary is dense. Flow (+1): the candidate progresses from cohort differences through candidate drivers to delivery and actions; the baseline is faster to skim. Emphasis (0): the candidate foregrounds the snapshot caveat and the scorecard–delivery distinction, while the baseline makes actions easier to find. Economy (−1): the candidate repeats figures across the summary, captions, tables, and prose.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4): the candidate adds pooled versus within-group checks, denominator sensitivity, project-category checks with a defensible join, and issue-level outcomes. Reasoning (+2): effect sizes, tests, and the snapshot caveat improve on the baseline’s treatment of a correlation as a per-connection effect. Yet nonsignificance is not equivalence, and correlations do not establish the score’s formula or where conversations occurred. Decision support (+1): longitudinal measurement is better grounded than the baseline’s fixed network caps, but staffing and exit recommendations rely on an unvalidated contribution proxy that partly overlaps the cohort definition. Impact (0): the candidate avoids the baseline’s unsupported savings projection, but still attributes aggregate work in progress to the cohort and predicts faster closing under a project cap without causal evidence.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s numbered panels, takeaway titles, direct labels, and generally restrained styling are easier to scan than the baseline’s dense, sometimes repeated scatterplots, especially the overlapping red and green markers. The baseline has readable axes and several useful legends; the candidate still crowds labels in Figure 6 and omits a density key in Figure 5.\nChart appropriateness & accuracy (+1): The candidate’s grouped bars, weekly 100% stacks, and side-by-side hexbins are better suited to cohort comparisons, composition over time, and dense distributions than the baseline’s repeated overplotted views and its arbitrary halving of breadth scores. The gain is limited: Figure 2 uses truncated bar baselines, several panels use dual axes, and Figure 7b visibly misaligns labels with their markers (for example, 1.65 is printed at five projects but plotted at six).\nText–visual synergy & insightfulness (+2): The candidate’s panel-specific captions tell readers where to look and what to notice, notably the step between connection bands in Figure 3 and the contrast between changing status composition and flat issue outcomes in Figure 6. The baseline’s prose is concise and adjacent to its charts, but rarely points readers to a specific panel or mark. The candidate does not fully earn top marks: the headline pooled-versus-within-cohort contrast is not directly visualized, and Figure 7a’s caption describes a steady decline despite a small plotted uptick.",
+          "score": 5
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s side-by-side tables, bold contrasts, and explicit metric definitions make comparisons easier to verify than the baseline’s prose and isolated figures, though dense captions and raw field names slow reading. Logical flow (0/3): The candidate moves coherently from cohort differences to driver tests, delivery outcomes, and recommendations, but the baseline is easier to scan and ends with a clearer phased roadmap. Takeaway emphasis (+1/2): The candidate foregrounds the snapshot caveat and the distinction between scorecard and issue-level outcomes; the baseline highlights actions well but gives less prominence to evidentiary limits. Concision (−1/1): The candidate repeatedly presents the same numbers in the summary, captions, tables, and body, making it less economical than the baseline.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds an explicit comparison group, pooled versus within-group correlations, denominator sensitivity, project-category checks using a defensible join, and issue-level outcomes. The baseline mostly profiles the selected cohort and infers drivers from descriptive differences. Reasoning and evidence (+2/3): Effect sizes, tests, and the snapshot caveat materially improve on the baseline’s claims of decline and overload. However, the candidate sometimes treats nonsignificance as equivalence, presents correlations as proof of how the strategic score is built, and labels 2,113 issues as 26.5% of resolved issues even though that percentage corresponds to the full 8,000-issue sample. Practical grounding (0/2): Longitudinal measurement and metric validation are better grounded than the baseline’s response-pattern interventions, but recommendations to re-scope or exit staff based on an unvalidated contribution proxy and to impose specific workload caps are not supported by the analysis. Anticipated impact (0/1): The candidate is stronger at checking whether current delivery outcomes differ, but its predicted close-time improvement and its attribution of rising work in progress to the cohort are not established; the baseline’s projected organizational harms are similarly speculative.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s numbered panels, direct labels, and horizontal category bars are easier to scan than the baseline’s densely overplotted scatterplots, ten-slice pie, and overlapping archetype labels. The candidate still has some legend–label collisions and omits a color scale for its hexbin plots. Chart appropriateness & accuracy (+1/3): The candidate’s zero-based cohort bars, quadrant hexbins, and 100% stacked weekly bars fit their comparison, relationship, and composition tasks better than several of the baseline’s encodings. The advantage is limited by truncated bar baselines in Figure 2, repeated dual axes, and Figure 7b annotations that do not match the points they sit beside (e.g., 1.33 at two projects, where the point is near 1.01). Text–visual synergy & insightfulness (+2/3): The candidate’s panel-specific captions explain what to look for, notably the jump between connection bands in Figure 3 and the distinction between weekly status mix and issue outcomes in Figure 6. The baseline’s prose claims declines that are hard to see in its nearly flat depth bars, and its risk pie shows 29.7% At Risk while the text says 23%. The candidate still describes rising issue-day volume alongside a percentage-only chart that cannot show it. Total: +5/10.",
+          "score": 5
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s comparison tables, explicit denominators, and bold labels make quantitative results easier to find and interpret than in the baseline’s mostly prose account, though some captions are dense. Flow (+1/3): The numbered progression from cohort contrast to drivers, delivery, and recommendations is easy to navigate, but the baseline has a shorter, smoother narrative. Takeaway emphasis (+1/2): The candidate foregrounds the snapshot limitation and the distinction between scorecard and delivery outcomes; the baseline makes its actions clear but gives less prominence to evidentiary limits. Concision (−1/1): The candidate repeats several headline figures and conclusions across its summary, captions, and body, whereas the baseline is more economical.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds full-cohort comparisons, within-group versus pooled correlations, denominator sensitivity, network bands, project categories, and issue-level outcomes. The baseline’s 98-person screen is a useful targeted lens the candidate does not directly replicate; full-cohort response-pattern tests do not settle whether that subset is enriched. Reasoning and evidence (+2/3): Effect sizes, sample sizes, the project-join audit, and the undated-scorecard caveat make the candidate substantially more auditable than the baseline’s behavioral-shift narrative. Still, nonsignificance is not equivalence, and correlations do not reveal the strategic score’s construction. Practical grounding (+1/2): Longitudinal measurement and a scorecard audit are better supported than the baseline’s archetype-based assignments, but project caps, exit decisions, and a predicted drop to roughly four days are not established by these comparisons. Impact anticipation (0/1): The candidate improves on the baseline by checking actual delivery outcomes rather than simply predicting delays, but then attributes aggregate WIP growth to the cohort and infers side-channel activity from noncomparable comment measures. Neither report establishes those downstream mechanisms.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s seven figures use readable typography, clear panel titles, direct labels, and generally well-organized layouts. The baseline’s single sorted horizontal bar chart is clean and easy to scan, although its type is small and its color gradient adds little. The candidate loses some polish where legends obscure labels in Figure 6 and where Figure 5 lacks a density color key. Chart appropriateness & accuracy (0): The candidate’s cohort comparisons, weekly composition chart, and side-by-side hexbins fit their tasks, and Figure 2a’s 33.2% reference line adds context that the baseline’s raw counts cannot provide for its different subgroup. However, Figures 2b and 2d truncate bar baselines, Figures 4a, 6b, and 7a use potentially misleading dual axes, and several Figure 7b annotations are shifted one category left of their plotted values. These issues offset the candidate’s broader range of encodings relative to the baseline’s straightforward zero-based count chart. Text–visual synergy & insightfulness (+2): The baseline explicitly identifies its three leading categories, but the candidate integrates visuals across the report and uses panel-specific captions to explain meaningful contrasts, especially the connection-band step in Figure 3 and the difference between changing weekly status composition and flat issue outcomes in Figure 6. Some claims reach beyond what is displayed: the normalized stack does not show total issue-day growth, and Figure 7a does not show a strictly steady efficiency decline. Total: +4.",
+          "score": 4
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s labeled comparison tables and bold contrasts make results easier to verify than the baseline’s largely qualitative chart summaries, though the five-item executive summary is dense with statistics. Logical flow (+2/3): Both reports are navigable, but the candidate progresses more clearly from cohort definition to alternative explanations, delivery outcomes, and recommendations. Takeaway emphasis (+1/2): The snapshot caveat and the distinction between scorecard results and issue-level outcomes are easy to find; the baseline’s takeaway is more generic. Concision (−1/1): The baseline is tighter; the candidate repeatedly restates the same figures in the summary, captions, tables, and prose. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s three comparisons by testing within- versus pooled-cohort relationships, checking denominator sensitivity and project-join validity, and comparing stakeholder scores with issue-level outcomes. Professional reasoning (+2/3): Explicit sample sizes, effect sizes, and the snapshot caveat are a substantial advance over the baseline’s largely untested root-cause narrative. However, the candidate sometimes treats null results as proof of equivalence and correlations with strategic value as proof of how the score is constructed. Grounded insights (0/2): Tracking engagement longitudinally is better supported than the baseline’s response-type targeting, but the candidate’s exact staffing caps, predicted close-time gain, and personnel exit recommendations are not supported by the reported comparisons. Impact (+1/1): Direct delivery comparisons provide a stronger basis than the baseline’s speculative warnings for concluding that no cohort penalty was detected, although the candidate does not establish that the cohort caused WIP growth or that discussion moved to side channels. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s numbered panels, takeaway titles, direct labels, and horizontal category labels are easier to scan than the baseline’s overplotted scatter and angled or vertical labels. The baseline is still clean and adequately labeled. Crowded legends and annotations, out-of-order figure numbering, and the missing hexbin color key limit the candidate’s advantage. Chart appropriateness & accuracy (0/3): The candidate uses suitable small multiples, hexbins for dense data, and 100% stacked bars for weekly composition. However, truncated bars in Figure 2 exaggerate small differences, Figure 1a places unlike units on one scale, and several dual-axis panels complicate interpretation. Figure 7b also assigns several annotations to the wrong points (the 1.65 label sits at five projects rather than six). The baseline’s scatter, boxplots, and zero-based bars are mostly appropriate, despite overplotting and a continuous color scale for discrete impact scores. Text–visual synergy (+2/3): The candidate’s panel-specific captions quantify contrasts and explain how to read them, notably the connection-band break in Figure 3. The baseline discusses each chart, but some claims are hard to see in the marks, such as higher efficiency for Thoughtful Contributors in the boxplots. The candidate also misses an opportunity to directly visualize its headline pooled-versus-within-cohort relationship. Total: +4.",
+          "score": 4
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 4
+      }
+    ],
+    "completeness": 22.22222222222222,
+    "accuracy": 19.444444444444443,
+    "insightfulness": 55.55555555555556,
+    "rubric": 25.925925925925927,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 47.55555555555556
+  }
+}

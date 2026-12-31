@@ -1,0 +1,358 @@
+{
+  "taskId": "dacomp-089",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 80,
+    "toolCalls": 80,
+    "tokens": {
+      "input": 62992,
+      "output": 42836,
+      "cacheRead": 2561408,
+      "cacheWrite": 0,
+      "total": 2667236
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 194679,
+    "tokens": {
+      "input": 281911,
+      "output": 5429,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 287340
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 13,
+      "toolCalls": 16,
+      "tokens": {
+        "input": 20585,
+        "output": 8908,
+        "cacheRead": 214912,
+        "cacheWrite": 0,
+        "total": 244405
+      }
+    },
+    "investigator": {
+      "modelCalls": 67,
+      "toolCalls": 64,
+      "tokens": {
+        "input": 42407,
+        "output": 33928,
+        "cacheRead": 2346496,
+        "cacheWrite": 0,
+        "total": 2422831
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "The report is written and internally consistent (the 159 zero-contact accounts split 24 at ≥$90M revenue + 135 below; tiers sum to 2,000).\n\n**Delivered:** `final_result.md` in the working directory, with 7 charts embedded via relative links from `report/charts/`, and the supporting data tables in `work/`.\n\n**Headline conclusion — the three benchmarks cannot be used as specified:**\n\n1. **Contact Density ≥5 is a restatement of headcount, not of relationship quality.** Contacts per account are capped at 10 and uncorrelated with headcount (ρ = 0.03), so density scales as ≈1/headcount (log-log slope −0.995, R² = 0.953). 0% of accounts with 1,000+ employees pass; 92.8% of sub-100-employee accounts pass. Replaced with band-level p25 thresholds (<100: 47.6 · 100–499: 6.26 · 500–999: 1.64 · 1,000+: 0.25), and an absolute contact-count floor above ~2,000 employees.\n2. **The Decision-Maker Ratio cannot be computed** — zero VP/President/Owner/Head-of titles exist in 25,000 contacts. Only \"Chief …\" titles exist (215 contacts; 51 cohort accounts, 2.55%). Reported as a \"C-level present\" flag with a ≥1 executive-per-account target, not a 15% ratio gate.\n3. **5/5 departmental coverage is unattainable** (max observed 4/5, 757 accounts have no department-labelled contact), and **no \"IT\" department exists** — Engineering used as a documented proxy. Graduated standard adopted: ≥2 of 5.\n\n**Result:** 333 High / 729 Medium / 938 Low risk; only 40 accounts (2.0%) pass all three differentiated tests, 393 (19.7%) fail all three. Risk is portfolio-wide (High share 11%–25% by industry), so prioritisation runs on revenue × gap severity across five waves — led by 159 zero-contact accounts (24 of them ≥$90M revenue) and 174 unmapped-contact accounts where the fix is data enrichment, not new outreach. Tiering is stable to reweighting (98% agreement).",
+  "startedAt": "2026-12-31T00:01:45.212Z",
+  "finishedAt": "2026-12-31T00:09:54.225Z",
+  "durationMs": 487671,
+  "runDurationMs": 286956,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.B.1 — Percentile threshold method",
+        "dimension": "completeness",
+        "reason": "The notebook computes the 80th percentile on non-null revenues and tests revenue at or above the cutoff, which includes ties. The report instead adopts a fixed top-2,000 cohort and does not state a percentile tie policy.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.1.B.2 — Percentile threshold method",
+        "dimension": "accuracy",
+        "reason": "The notebook verifies 1,408 accounts at or above the interpolated cutoff of 79,621,140, within tolerance. The report gives a separate rank-based alternative of 1,407 at 79,628,598 but does not reconcile the one-account difference.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.B.3 — Percentile threshold method",
+        "dimension": "insightfulness",
+        "reason": "The analysis compares cohort definitions and checks for duplicate revenues, but does not explain how cutoff ties or changing revenue values should be handled in production.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.1 — Direct field mapping",
+        "dimension": "completeness",
+        "reason": "The account-level left join and three formulas are evident in the notebook. Deleted flags were checked but not filtered in the aggregation, and zero contacts produce a null decision-maker ratio instead of zero.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.2 — Direct field mapping",
+        "dimension": "accuracy",
+        "reason": "Raw fields are preserved, acronyms such as CTO are matched with word boundaries, and Engineering is mapped to IT. The implemented dictionary omits several required title variants and uses exact department labels rather than the required synonym groups.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.3 — Direct field mapping",
+        "dimension": "insightfulness",
+        "reason": "The trajectory demonstrates false CTO substring matches and excludes unlabeled departments from coverage. It does not explain the effect of including deleted contacts or give the required 1,428 unknown departments for the target cohort.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.3.A.1 — Full sample calculation",
+        "dimension": "completeness",
+        "reason": "All three metrics are aggregated, missing headcount leaves density undefined, and coverage counts matched departments. The main cohort is not the required one, and zero-contact decision-maker ratios are null.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.3.A.2 — Full sample calculation",
+        "dimension": "accuracy",
+        "reason": "The 2,000-account averages are 177.52, 0.0113 and 0.88. Only coverage is within tolerance; the alternative cohort does reproduce 108 zero-contact accounts and comes within one of the 290 missing headcounts.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.3.A.3 — Full sample calculation",
+        "dimension": "insightfulness",
+        "reason": "The report correctly identifies severely limited executive access and breadth: the distribution shows most accounts have at most one covered department, which motivates cross-functional outreach.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — P25 threshold method",
+        "dimension": "completeness",
+        "reason": "The response calculates employee-band P25 thresholds instead of industry-by-company-size P25 thresholds with a floor of 5. It replaces the uniform 15% benchmark and does not adopt the size-based coverage floors.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — P25 threshold method",
+        "dimension": "accuracy",
+        "reason": "None of the required Mid-Market industry P25 density and coverage examples is supplied. The employee-band percentiles and industry medians are different statistics.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — P25 threshold method",
+        "dimension": "insightfulness",
+        "reason": "The headcount analysis explains why peer-relative density is useful. It does not demonstrate the specified within-industry-by-size comparison, and it treats an observed maximum as a proven system cap.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.1 — Dual-track rule method",
+        "dimension": "completeness",
+        "reason": "The report states the global density and seniority benchmarks and discusses missing data, but does not define coverage floors of 5/4/3 by size or apply a separate account-level quality flag for unknown departments.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2.A.2 — Dual-track rule method",
+        "dimension": "accuracy",
+        "reason": "Benchmark comparisons are descriptive only. There is no both-tracks/one-track risk classification, and the 333 high-risk accounts from the alternate scoring model do not reproduce the required counts.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Dual-track rule method",
+        "dimension": "insightfulness",
+        "reason": "The report illustrates the usefulness of comparing a common benchmark with peer-relative results, but advocates replacement rather than dual tracking and omits the small-group fallback and alert.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.B.1 — Standardized gap method",
+        "dimension": "completeness",
+        "reason": "The notebook implements clipped relative shortfalls and uses an 85th-percentile high-risk cutoff, equivalent to 0.80 on a 0–1 scale. It is a percentile cutoff but not the specified P75.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.B.2 — Standardized gap method",
+        "dimension": "accuracy",
+        "reason": "The notebook provides a reproducible threshold-to-gap-to-tier calculation. Its 0.40/0.30/0.30 weights and reported component means do not match the required weights or average gaps.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.B.3 — Standardized gap method",
+        "dimension": "insightfulness",
+        "reason": "The report links severity to outreach waves, but does not explain how to turn the standardized gaps into improvement targets or specify a size-baseline fallback for zero coverage thresholds.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2.A.1 — Absolute gap method",
+        "dimension": "completeness",
+        "reason": "The alternative cohort reports 108 zero-contact accounts and 289 missing headcounts, but no aggregate estimates for new contacts or C/VP contacts are provided.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2.A.2 — Absolute gap method",
+        "dimension": "accuracy",
+        "reason": "The density benchmark is translated into illustrative contact targets for different headcounts. The required rounded account-level target-minus-current formulas, including the C/VP gap, are absent.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2.A.3 — Absolute gap method",
+        "dimension": "insightfulness",
+        "reason": "No quantifiable high-risk subset, average per-account workload, or resource plan based on those estimates is provided.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.1 — Detailed list method",
+        "dimension": "completeness",
+        "reason": "The report lists ten named high-risk accounts and the CSV supplies 40 records with most required fields. Size is missing from the shortlist, and the report table omits decision-maker ratio and missing departments.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.3.A.2 — Detailed list method",
+        "dimension": "accuracy",
+        "reason": "CSV scores and missing-department lists are consistent with the implemented model. Zero-contact decision-maker ratios are blank and the report shows dashes for some known zero densities; the list does not validate the rubric's scoring model.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.3.A.3 — Detailed list method",
+        "dimension": "insightfulness",
+        "reason": "The response identifies sparse or absent contacts, limited executive access, weak functional coverage and missing headcounts, then distinguishes data enrichment from executive outreach.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.B.1 — Phased milestone method",
+        "dimension": "completeness",
+        "reason": "The plan sets 90-day targets by wave and gives a 60-day outreach example, but lacks the requested portfolio-level 30/60/90-day risk-score and average-density milestones.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.2 — Phased milestone method",
+        "dimension": "accuracy",
+        "reason": "Executive briefings, referrals and cross-functional expansion are actionable, but are not mapped to the required milestones; there are no scheduled biweekly reviews or 90-day multichannel lead imports.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.B.3 — Phased milestone method",
+        "dimension": "insightfulness",
+        "reason": "Monthly rescoring and quarterly recalibration provide a feedback mechanism, but the plan does not say how reviews change strategy or how lessons are captured and reused.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.B.1 — Size-first layout",
+        "dimension": "completeness",
+        "reason": "The plan gives larger accounts a distinct named-contact target, but not the required Enterprise, Mid-Market and Other decision-maker counts and coverage floors.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.B.2 — Size-first layout",
+        "dimension": "insightfulness",
+        "reason": "Outreach routes vary by account archetype and some industries, but the plan does not differentiate Enterprise consultant-led outreach from digitally led Mid-Market outreach or explain the resource split.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.B.1 — Data quality governance",
+        "dimension": "completeness",
+        "reason": "Monthly rescoring includes new zero-contact accounts, and missing employee counts are flagged. No monthly governance list combines all three required data gaps or their target-cohort counts.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.1.B.2 — Data quality governance",
+        "dimension": "insightfulness",
+        "reason": "Required department capture, picklist changes, a seniority field and enrichment are concrete controls. The proposal lacks a standardized title dictionary and a measurable quarterly unknown-department target.",
+        "score": 0.5
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Information design (+2/4): The candidate's compact tables, bold conclusions, and standalone captions make complex comparisons easier to scan than the baseline's largely prose-and-list presentation. Organization (+1/3): The progression from data checks to benchmark diagnosis, prioritization, and monitoring is easier to follow for a reader who needs to understand the method, although the baseline is quicker to navigate and the candidate blurs which rules are proposed versus applied. Takeaways and actions (+1/2): Both lead with findings, but the candidate makes the first actions more explicit through revenue-ranked waves and measurable follow-up. Concision (−1/1): The candidate repeats the same data limitations and headline counts across the summary, captions, findings, and limitations; the baseline is notably tighter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate tests the benchmarks by employee band and industry, compares the key-account cohort with the full dataset, and checks sensitivity to cohort definition and score weights. The baseline applies flat rules and proposes segmentation without showing segment results. Reasoning and evidence (+1/3): The candidate provides denominators, integrity checks, and quantitative evidence for the mechanical headcount effect, making it more auditable than the baseline's unexplained tally of 172. But its own headline results do not reconcile: the coverage distribution gives 1,243 accounts with at least one department (62.2%), not with the stated two-department standard (437, or 21.9%); 40 accounts cannot pass all three tests if only seven cover four departments and none cover five when the score uses full coverage as its zero-risk endpoint, unless pass flags and score components are explicitly distinguished. Likewise, the candidate says seniority should not be a gate but retains the 15% ratio in the composite, and the scoring description does not show how the industry and absolute-count adjustments enter the ranking. Practicality (+1/2): The candidate's revenue-prioritized remediation and CRM field changes are more actionable than the baseline's generic sector prescriptions, but the wave assignments need validation and no CRM record does not establish that no relationship exists. Impact (+1/1): The candidate explains why fixed thresholds overflag large accounts and how enriching records can improve measured coverage; the baseline mainly promises relationship and revenue benefits without a demonstrated link. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s takeaway titles, direct labels, and coordinated panels are easier to scan than the baseline’s small-text scatterplot. Crowded industry labels and truncated account names keep it short of full marks. Chart appropriateness & accuracy (+1): The candidate’s grouped bars, log–log scatter, and histogram suit their tasks better than the baseline’s linear scatter, which compresses the density cutoff near zero and uses a continuous color scale for discrete scores. However, the candidate plots 40 accounts at one failed metric while the caption says they failed none, and its priority chart extends a stated 0–100 score axis to 140. Text–visual synergy (+3): The baseline explains its threshold lines and bottom-left quadrant, but the candidate consistently ties captions and annotations to specific takeaways, including the headcount constraint, sparse departmental coverage, and differences across industries.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): the candidate makes the metrics easier to interpret through definition tables, explicit denominators, and captions that convey the findings without the visuals; the baseline is compact but leaves more interpretation to the reader. Flow (+1/3): the candidate moves clearly from data checks to benchmark diagnosis, scoring, and execution, whereas the baseline revisits its standards in several sections. Takeaway emphasis (+1/2): the candidate foregrounds which benchmarks are unreliable and converts the findings into named priority waves; the baseline also has a clear executive summary and action plan. Economy (−1/1): the candidate repeats the same caveats in the summary, diagnosis, action plan, and limitations, while the baseline is generally quicker to scan.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): the candidate tests headcount bands, industry and full-population comparisons, an alternative cohort cutoff, and sensitivity to weighting. The baseline offers useful industry-specific role guidance, but its nominal size differentiation has little effect when it treats the entire cohort as Enterprise. Evidence and reasoning (+1/3): the candidate quantifies the density denominator effect and audits title and department fields rather than assuming the CRM captures stakeholder reach. However, its reported coverage attainment of 62.2% does not match its stated ≥2-department standard (21.8%), its failed-test counts omit accounts failing exactly one test despite the stated marginals, and its composite retains a 15% seniority reference after recommending a presence flag. These inconsistencies weaken confidence in the tiers despite the stronger diagnostics. Practical grounding (+1/2): the candidate separates contact sourcing from CRM enrichment and proposes a more feasible absolute-contact floor for large accounts than the baseline’s proportional targets. But it equates missing CRM records with missing relationships and groups some accounts that already have functional coverage into a no-coverage action wave. Impact anticipation (+1/1): the candidate explains why replacing the flat density rule should reduce size-driven flags and proposes monitoring tier migration; the baseline’s near-term uplift and attainment forecasts are less well supported. Neither report validates its score against renewal or expansion outcomes.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3): The candidate uses consistent typography, takeaway titles, direct value labels, and well-aligned panels. The baseline’s two charts are legible, but its pass-rate chart relies on a five-color legend and leaves the zero coverage rate unmarked. Crowded, rotated industry labels and truncated account names keep the candidate from full marks. Chart appropriateness and accuracy (+1): The candidate’s zero-based comparison bars, log–log density plot, and histogram with tier cutoffs make the comparisons and distributions easier to interpret than the baseline’s single-segment bar group and explicitly capped scatter. However, the candidate’s failed-flag plot puts 40 accounts at one failure while the caption says 40 passed all three, and the priority chart’s axis extends to 140 despite the stated 0–100 score range. Text–visual synergy and insightfulness (+3): The baseline does interpret its scatter, but the candidate places figures beside the relevant findings and uses captions and annotations to explain what to look for, notably where the flat density threshold becomes unreachable, how narrow the industry mean-score range is, and which priority accounts need different actions. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2): the candidate’s definition, benchmark and action tables make the evidence easier to scan than the baseline’s alarm-heavy bullet lists, though some captions are dense. Organization (+2): the candidate progresses from cohort and measurement to diagnosis, scoring and action; the baseline has clear phases but introduces strong conclusions before explaining how they were derived. Emphasis (+1): the candidate’s opening findings and wave targets distinguish measurement problems from actions more clearly, although the baseline’s closing checklist is useful. Concision (−1): the candidate repeats several caveats across the summary, diagnosis and limitations, and is less economical overall.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4): the candidate adds headcount bands, missingness checks, full-file comparisons and cohort/weight sensitivity beyond the baseline’s industry and revenue views. Reasoning (+2): it documents cohort selection and explains the mechanical density bias rather than merely reporting failure rates, but the scoring retains the 15% seniority scale it recommends replacing, and the reported 62.2% differentiated coverage attainment does not match the stated ≥2-department rule (21.8%). Practical grounding (+1): gap-specific waves and CRM field changes are more defensible than the baseline’s unsupported $750K budget and broad emergency rollout, but zero recorded contacts do not establish that no relationship exists, and some wave counts are not reconciled with the reported coverage categories. Impact (+1): the candidate explains how enrichment and benchmark changes could improve measurement and prioritization without treating portfolio revenue as proven exposure; neither report establishes downstream retention or revenue effects.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s takeaway titles, direct labels, and restrained gridlines make its figures easier to scan than the baseline’s more saturated panels and heavily overlapping priority bubbles and callouts. The candidate still has crowded diagonal industry labels and truncated account names. Chart appropriateness & accuracy (+1): The log–log density scatter makes the headcount relationship and benchmark visible, and separate industry panels avoid the baseline’s practice of plotting contact density and percentages on the same scale. The baseline’s stacked bars are effective for showing risk composition, however, and the candidate has a material chart–text mismatch: the failed-flag chart plots 40 accounts at one failure while its caption says 40 passed all three. The attainment chart also needs clearer labels for the criteria and denominators that change between series. Text–visual synergy & insightfulness (+2): The candidate’s captions guide readers to specific evidence, such as the dashed density benchmark, the size-band thresholds, and the Engineering proxy. The baseline usefully explains how to read the priority quadrant, but its revenue narrative is much stronger than the nearly flat fitted line supports. Total: +6.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s benchmark tables, explicit denominators, and explanatory captions make the evidence easier to interpret than the baseline’s mostly narrative findings, although the wide account table is harder to scan. Organization (+1/3): The candidate progresses from data checks to benchmark diagnosis, risk scoring, and intervention; the baseline is shorter and gets to the named accounts faster. Takeaway emphasis (+2/2): The quantified executive summary and staged action plan make the main decisions easier to find than the baseline’s generic summary and conclusion. Concision (-1/1): The candidate repeats the contact cap, missing seniority data, and IT substitution across several sections; the baseline is considerably tighter despite repetitive account recommendations.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares headcount bands, industries, the full portfolio, alternative cohort definitions, and score weights; the baseline largely applies one rule and ranks the resulting flags by revenue. Reasoning and evidence (+1/3): Integrity checks and the quantified headcount effect are substantial advances, but the candidate does not reconcile its own definitions. The baseline uses a three-department benchmark, not the five-of-five comparator emphasized by the candidate. The proposed two-department standard yields 21.8%, whereas reported differentiated attainment of 62.2% corresponds to at least one department. The score also retains the 15% seniority scale after the narrative recommends replacing it. Practicality (+1/2): The candidate’s outreach waves, CRM enrichment, and monitoring cadence are more actionable than the baseline’s repeated outreach advice, but zero covered departments does not establish that contacts exist with blank labels: that group includes the 159 zero-contact accounts. Impact (+0/1): The candidate explains why size adjustment should reduce headcount-driven flags, but neither report establishes downstream effects on retention or growth, and missing CRM records do not prove missing relationships.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s charts use readable titles, labeled axes, direct value labels, and a consistent visual style. The baseline’s compact account table is easy to scan, but its lone pie chart makes the 0.1% slice nearly invisible. Crowded industry labels and truncated account names keep the candidate from earning full marks. Chart appropriateness & accuracy (+2): The candidate uses grouped bars for comparisons, a log–log scatterplot for the headcount relationship, and a histogram with tier cutoffs for the score distribution. These are more informative than a pie chart for a near-zero share. However, the risk-profile chart plots 40 accounts under one failed metric while the caption says those 40 passed all three, and the priority chart’s axis runs to 140 despite the stated 0–100 score range. Text–visual synergy & insightfulness (+3): The candidate’s captions explain what to look for, including the benchmark lines, the Engineering proxy, and the industry differences. The baseline calls the high-risk share substantial without reconciling that claim with the pie chart’s 0.1%. Total: +8.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate makes denominators, metric substitutions, and account-level actions easier to scan with labeled tables and descriptive captions. The baseline is easier to read at a glance but leaves key claims such as “most” unquantified. Flow (+2/3): The candidate progresses from metric definitions and benchmark diagnosis to scoring and outreach; the baseline has a clean structure but moves from findings to recommendations without showing how accounts would be prioritized. Takeaways (+1/2): The executive summary and quantified action waves make the candidate's priorities easier to find than the baseline's generic recommendations. Concision (−1/1): The candidate repeats the seniority, density, and coverage caveats across several sections, while the baseline is substantially shorter. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds employee-band and industry comparisons, missing-data and integrity checks, and cohort and weighting sensitivity checks; the baseline largely applies flat thresholds and cites isolated accounts. Evidence and reasoning (+1/3): The candidate gives denominators and a convincing explanation of why density falls with headcount, but its headline results are not fully reconcilable: 62.2% coverage attainment corresponds to at least one department, not the stated two-department target (21.8%); 51 executive-covered accounts cannot yield a 2.7% pass rate over all 2,000; and the composite still grades seniority against 15% after recommending a presence flag. Practicality (+1/2): Revenue-ranked waves, CRM enrichment, and account-level actions are more useful than the baseline's broad advice, but the wave definitions do not consistently match the reported tiers, and missing CRM records do not establish that a relationship is absent. Impact (0/1): The candidate explains how size adjustment would reduce size-driven flags, but neither report establishes that its proposed changes will improve relationship or commercial outcomes. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s takeaway titles, readable typography, direct labels, and consistent styling make the figures easier to scan than the baseline’s three panels of repeated vertical account IDs. Crowded industry labels, truncated account names, and reliance on red–green contrast keep it from full marks. Chart appropriateness & accuracy (+1/3): The log–log scatter with threshold overlays, sorted industry comparisons, and cohort distributions answer questions the baseline’s account-level bars cannot; the baseline’s density outlier also makes the cutoff of 5 nearly invisible. However, the candidate plots 40 accounts at one failed metric while the caption says those 40 passed all three. Its benchmark chart also labels categories with the old thresholds even for the adjusted bars, and the priority chart extends a 0–100 score axis to 140. Text–visual synergy & insightfulness (+3/3): Unlike the baseline’s single figure at the end, the candidate places figures beside the relevant discussion and uses panel-specific captions to explain what to notice and why it matters, notably the headcount effect, the Engineering proxy, and the spread of risk across industries.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 7
+      }
+    ],
+    "completeness": 75,
+    "accuracy": 17.307692307692307,
+    "insightfulness": 83.33333333333333,
+    "rubric": 36.8421052631579,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 58.10526315789474
+  }
+}

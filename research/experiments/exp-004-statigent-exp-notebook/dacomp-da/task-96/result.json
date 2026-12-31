@@ -1,0 +1,310 @@
+{
+  "taskId": "dacomp-096",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 49,
+    "toolCalls": 45,
+    "tokens": {
+      "input": 52077,
+      "output": 37845,
+      "cacheRead": 1236480,
+      "cacheWrite": 0,
+      "total": 1326402
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 159108,
+    "tokens": {
+      "input": 317360,
+      "output": 5089,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 322449
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 10,
+      "toolCalls": 11,
+      "tokens": {
+        "input": 25219,
+        "output": 4514,
+        "cacheRead": 156416,
+        "cacheWrite": 0,
+        "total": 186149
+      }
+    },
+    "investigator": {
+      "modelCalls": 39,
+      "toolCalls": 34,
+      "tokens": {
+        "input": 26858,
+        "output": 33331,
+        "cacheRead": 1080064,
+        "cacheWrite": 0,
+        "total": 1140253
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "Analysis complete. Everything is written to `final_result.md` with 8 charts and 2 CSV manifests in `report/`.\n\n## What I found — and the one thing that changes the answer\n\n**The dataset the brief describes does not exist in `data/dacomp-096.sqlite`.** The file contains exactly two tables — `klaviyo__flows` (79 rows, 27 cols) and `klaviyo__person_campaign_flow` (4 rows, 32 cols). There is no `klaviyo__campaigns` and no `klaviyo__persons`, and therefore no campaign grain. So of the framework's components, only the two core metrics could be computed as specified.\n\n| Brief requirement | Verdict |\n|---|---|\n| Open rate, CTOR (`count_opened/count_received`, `count_clicked/count_opened`) | ✅ Computed (via `_email` columns; validated to ≤0.0007 against stored rates) |\n| Campaign Type grouping (Promotional/New Product/Storytelling) | ❌ No such column; substituted with `flow_name` series (8) + `trigger_type` (5) |\n| Audience buckets (<10k / 10k–100k / >100k) | ⚠️ Computed but degenerate — 79 / 0 / 0 (range 1,800–4,170) |\n| 6-month baseline | ⚠️ Not send-anchored — no `SENT_AT` |\n| Mean ± 2σ flagging | ✅ 2 rows flagged pooled (FLOW-1025, FLOW-1072); **0 flagged** within any group |\n| `updated_at` gap < 24 h | ✅ Rule implemented — **0 pairs match** (min 61.25 h global, 98.25 h within series) |\n| Template reuse % | ❌ No `EMAIL_TEMPLATE_ID`; `variation_id` proxy max share 5.06% — the >50% trigger never fires |\n| Copy theme via `source_relation` | ❌ Cardinality 1 (`klaviyo`) in both tables |\n| Send-time slot (weekday/weekend, morning/afternoon) | ❌ Only `created_at` exists, and it is a creation hour, not a send hour |\n\n## The substantive finding\n\nThe two flags are **within-series normal and cross-series extreme**, and that distinction matters more than the flags themselves. FLOW-1025 (Welcome Series, open rate 0.316) sits 0.0001 below the *pooled* bound and comfortably inside its own series band [0.3010, 0.4150]; FLOW-1072 (Product Discovery, 0.520) sits 0.0035 above the pooled bound and inside [0.4340, 0.5394]. Pooling means that differ by up to 0.129 (Welcome 0.3580 → Product Discovery 0.4867) is what manufactures the flags — which is precisely why the within-group rule flags nothing. Volume tracks the same axis: FLOW-1025 holds the file's minimum `count_received` (1,800) and FLOW-1072 the maximum (4,170), so the \"anomaly\" is not attributable to a theme or template cause. A rule that fires from pooling artefact rather than behaviour is a rule that will page someone for the wrong reason.\n\n## Directions carried into the report\n\n- **Theme:** the only honest proxy ranks VIP Loyalty highest by CTOR (0.2667) against Post-Purchase 0.2200, Seasonal Warmup 0.2233, Welcome 0.2300 — headroom of 0.037–0.047 absolute (13.8–17.5% relative) to the best theme.\n- **Template governance:** the >50% rule has no in-sample trigger (max series share 15.19%, max `variation_id` 5.06%). The actionable substitute is a 20%-of-series rule at the current grain, which also flags nothing today.\n- **Cadence:** the 24 h guardrail flags nothing and should stay as monitoring; the modal cadence is 98.25 h.\n- **A/B plan:** specified with real MDE arithmetic from the observed sd (a 5% relative lift needs 91 rows/arm on open rate, 220 on CTOR). The 5–10% / 2–5% gain range from the brief is labelled an assumption, not a result — and I state plainly that the 79-row file cannot reach the required sample even for a 10% lift (23 rows/arm vs ~6 available per arm).\n\nTwo limits worth flagging: the person-level touch rates (0.450–0.833 open) run 2–3× the flow-level rates (0.316–0.520) on a different denominator and cannot be reconciled to campaign grain, so they can't validate the health scores. And a framework built for `SENT_AT` and `EMAIL_TEMPLATE_ID` simply can't be tested against a file that lacks both — the report names, rule by rule, what would unlock it.",
+  "startedAt": "2026-12-31T00:50:13.871Z",
+  "finishedAt": "2026-12-31T00:55:36.258Z",
+  "durationMs": 321348,
+  "runDurationMs": 155223,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Joint table mapping",
+        "dimension": "completeness",
+        "reason": "Identifies the flow-variation and person-touch layers, maps email counts to KPIs and variation_id to a template proxy, and verifies the single klaviyo source. It lists the person indicators but does not explicitly map updated_at to occurred_on or fully define the person fields as activity and retention measures.",
+        "score": 0.75
+      },
+      {
+        "criterion": "1.1.A.2 — Six-month mapping anchors",
+        "dimension": "accuracy",
+        "reason": "Verifies the four person records and displays their rates, but does not calculate their mean rates. Flow trigger counts and KPI means use all 79 rows rather than the required 46-row cohort.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.1.A.3 — Feasibility and verification",
+        "dimension": "insightfulness",
+        "reason": "Explains the four-record limitation, the missing campaign join, and the difference in grains; notebook queries and calculations are reproducible. It does not define net revenue aggregation or specify an aggregate-layer funnel and retention strategy.",
+        "score": 0.75
+      },
+      {
+        "criterion": "1.2.A.1 — Rolling-window definition",
+        "dimension": "completeness",
+        "reason": "Identifies the correct maximum updated_at and demonstrates an inclusive filter yielding 46 rows, but uses six calendar months starting June 13 rather than the prescribed 180 days starting June 16, and does not adopt that window for the diagnostic.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.2 — Frequency anchors",
+        "dimension": "accuracy",
+        "reason": "The candidate filter yields 46 rows, and the full-history cadence calculation has the expected minimum and zero gaps under 24 hours. The reported mean is for 78 full-history gaps, not verified for the rolling cohort; the cohort minimum timestamp and seven-day maximum are missing.",
+        "score": 0.75
+      },
+      {
+        "criterion": "1.2.A.3 — Frequency-control implications",
+        "dimension": "insightfulness",
+        "reason": "Interprets the absence of sub-24-hour gaps and recommends monitoring, but does not connect the six-month audit to the joint 48-hour and three-per-seven-days controls.",
+        "score": 0.25
+      },
+      {
+        "criterion": "2.1.A.1 — Trigger categories and timeline",
+        "dimension": "completeness",
+        "reason": "Uses all five trigger categories for stratification. The timeline and cadence computations order rows by created_at, not updated_at as required.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.2 — Touchpoint counts and proportions",
+        "dimension": "accuracy",
+        "reason": "Reports full-history trigger counts, not the required six-month counts or their proportions.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Distribution interpretation",
+        "dimension": "insightfulness",
+        "reason": "Uses trigger categories as peer groups for anomaly detection but does not interpret their distribution or identify a follow-up priority based on trigger prevalence.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — KPI formulas and variation aggregation",
+        "dimension": "completeness",
+        "reason": "Gives both email KPI formulas, reconciles them to stored rates, and aggregates by trigger_type. Variation reuse is counted, but KPI means are not aggregated by variation_id.",
+        "score": 0.75
+      },
+      {
+        "criterion": "2.2.A.2 — Baseline and reuse anchors",
+        "dimension": "accuracy",
+        "reason": "Provides reproducible full-history trigger baselines, and some API Event values are numerically close to the anchors. However, the pooled and trigger statistics are not validated on the requested window, reuse peaks at 4/79 rather than 2/46, and the specified low-performing variation averages are absent.",
+        "score": 0.75
+      },
+      {
+        "criterion": "2.2.A.3 — Variation performance and governance",
+        "dimension": "insightfulness",
+        "reason": "Identifies strong Product Discovery/API Event VAR-024 and weak Welcome/Metric VAR-001 examples and recognizes that peer groups matter. The governance implication is weakened by comparing a global share with a within-series threshold.",
+        "score": 0.75
+      },
+      {
+        "criterion": "2.3.A.1 — Sequential method (closest path)",
+        "dimension": "completeness",
+        "reason": "Consecutive timestamps are compared only for cadence; no LEAD or equivalent method aligns next-activity KPIs with the current trigger.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Sequential KPI anchors (closest path)",
+        "dimension": "accuracy",
+        "reason": "No 45-pair analysis or next-open and next-CTO changes by trigger are reported.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.3 — Sequential interpretation (closest path)",
+        "dimension": "insightfulness",
+        "reason": "No interpretation or follow-up hypothesis concerns the next activity's KPI. The peer-group comparisons measure a different outcome.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Person-level path and span",
+        "dimension": "completeness",
+        "reason": "Displays both last-touch identifiers, conversion status, and touch_span_days for all four people, but does not define or distinguish the two ordered paths or explicitly explain why the identifiers cannot establish their order.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.A.2 — Conversion-group span and engagement anchors",
+        "dimension": "accuracy",
+        "reason": "Shows the correct raw person values, both group sizes, and the nonconverter's 27 days and 0.450/0.222 rates. It does not compute converter-group means, average revenue, or spans in weeks and months.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — Span and retention interpretation",
+        "dimension": "insightfulness",
+        "reason": "Notes that converters have higher engagement and the sole nonconverter has zero revenue, but does not compare group spans or draw a qualified retention hypothesis about the two paths.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2.B.1 — Variation-linked person metrics",
+        "dimension": "completeness",
+        "reason": "Associates variation_id with touch_span_days, touch open and CTO rates, and conversion status in the person-level table.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.2 — Variation retention examples",
+        "dimension": "accuracy",
+        "reason": "Reports the exact VAR-001 and VAR-010 span and open-rate values and their conversion statuses. It notes lower engagement for the nonconverter but does not explain the span contrast as a retention finding.",
+        "score": 0.75
+      },
+      {
+        "criterion": "4.1.B.1 — Experiment design and observation period",
+        "dimension": "completeness",
+        "reason": "Proposes template-rotation and send-time tests with defined primary and secondary KPIs. The next-k-rows target and suggested cadence do not define a fixed observation or post-send measurement period.",
+        "score": 0.75
+      },
+      {
+        "criterion": "4.1.B.2 — Data-grounded hypothesis and allocation",
+        "dimension": "accuracy",
+        "reason": "Uses measured baseline rates and dispersion, specifies 50/50 allocation and per-arm sample targets, and labels projected gains as assumptions. It incorrectly calls Welcome the lowest-CTO series and does not account for dependence across repeated sends in the rotation test.",
+        "score": 0.75
+      },
+      {
+        "criterion": "4.1.B.3 — Success criteria and rollout",
+        "dimension": "insightfulness",
+        "reason": "Provides target effect sizes and mentions guardrail metrics, but gives no explicit launch decision rule, acceptable guardrail thresholds, or rollout process.",
+        "score": 0.25
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s labeled tables and bold scope caveat make the data constraints easier to understand than the baseline’s headline counts without context, although the wide threshold tables are harder to scan. Flow and organization (0/3): The candidate follows a sensible progression from data to diagnosis to testing, but the baseline’s shorter findings-to-actions sequence is easier to navigate; the candidate’s opening inventory delays the main result. Takeaways (+1/2): The candidate puts the core limitation up front and distinguishes pooled flags from within-group results, giving the reader a clearer decision takeaway. Concision (−1/1): Missing fields, zero within-group flags, and proxy limitations recur across tables, prose, and captions. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares pooled, series-level, and trigger-level baselines, tests whether audience buckets are usable, and separates person-touch from flow grain. The baseline mostly profiles the flagged subset without a comparison population. Evidence and reasoning (+2/3): The candidate gives formulas, thresholds, and row-level evidence for two pooled flags and explains why the baseline’s 14 six-month campaign anomalies and morning-send diagnosis are not supported by the described schema. It nevertheless overstates what the absence of within-group flags proves, and the two flagged rows’ positions at the volume extremes do not show that volume explains the flags. Grounded decisions (+1/2): Requesting true send and template fields and blocking a future timing experiment are more defensible than treating creation times and variant names as send and template data. However, the proposed 20% within-series reuse rule is checked against a global denominator, and observed update spacing does not justify a sending target. Anticipated impact (+1/1): Unlike the baseline’s unsupported lift forecasts, the candidate labels lifts as hypotheses and quantifies the sample-size implications, though the estimates are provisional and the Welcome-specific calculation should use the Welcome baseline for a relative effect. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate generally uses descriptive titles, labeled axes, legends, sample sizes, and direct annotations. The baseline’s two-panel chart is simpler, but its lower labels are clipped and its metric names read like raw field names. The candidate is not uniformly polished: timeline labels overlap the title, the availability matrix uses a harsh red–green palette, and the same series can change colors between the two box plots. Chart appropriateness & accuracy (+2/3): Sorted box plots with individual observations show segment distributions, the z-score scatter makes threshold crossings visible, and cadence histograms put the 24-hour rule in context. The baseline’s zero-based bars are valid but mostly repeat two averages, and separate scales hinder visual comparison. The candidate’s audience plot compresses the observed range to show distant cutoffs, and the within-series cadence panel labels its minimum as both 61.25 and 98.25 hours. Text–visual synergy & insightfulness (+3/3): The candidate’s captions decode the visual marks and connect them to specific findings, notably why the two flagged rows cross pooled thresholds but remain inside their series bands. The baseline places its chart beside the relevant averages but mostly restates them and gives readers no benchmark for calling click-to-open performance low. Total: +7.",
+          "score": 7
+        },
+        "readability": 1,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate's summary and comparison tables make schema gaps and results easier to verify than the baseline's nested bullets, although several tables are too dense for the main narrative. Flow (+1/3): The candidate leads with the bottom line and moves from data to diagnosis to testing; the baseline is easy to scan but reveals important limitations late. Takeaways (0/2): The candidate highlights the headline result more clearly, while the baseline makes operational next steps easier to find through its playbook. Concision (−1/1): The candidate repeats field availability, flag counts, and cadence findings across several sections; the baseline is substantially tighter.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate compares pooled, series-level, and trigger-level results and explores alternative date anchors, rather than relying on the baseline's undocumented campaign-type mapping and single update-based window. It still does not compute a sensitivity analysis for performance within those windows. Reasoning (+1/3): Counts, thresholds, and row-level z-scores make the two pooled flags auditable, but falling inside a series band does not establish that a row is normal, and the two volume extremes alone do not explain the flags. Practical grounding (+1/2): The candidate correctly declines to infer send-time effects from timestamps that are not send times and identifies the fields needed to test them. However, its proposed within-series reuse rule is evaluated using a global denominator, and the modal update gap does not justify an operational cadence target. Impact (+1/1): Unlike the baseline's unsupported uplift forecasts, the candidate separates hypothesized lifts from measured results and quantifies the sample-size implications, though the calculation still needs to match the actual randomization design.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (0/4): The baseline’s compact two-panel layout and sorted horizontal bars are easier to scan, though its error-bar axis label has broken glyphs. The candidate adds useful legends and sample-size labels, but overlapping timeline annotations, reference labels crossing the person-level bars, and the saturated availability matrix offset those gains. Chart appropriateness & accuracy (+1/3): Both reports use suitable scatterplots and group comparisons. The candidate’s boxplots with individual observations and its labeled ±2 z-score thresholds make the anomaly comparison more transparent. However, the cadence chart gives conflicting within-series minima (61.25 h in the threshold annotation versus 98.25 h in the summary), and the audience-size plots compress observations to show two empty bins. Text–visual synergy (+2/3): The baseline summarizes the theme rankings and absence of anomalies, but the candidate’s nearby captions explain how to read the encodings and connect specific observations to the findings, especially why two rows cross the pooled open-rate thresholds but remain inside their own series bands. The person-level caption overstates the size of the gap shown by the bars. Total: +3/10.",
+          "score": 3
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 3
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (−1/4): The candidate’s tables make the evidence easier to audit, but its dense opening matrix, wide tables, and decimal rates are harder to scan than the baseline’s short percentage-based summaries. Organization (0/3): The candidate proceeds logically from data availability to findings and tests; the baseline offers a comparably clear progression and a more compact roadmap. Takeaway emphasis (+1/2): The candidate leads with the decisive limitation and distinguishes pooled flags from within-group results, whereas the baseline highlights findings without making their scope clear. Concision (−1/1): Missing fields, zero flags, and reuse limits recur across the opening, methods, findings, and limitations. Net: −1.",
+            "score": -1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds pooled-versus-segmented comparisons by journey and trigger, tests whether audience buckets are usable, and separates person-touch data from flow data. The baseline covers several angles, but its timing and theme comparisons are not supported by the available fields. Evidence and reasoning (+2/3): The schema audit, rate formulas, and row-level threshold comparisons are much stronger than the baseline’s unanchored six-month benchmark and causal diagnoses. Still, no within-group flags does not establish normality, and the reported CTO gaps are about 0.8–1.35 within-series SDs, not 1.74–2.67. Practical grounding (+1/2): Data prerequisites and power calculations make the candidate more useful for planning than the baseline’s fixed rollout, but its proposed within-series reuse cutoff is evaluated with a global denominator, its update cadence is not a validated operating target, and Plan A is called runnable despite needing future observations and a clearer randomization unit. Impact (+1/1): The candidate treats lifts as hypotheses and quantifies what it would take to detect them; the baseline projects gains, including a 15–25% overall improvement, without supporting evidence. Net: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (0/4): Both reports have readable axes and legends. The baseline’s sorted bars and consistent metric colors are quicker to scan; the candidate gives fuller series labels and useful sample counts, but changes series colors between its two boxplots, overlaps the timeline title with window annotations, and partly obscures reference labels in the person-level chart. Chart appropriateness & accuracy (+2/3): The baseline’s zero-based ranking bars and distribution histograms are appropriate, but its one-slice pie adds little and its connected timeline can imply continuity between distinct flow rows. The candidate’s boxplots with individual observations and pooled versus series-specific bounds, labeled z-score scatter, and explicitly creation-dated timeline better fit the diagnostic questions. The cadence chart does repeat the global 61.25 h minimum on the within-series panel, contradicting that panel’s 98.25 h summary. Text–visual synergy & insightfulness (+3/3): The baseline highlights anomalies visually but groups its charts at the end with generic captions. The candidate places charts next to the findings they support and explains how to read their encodings, especially how the same two observations can cross pooled bounds while staying inside their own series bands. Total: +5.",
+          "score": 5
+        },
+        "readability": -1,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate makes the pooled-versus-within-group comparison and field availability much easier to inspect through labeled tables, explicit metric definitions, and precise row references. The baseline is quicker to scan, and some of the candidate’s wide tables are better suited to an appendix. Logical flow (−1/3): Both have a clear diagnostic progression, but the baseline moves more directly from summary to findings to recommendations; the candidate interrupts that progression with overlapping inventory and limitations sections. Key takeaways (+1/2): The candidate’s bottom line highlights the grain mismatch and the two pooled-only flags, though its operational priorities are less easy to pick out than the baseline’s numbered recommendations. Concision (−1/1): The candidate repeats the same missing fields, proxy limits, and flag counts across several sections. The gain in precision roughly offsets the loss in economy.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate compares pooled results with two meaningful groupings and shows that audience buckets are degenerate, whereas the baseline treats constant `source_relation` and unsupported segment comparisons as informative. It also examines cadence, template proxies, and person-level data without treating them as campaign-grain measures. Professional reasoning (+2/3): Explicit thresholds, denominators, and flagged rows make the core diagnosis auditable, and the candidate correctly declines to rule out send time without send timestamps. It still calls descriptive threshold results ‘nonsignificance,’ overstates what the volume extremes explain, and claims recomputed rates throughout despite displaying rounded values for the borderline flag. Practical grounding (+1/2): The candidate identifies the fields needed to unlock each decision and gives more concrete test designs, but Plan A is not runnable on the current file, a sustained rotation policy cannot simply be randomized row by row, and the proposed within-series 20% threshold is evaluated using a global denominator. Impact anticipation (0/1): Treating lift as a hypothesis and discussing power is better than the baseline’s unsupported lift forecast, but the Welcome-specific estimate is off (about 138 per arm under the stated inputs, not 125), and observed update cadence does not establish an optimal operating target. Overall, the candidate’s diagnostic evidence is substantially stronger than its prescriptive claims.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+1): The baseline’s single chart is clean, with readable percentage labels and a clear legend, but uses a large canvas for one observed value. The candidate’s plots generally have descriptive titles, labeled axes, and useful annotations, but the timeline title collides with its window labels, the availability matrix uses overpowering red, and series colors change between the two boxplots. Chart appropriateness and accuracy (+2): The candidate’s boxplots with individual observations, labeled z-score scatter, and cadence histograms show distributions and threshold crossings that the baseline’s mean bar cannot. The audience scatter explicitly shows that the larger buckets are empty rather than labeling them as 0.0% open rates. The candidate still has encoding and labeling issues: the distant audience cutoffs compress the observed points, and the within-series cadence panel’s threshold annotation gives 61.25 h while its summary correctly lists 98.25 h. Text–visual synergy and insightfulness (+3): The candidate’s captions explain the visual encodings and connect specific marks to findings, especially why FLOW-1025 and FLOW-1072 cross pooled thresholds but remain within their series bands. The baseline references its bar chart, but that chart shows neither volatility nor the cross-type differences discussed in the prose. Total: +6.",
+          "score": 6
+        },
+        "readability": 0,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s availability matrix and pooled-versus-grouped results make the evidence easier to interpret than the baseline’s qualitative bullets and unexplained sample table, though some tables are wide and rate units are not always labeled clearly. Flow (0/3): The candidate leads with the right conclusion and follows a sensible audit-to-diagnosis sequence, but the baseline is easier to navigate at a glance; the candidate front-loads a long inventory and revisits it later. Emphasis (+1/2): The candidate makes the two pooled-only flags and the missing data needed for decisions explicit, while the baseline gives its recommendations a cleaner standalone section. Concision (−1/1): Missing fields, the single audience bucket, and the zero within-group flags recur more often than needed. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate compares pooled, series, and trigger-type results and shows why audience buckets and person-level data cannot support the requested comparisons. The baseline claims differences across campaign types and audience sizes that its sample table does not substantiate. Evidence and reasoning (+2/3): Explicit denominators, bounds, and row-level diagnostics make the candidate more auditable, but its reported low flag is not supported by the displayed counts (569/1,800 ≈ 0.31611, just above the reported 0.3161 bound), making precision decisive. Its stated 1.74–2.67× SD theme gaps also do not follow from the listed values. Practicality (+1/2): The candidate names the data needed to proceed and quantifies test feasibility, but it justifies a within-series reuse threshold with the global denominator (4/79) and treats observed update cadence as an operational target without evidence that it improves outcomes. Impact (+1/1): Unlike the baseline’s unsupported lift forecasts, the candidate treats lifts as hypotheses and translates them into approximate sample requirements rather than promised gains. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline's two figures are empty plotting frames with generic 0–1 axes. The candidate provides readable titles, labeled axes, legends, sample sizes, and direct annotations. Overlapping timeline text, crowded reference labels on the person-level chart, and the saturated availability matrix keep it from full marks. Chart appropriateness & accuracy (+2/3): The candidate's ranked boxplots with individual observations and threshold bands, z-score scatter, and zero-based grouped bars match their tasks; the baseline plots show no marks to support their comparisons. The candidate's wide audience-size range compresses the observations, and the within-series cadence panel incorrectly repeats the global minimum in its red annotation. Text–visual synergy & insightfulness (+3/3): The candidate's captions explain how to read the encodings and connect them to specific findings, especially which two observations cross the pooled open-rate thresholds and why neither breaches its series band. The baseline's narrative describes segment and anomaly patterns that readers cannot verify in its empty charts.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 8
+      }
+    ],
+    "completeness": 59.375,
+    "accuracy": 22.5,
+    "insightfulness": 31.25,
+    "rubric": 32.638888888888886,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 80,
+    "score": 45.58333333333333
+  }
+}

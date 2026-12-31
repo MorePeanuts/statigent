@@ -1,0 +1,352 @@
+{
+  "taskId": "dacomp-077",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 13,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 22366,
+      "output": 7531,
+      "cacheRead": 116888,
+      "cacheWrite": 0,
+      "total": 146785
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 143902,
+    "tokens": {
+      "input": 140189,
+      "output": 4832,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 145021
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 4953,
+        "output": 1580,
+        "cacheRead": 5421,
+        "cacheWrite": 0,
+        "total": 11954
+      }
+    },
+    "investigator": {
+      "modelCalls": 10,
+      "toolCalls": 9,
+      "tokens": {
+        "input": 17413,
+        "output": 5951,
+        "cacheRead": 111467,
+        "cacheWrite": 0,
+        "total": 134831
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "[Download the analysis report](final_result.md)",
+  "startedAt": "2026-12-30T15:50:44.457Z",
+  "finishedAt": "2026-12-30T15:56:50.394Z",
+  "durationMs": 365313,
+  "runDurationMs": 212364,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Four-table mapping",
+        "dimension": "completeness",
+        "reason": "The trajectory inventories the fields in all four tables, and the analysis distinguishes visitor value, visitor-feature exposure, feature metadata, and daily audience counts.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Three-step join",
+        "dimension": "accuracy",
+        "reason": "The trajectory joins lifecycle and exposure on visitor_id, joins feature information on feature_id in diagnostics, and aggregates daily counts separately without modifying source values. It does not implement the prescribed last_click_at-filtered join chain in a common window.",
+        "score": 2
+      },
+      {
+        "criterion": "1.1.A.3 — Closed loop and NULL handling",
+        "dimension": "insightfulness",
+        "reason": "The report correctly documents that the CLV tier and retention fields are NULL and does not impute them, but it does not state the requested closed-loop mapping; it concludes that the linkage is inadequate for the value analysis.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Fixed 30-day window",
+        "dimension": "completeness",
+        "reason": "The trajectory observes the October 14 maximum, but the report uses calendar September rather than declaring September 15–October 14 as the analysis window.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Active sample SQL and count",
+        "dimension": "accuracy",
+        "reason": "No active_30 query or 7,749-row active sample is provided. The 8,000 reported visitors are the lifecycle table population, not the requested active cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Reuse of active cohort",
+        "dimension": "insightfulness",
+        "reason": "No common active_30 denominator is established for MAU, uplift, and weighting.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.B.1 — Daily-count approximation",
+        "dimension": "completeness",
+        "reason": "The trajectory computes the 30-day daily mean and the report correctly explains that repeat visitors cannot be deduplicated from daily aggregates. The report uses bounds rather than interpreting the mean as MAU.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.B.2 — Comparison and ratio quantiles",
+        "dimension": "accuracy",
+        "reason": "September sums and daily means were computed, with the sums independently checked in SQL. No comparison to deduplicated MAU for the prescribed window or approximation-ratio quantiles is reported.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.B.3 — Preferred MAU source",
+        "dimension": "insightfulness",
+        "reason": "The report treats daily aggregates as conditional screening evidence and explicitly says exact MAU requires deduplicated visitor-level records; it explains why the existing records cannot be treated as complete.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Treatment and control",
+        "dimension": "completeness",
+        "reason": "A future exposed-versus-unexposed comparison is suggested, but the report does not define both groups within the same 30-day active cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Welch procedure and anchors",
+        "dimension": "accuracy",
+        "reason": "No Welch procedure, group statistics, standard errors, or reference uplift and t-values are reported.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Raw uplift ranking",
+        "dimension": "insightfulness",
+        "reason": "No five-feature uplift ranking is supplied. The exposure-coverage warning does not replace an interpretation of the raw estimates.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Usage intensity strata",
+        "dimension": "completeness",
+        "reason": "No usage_intensity strata, cohort sizes, or population-share weights are defined.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Weighted estimation and anchors",
+        "dimension": "accuracy",
+        "reason": "Neither the stratified weighted estimator nor the reference feature estimates are supplied.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Raw versus weighted results",
+        "dimension": "insightfulness",
+        "reason": "There is no raw-to-weighted comparison or demonstration of how reweighting affects heavy-user bias.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.1 — Propensity specification and matching",
+        "dimension": "completeness",
+        "reason": "The prospective recommendation to compare similar accounts using pre-exposure covariates is closest to this path, but no specified propensity model, nearest-neighbor matching, or 0.05 caliper is given.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.2 — Match quality and effects",
+        "dimension": "accuracy",
+        "reason": "No balance checks, matched-pair counts, effect estimates, or test statistics are reported.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.3 — Cross-method consistency",
+        "dimension": "insightfulness",
+        "reason": "No matching results are available to compare against stratification or pooling, and no feature-specific matching limitation is evaluated.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Hidden-value screening rule",
+        "dimension": "completeness",
+        "reason": "The report retains the under-200 condition and calls for significant positive value, but omits the weighted-uplift rule, inverse-variance z threshold, and minimum treated count.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Hidden-value leaderboard",
+        "dimension": "accuracy",
+        "reason": "Seven different features are listed as conditional audience candidates only. The requested three-feature leaderboard and its MAU, uplift, and z values are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Themes and business significance",
+        "dimension": "insightfulness",
+        "reason": "The distinction between candidate status and validated value is helpful, but no shortlist themes or low-reach, high-per-visitor investment interpretation are established.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Scale-to-200 scenario",
+        "dimension": "completeness",
+        "reason": "The report gives no scenario formula that multiplies incremental adopters up to 200 by weighted uplift.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Feature and domain gains",
+        "dimension": "accuracy",
+        "reason": "No feature-level or product-area scenario gains are calculated.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Investment priorities and marginal effects",
+        "dimension": "insightfulness",
+        "reason": "The report recommends testing before investing but does not prioritize Shipping Calculator or Customer Segmentation or propose gradual scaling to validate marginal effects.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Domain aggregation",
+        "dimension": "completeness",
+        "reason": "The trajectory inspects catalog counts by area, but neither counts nor average MAU, average uplift, and total gain are aggregated for hidden-value features.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Domain potential anchors",
+        "dimension": "accuracy",
+        "reason": "The required E-commerce, CRM & Sales, and Marketing gain estimates are not reported.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Domain investment implications",
+        "dimension": "insightfulness",
+        "reason": "The report recommends measurement and testing in general but does not link priority investment domains to business scenarios.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Feature-specific activation strategies",
+        "dimension": "completeness",
+        "reason": "No three activation strategies tied to the target features are proposed.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Data-linked experiment design",
+        "dimension": "accuracy",
+        "reason": "The report proposes randomized rollout or encouragement and prospective outcome measurement, but gives no feature-specific uplift linkage, primary and secondary metrics, observation period, or stratified randomization design.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.3 — Quarterly goals and causal validation",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately emphasizes experimental validation before investment but sets no quantitative quarterly MAU or CLV targets.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): Both reports use readable tables, but the candidate’s explicit lower and upper bounds and chart explanations make the screening decision easier to interpret than the baseline’s monthly averages and red-dot labels. Flow (+2/3): The candidate proceeds from executive summary to screening results, then groups evidence gaps before presenting ordered next steps; the baseline has a clean but less informative introduction–findings–recommendations structure. Emphasis (+2/2): The candidate foregrounds what can and cannot be concluded and clearly distinguishes investigation from investment, while the baseline highlights a ranking without making its evidentiary limits visible. Concision (−1/1): The baseline is tighter; the candidate repeats the screening caveat and sometimes restates nearby prose in chart captions.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate distinguishes three threshold outcomes and examines coverage, timing, cross-table consistency, and account linkage; the baseline relies on two feature-level averages. Reasoning and evidence (+3/3): The candidate explains why daily distinct counts bound monthly reach and why an undocumented score and unclear temporal ordering cannot establish a significant positive CLV effect. The baseline offers neither a comparison group nor uncertainty estimates and infers feature importance from users’ average scores. Grounded recommendations (+2/2): The candidate makes investment contingent on better measurement and prospective validation; the baseline recommends investment and promotion before establishing incremental value, though its suggestion of user interviews is useful. Impact anticipation (0/1): The candidate appropriately avoids forecasting an economic uplift and explains how experiments could test it, but does not estimate its direction or size; the baseline gives a direction but does not substantiate it.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable typography, restrained colors, light gridlines, and clear labels. The baseline has labeled axes and useful callouts, but its small type, nearly all-red point cloud, and crowded Two-Factor Auth and Advanced Reporting labels make it harder to scan. Chart appropriateness & accuracy (+3): The candidate’s sorted interval plot distinguishes bounds from exact counts and makes the 200-visitor cutoff visible; its zero-based coverage bars match the annotated counts and percentages. The baseline scatterplot is appropriate for comparing two metrics, but the cutoff is outside the plotted range and nearly every visible point is red, so the legend’s “Hidden Value Features” category highlights low usage without visually distinguishing high value. Text–visual synergy (+2): The candidate explains how to read the cutoff and why unlinked records should not be read as nonuse. The baseline also connects its labeled outliers to the ranked table and discusses Shipping Calculator, but the broad red highlighting does not reinforce that more selective story.",
+          "score": 8
+        },
+        "readability": 5,
+        "analyticalDepth": 9,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate’s seven-row table and explanation of visitor-count bounds make the threshold easier to interpret than the baseline’s scattered lists of metrics. The baseline’s explicit model equation is a useful point of clarity. Organization (+2/3): The candidate moves from the decision to the screening evidence, then to why CLV cannot be estimated and what to do next. The baseline has a workable structure but repeats findings and visual references across sections. Takeaways (+1/2): Both foreground recommendations, but the candidate makes the distinction between a discovery shortlist and an investment ranking unmistakable. Concision (0/1): The candidate’s detailed audit mostly earns its space, though it reiterates the screening caveat; neither report has a decisive edge in sentence-level economy.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+1/4): The baseline covers more modeled scenarios, including product-area upside and a negative feature association; the candidate examines more decision-relevant evidence about audience bounds, sample coverage, timing, and account linkage, but does not deliver segment-level estimates. Reasoning and evidence (+3/3): The candidate correctly separates seven features below the threshold under stated assumptions, 70 ruled out, and 103 unresolved. It documents why an undocumented value score and exposure records covering only 1,000 of 8,000 visitors cannot support the baseline’s portfolio-wide conclusions. The baseline explains its OLS and acknowledges noncausality, but does not establish exposure comparability or address multiple testing across 180 features. Practical grounding (+2/2): The candidate’s measurement, prospective comparison, and experiment plan is better supported than ranking investments using summed coefficients that may count the same users across features. Anticipation of impact (0/1): The baseline gives explicit directional forecasts, but those forecasts are not defensible as rollout effects; the candidate appropriately withholds forecasts and explains what would resolve the uncertainty, without estimating likely business impact.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable typography, restrained colors, and clear endpoint and threshold cues. The baseline’s ranked bars are easy to scan, but several scatterplot labels overlap and the threshold annotation extends beyond the plot frame. Chart appropriateness & accuracy (+1): The candidate’s sorted range plot distinguishes bounds from exact visitor counts, and the zero-based coverage bars match the reported counts and percentages. The baseline’s scatterplot and ranked bars are also appropriate, but the scatterplot’s single labeled logarithmic x-axis tick makes visitor counts difficult to read. Text–visual synergy (+2): The candidate places each chart beside the relevant findings and explains both how to apply the 200-visitor cutoff and why missing records do not imply nonuse. The baseline’s charts support its ranking and usage-versus-impact discussion, but sit in a separate gallery with little direct guidance from the narrative.",
+          "score": 6
+        },
+        "readability": 5,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s single table makes the usage screen easier to scan and verify than the baseline’s densely formatted ranking; the lower- and upper-bound explanation makes the table interpretable. Logical flow (+1/3): The candidate progresses from what can be established to why the value question remains open and then to next steps. The baseline is also well sectioned, but its executive summary, findings, projections, and conclusion revisit much of the same ground. Takeaways (0/2): Both put the decision up front and end with explicit actions; the baseline’s quarterly roadmap is particularly easy to scan. Concision (0/1): The candidate’s audit is longer in places, but most of the detail serves a purpose; neither report has a decisive advantage in sentence-level economy.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate separates definite low-usage, definite above-threshold, and indeterminate cases, and examines exposure coverage, timing, and account linkage. The baseline offers useful portfolio quadrants and product-area breakdowns in form, but those views depend on unvalidated measures; the candidate does not perform a segment-level outcome analysis. Reasoning and evidence (+3/3): The candidate explains why aggregated daily counts do not yield exact monthly reach and why an undocumented value score and ambiguous timing cannot support feature-level CLV or significance claims. The baseline’s median splits and average score differences do not establish statistically significant or causal effects. Practical insights (+2/2): The candidate translates data gaps into concrete measurement and testing steps rather than recommending investment from an undocumented ranking. Impact anticipation (+1/1): The candidate identifies how treating uncovered visitors as nonusers could distort comparisons and why a prospective test would reduce decision risk. The baseline’s doubling scenario assumes incremental value without demonstrating it, and its ROI multiple lacks a cost basis.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s two focused charts use readable labels, restrained colors, and clear visual hierarchy. The baseline’s dashboards have useful titles and axes, but overlapping marks, shortened feature names, visible newline escape characters, and a blank customer-tier panel make them harder to scan. Chart appropriateness & accuracy (+2): The candidate’s sorted interval plot distinguishes bounds from exact counts and makes the 200-visitor cutoff easy to apply. Its zero-based coverage bars agree with the labeled counts and percentages. The baseline’s histograms, scatterplots, and sorted area bars generally suit their tasks, but the top-10 priority panel uses bar length for CLV rather than priority score, and the minutes-colored scatterplot lacks a color scale. Text–visual synergy & insightfulness (+2): The candidate explains why only intervals ending below the cutoff qualify and why visitors without linked records cannot be read as nonusers. The baseline’s median lines and highlighted points support its quadrant discussion, but several other panels are left unexplained, and the figure under Product Area Analysis shows average priority scores rather than the CLV figures discussed in the text. The candidate could make the threshold comparison even quicker by labeling the endpoints nearest 200. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s table makes the seven candidates and their visitor-count bounds easy to compare, and the surrounding prose explains what the bounds mean. The baseline’s three-step summary is easy to scan but leaves key metrics implicit. Flow (+1/3): Both move from summary to findings to recommendations; the candidate’s separate sections for outcome validity and exposure coverage make the more complex evidence easier to navigate. Takeaways (+0/2): Both put the main conclusion up front and end with actionable recommendations. Concision (-1/1): The candidate repeats the provisional status of the shortlist and some points from the figure descriptions; the baseline is tighter. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The baseline relies on one usage-versus-value screen. The candidate distinguishes confirmed low usage, confirmed threshold failures, and indeterminate cases, and examines coverage, timing, cross-table consistency, and account linkage. Its proposed segment comparisons are not results. Reasoning and evidence (+3/3): The candidate explains why summing daily distinct counts gives an upper bound rather than monthly MAU, and why an undocumented score and unclear exposure timing cannot support a CLV impact estimate. The baseline does not establish how its MAU was deduplicated or why a top-quartile user average implies statistical significance or incremental impact. Grounded decisions (+2/2): The candidate uses the shortlist for discovery and ties instrumentation and testing to specific data gaps, rather than recommending investment on the strength of an unadjusted ranking. Anticipated impact (+1/1): It explains how treating missing exposure as nonuse could distort comparisons and uncertainty, and avoids projecting a positive return where its direction is unknown; the baseline predicts gains without establishing that increasing adoption would cause them. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s two figures use readable typography, restrained colors, light gridlines, and clear labels. The baseline scatterplot has labeled axes, a legend, and a useful highlight, but its smaller type and crowded left edge make the low-usage region harder to read. Chart appropriateness & accuracy (+2/3): The candidate’s sorted range plot distinguishes lower and upper bounds from exact monthly counts and makes the 200-visitor cutoff easy to apply. Its zero-based coverage bars match the labeled counts and percentages. The baseline scatterplot is appropriate for showing a relationship across features, but the full-range x-axis makes Quick Actions at 198 visually indistinguishable from the 200 cutoff. Text–visual synergy & insightfulness (+1/3): Both reports explicitly interpret their figures; the baseline does well to label Quick Actions directly. The candidate goes further by explaining how to read the bounds and why missing feature records should not be interpreted as nonuse, though the bounds chart could directly label the seven qualifying rows or call out the borderline cases. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): Both reports use readable tables, but the candidate's labeled bounds and explanation make the screening result easier to interpret than the baseline's unexplained CLV averages. Flow (+1/3): Both are logically structured; the candidate more clearly progresses from the decision to the screen, the evidence gaps, and the next steps. Takeaways (+2/2): The executive summary makes the distinction between investigation and investment immediately clear, whereas the baseline does not distinguish its ranking from an investment recommendation. Concision (-1/1): The baseline is brisker; the candidate repeats the screening caveat and some coverage details in its chart descriptions.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate distinguishes definite low usage, definite threshold failures, and indeterminate cases, and examines exposure coverage, timing, data consistency, and account linkage. The baseline relies on a single usage-versus-value screen. Reasoning and evidence (+3/3): The candidate explains why daily counts bound monthly reach and why the undocumented score cannot establish CLV or significance. The baseline does not substantiate its reported counts or averages, and a top-quartile average is neither a significance test nor an estimate of incremental contribution. Practicality (+2/2): Measurement repair and prospective validation support a defensible next-quarter decision; promotion, upselling, and bundling are premature on the baseline's evidence. Anticipated impact (+0/1): The candidate appropriately avoids forecasting economic gains and notes that coding missing exposure as nonuse could distort estimates, but it does not establish the direction of that distortion or of any CLV effect. The baseline's positive ROI forecast is unsupported.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+4): The candidate’s two charts have readable labels, clear titles, restrained colors, and well-organized spacing. The baseline scatterplot has labeled axes, but dense overlapping feature names obscure the central cluster. Chart appropriateness & accuracy (+3): The candidate’s sorted range plot distinguishes bounds from exact counts and marks the 200-visitor cutoff; its zero-based coverage bars match the stated counts and percentages. A scatterplot is suitable for the baseline’s two-variable comparison, but it shows neither screening cutoff, and its plotted ranges (roughly 20–140 visitors and 250–630 average CLV) do not match the examples in the accompanying table. Text–visual synergy & insightfulness (+3): The candidate explains why only seven plotted ranges confirm low usage and why missing feature records should not be read as nonuse. The baseline refers readers to labeled points and a summary table, but readers cannot reconcile the featured examples with the plot. Total: +10.",
+          "score": 10
+        },
+        "readability": 4,
+        "analyticalDepth": 9,
+        "visualization": 10
+      }
+    ],
+    "completeness": 20,
+    "accuracy": 10,
+    "insightfulness": 10,
+    "rubric": 11.666666666666666,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 43
+  }
+}

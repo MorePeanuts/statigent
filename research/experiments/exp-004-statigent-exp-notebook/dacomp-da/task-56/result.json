@@ -1,0 +1,262 @@
+{
+  "taskId": "dacomp-056",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 157,
+    "toolCalls": 155,
+    "tokens": {
+      "input": 125783,
+      "output": 84649,
+      "cacheRead": 12092672,
+      "cacheWrite": 0,
+      "total": 12303104
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 186904,
+    "tokens": {
+      "input": 535145,
+      "output": 4933,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 540078
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 20,
+      "toolCalls": 23,
+      "tokens": {
+        "input": 33086,
+        "output": 17224,
+        "cacheRead": 622336,
+        "cacheWrite": 0,
+        "total": 672646
+      }
+    },
+    "investigator": {
+      "modelCalls": 137,
+      "toolCalls": 132,
+      "tokens": {
+        "input": 92697,
+        "output": 67425,
+        "cacheRead": 11470336,
+        "cacheWrite": 0,
+        "total": 11630458
+      }
+    }
+  },
+  "investigations": 5,
+  "answer": "Everything checks out — all 10 charts, the captions file, the analysis CSV, and the report are in place.\n\n## Summary\n\n**What I found — and it changes the answer.**\n\nThe database only contains one populated table (`customer360__customer_value_analysis`, 5,001 rows). The two tables that hold the columns the question is built on — `cross_stage_engagement_consistency`, `revenue_velocity_monthly`, `activity_efficiency`, `marketing_to_sales_days`, `sales_to_support_days`, `primary_engagement_channel` — are **empty (0 rows)**. So the \"low consistency, high value\" paradox **cannot be demonstrated**, and where measurable proxies exist, they point the opposite way: the high-value cohort is *better* on every dimension (RFM 4.21 vs 1.83, LTV $7,191 vs $1,276, health 2.97 vs 1.69, churn 0.41 vs 0.77) and more recently active (358 vs 519 idle days).\n\n**The root cause I identified instead** is four-fold: (1) ceiling compression — HV scores sit at 4.0–4.5 on a bounded 1–5 scale, so their CV is half the SMB base (11–22% vs 44%) purely as an instrument artefact; (2) the cohort label is derived from the same fields it is then compared on, so HV-vs-SMB separation is near-tautological (AUC 0.91–1.00) while **within HV, RFM ↔ LTV collapses to r = 0.087**; (3) `customer_health_score` maps **1:1 onto `churn_probability`** (r = −0.911), so the \"multi-dimensional\" health model is one variable reported three times; (4) the HV population is genuinely bimodal — 52.7% active within 180 days, 36.6% idle over a year, and the Dormant-tagged HV majority has the *best* RFM/health/churn profiles.\n\n**Deliverables:** `final_result.md` (9 sections, corrected premise up front), `analysis/email_level.csv` (4,734 email-deduplicated rows), and 10 English-language PNG charts in `report/charts/` with `captions.md`. Cohort arithmetic reconciles exactly: four mutually exclusive tiers covering 4,734 accounts and $2,700,711 at risk.",
+  "startedAt": "2026-12-30T20:44:06.100Z",
+  "finishedAt": "2026-12-30T21:12:13.806Z",
+  "durationMs": 1683639,
+  "runDurationMs": 1450368,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Single-table validation: source and fields",
+        "dimension": "completeness",
+        "reason": "The schema audit identifies all required fields and establishes the 5,001-row customer value table as the sole populated source for subsequent analysis.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Single-table validation: numeric and cohort checks",
+        "dimension": "accuracy",
+        "reason": "The executed checks establish the contribution range and mean within tolerance, zero missing emails, 4,734 distinct emails, 111 emails with multiple rows and a maximum of 24, both empty tables, and pooled cohort counts of 103/4,875/23. The deduplication orders by maximum LTV then contribution. The report's separate claim of 974 distinct full rows is erroneous: the SQL check found 5,001; 111 counts repeated email keys, not excess rows.",
+        "score": 4
+      },
+      {
+        "criterion": "1.1.A.3 — Single-table validation: proxy and deduplication implications",
+        "dimension": "insightfulness",
+        "reason": "Explains why the empty tables force reliance on RFM dispersion and estimated value rather than direct funnel measures. The pooled-versus-deduplicated comparison shows the major cohort gaps persist when each email is counted once.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Equal-weight RFM: formula and row-wise validation",
+        "dimension": "completeness",
+        "reason": "The notebook takes the row-wise mean of R, F and M and compares it with the stored RFM average. The report also explores a separate common-weight composite, but the equal-weight validation is the matching rubric path.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Equal-weight RFM: validation results",
+        "dimension": "accuracy",
+        "reason": "The maximum absolute error is zero. Executed pooled results match the expected HV profile (4.0291/4.0485/4.5340/4.2039) and SMB profile (1.8082/1.8484/1.8326/1.8297).",
+        "score": 4
+      },
+      {
+        "criterion": "2.1.A.3 — Equal-weight RFM: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Distinguishes the HV monetary-led profile from the uniformly low SMB profile and explains why RFM is more useful for separating cohorts than for prioritizing accounts within HV.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — RFM imbalance and value, closest path: definition",
+        "dimension": "completeness",
+        "reason": "The response uses within-row RFM standard deviation, not the specified directional imbalance M − (R+F)/2. It therefore measures score spread without defining the requested monetary-versus-activity contrast.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — RFM imbalance and value, closest path: numeric comparison",
+        "dimension": "accuracy",
+        "reason": "Pooled LTV means of 7,205.13 and 1,285.47 are correct, and the report gives the approximately 5.6-fold contrast. It does not report the directional imbalance means, tenure-adjusted LTV velocity means, or their multipliers.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — RFM imbalance and value, closest path: conclusion",
+        "dimension": "insightfulness",
+        "reason": "No relationship between imbalance and faster value realization is tested. The caveat about missing direct observations is sound, but higher absolute RFM dispersion is also mislabeled as contradicting lower consistency, even though the two measures are not equivalent.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.C.1 — Lifecycle and engagement model: distribution and matrix",
+        "dimension": "completeness",
+        "reason": "The analysis profiles lifecycle and recommended service models separately. The matrix shown crosses lifecycle with RFM segment, not lifecycle with recommended engagement model.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.C.2 — Lifecycle and engagement model: counts and averages",
+        "dimension": "accuracy",
+        "reason": "The trajectory contains the correct pooled HV lifecycle counts and all four HV engagement-model counts. It does not provide the full pooled SMB distributions or the requested set of engagement-model and lifecycle health/LTV averages; the report mainly presents deduplicated lifecycle results and model modes.",
+        "score": 2
+      },
+      {
+        "criterion": "4.1.C.3 — Lifecycle and engagement model: explanation of periodicity",
+        "dimension": "insightfulness",
+        "reason": "Identifies a quiet, long-tenured HV subgroup, but does not establish periodic engagement or connect it to a lifecycle-by-model analysis. Recommended service models are not evidence of actual channel use.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Tiered strategy: differentiated operating frameworks",
+        "dimension": "completeness",
+        "reason": "Uses lifecycle and inactivity evidence, recommended service models, and value at risk to propose executive outreach and reactivation for HV, and pooled or automated coverage for non-HV. The four resource tiers are reconciled without overlap.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.2 — Tiered strategy: quantitative operating targets",
+        "dimension": "accuracy",
+        "reason": "Budget shares, idle-day triggers, and QBR cadence are actionable, but they do not supply the specified KPI targets. Executive coverage, the dedicated pilot, health and churn targets, LTV and imbalance targets, and SMB adoption, automation and self-service targets are missing. The proposed pooled staffing ratio is 1:150, not 1:500.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Tiered strategy: operating principle and time proxies",
+        "dimension": "insightfulness",
+        "reason": "Clearly favors high-touch HV service and scalable SMB service, and substitutes a tenure-normalized inactivity measure when timing data are missing. It does not provide the required velocity proxy alongside that measure.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s availability matrix, cohort tables, and descriptive captions make evidence easier to locate and compare than the baseline’s mostly prose presentation, although conflicting labels such as calling 44 of 93 a majority interrupt comprehension. Flow (0/3): The candidate has useful numbered sections and cross-references, but the baseline follows a cleaner findings-to-limitations-to-recommendations sequence; the candidate previews its explanation at length before developing and then restating it. Takeaways (+1/2): The candidate leads with the most important finding—that the original premise is not testable—and gives concrete operational triggers and instrumentation priorities, whereas the baseline highlights a less defensible ‘high-velocity’ narrative. Concision (−1/1): The candidate repeats the missing-data caveat, proposed mechanisms, and allocation figures across sections; the baseline is substantially easier to read end to end.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s two-cohort comparison, adding a near-threshold tier comparison, within-enterprise lifecycle and RFM splits, pooled-versus-deduplicated checks, and portfolio exposure. Reasoning and evidence (+2/3): The candidate specifies the threshold units and unit of analysis, documents health-metric redundancy, and distinguishes strong between-cohort separation from weak within-cohort association. That improves on the baseline’s inference of rapid ramp-up from a static age comparison. However, R/F/M dispersion does not test cross-stage consistency, and the candidate does not establish that ceiling effects caused the observed pattern or that two idle-time shares prove bimodality. Practical grounding (+1/2): Exposure-based service tiers and instrumentation fixes are more decision-ready than the baseline’s generic white-glove and nurture strategies, but budget percentages, staffing ratios, and recovery-per-touch claims lack cost or response evidence; the Tier D headcount share is also misstated in one place. Anticipated impact (0/1): Both give plausible directions for retention and resource efficiency, but neither substantiates incremental impact; the candidate’s more specific allocations are better treated as pilot hypotheses than as demonstrated returns.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate improves on the baseline’s plain, small-type charts with stronger visual hierarchy, readable direct labels, cohort sizes, and a consistent blue–gray cohort palette. The baseline’s grouped RFM bars are clean and easy to scan; some candidate figures are less restrained, with crowded callouts and reversed row/column total labels in the lifecycle heatmap. Chart appropriateness & accuracy (+2/3): The candidate’s separate LTV and health panels fix the baseline’s biggest encoding problem: putting dollar values and health scores on one axis makes the health bars effectively invisible. The box plots, annotated heatmaps, and within-cohort normalized recency histogram suit their comparison tasks. The candidate’s two dual-axis charts are harder to read, and the allocation caption overstates the lower-right quadrant’s share: Lost is centered there, but Hibernating is centered just above the LTV cutoff. Text–visual synergy & insightfulness (+3/3): The baseline’s prose explains its two comparisons but leaves the headline age finding uncharted. The candidate’s captions and annotations explain what to look for, distinguish the dispersion proxy from the missing consistency metric, and carry the recency figure’s 180-day marker into the recommendations. The figures do more than illustrate the prose: they make subgroup patterns visible that cohort averages alone would hide.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s opening evidence table makes it easier to distinguish what was measured from what was missing, and its cohort and operating-model tables make comparisons easier than the baseline’s nested bullets. Some labels still confuse, especially calling higher absolute dispersion a contradiction of lower consistency. Flow (+1/3): The candidate follows a clearer path from data audit to cohort analysis to decisions, although it announces root causes before establishing them. Takeaways (0/2): The candidate foregrounds the central caveat and prioritizes instrumentation, while the baseline closes with a shorter, easier-to-scan action checklist. Concision (−1/1): The candidate repeats the same measurement and segmentation points in the summary, analysis, synthesis, captions, and limitations. Net: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds an intermediate Gold/Platinum cohort, compares pooled and deduplicated results, separates within-tier from between-tier patterns, and examines lifecycle and dollar exposure by segment. The baseline offers useful cohort-specific correlations, but its analysis is mostly a two-group contrast. Reasoning and evidence (+2/3): The candidate distinguishes missing funnel measures from observable proxies, documents the threshold units and deduplication rule, and identifies the deterministic dependence among health, churn, and revenue risk. This is stronger than using monetary bias as cross-stage consistency or a recommended engagement model as observed channel preference. Still, it does not establish that ceiling effects caused the dispersion gap or that the recency split proves two distinct populations; the health-to-churn mapping is many-to-one, not one-to-one. Grounded decisions (+1/2): Segment-level dollars at risk make the proposed triage more auditable than the baseline’s staffing and SLA targets, but the candidate’s budget shares, staffing ratio, and recovery claims likewise lack cost or response evidence. It also mistakes Tier D’s 64.6% share of at-risk dollars for its headcount share in one passage; the latter is 83.4%. Anticipated impact (0/1): Both give plausible directional rationales for targeted human outreach and automation, but neither establishes likely retention lift or recovery per touch. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s clear typographic hierarchy, consistent blue/gray cohort colors, direct labels, units, and sample sizes make most figures easy to read on their own. The baseline’s aligned six-panel grid is compact and readable, but repeats axis text, omits the LTV currency unit, and leaves ‘Other’ undefined in the figure. Crowded callouts and overlapping labels in some candidate charts keep this from a maximum score.\n\nChart appropriateness & accuracy (+1/3): The baseline’s zero-based bars work well for comparing means. The candidate adds useful views that means alone cannot provide: normalized histograms for unequal cohort sizes, annotated heatmaps for cross-tab counts, and boxplots with mean confidence intervals. However, the dual-axis tier and segment charts are harder to interpret, ‘complete separation’ overstates a top tier shared with 833 SMB accounts, and the lifecycle caption says 7 accounts across three stages whose plotted totals sum to 9.\n\nText–visual synergy & insightfulness (+2/3): The candidate places figures beside the relevant findings and uses captions to explain what to notice, such as the contrast between absolute and relative RFM dispersion and the share active within 180 days. The baseline’s prose explains the main HVE–SMB differences but barely discusses the plotted ‘Other’ cohort, even though it has the highest monetary bias. The candidate is stronger overall, though some captions repeat in-chart notes and the recency title asserts bimodality more confidently than the histogram supports. Total: +6.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (0/4): The candidate’s evidence-status and operating-model tables make comparisons easier to scan, but dense captions and technical asides offset that gain relative to the baseline’s simpler bullets. Flow (+1/3): The candidate moves from data availability and cohort definition through analysis to recommendations; the baseline is easy to follow but revisits allocation across several sections. Takeaways (+1/2): The candidate foregrounds what cannot be tested and separates operating actions from instrumentation fixes, while the baseline also offers a useful immediate/long-term action list. Concision (−1/1): The candidate repeats the same measurement caveats and proposed mechanisms in the summary, synthesis, and limitations; the baseline is more economical overall.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds an adjacent Gold/Platinum comparison group, within-tier and lifecycle breakdowns, a pooled-versus-deduplicated sensitivity check, and portfolio-level risk exposure. The baseline mostly compares enterprise with SMB and lists engagement models. Evidence and reasoning (+2/3): The candidate audits the missing fields and distinguishes descriptive cohort separation from predictive performance, a substantial improvement over the baseline’s unsupported revenue-velocity and buying-cycle explanations. It still overreaches: cross-sectional R/F/M dispersion cannot confirm or contradict cross-stage consistency, and the reported associations do not establish the proposed mechanisms. Practical grounding (+1/2): Segment-level exposure and instrumentation priorities make the candidate’s recommendations more usable than the baseline’s generic playbooks and KPI targets. However, budget shares, staffing ratios and outreach thresholds lack validation, and Tier D is inconsistently described as 64.6% and 83.4% of headcount. Anticipated impact (0/1): The candidate gives a clearer rationale for protecting concentrated value and automating low-value outreach, but neither report estimates incremental recovery or cost-effectiveness; claims about manual-touch returns are untested.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s focused figures, consistent blue/gray cohort colors, direct labels, and sample sizes are easier to scan than the baseline’s dense dashboards, shifting colors, and rotated labels. Some candidate callouts still crowd the data. Chart appropriateness & accuracy (+1/3): The normalized recency histogram makes unequal cohorts easier to compare than the baseline’s raw-count RFM histogram, and annotated heatmaps expose counts that overlapping scatter points can hide. But the candidate still uses two dual-axis charts, its lifecycle caption says seven accounts where the heatmap shows nine, and the allocation caption places most at-risk dollars in a quadrant that contains only the Lost bubble. Text–visual synergy & insightfulness (+2/3): The candidate’s captions explain what to look for, notably the concentration of Dormant accounts among Loyal Customers and Champions and the difference between absolute and relative dispersion. The baseline’s surrounding bullets provide context but rarely guide readers to a specific panel or mark. The candidate’s claim of bimodality is stronger than the histogram supports: it clearly shows an early peak and a long tail, but no comparably distinct second peak.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Presentation (0/4): The candidate’s availability matrix and cohort tables make complex comparisons easier to scan, but its densely packed executive summary is less accessible than the baseline’s short overview. Flow (+1/3): The progression from data audit to cohort definition, lifecycle analysis, and allocation is easier to trace than the baseline’s jump from average account age to intervention, though the candidate revisits the same explanation across several sections. Takeaways (0/2): The candidate makes the data gap and proposed actions prominent, but muddles its central message by calling higher absolute R/F/M dispersion a contradiction of lower consistency; the baseline is clearer that the original premise is untestable. Economy (−1/1): Repeated figures and restated caveats make the candidate harder to skim. Net: 0.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds a contribution threshold, a near-threshold comparison group, lifecycle and risk splits within the high-value cohort, and portfolio-level exposure. The baseline mostly compares Gold/Platinum with Basic. Evidence and reasoning (+1/3): The candidate documents its deduplication rule and sensitivity check, quantifies health–churn redundancy, and distinguishes between-cohort separation from within-cohort correlation. That improves on the baseline’s inference of a critical first year from a snapshot. However, bounded scores and higher absolute dispersion do not establish a ceiling-driven consistency artifact, weak linear correlation does not establish random ranking, and the missing cross-stage metric leaves the proposed mechanism unverified. Practical grounding (+1/2): Segment-level exposure and instrumentation priorities give the candidate a better basis for action than the baseline’s two generic playbooks, but the exact budget split, staffing ratio, and win-back cutoff lack cost or response evidence, and one Tier D passage mistakes its 64.6% risk share for its headcount share. Impact (0/1): Neither report establishes likely intervention effects; the candidate names measurable outcomes but makes stronger recovery-per-touch claims than its snapshot can support. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s two boxplots are clean and aligned, but use small type, identical fills, and no sample sizes. The candidate has stronger typographic hierarchy, consistent cohort colors, explicit units and sample sizes, and useful direct labels. Crowded callouts and long chart footnotes keep it from a full +4.\nChart appropriateness & accuracy (+1/3): The baseline’s boxplots are a reasonable distribution comparison, though the basic-tier boxes collapse into lines. The candidate’s grouped bars, count heatmaps, and within-cohort normalized recency histogram are well matched to their tasks. However, two dual-axis overlays complicate interpretation, the candidate’s SMB churn box nearly disappears against the gridline, and the lifecycle caption says seven accounts are in Growth, Maturity, or Activation when the plotted totals sum to nine.\nText–visual synergy & insightfulness (+2/3): The baseline explicitly discusses both panels, but attributes churn outliers to the high-value group when the visible outlier is in Basic. The candidate uses its figures more effectively throughout: the tier chart shows where the 93 high-value accounts land, and the recency chart marks the 180-day cutoff referenced later. Some captions repeat nearby tables or overstate the visual evidence: the recency histogram shows a strong early cluster and a dispersed late tail, not an unambiguous second mode. Total: +6.",
+          "score": 6
+        },
+        "readability": 0,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): the candidate’s evidence-status and cohort tables make a much more complex analysis navigable, though dense captions and jargon slow scanning; the baseline is easier to read at a glance. Flow (+1/3): the candidate progresses from data availability and cohort definition to analysis and decisions, but the separate root-cause section largely repeats earlier material; the baseline has a clean findings-to-actions sequence marred by execution chatter. Takeaways (+1/2): the candidate leads with what cannot be tested and gives concrete operating triggers, while the baseline’s recommendations are easy to find but generic. Concision (−1/1): despite the baseline’s repetitive ending, the candidate repeats its main points across the summary, body, synthesis, and limitations. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate goes well beyond the baseline’s pooled cohort and lifecycle comparisons by adding a near-threshold tier comparison, within-HV analysis, deduplication sensitivity, and segment-level risk dollars. Evidence and reasoning (+2/3): auditing the empty tables and distinguishing cohort separation from predictive performance materially improve on the baseline’s acceptance of the paradox. However, within-account R/F/M dispersion cannot adjudicate cross-stage consistency, and neither ceiling compression nor the reported recency split establishes the proposed causal explanation. Grounded decisions (+1/2): the candidate links service models to account counts and modeled exposure and identifies specific instrumentation gaps, but its budget shares, staffing ratio, and recovery assumptions are not supported by cost or response data; Tier D also confuses headcount share with risk-dollar share in one passage. Anticipated impact (0/1): the candidate offers clearer monitoring metrics than the baseline, but neither establishes the likely incremental effect of outreach or reallocating resources. Net: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses consistent cohort colors, readable titles and units, direct labels, and sample sizes. The baseline’s three-panel bar chart is clean, but its lifecycle heatmaps have crowded stage labels and no cell values. Some candidate figures are also busy, particularly the segment gradient. Chart appropriateness & accuracy (+1): The candidate’s normalized recency histogram accommodates unequal cohort sizes, and its boxplots and annotated heatmaps show more than the baseline’s averages. The baseline uses sensible zero-based bars, however, and the candidate’s dual axes add avoidable complexity. The lifecycle heatmap also shows nine accounts outside Dormant and Retention, not the seven stated in its caption. Text–visual synergy (+3): The candidate places figures beside the relevant claims, calls out specific patterns such as the 180-day recency split, and explicitly distinguishes RFM dispersion from the unavailable consistency measure. The baseline’s end-of-report captions are more generic and imply lower engagement that the lifecycle heatmaps do not directly show. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 7
+      }
+    ],
+    "completeness": 60,
+    "accuracy": 55,
+    "insightfulness": 40,
+    "rubric": 53.333333333333336,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 62
+  }
+}

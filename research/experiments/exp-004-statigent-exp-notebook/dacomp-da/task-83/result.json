@@ -1,0 +1,340 @@
+{
+  "taskId": "dacomp-083",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 48,
+    "toolCalls": 47,
+    "tokens": {
+      "input": 52206,
+      "output": 40113,
+      "cacheRead": 1108992,
+      "cacheWrite": 0,
+      "total": 1201311
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 182789,
+    "tokens": {
+      "input": 380297,
+      "output": 5817,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 386114
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 12,
+      "toolCalls": 14,
+      "tokens": {
+        "input": 21831,
+        "output": 12779,
+        "cacheRead": 240768,
+        "cacheWrite": 0,
+        "total": 275378
+      }
+    },
+    "investigator": {
+      "modelCalls": 36,
+      "toolCalls": 33,
+      "tokens": {
+        "input": 30375,
+        "output": 27334,
+        "cacheRead": 868224,
+        "cacheWrite": 0,
+        "total": 925933
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "The report is complete. Summary of what was delivered:\n\n**`final_result.md`** — full analysis, with all seven findings documented:\n\n1. **Grain decision (critical).** The table is an event/history table: 156,205 rows → only 10,317 distinct employees, 84,295 exact duplicates, up to 343 rows per employee with inconsistent scores. All analyses use the deduplicated employee level, with row-level reference figures given for transparency.\n\n2. **Core employees** (overall>75 & career_dev > median 78.49): **1,892 = 18.34%**. They are older (47.8 vs 35.5 y, r=0.77), longer-tenured (6.5 vs 4.6 y), more promoted (1.53 vs 0.64, p=7.5e-142), more often in management roles, and skew to senior compensation tiers — but are **ethnically identical** to the workforce (p=0.14) and nearly indistinguishable by department (V≈0.03). Core status is a personal-career property, not a departmental one.\n\n3. **Cross-group analysis:** high risk is a one-cell phenomenon — non-core Early-Career New Hires at 8.97% (124/1,382) account for 124 of the 129 high-risk employees. Within core employees only 4 cases exist, in the two \"off-diagonal\" cells (Early×New Hire 1.67%, Senior×Veteran 0.36%); Medium-or-High share is the usable discriminator (42.5% and 25.8%).\n\n4. **Organisational correlates:** the 4 high-risk core cases differ on work_conditions_score (5.25 vs 6.87, p=0.014), age, and sit exclusively in T1–T2. `dept_management_ratio` is identically 0 across all 156,205 rows (unanalysable), and the dept turnover/health fields are not department constants — both flagged.\n\n5. **High-value attrition risk** (retention<60 & overall>80): **309 employees (2.99%)** — only 1.6% of them carry the existing \"High Value – Flight Risk\" label, so the rules-based screen surfaces ~26× more people than the vendor segmentation. Shift and union flags show **no association** (p=0.51/0.40); the real profile is short-tenure, junior-grade, high-scoring hires.\n\n6. **Tiered recommendation system:** 117 populated cells over management-level × performance-category × sub-type, with a documented priority score (expected flagged core employees, normalised) and effectiveness index. Marketing & Growth, Revenue Generating, Customer Operations and Product Development rank 1–4; no L3+ cell carries any flagged employee; four strategy tiers with priority and expected effect.\n\n7. **Caveats:** 4-case high-risk comparisons, unusable `dept_management_ratio`/`dept_size`, inconsistent `tenure_group`, conflicting org attribution, and an all-departed population (retrospective model).\n\nCharts in `report/` (fig1–fig7, all English labels, embedded via relative links with captions) and backing tables in `analysis/`.",
+  "startedAt": "2026-12-30T23:21:55.388Z",
+  "finishedAt": "2026-12-30T23:28:47.614Z",
+  "durationMs": 411385,
+  "runDurationMs": 221114,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Whole-table median: definition",
+        "dimension": "completeness",
+        "reason": "States both strict thresholds and gives the undeduplicated 156,205-row median as a reference, though the primary definition uses a deduplicated median.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Whole-table median: verification",
+        "dimension": "accuracy",
+        "reason": "The notebook reproduces 78.495664134, 29,438 qualifying rows, and 18.84575% by applying both filters to the full table. The report's rounded reference figures are within tolerance.",
+        "score": 2
+      },
+      {
+        "criterion": "1.1.A.3 — Whole-table median: analysis cohort",
+        "dimension": "insightfulness",
+        "reason": "Reiterates the two-score definition but explicitly bases subsequent primary analyses on 1,892 selected records rather than the required 29,438-row cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Numerical profiling: coverage",
+        "dimension": "completeness",
+        "reason": "Reports means for all six required metrics and the share with at least one management position.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Numerical profiling: benchmarks",
+        "dimension": "accuracy",
+        "reason": "The selected-record profile is not the requested whole-table core profile. Age, positions, and management-position means are within tolerance, but tenure, lateral moves, management-experience share, and the unrounded promotion mean are outside it.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.3 — Numerical profiling: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Identifies older, longer-tenured, more promoted employees and roughly one-quarter with management experience. The non-core comparator makes the age, tenure and promotion gaps different from the specified overall-population benchmarks.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.1 — Cross-tabulation: coverage",
+        "dimension": "completeness",
+        "reason": "The report gives counts and rates for seven populated cells and identifies the five empty cells; the notebook and heatmap lay out the full grid.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Cross-tabulation: benchmarks",
+        "dimension": "accuracy",
+        "reason": "Mid-Developing and Mid-Established match the zero-rate benchmarks, but the two main cells are reported as 120/2/1.67% and 563/2/0.36%, and the other specified nonzero rates are not reproduced.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.3 — Cross-tabulation: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Identifies the two core risk concentrations and connects them to onboarding and veteran development in the recommendations. Appropriately flags the instability of estimates based on four High cases.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.1 — Environmental mean comparison: coverage",
+        "dimension": "completeness",
+        "reason": "Compares work conditions, health and turnover and explicitly explains why the constant management ratio cannot distinguish the groups.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Environmental mean comparison: benchmarks",
+        "dimension": "accuracy",
+        "reason": "The notebook's whole-table sensitivity check gives 6.599 vs. 6.822, 49.195 vs. 53.323, 0.148 vs. 0.161, and an all-zero management ratio, all within tolerance. The report instead foregrounds other-grain estimates.",
+        "score": 2
+      },
+      {
+        "criterion": "2.2.A.3 — Environmental mean comparison: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Highlights poorer work conditions and no clear turnover effect in the selected-record analysis, but does not communicate the benchmark cohort's marked health gap as a substantive finding.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.3.B.1 — Organization concentration: coverage",
+        "dimension": "completeness",
+        "reason": "Tables cover all organization types and rank sub-types, including a whole-table sub-type check. The response mainly reports within-group risk rates, not shares of all High cases and their lifts.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.3.B.2 — Organization concentration: benchmarks",
+        "dimension": "accuracy",
+        "reason": "The whole-table sub-type counts in the notebook imply the benchmark shares for QA, Customer Operations, and HR, but the requested shares and lifts are not output, and the selected-record organization-type distributions do not match the benchmarks.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.3.B.3 — Organization concentration: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Recognizes QA, Customer Operations, and HR as the whole-table hotspots and proposes targeted review or outreach, although the primary priority list is driven by a different population and score.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.1 — Direct filtering: definition",
+        "dimension": "completeness",
+        "reason": "Uses the exact strict thresholds, independently of core status, and applies them to the entire source population for the reference count.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.2 — Direct filtering: benchmarks",
+        "dimension": "accuracy",
+        "reason": "Reproduces 4,706 source rows, implying about 3.013% of 156,205. The reported 2.99% and work-conditions mean of 6.42 are from the selected-record view; the required whole-table health and turnover means are absent.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.A.3 — Direct filtering: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Recognizes high-scoring, low-stability contributors as a separate outreach priority and explains why relying on the existing value label would miss many records meeting the threshold rule.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.1 — Value segments and work conditions: coverage",
+        "dimension": "completeness",
+        "reason": "Provides value-segment counts and percentages plus shift and union Yes counts, denominators, and percentages; the notebook also provides the No counts.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.2 — Value segments and work conditions: benchmarks",
+        "dimension": "accuracy",
+        "reason": "Shift and union shares and the small Flight Risk segment are within tolerance, but the four larger value-segment shares differ substantially because the distributions use 309 selected records instead of 4,706 source rows.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.A.3 — Value segments and work conditions: interpretation",
+        "dimension": "insightfulness",
+        "reason": "Identifies Developing–Moderate Risk and High Value–Stable as the dominant segments. It does not translate the shift and union flags into cohort-specific intervention choices, such as scheduling accommodations or union consultation.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1.A.1 — Three-dimensional strategy matrix: coverage",
+        "dimension": "completeness",
+        "reason": "Builds and exports 117 populated cells across three management bands, three performance categories, and 15 sub-types, and shows the top cells in the report.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Three-dimensional strategy matrix: data and actions",
+        "dimension": "accuracy",
+        "reason": "Uses computed cell counts and offers actions tied to management level and performance, but does not reproduce the benchmark cells or attach measurable outcome targets to each intervention. The effectiveness index is a descriptive heuristic, not an intervention estimate.",
+        "score": 1.5
+      },
+      {
+        "criterion": "4.1.A.3 — Three-dimensional strategy matrix: execution",
+        "dimension": "insightfulness",
+        "reason": "Provides several actionable retention and development ideas and phased timing, but lacks a prioritized list of six strategies with quantitative success targets and named owners.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.B.1 — Rule-based department sorting: method",
+        "dimension": "completeness",
+        "reason": "Defines a transparent alternative ranking by normalized sum of the two flag counts. It is a sorting rule independent of the prescribed weighted formula, but has no department eligibility filter and can count an overlapping record twice.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.B.2 — Rule-based department sorting: benchmarks",
+        "dimension": "accuracy",
+        "reason": "Lists 15 organization sub-types with counts, rates, health and turnover, but does not list five qualifying actual departments with the required database-grain benchmarks. The report itself notes discrepancies between department ID and sub-type.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.B.3 — Rule-based department sorting: implementation and impact",
+        "dimension": "insightfulness",
+        "reason": "Provides quarter-based tiers and distinguishes reach from concentration, but does not specify a clear department-by-department rollout or estimate reductions or cost impact. A near-100 heuristic score does not show interventions are unlikely to fail.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.3.A.1 — Strategy and analytical consistency",
+        "dimension": "insightfulness",
+        "reason": "Connects low grades, onboarding, veteran development, and some organizational hotspots to proposed actions. It does not integrate union eligibility into delivery or explicitly prohibit using both gender and age as hard decision thresholds; the general preference for career-stage-based programs is only partial coverage.",
+        "score": 0.5
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s opening population table, explicit denominators, and side-by-side comparisons communicate quantities more clearly than the baseline’s approximate profiles and isolated counts. Dense later tables and acronym-heavy passages limit the gain. Logical flow (+1/3): The candidate moves from definitions to profiles, cross-segments, and recommendations in a traceable order; the baseline is easier to skim, and the candidate would benefit from a short executive summary. Takeaway emphasis (+1/2): Bold findings and named action tiers make the candidate’s conclusions easier to locate and more specific than the baseline’s generic summary. Economy (−1/1): The candidate repeats caveats, counts, and conclusions across the body, captions, and closing sections; the baseline is tighter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds core/non-core benchmarks, phase-by-maturity comparisons, organizational and compensation breakdowns, and separate rate-versus-volume views. The baseline largely presents counts and two broad recommendation groups. Professional reasoning and evidence (+2/3): The candidate’s biggest advance is distinguishing history rows from employee-pair snapshots and making the departed-only population explicit. It also compares shift and union rates against a reference group rather than inferring retention drivers from counts alone. However, multiple employee pairs per worker leave independence unresolved, the stated non-core High count of 126 conflicts with 129 total minus four core cases, and four core cases cannot establish a protective pay gradient. Practical grounding (+1/2): The candidate offers a more auditable review queue and calls for live-headcount validation, but summed flags may double-count people, and the evidence does not justify immediate bonuses or shift redesign. Impact anticipation (−1/1): The baseline’s effectiveness claims are qualitative and speculative, but the candidate adds false precision by presenting an unvalidated, nearly constant index as expected intervention effectiveness and inferring that no cell is expected to fail. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s single heatmap is clean and has a readable color scale. The candidate’s aligned panels, descriptive titles, and direct labels make a much broader set of comparisons easy to scan. Polish is uneven: Figure 1 changes the non-core color from orange to unlabeled green, and Figure 2 puts black text on its darkest cell and omits a color key.\n\nChart appropriateness & accuracy (+1/3): The baseline’s count heatmap fits a case-volume comparison and agrees with its narrative. The candidate’s paired rate heatmaps add denominators and distinguish empty cells from populated cells with zero cases; its hexbin and ranked bars also suit their tasks. However, Figure 5 reverses the two groups’ shift and union percentages relative to the prose, and Figure 3’s zoomed secondary axis exaggerates small differences between organization types.\n\nText–visual synergy & insightfulness (+2/3): The baseline clearly calls out the two largest heatmap cells, but leaves the rest of the report unvisualized. The candidate’s captions explain what to notice across the report, including the contrast between core and non-core new hires, the single-case basis of the subtype rates, and why department priority separates groups better than the tightly clustered effectiveness index. Some captions overstate what their panels show, notably the claim of a protective pay gradient based on four cases. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate's headline table makes definitions, denominators, and employee-versus-row counts easier to compare than the baseline's scattered bullets, though its wide priority tables and dense case descriptions are harder to scan. Flow (0/3): The numbered sequence from methods to findings to recommendations is coherent, but the baseline's executive-summary-first structure is better for a quick read. Takeaways (0/2): The candidate highlights useful findings and gives actions explicit time horizons, but it lacks a short synthesis of the main decisions and the live-data prerequisite; the baseline puts its key messages up front. Concision (-1/1): Repeated caveats, long captions, and overlapping priority discussions add more bulk than clarity. Net: 0.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds meaningful core/non-core benchmarks, cell denominators, Medium-or-High comparisons, and rate-versus-volume views beyond the baseline's mainly core-only summaries. Evidence and reasoning (+2/3): It identifies event-history duplication and the departed-only population, compares row and employee-pair results, reports effect sizes, and tests shift and union flags against a comparison group instead of inferring effects from prevalence alone. The latest-position rule is not validated as the relevant risk snapshot, pairs can share a worker, and the non-core High count is internally inconsistent (129 total minus 4 core is 125, not 126). Decision grounding (+1/2): Flag counts make prioritization more auditable, and the candidate correctly rules out management-span analysis. But adding overlapping flags can double-count people, the label mismatch does not establish under-detection, and immediate outreach and pay recommendations are premature for a departed-only extract. Impact (0/1): The candidate avoids the baseline's unsupported percentage-reduction forecasts, but its near-100% index still does not measure intervention effectiveness; the baseline at least offers a clearer measurement and controls plan. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s numbered figures, aligned panels, and direct annotations make more comparisons easy to scan than the baseline’s two plain but uncluttered charts. The gain is modest: Figure 1 switches non-core from orange to unlabeled green, Figure 2 puts black text on its darkest cell, and Figure 6 crowds long labels around a separate department key. Chart appropriateness & accuracy (+0): The candidate improves on the baseline’s washed-out, percentage-only heatmap by distinguishing empty cells from zero-risk cells and showing denominators and case counts. Its hexbin also suits the density comparison. However, Figure 5 reverses the cohort values for both work-condition flags relative to the text, Figure 2’s non-core subtitle says eight populated cells while nine are shown, and Figure 3’s tightly zoomed secondary axis visually exaggerates small organization-type differences. The baseline’s simpler zero-based compensation chart avoids that last issue. Text–visual synergy & insightfulness (+2): The baseline explicitly explains both charts, but the candidate’s panel-specific captions do more to guide interpretation: they point out which risk cells drive the pattern, flag single-case department rates, and explain why the effectiveness index barely distinguishes departments. The Figure 5 mismatch undermines trust in that comparison, but the candidate still connects visuals to key takeaways across substantially more of the report.",
+          "score": 3
+        },
+        "readability": 0,
+        "analyticalDepth": 6,
+        "visualization": 3
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s headline table distinguishes employees from history rows, and its later tables put rates beside denominators and counts. The baseline is easier to skim, but several of its percentages are hard to interpret without a clear denominator. Organization (+1/3): The candidate establishes the population and definitions before moving from profiles to cross-tabs and then to priorities; the baseline’s shorter structure is clear, but its recommendation and implementation sections overlap. Takeaway emphasis (-1/2): The baseline has a stronger executive summary and a clearer action hierarchy. The candidate flags the departed-only population up front but leaves the decision-critical instruction to validate on active employees before allocating budget near the end. Concision (-1/1): Repeated caveats, long captions, and two dense ranking tables make the candidate slower to read. Net: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds core/non-core benchmarks, career-phase-by-maturity counts, compensation and organizational breakdowns, and a comparison of flagged volume versus rate. The baseline names several of the same dimensions but rarely shows the underlying cell counts or benchmarks. Reasoning and evidence (+2/3): The candidate distinguishes history rows from employee pairs, compares results across grains, and reports effect sizes and sparse-cell caveats; this is substantially more defensible than the baseline’s row-as-employee framing and causal interpretations. The candidate still needs to justify why employee pairs, rather than workers, are the right unit and test its snapshot rule. Some claims also fail internal checks: 129 total High minus 4 core High is 125, not 126, and the R&D cell adds two flags from one overlapping case. Practical grounding (+1/2): The candidate replaces unsupported budgets and ROI with a transparent triage rule and calls for live-cohort validation. But immediate named outreach is not actionable for departed employees, and label disagreement does not establish that the existing label misses genuine risk. Impact anticipation (+1/1): Comparing volume with rate gives a defensible direction for likely outreach reach, unlike the baseline’s unsupported turnover and savings forecasts. The candidate’s near-ceiling effectiveness index, however, provides no evidence about whether interventions will work. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s numbered figures, aligned panels, and direct count and percentage labels make comparisons easier to scan than the baseline’s more loosely integrated panels and crowded attrition pie. The baseline does have readable axes and color bars, and its heatmaps use better text contrast. The candidate loses polish by switching non-core from orange to unlabeled green within Figure 1, printing black text on the darkest heatmap cell, and crowding Figure 6 with rotated labels and a separate numeric key. Chart appropriateness & accuracy (+1/3): The candidate’s rate heatmaps show both denominators and case counts, unlike the baseline’s raw-count heatmaps, and its hexbin is more informative than the baseline’s bubble plot on a constant management-ratio axis. But Figure 3’s tightly zoomed secondary axis exaggerates small differences between organization types, Figure 5 reverses the cohorts’ shift and union percentages relative to the text, and Figure 2’s non-core subtitle says eight populated cells when nine are shown. Text–visual synergy & insightfulness (+3/3): The candidate’s panel-specific captions explain what to notice, especially the early-career new-hire hotspot in Figure 2 and the single-case basis of each nonzero subtype rate in Figure 4. The baseline generally leaves readers to connect charts to adjacent bullets, and several claims conflict with or cannot be read from the plots: the management panel is dominated by zero positions despite the 68% claim, and the attrition pie uses different segments from the prose. Overall: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 8,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information design (+2/4): The candidate’s headline table, labeled denominators, and self-contained captions make the findings easier to interpret than the baseline’s brief, chart-dependent summaries, though some tables and inline lists are dense. Flow (+1/3): It progresses from definitions and population to profiles, risk segments, and recommendations; the baseline has a similar basic sequence but less explicit linkage between findings and tiers. Takeaway emphasis (+1/2): Bold findings and a timed action matrix make priorities easier to find than the baseline’s generic conclusion, although a short executive summary would help. Concision (−1/1): The baseline is substantially leaner; the candidate repeats the grain caveats, sparse-case findings, and priority rankings. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds core/non-core benchmarks, phase-by-maturity cells with counts and rates, environmental and compensation comparisons, and rate-versus-volume prioritization. The baseline mostly describes charts and does not quantify those contrasts. Evidence and reasoning (+2/3): The candidate discloses the history grain, compares it with an employee-level view, reports effect sizes, and identifies the departed-only population and sparse cells. This is a substantial gain over the baseline’s largely unsupported risk claims, but the latest-row rule lacks sensitivity checks and the High-risk totals do not reconcile (129 overall minus four core implies 125 non-core, not 126). Practical grounding (+1/2): Priorities tied to observed flagged counts are more defensible than the baseline’s senior-leader-first tiers, but summing flags can double-count people, and the departed-only sample cannot justify immediate outreach or funding for current employees. Impact anticipation (0/1): The candidate better distinguishes absolute reach from per-person risk, but its near-ceiling effectiveness index does not estimate intervention effects, just as the baseline’s retention benefits are unvalidated. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s numbered figures, direct count and percentage labels, and horizontal bars for long category names are easier to scan than the baseline’s small type, rotated labels, and dense pairplot. The baseline is more consistent in its palette: Figure 1 switches non-core from orange to unlabeled green, Figure 2 uses black text on its darkest cell, and Figure 6 is crowded.\n\nChart appropriateness & accuracy (+1/3): The candidate’s side-by-side heatmaps show rates and denominators, distinguish empty cells from zero observed cases, and support comparisons that the baseline’s raw counts cannot. The hexbin with highlighted cases is also more informative than a case-only pairplot that devotes several panels to a constant variable. However, Figure 5 reverses the work-condition rates between the two labeled groups relative to the text, and Figure 3’s truncated secondary axis visually exaggerates small differences across organization types. The baseline’s age and tenure histograms remain effective for showing distribution shape.\n\nText–visual synergy & insightfulness (+2/3): The candidate’s captions identify specific cells, explain why one-case rates deserve caution, and distinguish department priority from the tightly clustered effectiveness scores. The baseline’s heatmap commentary emphasizes mid- and senior-career groups even though Early Career × New Hire is visibly the largest cell, and its attrition commentary draws conclusions without a comparison group. The candidate’s chart–text discrepancies, especially the reversed rates in Figure 5, prevent a stronger score.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2): The candidate’s headline table, explicit denominators, and side-by-side comparisons make complex results easier to interpret than the baseline’s qualitative bullets and largely uncaptioned figures, although some tables are dense. Organization (+1): The numbered progression from definitions to profiles, segment comparisons, and recommendations makes the analysis easier to trace; the baseline is simpler to scan, and the candidate would benefit from putting its decision summary up front. Takeaways (+1): Bold findings and named priority tiers communicate what matters more clearly than the baseline’s generic recommendation list. Concision (−1): Repeated caveats, counts, rankings, and conclusions across the body, captions, and closing sections make the candidate materially less economical. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4): The candidate adds core/non-core benchmarks, phase-by-maturity cells with denominators, environmental comparisons, and management-by-performance-by-subtype priorities, whereas the baseline mostly describes standalone distributions. Reasoning and evidence (+2): The candidate exposes the event-history grain, compares employee-level and row-level results, and reports effect sizes and sparse counts; its shift and union comparisons are much stronger evidence than the baseline’s inferences from prevalence alone. However, the snapshot rule does not show how residual ties or dependence across IDs for the same worker are handled; reported non-core High counts do not reconcile with the total, and four core High cases do not establish a protective pay gradient. Grounded decisions (+1): Separating rate from volume and calling for live-headcount validation are useful advances, but the ranking sums flags without clearly accounting for overlap, and a different rule-based segment does not establish that the existing label misses actual departures. The departed-only sample also does not support immediate named-person outreach, bonuses, or shift redesign. Impact anticipation (0): The candidate gives a clearer rationale for relative reach, but its near-ceiling effectiveness index is neither an estimated treatment effect nor evidence that interventions will work. Neither report credibly estimates retention impact. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s aligned, numbered panels, sample-size labels, and horizontal bars are easier to scan than the baseline’s standalone plots, many of which clip category names or titles. The candidate still switches the non-core color from orange to green without updating the legend in Figure 1, uses low-contrast black text on the darkest heatmap cell, and crowds Figure 6 with a numeric key and angled labels. Chart appropriateness & accuracy (+1/3): Figure 2’s annotated rates and denominators distinguish empty cells from populated cells with zero cases, a useful improvement over the baseline’s count-only stack. Figure 4’s hexbin also gives the highlighted cases distributional context. However, Figure 3’s tightly cropped secondary rate axis exaggerates differences across organization types, and Figure 5 reverses the two cohorts’ shift and union percentages relative to the prose. Text–visual synergy & insightfulness (+2/3): The candidate’s captions point readers to specific contrasts, such as the concentration of high risk in the non-core Early Career × New Hire cell and the one-case denominators behind department rates. The baseline generally places charts next to broad claims without showing how the plots support them; its equal-height marital-status bars, for example, do not support the stated married majority. The candidate’s chart–text inconsistencies keep it from earning full credit. Total: +5.",
+          "score": 5
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 5
+      }
+    ],
+    "completeness": 100,
+    "accuracy": 38,
+    "insightfulness": 85.71428571428571,
+    "rubric": 61.8421052631579,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 80,
+    "score": 63.10526315789474
+  }
+}

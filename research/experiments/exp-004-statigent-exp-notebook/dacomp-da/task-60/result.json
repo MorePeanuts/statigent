@@ -1,0 +1,334 @@
+{
+  "taskId": "dacomp-060",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 72,
+    "toolCalls": 68,
+    "tokens": {
+      "input": 63220,
+      "output": 37832,
+      "cacheRead": 2360704,
+      "cacheWrite": 0,
+      "total": 2461756
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 220517,
+    "tokens": {
+      "input": 282895,
+      "output": 5890,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 288785
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 18,
+      "toolCalls": 17,
+      "tokens": {
+        "input": 19227,
+        "output": 10711,
+        "cacheRead": 307584,
+        "cacheWrite": 0,
+        "total": 337522
+      }
+    },
+    "investigator": {
+      "modelCalls": 54,
+      "toolCalls": 51,
+      "tokens": {
+        "input": 43993,
+        "output": 27121,
+        "cacheRead": 2053120,
+        "cacheWrite": 0,
+        "total": 2124234
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "The report is complete at `/workspace/final_result.md` with all supporting files saved.\n\n## Summary of what the analysis found\n\n**The flagged set (616 ad groups, 6.16%)** was identified with the requested screen — CTR > p75 (3.82%) AND CVR < p25 (3.33%) — on the table's actual grain (10,000 ad-group snapshots, no aggregation needed since the composite key is unique).\n\n**The commercial case is clear.** These 616 groups take 10.52% of spend and 10.35% of clicks but deliver only 3.90% of conversions and 4.04% of conversion value. Mean CPA is 146.69 vs 61.32 (2.4× worse) — worth roughly 700 recoverable conversions on the same budget.\n\n**The diagnosis points away from bidding and keywords-as-configured:** CPC is flat (2.72 vs 2.75) and order value is flat (113 vs 110), while CVR is down 65% and CPM is up 57%. Click cost isn't the problem; post-click conversion efficiency is.\n\n**Intent Match Ratio** (Actual CVR / expected) has median **0.362** for flagged groups vs 1.034 for the rest. 82.5% sit below 0.5; **none reach parity**. Two independent benchmarks (pooled table CVR 0.0553; CTR-tercile-matched CVR) agree to within 0.002 — and notably CVR does *not* decline across CTR terciles, so the mismatch is confined to a subset, not a property of high-CTR traffic generally.\n\n**Three things I'd flag as cautions rather than conclusions:**\n\n1. **No campaign/format/match-type signal exists** to act on — flag rate ranges 3.55%–8.25% across 25 prefixes but χ²=19.49, df=24, p=0.725. The only real structural predictor is **volume** (flag rate 2.56% in the bottom spend quartile → 10.32% in the top, p<1e-32), which is partly a ratio-screen artefact at low click counts. So triage must be group-by-group via the IMR ranked list, not by campaign.\n2. **CTR and CVR are uncorrelated (−0.016)** — the flagged set is a percentile screen, so IMR is properly read as a severity/prioritisation score, not an independent behavioural discovery.\n3. **The database cannot attribute keyword, audience or landing-page effects at all** — the sibling report tables join on zero rows, there's no conversion-action or audience table, and `url_report` has 2 rows of `'unknown'`. Those three recommendation sections are therefore delivered as *hypotheses with explicit tests and success criteria*, grounded in the measured flat-CPC/high-CPM/low-CVR signature, and §6.0 states the evidence boundary plainly rather than presenting assumptions as findings. Fixing the reporting model is itself flagged as the highest-leverage recommendation.",
+  "startedAt": "2026-12-30T21:20:38.234Z",
+  "finishedAt": "2026-12-30T21:30:08.208Z",
+  "durationMs": 565521,
+  "runDurationMs": 287826,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Path 1.1.A: source, scope, and grain",
+        "dimension": "completeness",
+        "reason": "Used the named table from a relative database path, inspected all required fields, and covered the full date range. However, the analysis grouped by account, campaign, and ad-group ID rather than ad-group ID alone, and did not apply the explicit eligibility filter. The trajectory did verify that no rows would have been removed by that filter.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Path 1.1.A: processing order and metrics",
+        "dimension": "accuracy",
+        "reason": "The code summed the required measures at the composite grain and used the correct rate formulas, with missing CPA for zero conversions. It did not implement the required filter → ad-group-ID aggregation → metric sequence or compute distinct active days.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Path 1.1.A: unified population",
+        "dimension": "insightfulness",
+        "reason": "The report counted 4,324 distinct IDs but used 10,000 snapshots as its analytical population. It therefore did not establish the 4,324 aggregated groups as the basis for subsequent calculations.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Path 1.2.A: rate calculation and zero retention",
+        "dimension": "completeness",
+        "reason": "Calculated CTR and CVR after grouping and explicitly retained zero conversions as zero CVR. The grouping was at the composite snapshot grain rather than the required ad-group-ID grain, which is scored separately.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Path 1.2.A: exact percentile thresholds",
+        "dimension": "accuracy",
+        "reason": "Used exact pandas quantiles and documented why its snapshot grain produces different thresholds. Both results, 0.038194 and 0.033333, miss the required tolerances, and the trajectory did not calculate the thresholds at the specified grain.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Path 1.2.A: problem cohort and weighted metrics",
+        "dimension": "insightfulness",
+        "reason": "The strict screen at the snapshot grain yielded 616 groups (6.16%), not the 274 groups (6.34%) from the rubric’s inclusive ID-level screen. The reported weighted CVR of 2.08% and CPA of about 135 also do not match the required cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — Path 1.3.A: high-CTR problem and control cohorts",
+        "dimension": "completeness",
+        "reason": "Compared flagged snapshots with all remaining snapshots instead of restricting the control to high-CTR groups. Did not report the required cohort counts, clicks, or conversions.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — Path 1.3.A: weighted cohort validation",
+        "dimension": "accuracy",
+        "reason": "The report chiefly compared group means and medians against the full remainder. Its pooled calculations for flagged snapshots do not validate the specified problem and high-CTR control metrics.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Path 2.1.A: expected-CVR segmentation and join",
+        "dimension": "completeness",
+        "reason": "Investigated and documented the absence of composite-key keyword matches, then used pooled and CTR-tercile baselines. Did not construct the required channel × ad-group type × keyword match type segments, including UNKNOWN handling.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Path 2.1.A: empirical Bayes benchmark",
+        "dimension": "accuracy",
+        "reason": "Neither baseline used the prescribed empirical Bayes formula and prior. The three anchor estimates and channel/type-to-global fallback were absent.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Path 2.1.A: IMR distribution and mismatch threshold",
+        "dimension": "insightfulness",
+        "reason": "Defined IMR and computed distributions for the alternative benchmarks, but did not produce the required overall distribution or use IMR < 0.7 to report 24.88% coverage.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Path 2.2.A: three-tier summary",
+        "dimension": "completeness",
+        "reason": "Reported counts for different severity buckets within the flagged set. It did not summarize groups, clicks, and spend across the three requested tiers for the full population.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Path 2.2.A: tier metric validation",
+        "dimension": "accuracy",
+        "reason": "Did not provide the prescribed tier counts or click and spend shares. The 508 flagged snapshots below 0.5 are a different population from the required 548 groups in that tier.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Path 2.2.A: low-IMR optimization priority",
+        "dimension": "insightfulness",
+        "reason": "Recommended tackling the lowest-IMR groups first, but based that priority on 82.47% of flagged snapshots below 0.5, with mean 0.361 and P25 0.271, rather than the required 65%, 0.4595, and 0.3332.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Path 3.1.A: four-part keyword and query profile",
+        "dimension": "completeness",
+        "reason": "Compared campaign-name labels, not actual keyword match type, search-term match type, term-length bands, or the prescribed intent categories. The join audit explains why that profiling was not completed.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Path 3.1.A: weighted keyword and query metrics",
+        "dimension": "accuracy",
+        "reason": "Did not provide cohort-level weighted click shares, CVRs, length and intent shares, or search-term uniqueness. Campaign-name flag rates are not substitutes for those measures.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Path 3.1.A: traffic-intent conclusion",
+        "dimension": "insightfulness",
+        "reason": "Offered loose matching as a hypothesis, but did not establish transactional-term prevalence, scattered intent, or greater query uniqueness. Flat CPC and higher CPM alone do not establish poor relevance or broad-match causation.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Path 3.2.A: channel performance coverage",
+        "dimension": "completeness",
+        "reason": "Compared campaign-name proxies and overall metrics, not actual advertising channel types across the requested click, spend, CVR, CPC, and CPA measures.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Path 3.2.A: channel metric validation",
+        "dimension": "accuracy",
+        "reason": "Did not report the specified Shopping, Multi-channel, and Video metrics or the comparison ranges for other groups.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.1 — Path 3.2.B: landing-page data gap",
+        "dimension": "insightfulness",
+        "reason": "The report identifies both placeholder URL rows, treats landing-page performance as unmeasurable, and proposes URL and event collection. The trajectory confirms both rows have zero conversions and neither matches an ad-group snapshot on the composite key. It does not explicitly establish the rubric’s non-problem-only classification.",
+        "score": 1
+      },
+      {
+        "criterion": "3.3.A.1 — Path 3.3.A: impact definition",
+        "dimension": "completeness",
+        "reason": "Estimated additional conversions using the pooled table benchmark, but did not define click-share-weighted impact or provide the required high-CTR control and problem CVRs.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.2 — Path 3.3.A: top three impact segments",
+        "dimension": "accuracy",
+        "reason": "Ranked individual snapshots by IMR among high-spend rows rather than reporting the three specified campaign segments with click share, CVR, impact, and waste cost.",
+        "score": 0
+      },
+      {
+        "criterion": "3.3.A.3 — Path 3.3.A: campaign action order",
+        "dimension": "insightfulness",
+        "reason": "Recommended group-by-group triage. It did not establish the prescribed priority of Shopping remarketing and broad Search before Multi-channel audiences, or quantify the approximately 30% click coverage.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Path 4.1.A: coordinated optimization coverage",
+        "dimension": "completeness",
+        "reason": "Proposed keyword tightening and negatives, audience exclusions and conditional bid adjustments, and landing-page instrumentation and tests. Each was tied to observed cohort symptoms and paired with a proposed test, although some causal wording overstated the evidence.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.A.2 — Path 4.1.A: quantitative operating targets",
+        "dimension": "accuracy",
+        "reason": "Included some alternative targets and proposed page tracking, dedicated pages, and form measurement. It omitted the required BMM and Exact/Phrase targets, uniqueness trigger, channel and automated bid reductions, Shopping reallocation threshold, two-week tracking coverage goal, and prescribed IMR, CVR, and CPA targets.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Path 4.1.A: rollout sequence and phased goals",
+        "dimension": "insightfulness",
+        "reason": "Prioritized tracking and low-IMR triage, and labeled landing pages the highest-priority hypothesis. It did not give the required keyword → audience/channel → landing-page sequence or the spend-share and high-intent-share goals.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.1 — Path 4.2.A: dashboard, alerts, and review loop",
+        "dimension": "completeness",
+        "reason": "Suggested a monthly rerun and an alternative low-IMR/high-spend alert. It omitted the specified dashboard indicators, three alert rules, daily refresh, weekly structural review, and assignment-to-review workflow. The claim that the combined alert captures 508 flagged groups also conflicts with only 258 flagged groups being in the top spend quartile.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s executive table and side-by-side comparisons make the size and nature of the gap much easier to grasp than the baseline’s prose. Some wording still misleads: bottom-quartile CVR does not mean that groups convert ‘fewer than a quarter’ of clickers in any useful sense. Logical flow (+1/3): Both reports follow a coherent screen-to-recommendations sequence, but the candidate better separates the cohort profile, benchmark, and diagnostic plan. Key takeaways (+2/2): The candidate foregrounds the spend-to-conversion imbalance and distinguishes immediate triage from hypotheses requiring new data; the baseline offers a clear but less prioritized checklist. Concision (−1/1): The baseline is leaner. The candidate repeats the CPC and CVR comparisons, IMR interpretation, and data limitations across the summary, captions, recommendations, and limitations. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s campaign-frequency list and single benchmark, comparing cohort economics, testing segment flag rates, examining volume and low-count effects, and checking whether a CTR-matched benchmark changes the result. Reasoning and evidence (+1/3): The candidate gives denominators, quantifies zero-conversion cases, and explains why low IMR is partly built into the screen. But a non-significant test does not establish ‘no signal,’ and higher CPM with flat CPC is expected when CTR is higher; it does not diagnose broad match or poor relevance. The reports also give different CVR cutoffs (3.33% vs. 3.28%) for the same flagged count without reconciliation. Practical grounding (+1/2): The candidate improves on the baseline’s generic recommendations by documenting failed joins and specifying data to collect and tests to run. However, pooled monetary comparisons and budget rankings are not reliable across unnormalized currencies, and the proposed alert cannot capture 508 flagged groups if it also requires top-quartile spend, a condition met by only about 258. Anticipated impact (0/1): The roughly 702 additional conversions are more informative than the baseline’s unquantified promise, but they represent a fixed-click benchmark scenario, not an evidence-backed ceiling or target; the predicted CPM decline is also not established. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline scatter is functional, with labeled axes and a threshold legend, but its dense blue points and small type make it harder to scan. The candidate uses lighter background points, a shaded flagged region, readable percentage axes, and well-aligned panels with direct value labels. Long titles and footnotes add some clutter. Chart appropriateness & accuracy (+1/3): Both use an appropriate threshold scatter; the candidate adds zero-based comparison bars, shared scales for the quartile panels, and a density histogram suited to comparing unequal cohort sizes. However, its scatter stops at 8% CTR without noting the omitted tail that the baseline shows extending to about 11%, and its comparison-panel footnote is ambiguous about whether the CPA sample restriction also applies to CVR. Text–visual synergy & insightfulness (+2/3): The baseline explains its highlighted cluster but leaves the other findings in prose. The candidate’s numbered figures and captions make the spend-versus-conversion gap, the volume gradient, and the distance from IMR parity easy to grasp. That advantage is tempered by caption errors: Figure 1 calls the shaded lower-right region ‘top-left’ and describes horizontal CVR bands as vertical, while Figure 2 claims triple the impression volume despite showing no impressions panel and reporting means of 755 versus 662 in the adjacent table.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 6,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+3/4): The candidate’s executive table, side-by-side cohort profile, and explicit benchmark definitions make the figures easier to scan and interpret than the baseline’s nested bullets. Flow (+1/3): It progresses more clearly from screening to findings to tests and actions, though limitations are scattered across several sections; the baseline’s closing ‘Where to Start’ is easier to find. Takeaways (+1/2): The candidate foregrounds the spend-to-conversion gap and makes the diagnostic next steps easier to identify, while the baseline provides a more compact rollout. Concision (−1/1): The candidate repeats the CPC/CVR contrast and data-access caveats across the summary, captions, recommendations, and limitations. Net: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds spend and click quartiles, account coverage, segment tests, and a benchmark sensitivity check. The baseline covers more named channels and targeting categories, but the candidate’s join audit undermines the baseline’s keyword, search-term, and URL comparisons. Reasoning (+1/3): The candidate documents the strict screen more transparently than the baseline’s NTILE method and acknowledges selection effects. However, below-parity pooled IMR is guaranteed by the CVR cutoff, non-significant tests do not establish that segments carry no signal, and higher CPM at similar CPC is consistent with higher CTR by construction, not evidence of poor auction relevance. Practical grounding (+1/2): The candidate better separates data collection and hypothesis testing from intervention, but cross-currency CPC, CPA, and spend comparisons do not support cross-account budget triage. Its proposed top-spend-quartile alert also cannot capture 508 flagged groups when only about 258 flagged groups are in that quartile. Impact (0/1): The candidate’s roughly 702 incremental conversions is a useful fixed-click scenario, not a validated target or ceiling; the baseline’s uplift targets and rollout expectations are likewise not substantiated. Net: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s numbered figures, restrained cohort colors, direct value labels, and shaded scatter quadrant make the report easier to scan. The baseline’s CPC/ROAS panels are clean, but its scatter has overlapping identifiers and its IMR plot has repeated labels and no visible bars. The candidate still has some long titles and low-contrast white labels on light bars. Chart appropriateness & accuracy (+2): The candidate’s zero-based share bars, common-scale quartile panels, and normalized IMR histograms with half-rate and parity markers answer the comparisons directly. The baseline’s top-20 IMR plot cannot show the cohort distribution described in the prose, and its traffic chart lists 616 flagged groups while the report says 657. The candidate also has chart–text discrepancies: Figure 1’s caption calls the shaded region top-left when it is bottom-right, and Figure 2’s caption claims triple the impression volume that neither the panels nor the adjacent table show. Text–visual synergy (+2): The candidate’s captions and cross-references explain how similar CPC contrasts with lower CVR, how spend and conversion shares straddle the 6.16% benchmark, and how flag rates rise across volume quartiles. The baseline comments on each chart, but gives undue emphasis to a small CPC difference and describes an IMR distribution its figure does not display. Total: +7.",
+          "score": 7
+        },
+        "readability": 4,
+        "analyticalDepth": 5,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s summary and comparison tables make the metrics easier to scan than the baseline’s repeated bullets, though the executive-summary phrase ‘converts fewer than a quarter of them’ confuses a percentile cutoff with a conversion rate. Flow (+1/3): The candidate progresses more clearly from screening to profiling, benchmarking, and testing, but some caveats arrive well after the claims they qualify. Takeaways (0/2): The candidate makes the spend-to-conversion imbalance more prominent, while the baseline provides a simpler implementation sequence. Concision (−1/1): The candidate repeats the flat-CPC finding, benchmark gap, and data limitations across several sections.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds volume quartiles, account coverage, segment tests, pooled versus CTR-matched benchmarks, and a zero-conversion sensitivity check; the baseline mostly profiles the flagged cohort and lists campaign and keyword characteristics without tying them to it. Reasoning (+1/3): The candidate documents the screen and failed joins, and distinguishes a screening rule from causality more often than the baseline. But at comparable CPC, higher CTR mechanically raises CPM; this does not establish weaker relevance or broad matching, nor does low CVR isolate landing pages. Practicality (+1/2): Targeted data pulls and conditional tests improve on blanket pauses and restructuring, but pooled monetary comparisons and budget rankings are invalid without FX normalization. The proposed top-spend/low-IMR alert also cannot capture 508 flagged groups when only about 258 are in the top spend quartile. Impact (+1/1): A fixed-click benchmark scenario is more transparent than the baseline’s unsupported 30- and 90-day lift ranges, although the roughly 702 extra conversions are neither a forecast nor a demonstrated ceiling.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s muted cohort colors, smaller translucent scatter marks, direct bar labels, and aligned panels make it easier to scan than the baseline’s heavily overplotted scatters and crowded dashboard. The baseline still provides clear axes and legends, while some candidate titles and footnotes are longer than necessary. Chart appropriateness & accuracy (+2/3): The candidate’s zero-based, metric-specific panels avoid the baseline’s mixed-unit comparison axis and overlapping dual-axis bars. The share benchmark, common-scale quartile panels, and normalized IMR histogram make the intended comparisons easier to read. However, the candidate scatter ends at 8% CTR without disclosing the cutoff, omitting outliers visible in the baseline. Text–visual synergy (+2/3): Numbered captions explain what to look for, especially the spend-to-conversion share gap and the rise in flag rates by volume. The baseline’s prose rarely directs readers to specific visual evidence. The candidate falls short of full credit because Figure 1’s caption calls the shaded lower-right quadrant ‘top-left,’ and Figure 2’s caption claims triple the impression volume even though impressions are not plotted and the adjacent table does not support that claim.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s executive table, side-by-side metrics, and explicit benchmark definitions make a much larger analysis scannable; the baseline is clean but offers fewer aids for comparing results. Logical flow (+1/3): The candidate progresses from screening to profiling, prioritization, and testing, although the evidence boundary comes after several strong diagnostic claims. Takeaways (+1/2): The spend-versus-conversion contrast and explicit triage tiers are more useful to a skimming reader than the baseline’s generic recommendations. Concision (−1/1): The baseline is tighter; the candidate repeatedly restates the same CPC, CVR, and data-availability points in prose, captions, and limitations.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s flag count, average IMR, and campaign anecdotes by profiling funnel economics, comparing volume and campaign segments, testing alternative benchmarks, and checking whether other tables can support diagnosis. Reasoning and evidence (+1/3): Explicit formulas, denominators, and the click-count quantization caveat improve on the baseline’s direct inference of landing-page mismatch, but the candidate repeats that causal overreach elsewhere. Higher CPM at similar CPC follows from higher CTR and does not establish poor auction relevance; nonsignificant tests do not establish no signal, and low IMR is largely built into the low-CVR screen. Practical grounding (0/2): The test-and-measure plans are more actionable than the baseline’s general advice, but unnormalized monetary metrics do not support cross-account spend or CPA comparisons, and the proposed combined alert cannot capture 508 flagged groups when only about 258 are in the top spend quartile. Impact (0/1): The roughly 702 additional conversions make the upside more concrete than the baseline’s generic efficiency claim, but this is a fixed-click benchmark scenario, not an established ceiling or a defensible performance target.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline scatter is legible but crowded, with small type and substantial point overlap. The candidate improves readability with muted background points, a shaded selection region, percentage axes, direct labels, and well-aligned panels. Some titles and footnotes are dense, and white sample-size labels on light bars have weak contrast. Chart appropriateness & accuracy (+1/3): Both use a scatterplot appropriately for the percentile screen. The candidate adds zero-based bars, a shared scale for quartile comparisons, and density histograms that make unequal cohorts comparable. However, its scatter stops at 8% CTR and silently omits high-CTR outliers visible in the baseline; the share chart’s axis label also obscures that the denominator is the full dataset for each metric. Text–visual synergy & insightfulness (+2/3): The baseline explains the red points but leaves most findings in prose. The candidate’s captions and references make the spend–conversion gap, volume gradient, and IMR shortfall easy to see. The integration is weakened by Figure 1’s caption calling the shaded region top-left when it is lower-right, and Figure 2’s caption discussing order value and impression volume even though neither is plotted. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 5,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s executive table, side-by-side comparisons, and definitions make the scale and meaning of the findings easier to grasp than the baseline’s mostly qualitative bullets, though dense captions and the phrase ‘converts fewer than a quarter of them at a bottom-quartile rate’ muddy the message. Flow (+1/3): It progresses from screening to diagnosis to action more clearly, but places a material currency caveat after the headline financial comparisons. Takeaways (+1/2): The opening numbers and test/act/measure structure make priorities more visible than the baseline’s generic recommendations. Concision (−1/1): The baseline is leaner; the candidate repeats the CPC/CVR comparison, IMR interpretation, and data caveats.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds cohort and funnel comparisons, volume strata, tests across campaign attributes, and two IMR benchmarks; the baseline largely relies on unsupported keyword-match observations. Evidence and reasoning (+1/3): The candidate defines its grain and benchmarks, documents failed joins, and recognizes that the screen mechanically favors some click volumes. But similar CPC and higher CPM do not establish poor auction relevance (CPM can rise simply with CTR), and low CVR does not identify landing pages as the cause. Practical grounding (+1/2): Conditional tests and specific data requirements improve substantially on blanket targeting advice, but pooled monetary metrics across currencies cannot justify budget shifts, and the top-spend alert cannot capture 508 flagged groups when only about 258 flagged groups are in that quartile. Impact (0/1): The roughly 702 additional conversions make the upside concrete as a fixed-click benchmark scenario, but calling it a ceiling or a target implies attainability the analysis does not establish.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline histogram is clean and legible, but the candidate’s five inline figures provide stronger visual hierarchy through takeaway titles, direct labels, restrained gridlines, and aligned panels. Some annotations and footnotes are crowded, and white sample-size labels on pale bars have weak contrast. Chart appropriateness & accuracy (+2): The baseline frequency histogram is suitable for showing a distribution but offers no parity marker or cohort comparison. The candidate uses a threshold scatterplot, zero-based comparison bars, matched quartile scales, and density histograms that allow comparison across unequal cohort sizes. However, the CPA panel displays full-cohort sample sizes even though its footnote identifies smaller eligible samples, and the monetary panels do not flag the mixed-currency issue where readers see the values. Text–visual synergy & insightfulness (+2): The candidate’s numbered figures and captions explain specific contrasts, such as the 10.52% spend share versus the 3.90% conversion share, and translate IMR benchmarks into plain language. The baseline mentions values below parity but leaves the prominent spike near 3 unexplained. The candidate loses credit for calling the highlighted lower-right scatter quadrant 'top-left' and the horizontal CVR bands 'vertical,' and for claiming three times the impressions in a caption for a figure that does not plot impressions, contrary to the adjacent table’s 755 versus 662. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 7
+      }
+    ],
+    "completeness": 22.22222222222222,
+    "accuracy": 0,
+    "insightfulness": 14.285714285714286,
+    "rubric": 10,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 40
+  }
+}

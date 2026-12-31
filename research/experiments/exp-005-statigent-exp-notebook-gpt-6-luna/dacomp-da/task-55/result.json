@@ -1,0 +1,262 @@
+{
+  "taskId": "dacomp-055",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 39,
+    "toolCalls": 36,
+    "tokens": {
+      "input": 114,
+      "output": 13641,
+      "cacheRead": 667319,
+      "cacheWrite": 51759,
+      "total": 732833
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 136895,
+    "tokens": {
+      "input": 176874,
+      "output": 4602,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 181476
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 9,
+      "toolCalls": 8,
+      "tokens": {
+        "input": 27,
+        "output": 519,
+        "cacheRead": 58709,
+        "cacheWrite": 15449,
+        "total": 74704
+      }
+    },
+    "investigator": {
+      "modelCalls": 30,
+      "toolCalls": 28,
+      "tokens": {
+        "input": 87,
+        "output": 13122,
+        "cacheRead": 608610,
+        "cacheWrite": 36310,
+        "total": 658129
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The analysis is complete and saved in [`final_result.md`](final_result.md). It includes the cohort definition and results, lifecycle and segment comparisons, behavioral associations, model-bias considerations, recommendations, and five supporting charts in `report/`.\n\n**Key limitation:** `total_sales_amount` is not in the customer-value table, and linking it from the customer table is ambiguous for some records. The report therefore documents a proxy analysis, its linkage and scaling choices, and how alternative sales aggregation affects cohort membership.",
+  "startedAt": "2026-12-30T11:41:27.331Z",
+  "finishedAt": "2026-12-30T13:04:59.138Z",
+  "durationMs": 308162,
+  "runDurationMs": 165908,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — fallback, closest to email-join path",
+        "dimension": "completeness",
+        "reason": "Identifies the correct source tables and 3,361 value-side complete records, but never tests the case-insensitive email join. The Marketo linkage leaves only 2,995 records with all composite inputs; 5,001 mapping hits are not 5,001 sales matches.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — fallback, closest to email-join path",
+        "dimension": "accuracy",
+        "reason": "The reproducible rank-based proxy preserves the 40/35/25 weights and verifies the 1.63 priority cutoff and 1,013 priority records before the sales restriction. It does not use the required sales clamp, fixed normalization, or cumulative-distribution procedure, and yields a 0.50297 performance cutoff and 445 flags instead of 0.40408 and 494.",
+        "score": 2
+      },
+      {
+        "criterion": "1.1.A.3 — fallback, closest to email-join path",
+        "dimension": "insightfulness",
+        "reason": "Clearly labels the result as a proxy, but does not establish full sales coverage or report the mismatch share among high-priority customers. The headline 13.2% uses all 3,361 value-side complete records as the denominator.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — lifecycle stratification path",
+        "dimension": "completeness",
+        "reason": "Defines CLV divided by acquisition cost and checks for zero denominators, but uses the 445-record proxy, does not specify a null rule for nonpositive costs, and does not winsorize at P1/P99.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — lifecycle stratification path",
+        "dimension": "accuracy",
+        "reason": "Reports a verified ROI distribution and counts and mean ratios for all five stages of the proxy cohort. Most benchmark statistics and stage counts differ, and P1/P99 are missing. The similar overall mean is not a winsorized result.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.3 — lifecycle stratification path",
+        "dimension": "insightfulness",
+        "reason": "Identifies concentration in Maturity, Growth, and Retention and cautions against interpreting sparse stages, but does not quantify the mean ROI gap against non-flagged high-priority customers. The executive comparison also cites 7.5161×, which the trajectory shows is the median of all linked records, not the non-cohort median.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — fallback, closest to two-dimensional mean comparison",
+        "dimension": "completeness",
+        "reason": "Breaks out industry and size separately, not jointly, and does not compare flagged and non-flagged high-priority records by industry–size cell with a minimum sample of 20.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — fallback, closest to two-dimensional mean comparison",
+        "dimension": "accuracy",
+        "reason": "Provides supported marginal comparisons, including weaker Startup adoption and low Media support efficiency, but none of the five benchmark combinations has a joint mismatch rate or flagged-versus-non-flagged component gaps.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — fallback, closest to two-dimensional mean comparison",
+        "dimension": "insightfulness",
+        "reason": "The marginal profiles offer hypotheses but cannot identify Education–Small, Technology–Startup, or Retail–Small as high-risk combinations or establish which component gaps distinguish them.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — grouped correlation path",
+        "dimension": "completeness",
+        "reason": "Computes onboarding–adoption correlations for flagged proxy records and broader comparison populations, but not separately for flagged and non-flagged customers within the high-priority pool. The notebook's linked non-cohort group includes lower-priority records.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — grouped correlation path",
+        "dimension": "accuracy",
+        "reason": "Computes Pearson and Spearman associations and significance for the proxy samples, with flagged Pearson r=0.320 and p=4.74e-12. It does not reproduce either benchmark Pearson result or report the required t statistics. Separate team-size and seniority summaries do not validate their interaction.",
+        "score": 2
+      },
+      {
+        "criterion": "4.1.A.3 — grouped correlation path",
+        "dimension": "insightfulness",
+        "reason": "Interprets the positive associations as grounds for testing onboarding improvements and appropriately avoids a causal or differential-sensitivity claim that the comparison populations cannot support.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.C.1 — operations and model recommendations path",
+        "dimension": "completeness",
+        "reason": "Gives six distinct actions spanning model recalibration, staged investment, onboarding and support outcomes, segment monitoring, and data-linkage repair. Lifecycle and industry differentiation are covered more as audit priorities than as operational policies.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.C.2 — operations and model recommendations path",
+        "dimension": "accuracy",
+        "reason": "Names outcomes to monitor and suggests holdout testing, but does not attach numeric thresholds or measurable improvement targets to the recommendations.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.C.3 — operations and model recommendations path",
+        "dimension": "insightfulness",
+        "reason": "Provides an action list and recommends fixing linkage before deployment, but does not turn the actions into a phased roadmap with closed-loop mismatch, ROI, or segment-risk KPIs.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s quantified executive summary, lifecycle table, and descriptive chart captions make the findings easier to understand without the figures; the linkage discussion is dense and some figures carry more precision than readers need. Flow (+1/3): The candidate traces the cohort from source and method through findings to recommendations, although the baseline’s shorter numbered findings are quicker to scan. Takeaways (+1/2): The candidate foregrounds cohort size, median return, and the strongest segment pattern more clearly, but leaves the top action priorities to the end. Concision (−1/1): Repeated caveats and captions that restate nearby prose make it less economical than the baseline. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate quantifies lifecycle, industry, size, team, and decision-maker patterns with sample sizes, distinguishes flag rates from cohort composition, and tests sensitivity to scaling and linkage; the baseline covers similar topics but mostly asserts patterns. Reasoning and evidence (+2/3): Explicit eligibility rules, tie handling, return definitions, and effect sizes make conclusions more auditable and better calibrated than the baseline’s claims about root causes and systemic bias. However, weak rank correlation does not by itself establish miscalibration, and the reported p-values do not address dependence among rows sharing identifiers. Practical grounding (+2/2): Resolving account linkage, validating out of time, and running controlled pilots are better supported than immediately upweighting onboarding or seniority. Anticipated impact (+1/1): The candidate explains why guided setup and staged investment might improve adoption or cost effectiveness and identifies outcomes to verify against a holdout, rather than simply promising better ROI. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline has clear titles and axes, but small type, rotated labels, and dense stacks of outliers make the lifecycle and team charts hard to scan. The candidate uses larger type, restrained colors, readable horizontal category labels, and useful sample-size annotations. A few annotations crowd the plot borders. Chart appropriateness & accuracy (+2/3): Zero-based bars, sensible sorting, and ordered team-size bands make the candidate’s median comparisons easy to read, and both reports appropriately use a scatterplot for onboarding and adoption. The baseline’s boxplots aim to show spread and outliers, a useful dimension the candidate’s median bars lose. However, the baseline’s raw segment counts cannot establish relative likelihood, and the candidate likewise leaves its reported segment flag rates unplotted. Text–visual synergy & insightfulness (+3/3): The candidate connects specific visual patterns to the narrative, including the small Dormant and Activation samples, rising returns by company size, and the upward but dispersed onboarding relationship. The baseline references its charts, but its text names lifecycle stages absent from the plot and highlights Technology/Healthcare and Enterprise where the count panels instead show Retail/Technology and Small/Medium as the largest groups. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate’s lifecycle table and explicit denominators make the cohort easier to interpret than the baseline’s counts and scattered ROI summaries, though excessive decimal precision and the phrase ‘equal-weight percentiles’ obscure an otherwise clear explanation of the 40/35/25 weighting. Flow (+1/3): Both have useful headings, but the candidate connects cohort construction, findings, and validation more coherently; its dense limitations section delays the method. Takeaways (+1/2): The candidate highlights the size gradient and the limits of the findings up front, and distinguishes actions to test from conclusions already supported. Concision (−1/1): The baseline is leaner; the candidate repeats some findings and caveats in prose, chart captions, and recommendations. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The candidate adds a linked-record comparator, segment flag rates, and sensitivity checks for scaling and sales linkage. The baseline nevertheless covers industry-by-size intersections and time-to-value, neither of which the candidate analyzes directly. Evidence and reasoning (+3/3): The candidate documents missingness, ambiguous matches, ties, and row-versus-entity counts, and puts dollar and rate components on a common scale. The baseline’s email join expands to 36,019 rows without establishing the customer grain, and its raw-dollar composite effectively overwhelms the rate components. The candidate also distinguishes association from causation, though cohort-size sensitivity alone does not establish membership stability. Grounded decisions (+2/2): The candidate prioritizes linkage repair and controlled pilots rather than penalizing segments or attributing bias to model inputs whose role has not been established. Anticipated impact (0/1): Both reports give plausible directions and monitoring ideas; the candidate is more careful about causal claims, but neither estimates incremental impact, and the baseline offers a more explicit monitoring horizon. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses more readable typography, clearly labeled scales, restrained colors, and direct sample-size annotations. The baseline’s two plots are legible, but its lifecycle labels are angled and group counts are separated from the plot. A few candidate count labels crowd the plot borders. Chart appropriateness & accuracy (+2): Zero-based bars suit the median comparisons, and the sorted industry bars and naturally ordered size tiers make differences easy to see. Both onboarding scatterplots are appropriate, but the candidate’s fit better reflects the visible spread and stays within the adoption-rate range shown. The baseline’s lifecycle boxplot has the advantage of showing spread in principle, but the Growth and Dormant boxes collapse to lines, contrary to the text’s claim of higher variability. The candidate’s lifecycle bars avoid that mismatch but do not show spread, and the paired organizational charts use different orientations and scales. Text–visual synergy & insightfulness (+3): The candidate explains what to look for in each chart: the rise across company-size tiers, the clearer team-size pattern relative to decision-maker level, and the small samples behind the high Activation and Dormant medians. The baseline references its two plots, but leaves industry, company-size, and organizational comparisons in prose and describes a lifecycle pattern its boxplot does not show. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The candidate's lifecycle table, explicit denominators, and defined return metric make complex findings easier to interpret, though extra decimal places and dense methodological paragraphs slow scanning. Flow (+1/3): It moves logically from scope and method to findings and recommendations; the baseline gets to the findings faster but leaves readers without the setup needed to interpret them. Emphasis (0/2): Both foreground findings and separate actions clearly; the candidate highlights the strongest size pattern, while the baseline's shorter action section is easier to scan. Concision (−1/1): The candidate often restates figures and caveats in the prose, figure descriptions, and verification notes; the baseline is noticeably tighter.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): Both examine lifecycle, industry, size, onboarding, and stakeholder characteristics, but the candidate adds segment counts and flag-rate denominators, broader comparison groups, rank correlations, and sensitivity to scaling and sales linkage. It does not match the baseline's explicit industry-by-size cuts, and similar cohort counts do not establish stable membership. Reasoning and evidence (+3/3): The candidate documents the sales field, linkage, normalization, cutoffs, and return calculation, making the 445-row result interpretable as a scoped proxy. The baseline does not establish how its 87 accounts, annual-contract-value composite, or portfolio benchmark were derived, and it turns descriptive patterns into causal diagnoses. The candidate still should distinguish more clearly between weak alignment with the observed outcomes and actual miscalibration against an unknown score objective. Practical grounding (+2/2): Linkage repair, out-of-time validation, and controlled pilots are better supported than the baseline's fixed scoring caps and budget shifts; low component values in a cohort selected on those components are not independent evidence for reallocating spend. Anticipated impact (+1/1): The candidate explains why guided onboarding might improve adoption and names downstream outcomes to test against a holdout. It does not quantify lift, but the baseline's precise two-quarter ROI and cohort-reduction forecasts have no stated evidentiary basis.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s readable horizontal labels, explicit CLV-to-acquisition-cost axes, muted colors, and sample-size annotations are easier to scan than the baseline’s rotated labels and raw field names. A few annotations sit tight against the plot edges. Chart appropriateness & accuracy (+1): Zero-based bars suit median comparisons, and the scatterplot makes the positive onboarding–adoption association visible. The plotted medians align with the candidate’s text. The baseline retains useful information the candidate drops: boxplots show spread and outliers, the grouped industry chart shows industry-by-size differences, and the scatterplot includes a fitted uncertainty band. However, the baseline’s Government–Small figure of 11× is not clearly tied to a plotted statistic; the boxplot median appears closer to 8.5×. Text–visual synergy (+2): The candidate explicitly uses the stage counts to temper the high Dormant and Activation medians and pairs team size with decision-maker level to show which pattern is clearer. The baseline offers concise takeaways, but its decision-maker chart does not encode team size, so readers cannot verify the claimed small-team effect there. Total: +6.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s executive summary, lifecycle table, and explicit denominators make the findings easier to interpret than the baseline’s largely prose-based comparisons, although several sections are dense with figures. Organization (+1/3): Scope and method precede the findings, which then lead to recommendations; the baseline flows well but leaves key definitions implicit. Emphasis (+1/2): The candidate foregrounds the company-size gradient and the need to validate findings before acting, though the baseline’s shorter recommendation list is easier to scan. Concision (−1/1): Repeated chart summaries and caveats add length without consistently adding meaning.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds lifecycle ROI distributions, segment flag rates, team-size bands, and comparisons with broader eligible records. The baseline covers similar topics but offers fewer quantitative comparisons; the candidate still does not separate overlapping size, team, and lifecycle effects. Reasoning and evidence (+3/3): Explicit linkage rules, missingness accounting, cohort thresholds, sample sizes, and sensitivity checks make the analysis much more auditable than the baseline’s unexplained counts and correlation. One inconsistency remains: the prose calls the method ‘equal-weight percentiles,’ but the formula uses 40/35/25 weights. Practical grounding (+2/2): The candidate ties recommendations to observed patterns and makes account linkage and validation prerequisites for deployment, whereas the baseline prescribes high-touch onboarding and executive engagement on thinner evidence. Anticipated impact (+1/1): A holdout test with adoption, time-to-value, support, and return outcomes gives the proposed onboarding intervention a testable path to impact rather than assuming gains.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate uses larger, more readable typography, horizontal labels for long categories, restrained colors, and direct sample-size annotations. The baseline has clear titles and axes, but its smaller type, angled labels, and crowded grouped bars are harder to scan. A few candidate annotations sit too close to the plot borders.\n\nChart appropriateness & accuracy (+1/3): The candidate’s zero-based median bars, sorted industry comparisons, ordered size bands, and translucent onboarding scatter with a labeled fit make the intended comparisons easy to read. The plotted medians align with the narrative. However, the baseline’s lifecycle count chart encodes cohort concentration more directly, its industry-by-size chart preserves the joint breakdown, and its ROI boxplot and team-size scatter retain variability and outliers that the candidate’s median bars hide.\n\nText–visual synergy & insightfulness (+3/3): The candidate explains what to notice in each figure, including the size gradient, the moderate onboarding relationship, and the small samples behind the highest lifecycle medians. In contrast, the baseline’s industry commentary overlooks its most prominent bars (Medium Retail and Small Technology), and its decision-maker commentary describes Managers as low-return even though their median is among the higher ones in the boxplot. The candidate’s main remaining mismatch is describing its lifecycle figure as showing the count distribution when counts are annotations and bar heights represent median returns. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information design (+3/4): the candidate makes the cohort, denominators, and main return comparisons legible in text, with bold highlights and a compact lifecycle table; the baseline leaves the magnitude of its central finding to a referenced histogram. Flow (+2/3): the candidate progresses from summary and methods to segment findings and recommendations, although the early linkage detail slows the narrative; the baseline is easier to scan but moves abruptly from definition to conclusion. Emphasis (+2/2): the candidate foregrounds the main finding and the strongest segment contrast, then identifies concrete next steps, whereas the baseline emphasizes a generic mismatch. Economy (−1/1): repeated chart summaries and caveats make the candidate less concise than the baseline.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate adds lifecycle, industry, company-size, onboarding, team-size, and decision-maker comparisons, along with scaling and linkage sensitivity checks; the baseline discusses only the aggregate cohort. Evidence and reasoning (+2/3): explicit eligibility rules, counts, distribution statistics, and correlations substantially improve on the baseline’s unquantified claims. However, lower component metrics are partly guaranteed by cohort selection, score correlations are not a time-aligned calibration test, and the reported p-values may overstate precision if repeated records are treated as independent. Grounded decision support (+2/2): linkage remediation, segment-specific pilots, and holdout evaluation are more actionable than the baseline’s generic rescoring and intervention advice. Anticipated impact (+1/1): the candidate explains why guided onboarding might improve adoption and why staged investment might improve cost effectiveness, and proposes measuring both rather than treating either effect as established.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline histogram is clean, titled, and labeled. The candidate maintains a more polished presentation across five figures, with readable typography, restrained colors, and useful sample-size labels. Long titles and a few labels pressed against the plot borders keep it from earning a larger edge.\nChart appropriateness & accuracy (+2/3): The candidate uses zero-based bars for median comparisons, sensible category ordering, and a scatterplot with a labeled fit for the onboarding–adoption relationship. The plotted medians match the accompanying text. The baseline histogram is the better format for showing the overall right-skewed distribution, which the candidate describes only in text, but its peak frequency above 300,000 is unexplained and difficult to reconcile with a customer-count interpretation.\nText–visual synergy & insightfulness (+3/3): The candidate explains what to notice in each figure, including the company-size gradient, the small Dormant and Activation samples, and the clearer pattern for team size than for decision-maker seniority. The baseline refers to its histogram but calls returns ‘low’ without a benchmark and does little to explain the visible right tail. Total: +7.",
+          "score": 7
+        },
+        "readability": 6,
+        "analyticalDepth": 9,
+        "visualization": 7
+      }
+    ],
+    "completeness": 20,
+    "accuracy": 30,
+    "insightfulness": 20,
+    "rubric": 26.666666666666668,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 48
+  }
+}

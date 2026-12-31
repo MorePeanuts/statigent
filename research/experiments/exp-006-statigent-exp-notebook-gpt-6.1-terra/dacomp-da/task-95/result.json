@@ -1,0 +1,280 @@
+{
+  "taskId": "dacomp-095",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 25,
+    "toolCalls": 21,
+    "tokens": {
+      "input": 43314,
+      "output": 11181,
+      "cacheRead": 443189,
+      "cacheWrite": 0,
+      "total": 497684
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 153286,
+    "tokens": {
+      "input": 171307,
+      "output": 4603,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 175910
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 5,
+      "toolCalls": 4,
+      "tokens": {
+        "input": 6418,
+        "output": 350,
+        "cacheRead": 16284,
+        "cacheWrite": 0,
+        "total": 23052
+      }
+    },
+    "investigator": {
+      "modelCalls": 20,
+      "toolCalls": 17,
+      "tokens": {
+        "input": 36896,
+        "output": 10831,
+        "cacheRead": 426905,
+        "cacheWrite": 0,
+        "total": 474632
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "[Download the analysis report](final_result.md)",
+  "startedAt": "2026-12-30T16:37:54.203Z",
+  "finishedAt": "2026-12-30T16:45:44.551Z",
+  "durationMs": 469687,
+  "runDurationMs": 304916,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — SQL exploration: field mapping and join/time keys",
+        "dimension": "completeness",
+        "reason": "The schema inspection exposes the requested fields, and the report shows the person_id join and distinguishes campaign sends from touch windows. It does not consolidate the mappings for campaign template, update and count fields or explicitly designate first_event_at as the window baseline.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — SQL exploration: row counts and time anchors",
+        "dimension": "accuracy",
+        "reason": "The three counts are correct, and the trajectory shows SQL verifying both campaign SENT_AT bounds. The person and touch time anchors are present in notebook outputs, but were derived from loaded values rather than verified with SQL range queries. The report gives May 9 as the last window end, not May 2 as the latest first_event_at. No additional cleaning is documented.",
+        "score": 3
+      },
+      {
+        "criterion": "1.1.A.3 — SQL exploration: scope and sufficiency",
+        "dimension": "insightfulness",
+        "reason": "The report correctly identifies the missing event table and separates defensible aggregate summaries from unsupported lifecycle and path calculations. It does not affirm sufficiency for the rubric's full set of tasks or identify campaign anomaly detection as feasible from the campaign aggregates.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Pearson path: person-level input variables",
+        "dimension": "completeness",
+        "reason": "The report and notebook identify all six person-level fields and use them to characterize recorded activity span, email engagement, and reported payment retention. The report correctly distinguishes recorded span from actual time to peak.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Pearson path: correlation anchors",
+        "dimension": "accuracy",
+        "reason": "The notebook uses pandas' default Pearson corr() and reproduces four of six anchors: −0.9185, −0.8666, +0.0771, and +1.0000. Neither correlation involving count_received_email is calculated, and the report itself omits the coefficient table.",
+        "score": 2.5
+      },
+      {
+        "criterion": "2.1.A.3 — Pearson path: engagement and payment interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report correctly warns that paid-retained months duplicate active months and finds lower recorded purchase prevalence in longer-span groups. It does not synthesize the strong inverse open-rate relationships with span and active months or connect those findings to frequency design.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — SQL baseline: window, audience bands, and aggregation",
+        "dimension": "completeness",
+        "reason": "The trajectory verifies the maximum campaign send timestamp but never applies the 180-day window, derives audience bands, or groups open rate and CTOR by campaign type and audience band.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — SQL baseline: overall and grouped statistics",
+        "dimension": "accuracy",
+        "reason": "No 121-campaign baseline, overall or subgroup means and population standard deviations, or zero-variance BROWSE_ABANDON check is reported.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — SQL baseline: interpretation and detection handoff",
+        "dimension": "insightfulness",
+        "reason": "The report does not compare performance or volatility across campaign groups or establish a baseline for ±2σ detection.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — 2σ detection: campaign-level method",
+        "dimension": "completeness",
+        "reason": "No individual campaigns are joined to group baselines, no z-scores or ±2σ rule are implemented, and no zero-variance safeguard is specified.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — 2σ detection: anomaly results",
+        "dimension": "accuracy",
+        "reason": "The analysis does not identify C000177, verify its CTOR z-score, check for open-rate anomalies, or exclude the zero-variance BROWSE_ABANDON group.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — 2σ detection: anomaly interpretation",
+        "dimension": "insightfulness",
+        "reason": "No campaign anomaly is interpreted and no related creative or audience review is proposed.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Cross-comparison: cadence and content dimensions",
+        "dimension": "completeness",
+        "reason": "The campaign schema is inspected, but the response does not analyze send-time slots, template reuse, campaign source performance, or consecutive update intervals.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Cross-comparison: numerical anchors",
+        "dimension": "accuracy",
+        "reason": "No send-slot means and sample sizes, template shares, campaign source rates, or sub-24-hour update counts are produced. The person-level source breakdown does not measure campaign source performance.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Cross-comparison: cadence and content synthesis",
+        "dimension": "insightfulness",
+        "reason": "The recommendations discuss cadence and suppression generally but do not synthesize weekend timing, template concentration, inefficient campaign sources, or update-frequency risk.",
+        "score": 0
+      },
+      {
+        "criterion": "6.1.A.1 — Comprehensive diagnosis: required improvement areas",
+        "dimension": "completeness",
+        "reason": "The report covers contact frequency, cooling, and content tests, but does not review campaign anomalies, govern template reuse, identify inefficient campaign sources, or address Weekend PM and frequent updates specifically.",
+        "score": 0
+      },
+      {
+        "criterion": "6.1.A.2 — Comprehensive diagnosis: quantified goals and experiment design",
+        "dimension": "accuracy",
+        "reason": "The report proposes concrete randomized contact-cap and content tests with holdouts, fixed follow-up examples, and conversion, contribution, and safety metrics. It does not tie those tests to campaign benchmarks, set measurable improvement targets, or quantify expected lift or ROI.",
+        "score": 1
+      },
+      {
+        "criterion": "6.1.A.3 — Comprehensive diagnosis: risk, return, and roadmap",
+        "dimension": "insightfulness",
+        "reason": "The roadmap prioritizes restoring events and validating payment fields before experimentation. It flags the four-row sample and recommends evaluating incremental orders or net contribution alongside unsubscribe, spam, deliverability, and repeat-purchase guardrails.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s labeled table, explicit denominators, and bold distinctions make complicated evidence easier to interpret than the baseline’s mostly qualitative chart summaries. Flow (+1/3): Both reports have clear headings, but the candidate builds from data coverage to defensible findings and then decisions, with SQL separated at the end. Takeaways (+1/2): The baseline already highlights insights and recommendations; the candidate goes further by stating the primary decision upfront and ordering next steps by dependency. Concision (-1/1): The baseline is quicker to scan, and the candidate repeats some coverage and attribution caveats across sections. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate examines lifecycle eligibility, span groups, payment validity, engagement under different weighting schemes, and path feasibility; the baseline’s revenue tiers are a useful lens the candidate does not replicate. Reasoning and evidence (+3/3): Join counts, date mismatches, paid-month checks, denominators, and SQL make the candidate’s conclusions auditable. On the candidate’s documented schema, the baseline’s campaign-versus-flow split is not supported, and its engagement findings do not establish future customer value. Practical grounding (+2/2): The candidate prioritizes fixing measurement, then specifies eligible cohorts, randomized holdouts, outcomes, and guardrails; the baseline recommends expanding flows based on unverified attribution. Impact (+1/1): The candidate explains how fixed follow-up and holdouts would distinguish incremental orders from orders that would have happened anyway, and checks whether added contact comes at the cost of unsubscribes or deliverability, without promising lift. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses readable typography, restrained colors, clear units, and direct labels for values and sample sizes. The baseline's smaller type and color-coded secondary axes take more effort to read. The candidate is cleaner overall, though the paid-retention chart could visually highlight the key zero-order bar. Chart appropriateness & accuracy (+2): The candidate uses ordered, zero-based bars for activity spans and aligned panels for the two email rates. The baseline uses dual axes and omits High Value and Flow from figures presented as comparisons involving those categories. The candidate still juxtaposes explicitly non-comparable aggregates, and its paid-retention figure plots order counts while conveying paid months only through an annotation. Text–visual synergy & insightfulness (+3): The candidate explains the decline across span groups, calls out the 379 zero-order records, and uses the email denominators to explain why the apparent rate gap is not an effectiveness comparison. The baseline also references its charts explicitly, but its claims about High Value customers and Flows cannot be read from the figures. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s span table, explicit denominators, and descriptive headings make comparisons easier to scan than the baseline’s nested lists of raw field names, though the data audit is dense. Organization (+1/3): The candidate moves from an executive summary through data scope, findings, and next steps; the baseline also has a recognizable structure but restates conclusions in several places. Emphasis (+1/2): The candidate puts the two decision-critical messages up front—lifecycle histories cannot be verified and paid retention should not guide decisions—whereas the baseline’s strongest synthesis comes at the end. Concision (-1/1): The candidate could trim repeated warnings about missing histories and non-comparable aggregates without losing the argument. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds cross-source join and coverage checks, activity-span strata, person- versus email-weighted rates, and converter/non-converter denominators. The baseline offers cohort correlations and channel groupings, but neither report can recover actual paths or time to peak. Reasoning and evidence (+3/3): The candidate distinguishes recent first observations from verified first touches, and missing history from inactivity. Its row-level checks show that reported paid retention duplicates activity metrics and is positive even for zero-order users, undermining the baseline’s interpretation of its proxy correlation as evidence about early ramp and payment. Practicality (+2/2): Measurement repair, explicit eligibility rules, and randomized holdouts with fixed outcome windows are better grounded than prescribing specific message counts and cooling intervals from four aggregate rows. Impact anticipation (+1/1): The candidate explains how more contact could increase fatigue and harm deliverability, pairs those risks with guardrails, and avoids treating higher open rates as incremental sales. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+2): The candidate’s muted palette, readable labels, and direct annotations make its figures easier to scan. The baseline’s compact two-panel layout is useful, but overlapping scatter points and nearly coincident trend lines obscure the segment distinction, and the rotated touch labels are less readable. Chart appropriateness and accuracy (+2): The candidate uses zero-based bars, orders span groups naturally, and prints sample sizes and denominators. The baseline leaves the unknown group blank without marking it as missing, extends fitted retention above 100%, and plots mixed-channel click-to-open near 62% while its prose reports about 50%. The candidate still invites comparison between unlike email aggregates despite the warning, and its paid-retention chart shows order counts rather than directly plotting paid months. Text–visual synergy (+2): The candidate places each figure next to its interpretation and explains what to notice and what not to infer, especially for the four-person touch aggregate. The baseline describes both panels and offers takeaways, but the figure itself provides less support for judging the strength and scope of those takeaways. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The span table and explicit denominators make comparisons easier to interpret, although the baseline is quicker to scan and the candidate’s audit paragraphs are dense. Flow (+1/3): The candidate builds from coverage and definitions to findings and then actions, with SQL at the end; the baseline is also clearly sectioned. Takeaways (+1/2): The candidate foregrounds what cannot be concluded and which measurement fixes must precede action, though the baseline also highlights its findings and next steps effectively. Concision (−1/1): The candidate repeats cautions about the four records and missing histories, and the fractional-day gap adds detail without improving the decision. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The baseline offers more named segments, but the candidate’s span groups, person- versus email-weighted rates, conversion breakdown, and cross-source comparisons give more interpretable perspectives without pretending to recover lifecycle paths. Reasoning and evidence (+3/3): Join and date checks, explicit denominators, and reproducible SQL support the candidate’s conclusions. The exact paid/active metric match and the 379 zero-order records with positive paid months undermine the baseline’s retention headline, while the lack of ordered events leaves its peak-speed interpretation unsupported. Practicality (+2/2): Repairing metric lineage and using randomized holdouts with fixed outcomes and consent guardrails are better grounded than prescribing 0.53 emails per day or a 22:00 send time. Impact (+1/1): The candidate explains why a holdout distinguishes incremental orders from purchases that would have happened anyway and tracks repeat purchase and deliverability alongside conversion, rather than assuming a 36% cost saving with retention maintained. It appropriately leaves the direction of net lift open. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s restrained palette, readable horizontal labels, and direct value annotations make its figures easier to scan. The baseline offers more visual variety, but its dense dashboards, rotating labels, and changing segment colors make it harder to follow a segment across panels. Chart appropriateness & accuracy (+2): The candidate uses ordered, zero-based bars for span groups and matched scales with explicit denominators for email rates. The baseline has useful scatterplots and a correlation heatmap, but its tightly zoomed two-point send-hour line makes a roughly 0.13 percentage-point difference look dramatic, and its top-ten campaign chart repeats the same label without distinguishing entries. The candidate’s paid-retention chart still relies on an annotation rather than directly plotting paid months against order counts. Text–visual synergy & insightfulness (+2): The candidate explicitly explains the declining purchase prevalence, the zero-order anomaly, and why the four-person email aggregate is not a performance benchmark. The baseline’s bullets summarize selected values, but leave several dashboard panels unexplained, and its summary box attributes $277 to Champion while the adjacent revenue chart and report text assign that amount to New. Total: +7.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s span table, explicit denominators, and chart captions make technical results interpretable without the figures; the baseline’s campaign table is easier to scan but leaves the revenue trend largely to the chart. Flow (+1/3): The candidate moves logically from data scope to findings and then to decisions, with SQL at the end, though the baseline’s two-finding structure is quicker to navigate. Takeaways (+1/2): Both lead with a recommendation, but the candidate makes the decision priority especially clear: fix measurement before optimizing cadence. Concision (−1/1): The candidate repeats the missing-history and four-row caveats more often than needed; the baseline is tighter. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds lifecycle eligibility, activity-span segments, payment-metric validation, engagement weighting, and path feasibility. The baseline mainly covers tenure and four campaign labels. Evidence and reasoning (+3/3): The candidate documents join and timing discrepancies, gives denominators and SQL checks, and separates span from speed to peak and observed conversion from lift. The baseline acknowledges one observation per campaign type but still calls the differences a strong signal and treats the tenure association as a growth lever. The candidate’s span comparison is descriptive and does not directly retest the baseline’s active-month revenue trend. Practical grounding (+2/2): The candidate prioritizes repairing data lineage and specifies holdouts, outcome windows, and guardrails. The baseline does propose A/B validation but also recommends scaling and revising campaigns on evidence too thin to rank them. Impact anticipation (0/1): The candidate usefully identifies trade-offs to monitor, such as incremental orders versus unsubscribe and deliverability, but offers little directional forecast; the baseline is more directional, but its growth and ROI expectations lack support. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate uses readable typography, restrained colors, descriptive titles, and direct labels for values and sample sizes. The baseline chart has clear axes and a useful grid, and its campaign table is compact, but the chart’s smaller, rotated tick labels and lack of direct value labels make exact comparisons slower. Chart appropriateness & accuracy (+2): Both reports use suitable zero-based bars. The candidate orders span groups naturally and uses matching scales across the email panels, with numerators and denominators visible. Its paid-retention chart plots order counts rather than paid months, so the key relationship relies on an annotation; side-by-side email bars also invite comparison despite the caveat. The baseline’s bars are non-monotonic and peak at two months, contrary to the stated steady increase. Text–visual synergy & insightfulness (+3): The candidate’s prose explains what each figure shows and what it cannot establish, highlighting the 379 zero-order records and the tiny email denominators. The baseline explicitly references its chart and displays campaign sample sizes, but its main narrative contradicts the plotted pattern and gives visually prominent conversion percentages more weight than the one-person rows support. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s span table, explicit denominators, and plain-language distinctions make the results interpretable without opening the charts. The baseline is easier to skim but leaves the magnitude of its findings out of the text. Organization (+1/3): The candidate moves from data scope to defensible findings and then to prioritized next steps, with SQL kept at the end; the baseline also has a clean findings-to-recommendations structure. Emphasis (+1/2): Both use bold text effectively, but the candidate leads with what readers should not conclude and what they should do first. Wording (−1/1): The baseline is tighter; the candidate repeats several limitations and uses more numerical precision than the narrative needs. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds activity-span groups, person-weighted and pooled engagement rates, and a converted/nonconverted breakdown of the four touch records without treating them as representative. The baseline covers several metrics but relies on a single, unverified lifecycle split. Evidence and reasoning (+3/3): The candidate documents the missing event history, checks join coverage and attribution, and shows why the paid-retention fields cannot be interpreted as independent evidence of payment. It supplies denominators and SQL for selected checks; the baseline asserts stage rankings without showing that stages or outcomes can be measured as claimed. Practical grounding (+2/2): The candidate prioritizes measurement repair and proposes holdouts, fixed follow-up, and guardrails, whereas the baseline prescribes higher first-week frequency and incentives without establishing their benefit. Impact anticipation (+1/1): The candidate makes the tradeoff testable by assessing incremental orders or contribution alongside fatigue and deliverability indicators rather than assuming more contact will improve retention. It does not estimate an effect the data cannot support. Total: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses larger, more readable typography, direct value and sample-size labels, and a coordinated two-panel email figure. The baseline’s bars are clean and labeled, but its small type, fractional ticks for whole-person counts, and changing category order make the figures harder to scan as a set. Chart appropriateness & accuracy (+2): Both use sensible zero-based bars. The candidate orders span groups naturally, matches the plotted percentages to the table, and shows the email denominators on shared scales. Its side-by-side email bars still invite comparison despite the warning, and its paid-retention figure plots order counts rather than paid months directly. The baseline’s figures label the comparison group Active rather than Cold Start, and several plotted patterns do not match the accompanying claims. Text–visual synergy & insightfulness (+3): The candidate explicitly explains the decline in purchase prevalence, the 379-person zero-order anomaly, and why the small email denominators matter. The baseline places charts next to its claims, but the equal distribution and retention bars do not support the stated majority or retention gap, and the conversion and email plots put Win-back higher despite prose pointing the other way. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 8
+      }
+    ],
+    "completeness": 16.666666666666668,
+    "accuracy": 27.083333333333332,
+    "insightfulness": 16.666666666666668,
+    "rubric": 23.61111111111111,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 44.166666666666664
+  }
+}

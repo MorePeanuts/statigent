@@ -1,0 +1,337 @@
+{
+  "taskId": "dacomp-098",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 12,
+    "toolCalls": 10,
+    "tokens": {
+      "input": 36,
+      "output": 2420,
+      "cacheRead": 64361,
+      "cacheWrite": 14250,
+      "total": 81067
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 6,
+    "durationMs": 82043,
+    "tokens": {
+      "input": 30355,
+      "output": 3572,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 33927
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 9,
+        "output": 348,
+        "cacheRead": 4581,
+        "cacheWrite": 3073,
+        "total": 8011
+      }
+    },
+    "investigator": {
+      "modelCalls": 9,
+      "toolCalls": 8,
+      "tokens": {
+        "input": 27,
+        "output": 2072,
+        "cacheRead": 59780,
+        "cacheWrite": 11177,
+        "total": 73056
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The requested funnel comparison cannot be calculated from `data/dacomp-098.sqlite`: it contains conversation, contact, and company marts, but no lead or conversion records with demo-booked, trial-activated, or paid timestamps. Without those events and a validated customer-to-conversation link, the requested conversion rates and stage durations—and conclusions about when bots or humans are more effective—cannot be established.\n\nThe database has 6,703 conversations: 2,181 labeled `bot_first` and 4,522 labeled `human_first`. It includes conversation intent and stage tags, but no `conversation_template_id`; those tags are not timestamped conversion outcomes. I did not create charts because plotting funnel results from these data would imply unsupported findings.\n\nThe evidence, limitations, and data needed to complete the analysis are documented in [final_result.md](final_result.md).",
+  "startedAt": "2026-12-30T12:54:51.842Z",
+  "finishedAt": "2026-12-30T12:57:03.154Z",
+  "durationMs": 130725,
+  "runDurationMs": 35224,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Rolling anchor (closest path; no window implemented)",
+        "dimension": "completeness",
+        "reason": "The report uses full-table counts and states neither a creation-time anchor, a six-month window, nor a UTC convention.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Rolling anchor",
+        "dimension": "accuracy",
+        "reason": "The reported 6,703 conversations are full-table rows, not the 3,407 in-window conversations. Neither the maximum update timestamp nor its comparison with the anchor is reported.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Rolling anchor",
+        "dimension": "insightfulness",
+        "reason": "The report does not discuss the 1,301 mapped conversations, 59 active paying companies, or the importance of UTC for 72-hour and retention metrics.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Tag-first with numeric fallback (closest path)",
+        "dimension": "completeness",
+        "reason": "The report identifies tags on conversations but does not define paying companies by positive monthly spend or parse company tags with numeric fallback.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Tag-first with numeric fallback",
+        "dimension": "accuracy",
+        "reason": "No 81-company paying population, seat or ARR bin thresholds and counts, or company segment counts are reported.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Tag-first with numeric fallback",
+        "dimension": "insightfulness",
+        "reason": "The report does not identify missing seat and ARR tags or address the 11 Mid-Market companies with no in-window conversations.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.B.1 — Contact-driven mapping (closest path)",
+        "dimension": "completeness",
+        "reason": "The report notes aggregated contact references but does not trace them through contact IDs and company names or apply the positive-spend filter. A lead join is not required for this rubric mapping.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.B.2 — Contact-driven mapping",
+        "dimension": "accuracy",
+        "reason": "No contact-driven company mapping was verified. The coverage, 1,301 paying-company conversations, 59 unique paying companies, and confirming query are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.B.3 — Contact-driven mapping",
+        "dimension": "insightfulness",
+        "reason": "The report flags an unvalidated funnel join but does not compare company-mapping methods or discuss alias resolution, multi-company contacts, and deduplication.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Direct field method",
+        "dimension": "completeness",
+        "reason": "The report uses conversation_initiated_type for counts and identifies time_to_first_response_minutes, but does not use the delay field analytically or define the conversation-volume-weighted bot share.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Direct field method",
+        "dimension": "accuracy",
+        "reason": "Bot and human counts are given for the full table, but the required global delay mean and percentiles and both sliced delay and bot-share anchors are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Direct field method",
+        "dimension": "insightfulness",
+        "reason": "The report does not establish the 0.338 bot-share baseline or compare response delays across the specified slices.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Last-activity event proxy (closest path; not implemented)",
+        "dimension": "completeness",
+        "reason": "The report does not define close time, test contact last activity within 72 hours, or specify the 59-company closed-conversation denominator.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Last-activity event proxy",
+        "dimension": "accuracy",
+        "reason": "The 1-of-59 result, the sole 0.50 slice, and the zero-conversion slices are not calculated or reported.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Last-activity event proxy",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately rejects untimed tags as sales events, but does not assess the rarity or decision limits of the separate 72-hour proxy.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Company metrics indicators (closest path; not implemented)",
+        "dimension": "completeness",
+        "reason": "The trajectory shows that registration_retention_7d and registration_retention_30d exist, but the report does not use or explain them.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Company metrics indicators",
+        "dimension": "accuracy",
+        "reason": "No weekly or monthly retention anchors are reported for the requested segments or seat buckets.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.3 — Company metrics indicators",
+        "dimension": "insightfulness",
+        "reason": "No large-versus-small seat retention comparison or renewal implication is provided.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Three-dimensional panel (closest path; no panel implemented)",
+        "dimension": "completeness",
+        "reason": "No Segment × Seat × ARR panel is provided. Missing sales-stage timestamps prevent calculating stage durations, but do not account for omitting all observable panel fields.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Three-dimensional panel",
+        "dimension": "accuracy",
+        "reason": "None of the three benchmark combinations is reported with the required counts, bot share, conversion, or retention measures.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Three-dimensional panel",
+        "dimension": "insightfulness",
+        "reason": "The report does not contrast the highest-volume zero-conversion combination with the combination containing the sole 72-hour success.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Routing and initiation structure",
+        "dimension": "completeness",
+        "reason": "The trajectory shows a global assignee-by-initiation count, but no distribution at Segment × Seat or Segment × ARR level.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Routing and initiation structure",
+        "dimension": "accuracy",
+        "reason": "The global counts do not establish the Startup, SMB, or seat_147_155 assignment and initiation percentages.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.3 — Routing and initiation structure",
+        "dimension": "insightfulness",
+        "reason": "The report does not identify the sole successful 72-hour combination, its 29.6% bot share, or a pilot based on it.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.1 — High/low group comparison (closest path; no company tiers implemented)",
+        "dimension": "completeness",
+        "reason": "The bot-first and human-first conversation counts are not company-level tertiles of bot share and response delay.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.2 — High/low group comparison",
+        "dimension": "accuracy",
+        "reason": "No company tier thresholds, counts, conversion rates, or weekly retention comparisons are provided.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.3 — High/low group comparison",
+        "dimension": "insightfulness",
+        "reason": "The report withholds unsupported effectiveness claims, but does not evaluate the high-bot, fast-response combination or propose differentiated high-ARR follow-up based on it.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.1 — Boundary conditions and data improvement",
+        "dimension": "completeness",
+        "reason": "The report identifies conversation_initiated_type as the label source, but does not disclose the last_activity_at proxy and timestamp limitations or the GROUP BY deduplication requirement.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.2 — Boundary conditions and data improvement",
+        "dimension": "accuracy",
+        "reason": "Stable keys and timestamped sales events are useful requests, but the report omits the specified responder and assignee IDs, core feature event table, message-level retention model, and quantified benefit.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.3 — Boundary conditions and data improvement",
+        "dimension": "insightfulness",
+        "reason": "The report explains why attribution and causal conclusions are not supported now, but does not connect the proposed improvements to rolling reports, experimentation, and reusable causal analysis.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+1/4): The candidate states the blocker plainly, though its inventory of tables and keys would scan better as a list or table; the baseline's stage bullets are easy to read. Flow (+1/3): The candidate moves from finding to evidence to next steps, while the baseline revisits its speed-versus-conversion narrative in several sections. Takeaways (0/2): Both lead with a clear conclusion and identify what to do next, although the baseline's numbered actions are easier to scan. Wording (+1/1): The candidate repeats the cohort counts, but it has less redundancy overall than the baseline's repeated hybrid-strategy rationale.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The baseline covers funnel stages and intent, but does not substantiate those comparisons in the supplied report. The candidate checks cohort counts, response-time fields, tags, and linkage and distinguishes observable segments from unmeasurable outcomes; it still delivers no segmented outcome estimates. Evidence and reasoning (+3/3): The schema findings explain why stage rates and elapsed times cannot be calculated and why stage tags are not event records. The baseline gives no inspectable rates or denominators to support claims such as a significant demo advantage or a trial-to-paid reversal. Practicality (+2/2): The candidate specifies the events and join keys needed to proceed rather than recommending a routing change on unverified evidence. Impact (+1/1): It identifies how sequential denominators and repeat conversations can change rate interpretation and attribution, whereas the baseline predicts better conversion and satisfaction without establishing the effect of the proposed intervention.",
+            "score": 8
+          }
+        },
+        "visual": null,
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": null
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2): The candidate makes the distinction between conversation records and funnel outcomes easy to grasp, though the schema inventory is dense and would scan better as bullets. Flow (+1): Result → available evidence → omitted charts → required inputs is a clear progression; the baseline also has useful headings, but the long inline script interrupts the path to its final takeaway. Emphasis (+1): Both lead with a summary, but the candidate makes the immediate next step easier to find in a dedicated section. Concision (+1): The candidate repeats less, although the chart rationale partly restates the opening.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (−1): The baseline covers more scenarios by intent, region, and stage; the candidate inventories the dimensions but does not profile even descriptive counts beyond the overall cohorts. The advantage is limited because the baseline's segment rates inherit its measurement problems. Reasoning and evidence (+3): The candidate distinguishes conversation timestamps and aggregate contact references from verified event times and lead keys. The baseline documents its proxy in code, but neither validates the contact mapping nor enforces event order, so negative durations do not establish self-serve behavior. The candidate would be easier to verify with schema queries or a join check. Practical grounding (+2): Specifying the missing mapping, timestamps, and denominator rules is more actionable than recommending routing changes and a five-minute SLA on this evidence. Impact (+1): The candidate correctly identifies attribution as sensitive to repeat-conversation and denominator choices without claiming a direction the data cannot establish; the baseline overstates the implications for revenue speed and cash flow.",
+            "score": 5
+          }
+        },
+        "visual": null,
+        "readability": 5,
+        "analyticalDepth": 5,
+        "visualization": null
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate distinguishes observed conversation counts from unavailable outcomes in plain language, though its dense schema paragraphs are harder to scan than the baseline’s bullets and bold labels. Organization (+1/3): The candidate moves cleanly from finding to evidence to next steps; the baseline is well sectioned but revisits the same findings in several places. Takeaways (0/2): Both lead with a clear bottom line and make the proposed next steps easy to find. Concision (+1/1): The candidate repeats its caveat briefly, but the baseline repeats its routing recommendations across findings, recommendations, and conclusion.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+1/4): The baseline covers more scenarios, but its outcome comparisons are not substantiated; the candidate checks event, join, and segmentation availability, though it could still have summarized observable response times by cohort. Reasoning and evidence (+3/3): The candidate supports its conclusion with table counts and specific missing fields and correctly distinguishes stage tags from timestamped outcomes. The baseline does not establish event definitions, denominators, or subgroup sample sizes before interpreting rates. The candidate does slightly overstate its join evidence: distinct IDs in each table do not establish that the ID sets match. Practical grounding (+2/2): The candidate asks for specific inputs and attribution rules rather than recommending routing changes on unverified rates. Impact (+1/1): It identifies how denominators and repeat conversations can affect attribution without claiming a direction the data cannot support; the baseline predicts business gains without establishing a causal effect.",
+            "score": 7
+          }
+        },
+        "visual": null,
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": null
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate states the result up front and presents the schema evidence compactly, though the table and join paragraphs are dense; the baseline offers more visual signposting with bold labels and lists. Organization (+1/3): The candidate moves cleanly from finding to evidence to next steps; the baseline is also well structured, but its summary and conclusion overlap. Takeaways and actions (0/2): Both make the main takeaway easy to find. The baseline's numbered recommendations are easier to scan, while the candidate specifies exactly what data to supply next. Concision (+1/1): The candidate repeats the cohort counts once, but avoids the baseline's repeated speed-versus-conversion narrative and hybrid recommendation.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The baseline covers conversion, speed, and intent as distinct angles, but does not substantiate comparisons within intent or other segments. The candidate checks cohort coverage, timing fields, segmentation, and linkage feasibility, though it does not quantify the available descriptive comparisons. Reasoning and evidence (+3/3): The candidate grounds its conclusion in named tables, fields, and counts, distinguishes conversation tags from timestamped events, and explains why first-response metrics alone cannot measure time to downstream stages. The baseline asserts significant differences without reporting numerical estimates, denominators, or tests in the supplied text, and infers effectiveness from a purportedly similar intent mix. Practical grounding (+2/2): The candidate identifies the data and attribution decisions needed before changing routing; the baseline's handoff recommendations are concrete but rest on unverified outcome claims. Anticipated impact (0/1): The baseline describes plausible benefits directionally but does not establish them; the candidate appropriately makes no business forecast and, while flagging repeated-contact attribution, does not explain how alternative rules might shift the comparison.",
+            "score": 7
+          }
+        },
+        "visual": null,
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": null
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The candidate makes the missing-data finding easy to understand and backs it with concrete schema details, though its inventory is dense and the baseline's bolded, numbered metrics are easier to scan. Organization (+2/3): The candidate moves from the answer to the evidence, then explains the missing chart and lists what is needed. The baseline has clear headings but introduces a human-only histogram under a heading that suggests a comparison. Takeaways (+2/2): The candidate immediately states what cannot be concluded and ends with a specific data request; the baseline's conversion-data recommendation is buried below bot deployment advice. Concision (0/1): Both are reasonably concise; the candidate repeats the missing-outcomes point in its chart explanation, while the baseline reiterates its bot-speed and hybrid-strategy claims.",
+            "score": 5
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The candidate inventories both cohorts and examines intent, tags, industry, region, lead source, and join feasibility. The baseline supplies human-only timing and closure summaries, but neither report delivers measured funnel results by group or segment. Evidence and reasoning (+3/3): The candidate distinguishes cohort counts and response timestamps from timestamped conversion events, and explains why stage tags cannot establish conversion rates or durations. The baseline instead uses closure as a conversion proxy and recommends a hybrid strategy without comparative outcome evidence. Practical grounding (+2/2): The candidate identifies the lead mapping, outcome fields, and denominator and deduplication rules needed for a defensible comparison; the baseline's useful suggestion to collect conversion data is less operationally specific. Impact anticipation (0/1): The candidate flags that denominator and repeat-conversation choices affect attribution but does not explain the likely direction; the baseline predicts faster acknowledgment from bots but does not establish the downstream impact. Neither supports a directional funnel forecast.",
+            "score": 7
+          }
+        },
+        "visual": null,
+        "readability": 5,
+        "analyticalDepth": 7,
+        "visualization": null
+      }
+    ],
+    "completeness": 0,
+    "accuracy": 0,
+    "insightfulness": 0,
+    "rubric": 0,
+    "readability": 60,
+    "analyticalDepth": 100,
+    "visualization": 0,
+    "score": 16
+  }
+}

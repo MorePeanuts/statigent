@@ -1,0 +1,334 @@
+{
+  "taskId": "dacomp-059",
+  "model": "openai/gpt-6-luna",
+  "usage": {
+    "modelCalls": 30,
+    "toolCalls": 27,
+    "tokens": {
+      "input": 90,
+      "output": 12054,
+      "cacheRead": 335520,
+      "cacheWrite": 31629,
+      "total": 379293
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 172077,
+    "tokens": {
+      "input": 155287,
+      "output": 5330,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 160617
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 5,
+      "toolCalls": 4,
+      "tokens": {
+        "input": 15,
+        "output": 385,
+        "cacheRead": 15788,
+        "cacheWrite": 6669,
+        "total": 22857
+      }
+    },
+    "investigator": {
+      "modelCalls": 25,
+      "toolCalls": 23,
+      "tokens": {
+        "input": 75,
+        "output": 11669,
+        "cacheRead": 319732,
+        "cacheWrite": 24960,
+        "total": 356436
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "The analysis is complete and saved as **`final_result.md`** in the current working directory. It includes the cohort findings, requested-dimension evidence and limitations, index definitions, and a systematic diagnostic and optimization plan. The report embeds four supporting charts using relative links to PNGs in `report/`.",
+  "startedAt": "2026-12-30T11:45:43.473Z",
+  "finishedAt": "2026-12-30T11:50:49.193Z",
+  "durationMs": 304663,
+  "runDurationMs": 121985,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Ad Group × Date Full Dataset Scope",
+        "dimension": "completeness",
+        "reason": "The analysis used 10,000 source rows distinguished by account, campaign, ad group, and date. It did not sum the five specified measures by ad_group_id and parsed calendar date or report the resulting 9,993 positive-denominator samples.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Ad Group × Date Full Dataset Scope",
+        "dimension": "accuracy",
+        "reason": "Both rate formulas are correct, and both reported cutoffs (0.03819444 and 0.03333333) meet tolerance. The notebook used linear quantiles on a different grain, not the required floor-index discrete percentile on the aggregated daily samples.",
+        "score": 3
+      },
+      {
+        "criterion": "1.1.A.3 — Ad Group × Date Full Dataset Scope",
+        "dimension": "insightfulness",
+        "reason": "The report correctly interprets the cutoffs as identifying high click appeal but weak conversion, and warns against treating a daily observation as a persistent classification. It does not establish the required coverage of 9,993 out of 10,000 source rows.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Full-Scope Contribution Analysis",
+        "dimension": "completeness",
+        "reason": "The reported 6.16% is within the share tolerance, but the report identifies 616 rather than 617 samples and provides cohort totals instead of a flagged-record list with the required identifiers and performance fields.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Full-Scope Contribution Analysis",
+        "dimension": "accuracy",
+        "reason": "The 10.35% click share agrees and the notebook's raw CPA and rate comparisons are close. The selected cohort nevertheless has 20,380 clicks and 57,228.46 raw spend rather than the reference totals, and the analysis does not calculate the required ROAS comparison. The mixed-currency caveat is appropriate but does not supply the missing checks.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Match Type Share at Ad Group Level",
+        "dimension": "completeness",
+        "reason": "The analysis tests a composite join and finds no matches, but does not perform the rubric's ID-level profiling or report its 502-of-571 coverage with a warning about ID collisions.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.2 — Match Type Share at Ad Group Level",
+        "dimension": "accuracy",
+        "reason": "The CVRs supplied are for the overall keyword table, not the flagged groups. The required cohort click shares and four corresponding CVRs are not calculated.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Match Type Share at Ad Group Level",
+        "dimension": "insightfulness",
+        "reason": "The proposed keyword tests are appropriately conditional, but the report does not establish the high-BMM, low-Exact, high-Phrase pattern or recommend retaining Phrase volume while tightening BMM based on that pattern.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Campaign First-Word Mapping",
+        "dimension": "completeness",
+        "reason": "The analysis extracts 25 multiword campaign-name families and calculates flag incidence. It does not map to the five first-word tactics and summarize clicks, conversions, ROAS, and CVR for them.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Campaign First-Word Mapping",
+        "dimension": "accuracy",
+        "reason": "Campaign-family incidence is not the required tactic-level ROAS and CVR comparison. Neither the specified rankings nor comparison-group values are reported.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.3 — Campaign First-Word Mapping",
+        "dimension": "insightfulness",
+        "reason": "The report uses name-derived associations as follow-up leads, but does not identify Shopping or Display as priorities based on measured ROAS and CVR or discuss bidding and feed issues specific to them.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.B.1 — Hourly or Window Analysis",
+        "dimension": "completeness",
+        "reason": "The report explicitly distinguishes the daily date field from intraday data and proposes obtaining hour-of-day segmented performance, the substance of an hourly export, although it does not name the Google Ads report.",
+        "score": 1
+      },
+      {
+        "criterion": "2.3.B.2 — Hourly or Window Analysis",
+        "dimension": "insightfulness",
+        "reason": "The plan mentions sample size, conversion lag, and time zone, but does not specify comparing CVR and CPA for 00:00–06:00 versus 08:00–22:00 to test late-night traffic quality.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.C.1 — Match Type or Strategy Benchmark Fallback",
+        "dimension": "completeness",
+        "reason": "The report correctly defines the requested same-industry-and-keyword ratio, but does not propose the rubric's match type → tactic → global fallback hierarchy.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.C.2 — Match Type or Strategy Benchmark Fallback",
+        "dimension": "accuracy",
+        "reason": "No baseline based on non-problem records, fallback index calculation, or worked example is supplied. The observed CVR alone does not constitute an IMI calculation.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.C.3 — Match Type or Strategy Benchmark Fallback",
+        "dimension": "insightfulness",
+        "reason": "The report explains why a portfolio average would not satisfy the requested benchmark, but does not describe a coarse fallback as a separately labeled measure for coverage gaps.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Normalized Weighted Method",
+        "dimension": "completeness",
+        "reason": "The suggested composite uses different components and has no weights or scale. The prescribed IMI–ROAS–match-precision formula, Exact-plus-Phrase click fraction, and 0.5 backfill rule are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Normalized Weighted Method",
+        "dimension": "accuracy",
+        "reason": "No numeric TQS is calculated, so there are no cohort means or shares below 0.3 to check or use for prioritization.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.1 — Data Limitations Explained",
+        "dimension": "completeness",
+        "reason": "The report identifies missing hourly, device, geo, and audience fields and documents zero composite-key keyword matches. It does not report the separate ID-level coverage gap of 69 out of 571 flagged groups.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.2 — Data Limitations Explained",
+        "dimension": "accuracy",
+        "reason": "The limitations are carried through to the conclusions: daily dates do not support intraday claims, colliding IDs do not establish a reliable keyword association, and campaign-name labels do not verify audience targeting.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.3 — Data Limitations Explained",
+        "dimension": "insightfulness",
+        "reason": "The dimension inventory and follow-up plan identify hourly, device, geo, audience, landing-page, and bidding data needs and connect them to stable-key validation, benchmark construction, segment comparisons, and controlled tests.",
+        "score": 1
+      },
+      {
+        "criterion": "4.2.A.1 — Five-Dimensional Coordinated Plan",
+        "dimension": "completeness",
+        "reason": "The plan covers all five broad action areas, but omits the specified BMM share target, Sports/Fashion and RLSA/custom-intent actions, transactional promotion/FAQ alignment, campaign-specific bid targets, and weekday adjustments.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Five-Dimensional Coordinated Plan",
+        "dimension": "accuracy",
+        "reason": "The actions are sensible as conditional tests and respect the data limitations. They are not individually tied to measured diagnostic values or specific test targets as required by this path.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3 — Five-Dimensional Coordinated Plan",
+        "dimension": "insightfulness",
+        "reason": "The report proposes monitoring and holdouts but does not set the six-week IMI, TQS, CPA, and ROAS goals or define weekly dashboard and monthly review cadences.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Field Dictionary and Reproduction Guide",
+        "dimension": "completeness",
+        "reason": "The report defines CTR, CVR, and the requested IMI ratio, but does not provide the complete CPA/ROAS/TQS formula set, industry and tactic mappings, or the required SQLite date parsing expression.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Field Dictionary and Reproduction Guide",
+        "dimension": "accuracy",
+        "reason": "The trajectory contains runnable Python for its own row-level analysis, but neither it nor the report provides the required end-to-end SQL skeleton through multidimensional pivots and IMI/TQS, or lists the verification tolerances.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.3 — Field Dictionary and Reproduction Guide",
+        "dimension": "insightfulness",
+        "reason": "The report clearly explains how missing hours, landing-page fields, joinable keyword data, and other metadata constrain interpretation, then describes how compatible exports would support further analysis and validation.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s cohort and evidence tables make detailed comparisons easier to scan, although six-decimal percentages add clutter. Flow (+1/3): It progresses logically from definitions to results, limitations, and validation; the baseline’s shorter findings-to-solutions structure is also easy to follow. Takeaways (+1/2): The executive summary puts both the measured gap and the limit on causal claims up front, while the baseline also highlights actions effectively. Concision (−1/1): The candidate repeats the missing-data and non-causality caveats in several sections and captions. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds weighted and median comparisons, status and campaign-label breakdowns, and a dimension-by-dimension feasibility audit; it has few verified segment comparisons, but does not pretend that unavailable dimensions were measured. Reasoning and evidence (+3/3): It documents strict thresholds and date-level grain, making its 616-record result more auditable than the baseline’s unexplained 613 ad groups. Its reported zero composite-key matches undercut the baseline’s attribution to broad match, and neither CTR nor CVR establishes landing-page failure. Practical grounding (+2/2): Both offer optimization tactics, but the candidate makes changes conditional on joined data, sufficient volume, currency-consistent targets, and controlled validation, and declines to invent index values. Impact anticipation (0/1): The candidate avoids the baseline’s unsupported promise of substantial improvement and proposes monitoring, but gives limited explicit treatment of directional trade-offs, such as tighter targeting lifting CVR while reducing reach. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s larger typography, explicit percent units, and labeled cutoff lines make its charts easier to read than the baseline’s small-type, five-color scatterplot. The candidate still has substantial point overlap, a status legend that covers parts of the bars, an unexplained “problem” axis label, and a clipped campaign-chart axis title. Chart appropriateness & accuracy (+2/3): The candidate uses the scatterplot to show cohort selection, zero-based grouped bars to compare rates and status shares, and sorted horizontal bars to rank campaign families. The plotted rates agree with the text, though some chart labels say “ad groups” where the report specifies date-level records. The baseline scatterplot is suitable for showing the relationship between rates, but its overlapping match-type colors do not clearly establish which type is most prevalent in the flagged region. Text–visual synergy & insightfulness (+3/3): The candidate’s captions explain what each chart shows and distinguish cohort selection from explanation; the surrounding text quantifies the rate gap, notes the similar status mix, and identifies the leading campaign families. The baseline explicitly references its chart, but directs readers to the upper-left when the flagged region is lower-right and describes a distinct red cluster that the mixed-color plot does not clearly show. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate’s side-by-side cohort table and evidence/limits matrix make denominators, units, and unavailable dimensions easier to scan than the baseline’s nested bullets and inline metric strings, though six-decimal rates add clutter. Organization (+2/3): It progresses from definitions to results, evidence limits, and validation, and places each figure once near the relevant discussion; the baseline repeats its figures and methodological notes. Takeaway and action emphasis (−1/2): The candidate clearly highlights the observed gap and the need to fix data linkage, but the baseline makes next steps easier to locate with an executive action list and a 30/60/90 plan. Concision (0/1): Both repeat themselves in different ways: the candidate revisits missing fields and attribution caveats, while the baseline restates its projections and findings. Net: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+2/4): The candidate adds weighted and median comparisons, status mix, campaign-label incidence with denominators, and a check on whether keyword data can be linked. The baseline attempts more segment cuts, including weekday, but an unmatched keyword population cannot establish cohort match-type differences, and weekday does not resolve intraday patterns. The candidate could still have explored valid date-based stability checks. Reasoning and evidence (+3/3): The candidate reconciles 616 records with the 10,000-row denominator, defines strict selection at the observed grain, documents zero composite-key matches, and treats the selected rate gap as descriptive rather than proof of intent mismatch. It appropriately withholds the requested industry-and-keyword benchmark index; the baseline’s proxy cannot fix the missing linkage. Practical grounding (+2/2): Conditional interventions, join and attribution checks, minimum-volume safeguards, and controlled tests are more defensible than reallocating bids or budgets using unsupported indices and unconverted mixed-currency totals. Impact anticipation (0/1): The candidate makes validation more credible, but gives no directional trade-offs or conversion-only sensitivity scenario. The baseline offers a useful fixed-traffic scenario structure, but overstates its attainability and attaches unsupported financial projections. Net: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+1/4): The candidate’s larger typography, percentage axes, and labeled cutoff values make the main figures easier to scan, and it avoids the baseline’s duplicate gallery. The baseline does use cohort colors more consistently; the candidate’s status legend overlays the bars, its x-axis says “problem,” and the campaign chart’s axis label is clipped. Chart appropriateness and accuracy (+3/3): The candidate pairs a threshold scatter with zero-based rate and status comparisons and a sorted horizontal ranking. The plotted rates agree with the accompanying text, though some figures label date-level records as ad groups. In the baseline, the weekday chart puts flagged CVR near 4–4.6%, above the stated 3.33% cutoff, without explaining the discrepancy, and the type chart shows only SEARCH_STANDARD counts rather than the mix described alongside it. Text–visual synergy (+2/3): The candidate’s captions explain what the cutoff, similar status shares, and campaign ranking show and what they cannot establish. The baseline also discusses its charts inline, but it calls the flagged cluster upper-left when it is lower-right and cites the single-category type chart alongside claims it does not visualize. The candidate could further improve by labeling figures and annotating key values directly.",
+          "score": 6
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s side-by-side cohort table and evidence-and-limits matrix make denominators, comparisons, and data gaps easier to scan than the baseline’s scattered metric bullets. Six-decimal percentages in the executive summary add unnecessary visual noise. Logical flow (+1/3): The candidate moves from definitions to results, limitations, and validation; the baseline’s phased roadmap is easy to navigate but overlaps with its implementation checklist. Takeaway emphasis (0/2): The candidate clearly foregrounds what was measured and what cannot be inferred, while the baseline makes immediate actions more prominent; the candidate’s seven-step plan could better highlight the first decision. Concision (−1/1): The candidate repeats the join and benchmark limitations across the summary, evidence matrix, index discussion, and recommendations. Net: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds weighted and median comparisons, status and campaign-label breakdowns, and a systematic inventory of unobservable segments. The baseline covers several optimization levers, but offers little verified segment evidence. The candidate could still test whether flags persist across dates or click-volume bands. Reasoning and evidence (+3/3): The candidate defines the date-level grain, strict thresholds, and aggregation method, shows why an ID-only keyword join is invalid, and distinguishes a gap created by the selection rule from evidence of its cause. The baseline treats broad match and intent mismatch as established and reports two scores without the necessary benchmark or a defensible scoring basis. Decision usefulness (+2/2): The candidate ties interventions to validated data and controlled tests and avoids interpreting mixed-currency spend as dollar waste; the baseline’s prescribed keyword quotas and match-type shifts are not supported by cohort evidence. Impact anticipation (+1/1): The candidate explains why low click counts and attribution lag can make apparent underperformance unreliable and proposes holdouts to measure changes, whereas the baseline gives precise savings, ROI, traffic-loss, and break-even estimates without a defensible basis. The candidate could better specify the expected conversion-versus-volume tradeoff for each test. Net: +9.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s standalone figures use readable type and more restrained colors than the baseline’s dense, saturated dashboards, which also show literal newline markers in several labels. The candidate still has a clipped campaign-axis label, a stray 'problem' label, a legend overlapping the status bars, and substantial scatter overplotting. Chart appropriateness & accuracy (+2): The candidate’s threshold scatter shows both selection criteria together, its zero-based grouped bars match the nearby rate table, and its sorted horizontal bars suit the long campaign labels. The baseline’s percentile histograms are useful, but its headline comparison puts a normalized intent index and raw rates on one percentage axis, compressing the CTR and CVR differences. Some candidate chart labels also say 'ad groups' where the text specifies date-level records. Text–visual synergy & insightfulness (+3): The candidate places each chart beside the relevant figures and explains what to take away: the scatter verifies cohort membership, the bars show the rate gap and similar status mix, and the campaign ranking is descriptive. The baseline’s prose repeats several plotted figures but rarely guides readers to specific panels; its match-type pie also lacks the comparison group invoked by the text. Total: +7.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate’s side-by-side cohort table and evidence-to-limitation matrix make the numbers and coverage easier to scan than the baseline’s prose and single chart, though six-decimal rates add clutter. Flow (+1/3): The candidate moves logically from definitions and results to limitations and validation; the baseline has a simpler, faster narrative, but separates its headline claim from the limitations needed to interpret it. Takeaways (+1/2): The candidate foregrounds cohort size, the conversion gap, and what to verify before acting; the baseline also makes its recommended actions easy to find. Concision (−1/1): The baseline is leaner, while the candidate repeats caveats about missing fields and causal attribution across sections. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds weighted and median comparisons, status and campaign-label cuts, and explicit coverage of unmeasurable dimensions. The baseline centers on keyword match type and lists missing fields without assessing their implications. Evidence and reasoning (+3/3): The candidate defines the observation grain and strict cutoffs, reports denominators, and documents zero composite-key matches, leaving the baseline’s broad-match attribution unsupported by a reliable cohort join. It also distinguishes a cohort-selection pattern from a causal result and explains why the requested indices cannot be validly calculated. Practical grounding (+2/2): Unlike the baseline’s immediate budget-shift advice, the candidate makes interventions conditional on linked data, sufficient volume, comparable currency, and validation. Impact anticipation (0/1): The baseline gives a directional mechanism but overpromises higher ROI; the candidate proposes better ways to measure impact but does not clearly spell out likely trade-offs, such as tighter targeting reducing click volume while potentially improving CVR. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate has more readable typography, explicit percentage units, and clearer titles than the baseline’s small type and steeply rotated match-type labels. Its polish is uneven: the scatter is crowded, the status legend overlaps bars and the axis label reads “problem,” and the campaign chart’s x-axis title is clipped. Chart appropriateness & accuracy (+2/3): The threshold scatter makes the cohort definition visible, zero-based grouped bars support rate and status comparisons, and sorted horizontal bars suit the long campaign labels. The baseline’s grouped bars are also a sensible encoding, but its Broad bar is lower for the flagged group, contrary to the text. The candidate’s charts generally agree with the reported values, though several labels say “ad groups” when the plotted unit is date-level records. Text–visual synergy (+3/3): The candidate places captions and exact figures next to the relevant charts, distinguishing the threshold-defined pattern, the similar status mix, and the descriptive campaign-label ranking. The baseline explicitly references its chart, but its central takeaway reverses the plotted Broad comparison. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The candidate’s side-by-side metrics and evidence matrix make the cohort and data gaps easier to grasp than the baseline’s mostly prose findings, though six-decimal rates add clutter. Organization (+1/3): It moves logically from cohort definition to findings, limitations, and validation; the baseline is also well organized and quicker to scan. Takeaways (+1/2): The candidate leads with the cohort size, performance gap, and what cannot be concluded, while the baseline’s summary leaves the size and magnitude unstated. Concision (−1/1): The candidate repeats the attribution and join caveats across several sections. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate compares weighted rates and record medians, examines status and campaign-family incidence, and distinguishes measurable dimensions from missing ones; the baseline names several dimensions but does not establish that its keyword breakdown applies to the cohort. Evidence and reasoning (+3/3): The candidate defines record grain and denominators, reports the composite-key join check, and explains why neither the requested benchmark-based index nor a defensible composite is available. The baseline claims low Intent Match Index values without showing the benchmark and treats a weighted sum of the selection metrics as independent confirmation of traffic quality. Practical grounding (+2/2): The candidate makes interventions conditional on linked data, sufficient volume, and currency-consistent targets, rather than prescribing changes from unverified causes. Impact anticipation (0/1): The candidate gives a stronger validation plan, but offers limited guidance on likely effect direction or trade-offs, such as improved conversion rate at the expense of click volume; the baseline predicts improvement broadly without establishing its likely size. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2): The candidate’s readable titles, contrasting colors, and horizontal campaign-family labels improve on the baseline, whose match-type chart is legible but whose campaign labels overlap heavily. The candidate still has substantial scatter overplotting, a status legend that covers bars, a stray “problem” axis label, and a clipped campaign-axis title. Chart appropriateness & accuracy (+2): The threshold scatter directly shows cohort selection, the zero-based grouped bars make the rate and status comparisons easy to read, and the sorted campaign-family incidence chart is easier to compare than the baseline’s crowded raw-count chart. The candidate figures generally agree with the reported values, though several say “ad groups” where the text specifies date-level records. Text–visual synergy & insightfulness (+3): The candidate pairs its figures with concrete takeaways—the CTR/CVR gap, similar status shares, and the highest-incidence campaign families—and explains what the charts do not establish. The baseline references both charts, but its match-type bars are fairly similar and do not support the implied link to low conversion, while the named campaigns are hard to locate in the figure. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      }
+    ],
+    "completeness": 10,
+    "accuracy": 21.05263157894737,
+    "insightfulness": 28.571428571428573,
+    "rubric": 19.444444444444443,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 43.666666666666664
+  }
+}

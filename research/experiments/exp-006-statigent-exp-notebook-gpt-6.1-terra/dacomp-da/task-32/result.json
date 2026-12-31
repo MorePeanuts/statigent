@@ -1,0 +1,220 @@
+{
+  "taskId": "dacomp-032",
+  "model": "custom/gpt-6.1-terra",
+  "usage": {
+    "modelCalls": 13,
+    "toolCalls": 11,
+    "tokens": {
+      "input": 28712,
+      "output": 9381,
+      "cacheRead": 127495,
+      "cacheWrite": 0,
+      "total": 165588
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 110317,
+    "tokens": {
+      "input": 115553,
+      "output": 3871,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 119424
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 3,
+      "toolCalls": 2,
+      "tokens": {
+        "input": 5713,
+        "output": 1807,
+        "cacheRead": 5919,
+        "cacheWrite": 0,
+        "total": 13439
+      }
+    },
+    "investigator": {
+      "modelCalls": 10,
+      "toolCalls": 9,
+      "tokens": {
+        "input": 22999,
+        "output": 7574,
+        "cacheRead": 121576,
+        "cacheWrite": 0,
+        "total": 152149
+      }
+    }
+  },
+  "investigations": 1,
+  "answer": "The analysis has been saved to [final_result.md](final_result.md), with supporting charts embedded using relative links.",
+  "startedAt": "2026-12-30T14:03:40.527Z",
+  "finishedAt": "2026-12-30T17:25:40.231Z",
+  "durationMs": 2132801,
+  "runDurationMs": 214869,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Precise identification",
+        "dimension": "accuracy",
+        "reason": "The analysis filters Contact priority = 1 and verifies that Customer ID is unique in the source, so the 105 filtered rows are also exactly 105 distinct customers.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.B.1 — Timestamp-based complaint metrics: definition and scope",
+        "dimension": "completeness",
+        "reason": "The report defines submission-to-resolution elapsed time in days for the linked P1 complaints. The notebook verifies that there are no null or negative complaint intervals and that each Work Order ID appears once, making work-order means equivalent to row values. It does not explicitly implement the specified exclusions or report the metric in hours.",
+        "score": 1.5
+      },
+      {
+        "criterion": "2.1.B.2 — Timestamp-based complaint metrics: numerical verification",
+        "dimension": "accuracy",
+        "reason": "Mean complaint satisfaction of 3.000 is within tolerance of 3.01. The report gives a median instead of the required mean elapsed time, and the notebook mean of 746.357 days (about 17,913 hours) does not match 16,664.21 hours.",
+        "score": 2
+      },
+      {
+        "criterion": "2.2.A.1 — Per-ticket averages: definition and scope",
+        "dimension": "completeness",
+        "reason": "The report defines the linked contact cohort, gives mean satisfaction and stored duration in hours, and explains how the negative timestamp interval was treated. The notebook checks for nulls, and the High-urgency share is derivable from the reported counts. However, the cohort includes multiple values of Ticket priority; it neither filters Ticket priority = 1 nor declares the specified all-ticket proxy.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.2 — Per-ticket averages: numerical verification",
+        "dimension": "accuracy",
+        "reason": "The linked-cohort values are reproducible but do not meet the fixed references: satisfaction is 2.630, stored duration is 32.852 hours, and High urgency is 10/27 (37.04%), versus 3.00, 37.04 hours, and 33.41%, respectively.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Static mean comparison: coverage",
+        "dimension": "completeness",
+        "reason": "The report presents side-by-side complaint and ticket satisfaction and timestamp-based ticket duration for linked P1 versus linked priorities 2–5. That comparator is not the overall baseline. It also omits a side-by-side complaint mean elapsed time and stored ticket-duration mean, and does not explicitly present High-urgency shares.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.2 — Static mean comparison: numerical verification",
+        "dimension": "accuracy",
+        "reason": "The analysis does not report the five P1-versus-overall pairs or their differences. Its figures compare P1 with a different population, linked priorities 2–5, so they do not verify the rubric's overall-baseline values or near-zero differences.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.3 — Static mean comparison: conclusion",
+        "dimension": "insightfulness",
+        "reason": "The report appropriately cautions against attributing linked-cohort gaps to staff performance, but it does not establish or conclude that P1 and overall outcomes are aligned or assess whether prioritization delivered an experience gain against that baseline.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The side-by-side ticket table and explicit counts make comparisons easier to interpret than the baseline’s scattered relative percentages, though some timing figures use more precision than readers need. Organization (+1/3): The candidate moves coherently from findings to population, outcomes, reliability, and actions; the baseline is also easy to navigate and has a more compact structure. Takeaways (+1/2): The opening makes both the main signals and the limits of the conclusion prominent, and the closing list clearly states what to do first. The baseline also highlights actions well. Concision (−1/1): The candidate repeats several findings and caveats between the summary, table, captions, and prose.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate uses a distinct priorities 2–5 comparison group, reports linkage coverage, examines an urgency subgroup, and tests an alternative timing measure rather than relying on headline averages. Reasoning and evidence (+3/3): Counts, illustrative uncertainty intervals, and concrete chronology checks support a qualified conclusion. The baseline treats follow-up as proof of unresolved issues and labels a lower escalation rate as higher risk. Grounded decision support (+2/2): Validating linkage and definitions and reviewing specific cases are better supported than the baseline’s staffing changes, targets, and financial estimates. Anticipated impact (0/1): The candidate explains how proactive follow-up could change interpretation but does not estimate the likely effect of its recommendations; the baseline forecasts retention and revenue consequences without adequate support.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): Both reports have readable titles, labeled axes, and direct value labels. The candidate is easier to scan: it uses lighter framing, a more restrained palette, and legends that show sample sizes. The baseline uses color more consistently, however; the candidate switches Priority 1 from blue to orange and labels the linkage axis “Distinct customers” even though the surrounding text counts contacts. Chart appropriateness & accuracy (+2/3): Both use sensible zero-based bars. The candidate’s horizontal bars show how linkage coverage narrows, and its grouped bars use a common 0–100% scale with visible counts and denominators. The baseline’s separate rate panels use very different scales, making cross-panel visual comparisons less intuitive, and “Overall” is less explicit than “Priorities 2–5.” Text–visual synergy & insightfulness (+3/3): The candidate places each figure beside the relevant discussion and explains what to take from it: shrinking linkage coverage, higher recorded follow-up rates, and the concentration of complaint intervals beyond one year. The baseline’s labeled bars support several numerical claims, but the figure placement mixes ticket and complaint measures across sections, and the text calls escalation risk “higher” even though its own chart shows 5.6% versus 9.2%.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s side-by-side table and bold headline figures make the comparison easy to scan, although some linkage and timing details are dense. Flow (+1/3): The executive assessment, population definition, findings, reliability checks, and actions form a clearer progression; the baseline’s numbered findings are already easy to navigate. Takeaway emphasis (+1/2): The candidate puts the distinction between a review signal and a staff-performance verdict up front and ends with a clear order of action, whereas the baseline highlights findings and recommendations without making that distinction. Brevity (−1/1): The baseline is more economical; the candidate could trim repeated caveats about how to interpret the gaps.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The baseline mainly compares tickets with complaints within priority 1; the candidate adds a priorities 2–5 comparator, examines urgency, score distributions and linkage coverage, and tests an alternative duration field. Reasoning and evidence (+3/3): Denominators, illustrative uncertainty intervals and a concrete chronology example support appropriately limited conclusions. The baseline identifies an anomaly worth auditing but treats long recorded intervals as evidence of workflow failure and linked counts as evidence of channel preference. Grounded decisions (+2/2): The candidate prioritizes validating record relationships and metric definitions and reviewing specific cases before setting targets, rather than presuming the need for workflow fixes or dedicated account managers. Impact anticipation (+0/1): The candidate explains why validation matters for interpreting performance, but neither report provides a well-supported estimate of how its recommendations would change service outcomes.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+2): The baseline’s compact three-panel figure is orderly and labeled, but its text is smaller and several value labels sit close to the panel borders. The candidate’s larger type, direct labels, and restrained palette improve readability, though switching the priority-1 color from blue to orange across comparison charts weakens consistency. Chart appropriateness and accuracy (+2): The candidate uses zero-based horizontal bars for linkage and common 0–100% scales with visible denominators for comparisons across unequal groups. Its ordered complaint-duration bands show where cases cluster; the baseline’s shared hours scale is honest, but makes the ticket bar nearly invisible, and its satisfaction axis does not show the full five-point scale. Text–visual synergy and insightfulness (+2): The baseline’s headings follow its three panels and explain the contrasts, but the candidate places each figure next to its interpretation and explains how to read it: unmatched does not mean absent, follow-up does not necessarily mean failure, and recorded intervals are not necessarily actual handling times. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 9,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): The side-by-side ticket table and captions that state what to take from each figure are easier to scan than the baseline’s KPI list and repeated scorecard. Some decimals and complaint details are more precise than the narrative needs. Flow (+2/3): The candidate moves from the executive assessment through linkage, outcomes, reliability, and actions; the baseline has useful headings but revisits the same findings across several sections. Emphasis (+1/2): Both lead with the main gaps, but the candidate makes the distinction between a review signal and a performance verdict prominent and orders its actions accordingly. Concision (+1/1): The candidate uses most of its longer text to explain distinct issues rather than restating the KPIs. Total: +6.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate retains the ticket and complaint comparisons and adds linkage coverage, satisfaction bands, a high-urgency comparison, and a check against the stored duration. The urgency analysis is still limited rather than a full case-mix adjustment. Reasoning and evidence (+3/3): Raw counts, illustrative intervals, and concrete chronology checks make the strength and limits of the evidence clearer. The candidate does not infer poor first-contact handling from follow-ups or effective containment from a handful of escalations, as the baseline does. Practical grounding (+2/2): Validating definitions and reviewing flagged cases before changing staffing or closure procedures better fits the evidence than the baseline’s immediate rollout and unsupported 10-point target, though the baseline is more specific about scheduling and monitoring. Anticipation of impact (0/1): The candidate appropriately avoids speculative retention and cost claims, but offers little about the expected direction of service outcomes after validation; neither report offers a well-supported forecast. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s three figures have readable horizontal labels, direct count and percentage annotations, and clear titles and legends. The baseline’s rate panel is readable, but its long angled labels slow scanning. The candidate’s switch from blue to orange for Priority 1 slightly weakens consistency across figures. Chart appropriateness & accuracy (+3): Zero-based bars suit the linkage counts and group percentages, and the complaint interval bands reveal a distribution that the baseline’s average conceals. The baseline’s rate panel uses a sensible common scale, but its averages panel puts satisfaction scores and durations in different units on one axis, making all but complaint hours nearly invisible. Text–visual synergy & insightfulness (+2): The candidate places each chart beside the discussion it supports and explains why linkage loss, follow-up gaps, and unusually long recorded intervals matter for interpretation. The baseline provides an explicit takeaway, but readers must rely on the prose for several comparisons that its averages panel does not make legible.",
+          "score": 8
+        },
+        "readability": 6,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying information (+2/4): the side-by-side ticket table and explicit denominators make comparisons easier to scan than the baseline’s separate bullets, though several figures use unnecessary decimal precision. Flow (+1/3): the candidate defines the cohort and linkage before interpreting outcomes, then moves from findings to reliability and actions; the baseline is also clearly sectioned. Emphasis (+1/2): both lead with an executive summary, but the candidate makes the distinction between a review signal and a performance verdict conspicuous and carries it through to the recommendations. Concision (−1/1): the longer report repeats some headline figures and interpretive caveats across the summary, chart captions, and body.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): the candidate adds a priorities 2–5 comparator, an urgency subgroup, a duration-field sensitivity check, and a linkage audit. The baseline does offer a monthly view the candidate does not retain. Reasoning and evidence (+3/3): counts, denominators, illustrative unadjusted intervals, and a concrete chronology example support appropriately bounded conclusions; the baseline equates unmatched contacts with zero activity and infers weak process control and root causes from sparse descriptive data. Grounded decisions (+2/2): validating case links and reviewing high-urgency follow-ups are tied to observed issues, unlike prescribing a 12-hour SLA or changing agent incentives without documented targets or score meanings. Impact anticipation (0/1): the baseline names more business consequences but provides no support for its projected speed and satisfaction gains; the candidate avoids those claims but says relatively little about the likely operational effects of its proposed actions.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s three figures use readable titles, restrained colors, clear units, and direct count and percentage labels. The baseline’s color-matched axes help identify its series, but the monthly legend overlaps the data and the ticket-priority chart shows unnecessary fractional ticks for integer categories. The candidate could improve consistency by using the same priority-1 color in both comparison charts.\n\nChart appropriateness & accuracy (+3): The candidate uses zero-based bars for linkage counts and grouped percentage bars for comparisons between unequal sample sizes. The labels agree with the surrounding text. The baseline’s time-series format suits a monthly view, but its dual axes make comparisons harder, and its visuals contradict the prose: the priority bars show 10, 8, and 9 tickets rather than 11, 9, and 7, and the monthly plot shows no zero-ticket months and resolution times outside the stated 24–48-hour range.\n\nText–visual synergy & insightfulness (+2): The candidate places each figure next to its interpretation, using the linkage chart to explain what the matched sample covers, the grouped bars to highlight feedback and follow-up gaps, and the complaint chart to flag unusually long recorded intervals without treating them as verified delays. The baseline also provides explicit captions, including a useful color key for the monthly series, but its chart–text discrepancies weaken those takeaways. The candidate’s ticket chart largely repeats the adjacent table, though it makes the group differences easier to scan. Total: +8.",
+          "score": 8
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+3/4): The baseline is easy to scan but offers only two summary findings; the candidate makes a much denser comparison readable with a side-by-side table, selective bolding, and captions that explain what each chart is meant to show. Flow (+2/3): The candidate progresses from the executive assessment and population definition through results and reliability checks to actions; the baseline also has a clear findings-to-recommendations structure, but does not build an evidentiary narrative. Takeaways (+2/2): The candidate foregrounds both the observed gaps and the limit on attributing them to staff, then closes with prioritized next steps; the baseline's recommendations are clear but generic. Economy (−1/1): The baseline is tighter, while the candidate repeats some headline figures and caveats and uses more decimal precision than the narrative needs.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Breadth (+4/4): The baseline stops at apparent data absence; the candidate compares priority groups across tickets and complaints, examines high-urgency cases, and checks sensitivity to the duration field. Reasoning and evidence (+3/3): The candidate supplies an explicit join path, counts, denominators, illustrative uncertainty intervals, and concrete chronology checks. Its account of linked scores and parseable timestamps directly challenges the baseline's blanket absence claims, while appropriately distinguishing observed gaps from evidence of staff performance. Grounded decisions (+2/2): The baseline proposes broad improvements to collection and monitoring; the candidate identifies specific linkage and metric definitions to validate and cases to review before changing service targets. Anticipated impact (+0/1): The candidate better explains why the same follow-up gap can have different interpretations, but neither report establishes a likely directional effect of its recommended changes on service outcomes.",
+            "score": 9
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity and professionalism (+3/4): The baseline is neatly organized but text-only. The candidate adds three clean, readable figures and a comparison table, with descriptive titles, labeled axes, direct value labels, and sample sizes. Switching the priority-1 color from blue in the ticket chart to orange in the complaint chart weakens consistency across figures. Chart appropriateness and accuracy (+3/3): Unlike the baseline, the candidate uses horizontal bars to show the narrowing linkage path and zero-based grouped percentage bars to compare ticket outcomes and ordered complaint interval bands across unequal sample sizes. The displayed counts and proportions agree with the accompanying text. Text–visual synergy and insightfulness (+3/3): The baseline presents its findings in prose alone. The candidate places each figure beside an explanation of what to notice and what not to infer: unmatched records do not establish absence, second follow-up does not necessarily indicate failure, and long recorded complaint intervals warrant date validation. The visuals make those points easier to grasp rather than merely decorating the report.",
+          "score": 9
+        },
+        "readability": 6,
+        "analyticalDepth": 9,
+        "visualization": 9
+      }
+    ],
+    "completeness": 58.333333333333336,
+    "accuracy": 30.76923076923077,
+    "insightfulness": 0,
+    "rubric": 37.5,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 56.5
+  }
+}

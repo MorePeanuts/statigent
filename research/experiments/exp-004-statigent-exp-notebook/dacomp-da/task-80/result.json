@@ -1,0 +1,346 @@
+{
+  "taskId": "dacomp-080",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 87,
+    "toolCalls": 86,
+    "tokens": {
+      "input": 79947,
+      "output": 46565,
+      "cacheRead": 3643264,
+      "cacheWrite": 0,
+      "total": 3769776
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 177928,
+    "tokens": {
+      "input": 329666,
+      "output": 5636,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 335302
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 12,
+      "toolCalls": 14,
+      "tokens": {
+        "input": 22070,
+        "output": 3496,
+        "cacheRead": 172160,
+        "cacheWrite": 0,
+        "total": 197726
+      }
+    },
+    "investigator": {
+      "modelCalls": 75,
+      "toolCalls": 72,
+      "tokens": {
+        "input": 57877,
+        "output": 43069,
+        "cacheRead": 3471104,
+        "cacheWrite": 0,
+        "total": 3572050
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "The internal accounting is fully consistent: tier counts and segment counts both sum to 4,422, and the tier shares (7.87 / 14.86 / 34.80 / 24.88 / 17.59%) reproduce the cohort-table quotas (7.85 / 14.87 / 34.85 / 24.87 / 17.57%) within 0.05 pp.\n\nThe report at `/workspace/final_result.md` is complete and verified against every computed figure:\n\n**Score model** — 0–100 composite from percentile-ranked components with weights 30% frequency / 25% completion / 20% cross-channel / 15% engagement depth / 10% recency. Distribution mean 50.01, sd 14.37, range 10.55–87.86. Tier cuts land at 35.77 / 47.62 / 61.80 / 70.55 and reproduce the `user_cohort_analysis` quotas.\n\n**Q1 (medium → high drivers)** — multivariable logistic (n=2,196, pseudo-R² 0.585, CV AUC 0.951) ranks: completion rate OR 24.8 per SD, response volume OR 16.5, channel breadth OR 13.1, avg progress OR 3.3, recency OR 0.51. Cadence per month, duration and questions-per-response are independent non-drivers — the transition is a volume × breadth × completion story, not a pacing story.\n\n**Q2 (language / region)** — no effect survives testing: tier mix × language χ²=27.9, p=0.83; KW H=6.76, p=0.66; P(high|not power) χ²=6.02, p=0.74. Geography is unusable — the lat/lon values are uniform-random (KS p=0.48/0.86), so the longitude-band scheme shows nothing (χ²=25.6, p=0.60) and the report says so plainly rather than claiming regional paths.\n\n**Deliverables** — 9 segments summing to 4,422 users (M3 Broad Medium 948, T1 One-time 778, L2/L1 low-value split by recency, M2 Single-channel Medium, H2 Fading High-Value, P1 Ambassador, H1 Rising Star, M1 High-freq Low-completer), each with a personalized incentive plan tied to a specific computed number, plus `analysis/user_scores.csv` and 8 English-labelled PNGs under `report/` embedded with relative links and one-to-two-sentence captions.\n\nTwo definitional caveats are flagged in §1 of the report: the database contains **no user-level tier label** (tiers are re-derived from the score and forced to the cohort quotas, so \"transition\" means a score-band transition), and the cohort table's own `avg_responses_per_user` (10.6) and `avg_completion_rate` (0.581) do not reproduce from the response table (4.0 / 0.501), so they are treated as provided aggregates.",
+  "startedAt": "2026-12-30T22:51:27.856Z",
+  "finishedAt": "2026-12-30T23:01:42.173Z",
+  "durationMs": 611328,
+  "runDurationMs": 412516,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Response-led key and alignment",
+        "dimension": "completeness",
+        "reason": "Collapses by survey_response_id and retains channel, timestamp, language and coordinates, but groups on raw recipient_email without LOWER(TRIM(...)) or an explicit blank/NULL handling rule.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Response-led reproducibility",
+        "dimension": "accuracy",
+        "reason": "The notebook reproduces 17,671 responses and 4,422 raw email keys with pandas first after checking within-response consistency. It does not supply the requested MAX/MIN SQL, cleaned-key distinct count, or explicit 8,841 completion total.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.3 — Response coverage",
+        "dimension": "insightfulness",
+        "reason": "The evidence establishes 4,422 raw keys, 17,671 responses, five channels, the exact maximum timestamp, and full coordinate/language coverage. The cleaned-key count and July 15 window start are not established.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.B.1 — Cross-channel features",
+        "dimension": "completeness",
+        "reason": "The exported user table includes distinct channel count and Simpson diversity calculated as 1 minus HHI. The raw index lies within [0,1], with an attainable maximum of 0.8 across five channels.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.B.2 — Cross-channel calculation and checks",
+        "dimension": "accuracy",
+        "reason": "The notebook correctly derives distinct channel counts and channel shares from deduplicated responses, verifying means of 2.774 and 0.528. It omits P90(D) and both three-channel conditional high-tier comparisons.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.B.3 — Cross-channel differences by tier",
+        "dimension": "insightfulness",
+        "reason": "The report shows higher mean breadth and diversity in upper tiers, but its alternate tiering does not establish the specified low/high profiles or three-channel coverage rates. The comparisons also do not verify actual transitions.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.1 — Percentile score formula",
+        "dimension": "completeness",
+        "reason": "Defines a transparent percentile-weighted composite, but substitutes five differently weighted dimensions, omits the 90-day response count, and uses average ranks instead of PERCENT_RANK or CUME_DIST.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.B.2 — Percentile score validation",
+        "dimension": "accuracy",
+        "reason": "Executed notebook code makes the alternative score reproducible and correctly reverses recency using the response snapshot maximum. It does not implement zero imputation or the rubric formula; its score distribution is valid only for the alternative model and does not match the required anchors.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.B.3 — Score distribution interpretation",
+        "dimension": "insightfulness",
+        "reason": "Correctly identifies near symmetry from median 50.34 and mean 50.01. It cannot establish the required combined contribution of channel count and 90-day responses because the latter is not scored.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.1 — Segmentation thresholds (quota-based fallback)",
+        "dimension": "completeness",
+        "reason": "Explains five cohort-aligned quantile tiers, but does not apply the specified four fixed thresholds.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.A.2 — Segmentation scale (quota-based fallback)",
+        "dimension": "accuracy",
+        "reason": "Reproducibly validates the alternative splits, with exact counts summing to 4,422 and all five groups large enough for descriptive summaries. This credit is for the internally consistent quota calculation, not for reproducing the fixed-threshold counts.",
+        "score": 1
+      },
+      {
+        "criterion": "2.2.A.3 — Cohort comparison (quota-based fallback)",
+        "dimension": "insightfulness",
+        "reason": "Reports the cohort high and power shares and explains the difference in population scope. Because the alternative explicitly matches cohort quotas, it does not demonstrate or explain the rubric's higher concentration in the high tier.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.1 — Medium/high sample and candidate behaviors (regression fallback)",
+        "dimension": "completeness",
+        "reason": "Restricts the analysis to medium and high users and lists behavioral predictors, but uses 2,196 users from its own tiers rather than 4,003 and does not specify the six required binary conditions.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1.A.2 — Behavioral comparisons (regression fallback)",
+        "dimension": "accuracy",
+        "reason": "Provides reproducible effect sizes, adjusted odds ratios, and bootstrap intervals for current tier membership. It does not reproduce any of the six conditional comparisons, and reusing score inputs to explain score-derived tiers cannot validate transition prediction or causal effects.",
+        "score": 2
+      },
+      {
+        "criterion": "3.1.A.3 — Ranked behavioral levers",
+        "dimension": "insightfulness",
+        "reason": "Reports channel breadth, diversity and response volume as useful separators, but ranks completion first in the adjusted model, does not evaluate three responses in 90 days, and does not test the high-progress/excessive-duration condition.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.1 — Behavioral chain",
+        "dimension": "completeness",
+        "reason": "Offers separate actions for breadth, completion, and volume, but does not lay out the required sequence, including diversity, three interactions in 90 days, and duration control with at least 80% completion.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.A.2 — Operational priorities",
+        "dimension": "insightfulness",
+        "reason": "Recommends shorter surveys and practical channel trials, but prioritizes completion rather than multi-channel expansion, does not establish the 18× lift, and does not rank recent frequency second.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.B.1 — Language-by-tier matrix",
+        "dimension": "completeness",
+        "reason": "Provides a five-tier matrix for all ten languages through the chart, with complete counts in the executed notebook. The matrix reflects the alternative quota-based tiering.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.2 — Language matrix reconciliation",
+        "dimension": "accuracy",
+        "reason": "Within the alternative model, row totals and standalone high shares reconcile; for example, 70 of 431 ES users gives 16.24%. The fixed-tier anchor of 31.25% is not reproduced.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1.B.3 — Language implications",
+        "dimension": "insightfulness",
+        "reason": "Appropriately avoids targeting on nonsignificant differences and suggests testing localized completion nudges, but does not identify the specified language groups or propose their corresponding incentives and coaching.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.1 — Region-by-language coverage (longitude-band fallback)",
+        "dimension": "completeness",
+        "reason": "The notebook tabulates scores and high-tier shares for all ten languages across eight longitude bands, but does not provide the specified macro-region cross-analysis or restrict and list combinations with at least 40 users.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.2 — Region-by-language validation (longitude-band fallback)",
+        "dimension": "accuracy",
+        "reason": "The longitude-band summaries and cross-tabs are reproducible for the alternative grouping. None of the specified region-language anchors or their multi-channel and completion metrics is verified.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.3 — Regional strategy (longitude-band fallback)",
+        "dimension": "insightfulness",
+        "reason": "Withholds region-based targeting, but provides none of the requested region-language actions. The diagnostic tests justify caution, not the stronger assertion that the coordinates are proven random or that all regional differences are noise.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.1 — Tiered action blueprint",
+        "dimension": "completeness",
+        "reason": "Provides actions for every tier, including re-engagement, channel trials, retention and Power co-creation. It does not include the specified tier baselines or quantitative Medium and High goals.",
+        "score": 0
+      },
+      {
+        "criterion": "5.1.A.2 — Action alignment and cadence",
+        "dimension": "accuracy",
+        "reason": "Matches actions to observed behavioral gaps: monthly new-channel trials for narrow-channel Medium users, shorter surveys for low completers, and High-tier follow-up within 14–21 days. Cadence and stop rules are concrete for several segments, though no global send cap is defined.",
+        "score": 1
+      },
+      {
+        "criterion": "5.1.A.3 — Operational KPIs",
+        "dimension": "insightfulness",
+        "reason": "Does not set a quarterly Medium-to-High KPI, define the cross-channel and 90-day monitoring metrics, or establish a monthly review cadence.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.B.1 — Behavioral incentive loop",
+        "dimension": "completeness",
+        "reason": "Proposes first-use bonuses, streak rewards, and premium panels, but does not connect them to the specified three-channel badge, three participations in 90 days, and 80% completion unlock.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.B.2 — Incentive triggers and compliance",
+        "dimension": "accuracy",
+        "reason": "Provides some offer cadences and a first-use trigger, but lacks a defined channel-increment trigger and eligibility checks for consent, unsubscribe status, or communication preferences.",
+        "score": 0
+      },
+      {
+        "criterion": "5.2.B.3 — Incentive evaluation",
+        "dimension": "insightfulness",
+        "reason": "Does not specify weekly rescoring, a two-point improvement threshold, experiment logging, or a rule for adjusting incentives based on results.",
+        "score": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Format and clarity (+2/4): The candidate’s labeled tables, explicit units, and bold findings make detailed comparisons easier to audit than the baseline’s prose, though several tables are dense and the regression header is malformed. Flow (0/3): The candidate progresses logically from data to scoring, diagnostics, and action, but the baseline’s executive summary gives readers a faster route to the main message. Takeaways (+1/2): The candidate gives explicit answers to both questions and ties actions to named segments, making it easier to turn findings into a plan. Economy (−1/1): Repeated driver rankings and geography caveats, along with captions that restate the surrounding text, make the candidate less concise than the baseline.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline’s three-tier overview with a transparent five-component score, adjacent-tier contrasts, adjusted and unadjusted comparisons, language tests, geography diagnostics, and behavioral segments. Reasoning and evidence (+1/3): It provides sample sizes, effect sizes, intervals, and model diagnostics where the baseline mostly asserts results. But quota agreement is by construction, and a regression using inputs to predict tiers built from those same inputs explains score assignment, not observed transitions. Cross-validation does not resolve that circularity. The candidate also overstates what the geographic tests establish. Grounded decisions (0/2): Segment-specific outreach and the advice not to target by geography are more useful than the baseline’s generic recommendations, but the medium-segment rules can overlap or leave users unassigned as written, several stated gaps do not match the reported means, and campaign economics are asserted without evidence. Impact (0/1): The candidate offers more specific directional hypotheses than the baseline, but neither report establishes incentive lift; the candidate’s tier-membership odds ratios do not show that nudges, extra invites, or new channels will cause upgrades.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s clearer typography, informative titles, labeled axes, and consistent tier colors are a substantial improvement over the baseline’s small type and saturated palettes. The baseline’s distribution chart is simple and readable, while the candidate has some crowding around interval and bubble labels and inconsistent component colors across the weight and component panels. Chart appropriateness & accuracy (+2/3): The candidate’s annotated histogram, log-scale odds-ratio plot with confidence intervals, diverging effect-size bars, and 100% stacked bars fit their tasks better than the baseline’s characteristics chart, which puts unlike units on one axis and nearly hides channel activity. The baseline’s zero-based count bars are sound. The candidate’s longitude mean bars start at 40, exaggerating small gaps, and the driver profile’s stated top-tier normalization does not match the recency bars, where the one-time tier equals 1. Text–visual synergy & insightfulness (+2/3): The baseline explains its segment profile, but the candidate’s captions more consistently tell readers what to look for, linking the histogram to tier thresholds and the composition charts to the limited differences across languages and longitude bands. Some captions overstate what is shown: completion ranks first in the adjusted panel but is far from the top of the univariate panel, contrary to the claim that the two agree on the top three.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 5,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): the candidate’s tables make weights, tier profiles, and segment rules easier to compare than the baseline’s nested lists, though the regression and incentive tables are dense. Flow (0/3): the candidate moves logically from data limitations to decisions, but the baseline’s executive summary and implementation blueprint give decision-makers a quicker path through the report. Emphasis (+1/2): explicit answers to the key questions and a prominent warning not to act on geography make the candidate’s takeaways clearer. Concision (−1/1): the candidate repeats findings across tables, captions, ranked summaries, and operating principles. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): the candidate adds a grain and coverage audit, adjacent-tier comparisons, adjusted models with uncertainty, segment-level tests, and nine behavioral groups. The baseline’s near-high metric is better targeted to readiness among medium users than the candidate’s share of high users among non-power users, though neither measures actual transitions. Reasoning and evidence (+1/3): the candidate documents its assumptions and tests language differences rather than promoting small descriptive gaps as the baseline does. But quota matching is not validation, and cross-validated AUC mainly shows how well the model recovers labels built from the same inputs; neither the odds ratios nor the +2.3 pp completion gap establish a causal lever or upgrade threshold. The geography warning is useful, but failure to reject uniformity does not prove random coordinates. Practical grounding (+1/2): behavioral targeting is better supported than the baseline’s localization plan, but the medium-segment rules can overlap or leave gaps as written, and the baseline has clearer KPIs and rollout measurement. Anticipation of impact (0/1): both link tactics to intended outcomes, but neither estimates intervention lift credibly; the candidate’s more tailored rationales do not compensate for its lack of a comparable measurement plan. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s two charts are clean but use small type, similar blue shades for adjacent tiers, and raw field names. The candidate uses more readable labels, direct annotations, and consistent tier colors across several figures. It is not uniformly polished: component colors change across the weight panels, and some labels collide in the driver profile and segment map. Chart appropriateness & accuracy (+1/3): The baseline’s ranked horizontal bars and stacked shares are sensible. The candidate adds a well-chosen histogram with tier cuts and a log-scale odds-ratio plot with confidence intervals and a reference at 1, paired with signed effect-size bars. However, the longitude mean-score bars start at 40 and exaggerate small gaps, and the driver-profile axis says the top tier is normalized to 1 even though recency peaks at 1 for the one-time tier. Text–visual synergy & insightfulness (+2/3): The candidate places charts beside the relevant findings and explains what to look for, especially the score cut points and similar language tier mixes. The baseline collects its visuals in a separate section, and its language chart shows overall tier shares rather than the near-high readiness highlighted in the text. The candidate still overstates agreement between the two driver panels: completion ranks first after adjustment but is much lower in the univariate chart.",
+          "score": 5
+        },
+        "readability": 2,
+        "analyticalDepth": 5,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate's tables make weights, tier profiles, and effect sizes easier to compare than the baseline's scattered bullets, though the incentive table is dense and the regression table has a malformed header. Flow (0/3): The candidate moves logically from data limitations to scoring, comparisons, and actions, but the baseline's executive summary and phased roadmap offer a faster route through the report. Takeaways (−1/2): The candidate clearly flags local conclusions, especially the warning not to act on geography, but its overall priorities are buried; the baseline puts its main target and immediate actions up front. Concision (−1/1): Several captions and the closing operating principles repeat findings already stated in the text. Net: 0.",
+            "score": 0
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate adds data-grain checks, adjacent-tier contrasts, adjusted and unadjusted comparisons, language and geographic tests, and behavioral subsegments beyond the baseline's broad tiers and channel comparisons. Reasoning and evidence (+2/3): Explicit weights, quotas, effect sizes, and uncertainty make the candidate more auditable, and it is more cautious about geographic targeting. But quota matching is by construction, and regressing score-defined tiers on score inputs explains the scoring rule rather than observed transitions; cross-validation does not resolve that circularity. The reported null tests also do not prove the coordinates are random or that segment effects are absent. Practical grounding (+1/2): The candidate ties outreach to measurable profiles rather than cultural stereotypes, but its medium-tier segment rules are not demonstrably mutually exclusive and exhaustive, and some stated target gaps are arithmetically wrong. Impact (+1/1): It gives segment-specific reasons for the direction of expected benefit without the baseline's unsupported numerical lifts and 3.2× ROI, though these benefits still need experimental validation. Net: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s focused figures, restrained palette, readable axes, and consistent tier colors make it easier to scan than the baseline’s crowded dashboards, which have overlapping pie labels and shifting tier colors. The candidate still has crowded bubble labels and inconsistent component colors across the weight and component panels. Chart appropriateness & accuracy (+2/3): The candidate’s annotated histogram, 100% stacks, and log-scale odds-ratio plot with confidence intervals fit their tasks. The baseline has a useful annotated transition heatmap, but its channel-score bars disagree with the prose, even reversing the email-only versus SMS-only ordering. The candidate loses some of its advantage because the longitude mean bars start at 40 and the driver-profile axis says 1.0 is the top-tier mean even though recency is scaled to the one-time tier. Text–visual synergy & insightfulness (+2/3): The candidate’s captions explain what to notice, especially the similar language compositions and the segment differences in frequency and recency. The baseline’s language-success chart supports its headline ranking, but many other dashboard panels are left for readers to interpret. The candidate’s driver caption also misstates the agreement between panels: completion ranks first in the adjusted plot but is a small univariate effect. Total: +6/10.",
+          "score": 6
+        },
+        "readability": 0,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (−1/4): the candidate’s tables and bold labels make precise comparisons easier, but dense tables, metric-heavy captions, and a malformed regression-table header make it harder to scan than the baseline. Logical flow (−1/3): the candidate progresses coherently from data to recommendations, but the baseline’s executive summary gives readers the answers before the methods. Key takeaways (0/2): the candidate’s ranked answer, geographic warning, and segment priorities are explicit, offsetting their later placement. Concision (−1/1): the same odds ratios and driver claims recur in the findings, captions, incentive table, and operating principles.",
+            "score": -3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate goes well beyond the baseline’s three broad tiers and unsupported language/directory rankings, adding explicit data grain and coverage checks, five-tier profiles, adjacent-tier contrasts, segment sizes, and tests of language and geography. Reasoning and evidence (+1/3): effect sizes, uncertainty intervals, and transparent quota rules improve on the baseline, but quota agreement is by construction, and regressing score-defined tiers on score inputs describes the scoring rule, not actual transitions or independent causal levers; high cross-validated AUC does not resolve that. The geography tests also do not prove the coordinates are random. Practical grounding (0/2): tailored channels, cadence, and a warning not to target geographic bands are useful, but medium-segment rules do not guarantee a mutually exclusive, exhaustive assignment, and some action rationales have incorrect gaps (H2 is 60, not 92, days behind the high-tier mean). Anticipated impact (0/1): the candidate gives more specific directional hypotheses, but neither report establishes incentive lift; the baseline at least proposes A/B testing, while the candidate sometimes treats descriptive associations as expected effects.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The baseline’s two charts are clean but use small type and raw field names. The candidate’s labeled tier cutoffs, readable typography, and consistent tier colors across the mix charts make it easier to scan. Inconsistent component colors across the weight panels, crowded vertical labels, and overlapping bubble annotations keep it from full marks.\n\nChart appropriateness & accuracy (+2/3): The baseline’s histogram is appropriate, but its comparison chart puts counts and a 0–1 completion rate on the same axis, making the completion gap nearly invisible. The candidate improves on this with normalized profiles, 100% stacked bars for tier composition, and a log-scale odds-ratio plot with confidence intervals. However, the driver profile says the top tier equals 1.0 even though recency is scaled to the one-time tier, and the regional mean bars start at 40, exaggerating small differences.\n\nText–visual synergy & insightfulness (+2/3): The baseline explicitly connects its comparison chart to the findings, but does not interpret the histogram or visualize language and regional comparisons. The candidate’s captions direct readers to cutoffs, segment profiles, and the small differences across languages and longitude bands. Some captions overstate what the figures show: the driver panels do not agree on the top three, and the segment map does not draw the priority quadrant or high-value boundary referenced in its caption. Total: +7/10.",
+          "score": 7
+        },
+        "readability": -3,
+        "analyticalDepth": 5,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Complex information (+2/4): The candidate’s labeled tables make the score, tier profiles, and model results easier to interpret than the baseline’s single-tier profile, though the incentive table is dense and the regression header is malformed. Flow (+1/3): The candidate progresses coherently from data and scoring to evidence and actions; the baseline is quicker to scan, and the candidate would benefit from an opening summary and corrected section references. Takeaways (+1/2): Explicit answers to the two questions and a clear warning against geographic targeting are stronger than the baseline’s generic conclusion. Concision (−1/1): Several captions, findings, and operating principles repeat numbers and claims already presented.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds adjacent-tier comparisons, univariate and adjusted views, uncertainty estimates, validation diagnostics, and language and geography tests where the baseline largely offers one tier profile and descriptive claims. Reasoning and evidence (+1/3): The data grain and assumptions are more transparent, but quota matching is by construction, and regressing score-defined tiers on score inputs explains the rubric, not observed transitions or causal levers; cross-validation does not fix that. The language and geography tests support no detectable differences, not proof of noise or random coordinates. Practical grounding (+1/2): Behavior-based segments offer more usable targeting hypotheses than the baseline’s unsupported German emphasis, but the medium-segment rules can overlap or leave gaps as written, and some action rationales misstate their own numbers (159 versus 99 days is 60 days, not 92). Impact (0/1): The candidate gives more specific intervention hypotheses, but neither report substantiates likely incremental lift or proposes a controlled test to measure it.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline’s single language bar chart is clean and labeled, but its small type and decimal rate axis make the percentage in the text less immediate. The candidate generally uses readable typography, clear legends, and consistent tier colors across figures. Crowded labels on the driver and segment plots, and inconsistent component colors across the two weight panels, keep it short of full marks. Chart appropriateness & accuracy (+2): The annotated histogram, log-scale odds-ratio plot with confidence intervals and a reference line at 1, and 100% stacks suit their respective tasks. The baseline’s zero-based bar chart is also appropriate for comparing a single rate. The candidate’s regional mean bars start at 40, exaggerating small gaps, and the driver-profile axis says the top tier equals 1.0 even though the recency series is scaled to the one-time tier. Text–visual synergy & insightfulness (+2): The baseline clearly explains its German bar, but offers no visual support for its other sections. The candidate’s captions guide readers through tier cuts, driver contrasts, and similar tier mixes across languages and longitude bands. However, the driver caption says the two panels agree on the top three even though completion ranks much lower in the univariate panel, and the segment caption refers to a high-value boundary that the bubble map does not draw. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 7
+      }
+    ],
+    "completeness": 20,
+    "accuracy": 50,
+    "insightfulness": 0,
+    "rubric": 28.94736842105263,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 47.368421052631575
+  }
+}

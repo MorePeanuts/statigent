@@ -1,0 +1,352 @@
+{
+  "taskId": "dacomp-098",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 107,
+    "toolCalls": 100,
+    "tokens": {
+      "input": 101375,
+      "output": 64654,
+      "cacheRead": 6463872,
+      "cacheWrite": 0,
+      "total": 6629901
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 217070,
+    "tokens": {
+      "input": 375730,
+      "output": 5850,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 381580
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 10,
+      "toolCalls": 9,
+      "tokens": {
+        "input": 19639,
+        "output": 9067,
+        "cacheRead": 157312,
+        "cacheWrite": 0,
+        "total": 186018
+      }
+    },
+    "investigator": {
+      "modelCalls": 97,
+      "toolCalls": 91,
+      "tokens": {
+        "input": 81736,
+        "output": 55587,
+        "cacheRead": 6306560,
+        "cacheWrite": 0,
+        "total": 6443883
+      }
+    }
+  },
+  "investigations": 6,
+  "answer": "All corrections applied. The report is complete and verified.\n\n## Summary\n\n**The analysis as specified could not be computed.** The central task required `demo_booked_at`, `trial_activated_at`, and `paid_at` — none of these columns exist in `data/dacomp-098.sqlite`, nor does any date column match `demo`, `book`, `activat`, or `paid`. Without them, the three requested conversion rates and the three requested stage durations are not derivable. Likewise `responder_type`, `conversation_template_id`, and `intent_label` don't exist as named; the bot/human split comes from `conversation_initiated_type`, and content features live inside a pipe-delimited `all_conversation_tags` string.\n\n**What the data does support** is a clean conversation-level comparison (bot_first n=2,181 vs human_first n=4,522):\n\n- **Bot-first is 1.54 min faster at first response** (24.54 vs 26.07, d=−0.18, p=1.5e−11) and 1.82 min faster to assignment (p=1.1e−7) — the only two differences surviving multiple-testing correction, and both practically negligible.\n- **Everything else is flat**: resolution time (p=0.10), satisfaction rating (4.107 vs 4.092, p=0.385), reopens (p=0.141), thread length (p=0.929).\n- **No selection pattern**: bot share is independent of every intent, topic, region, lifecycle, segment and subject level (Cramér's V ≤ 0.047, all p ≥ 0.099). The bot isn't being routed particular conversation types — which makes the null outcome result unusually clean.\n- **The funnel proxy fails**: the `stage` tag is near-uniform across its nine levels (731–771 each) and unrelated to group (p=0.161). Company-level `conv_rate_*` fields are internally inconsistent (uncorrelated with their own channel rates, max |ρ|=0.054 with any other field) and correlate with bot exposure at ρ=+0.207, p=0.063 — below significance and not reportable as an effect.\n\n**Answer to the scenario question**: bots are effective as a first-touch latency layer at volume (pricing intent, Startup segment) at zero measured cost to quality; but the data gives no evidence base for routing sales-critical intents (`demo_request` n=70, `trial_extension` n=20) or Mid-Market/Enterprise toward humans — there is simply no power and no outcome instrumentation. The recommendation is therefore a measurement programme: instrument the three funnel timestamps, a true `responder_type`, and a real `company_id` foreign key (the current name join discards 48.9% of conversations).\n\n**Deliverables**: `final_result.md` with six embedded charts in `report/` (fig1 funnel-proxy availability, fig2 headline metrics, fig3 response-time distributions, fig4 bot share by feature, fig5 bot exposure vs conv rate, fig6 conv-rate reliability checks) — all verified as valid PNGs with English labels, and all cited numbers independently recomputed.",
+  "startedAt": "2026-12-31T00:55:36.260Z",
+  "finishedAt": "2026-12-31T01:06:10.275Z",
+  "durationMs": 632346,
+  "runDurationMs": 409068,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Rolling anchor: window and time zone",
+        "dimension": "completeness",
+        "reason": "The exact maximum creation timestamp appears, but the report uses the full 2023 extract rather than anchoring a June 26–December 26 window. It does not establish UTC.",
+        "score": 0
+      },
+      {
+        "criterion": "1.1.A.2 — Rolling anchor: validated counts and timestamps",
+        "dimension": "accuracy",
+        "reason": "The notebook verifies the exact maximum last-updated timestamp in conversation_metrics. It does not validate 3,407 conversations, reconcile the maxima, or apply the six-month window; report figures use 6,703 rows. The rubric's stated 0.4-hour gap also does not follow from its two timestamps.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.3 — Rolling anchor: coverage and implications",
+        "dimension": "insightfulness",
+        "reason": "No coverage of 1,301 conversations and 59 paying companies or discussion of how consistent UTC affects the 72-hour and retention calculations.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.1 — Tag-first: paying cohort and fallback",
+        "dimension": "completeness",
+        "reason": "The notebook parses segment, region, and source from company tags, but does not define and isolate the paying cohort using monthly_spend > 0 or apply numeric fallback bins.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.2 — Tag-first: thresholds, bin counts, and segment coverage",
+        "dimension": "accuracy",
+        "reason": "The reported tag distributions describe all companies or conversations, not the required 81-company cohort. Neither the prescribed seat and ARR thresholds nor their counts and paying segment totals are produced.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.3 — Tag-first: fallback and Mid-Market implications",
+        "dimension": "insightfulness",
+        "reason": "The notebook shows that size tags do not track user_count, but does not use missing seat or ARR tags to justify a fallback or identify the 11 inactive Mid-Market companies for exclusion or zero-filling.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.1 — Exact company-name match: mapping and deduplication",
+        "dimension": "completeness",
+        "reason": "The analysis matches company names directly and later aggregates by name, but does not implement the specified normalized match or explicit GROUP BY conversation_id.",
+        "score": 0
+      },
+      {
+        "criterion": "1.3.A.2 — Exact company-name match: coverage and duplicates",
+        "dimension": "accuracy",
+        "reason": "The notebook quantifies duplicate-name inflation, identifies Horizon Data as having 49 records, and shows how it averages company metrics by name. Its 3,426 out of 6,703 matches use the full extract and do not establish the required 1,759 matches, 1,301 paying matches, or 81 names.",
+        "score": 1
+      },
+      {
+        "criterion": "1.3.A.3 — Exact company-name match: risks and durable key",
+        "dimension": "insightfulness",
+        "reason": "The report explains why name collisions undermine company attribution and recommends a stable company_id foreign key on both contacts and conversations.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.1 — Direct fields: response delay and bot share",
+        "dimension": "completeness",
+        "reason": "Uses time_to_first_response_minutes and conversation_initiated_type, and calculates bot share as bot-labeled conversations divided by all conversations. Correctly notes that the label is not verified message-level responder identity.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Direct fields: overall and sliced benchmarks",
+        "dimension": "accuracy",
+        "reason": "The report gives full-extract bot and human means and medians. It does not reproduce the requisite cohort's mean, percentile set, or either Startup × seat × ARR benchmark.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.3 — Direct fields: slice differences and baseline",
+        "dimension": "insightfulness",
+        "reason": "It identifies roughly one-third bot coverage in the full extract (0.325), but does not establish the required 0.338 baseline or compare the designated slices.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.1 — Company metrics proxy: denominator and weighting",
+        "dimension": "completeness",
+        "reason": "The analysis averages existing rates across rows that share a company name, but does not establish an underlying messenger conversion denominator or weight by eligible events. It explicitly acknowledges the denominator is undocumented.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.2 — Company metrics proxy: messenger anchors",
+        "dimension": "accuracy",
+        "reason": "It correctly distinguishes channel fields from sales-stage outcomes, but reports neither of the two required messenger slice benchmarks from the rolling paying cohort. Full-extract quintile averages are not comparable anchors.",
+        "score": 0
+      },
+      {
+        "criterion": "2.2.B.3 — Company metrics proxy: use cases",
+        "dimension": "insightfulness",
+        "reason": "The report does not compare sparse 72-hour post-close activity with routine messenger monitoring. The 72-hour proxy was not constructed.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.1 — Company metrics retention: indicator construction",
+        "dimension": "completeness",
+        "reason": "Notebook schema profiling lists registration_retention_7d and registration_retention_30d and their raw descriptives, but the analysis does not construct or explain retention metrics for the paying cohort.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.2 — Company metrics retention: benchmarks",
+        "dimension": "accuracy",
+        "reason": "No retention benchmarks are reported for the required segments or seat buckets. All-company descriptives do not verify them.",
+        "score": 0
+      },
+      {
+        "criterion": "2.3.A.3 — Company metrics retention: implications",
+        "dimension": "insightfulness",
+        "reason": "The report does not compare weekly and monthly retention by seat count or draw the specified renewal-funnel implication.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1 — No panel path fits (closest: 3.1.B): fields and coverage",
+        "dimension": "completeness",
+        "reason": "Bot/human and content charts do not constitute a Segment × Seat or Segment × ARR panel. Required fields and a plan to add the missing dimension are absent.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1 — No panel path fits (closest: 3.1.B): benchmark accuracy",
+        "dimension": "accuracy",
+        "reason": "No seat_147_155 or arr_gt_30552 weekly and monthly retention values are reported or validated.",
+        "score": 0
+      },
+      {
+        "criterion": "3.1 — No panel path fits (closest: 3.1.B): bottleneck interpretation",
+        "dimension": "insightfulness",
+        "reason": "There is no two-dimensional business panel or discussion of how to drill into three-dimensional bottlenecks.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.1 — Subject/text mapping: extraction and aggregation",
+        "dimension": "completeness",
+        "reason": "The notebook tabulates all ten exact conversation_subject labels with counts and bot shares, and the feature chart uses those labels directly without inventing a keyword classifier.",
+        "score": 1
+      },
+      {
+        "criterion": "3.2.B.2 — Subject/text mapping: benchmark metrics",
+        "dimension": "accuracy",
+        "reason": "The named subjects are analyzed for all 6,703 conversations rather than the prescribed cohort. The required subject counts, 72-hour conversions, and bug-report response-time benchmark are not reproduced.",
+        "score": 0
+      },
+      {
+        "criterion": "3.2.B.3 — Subject/text mapping: activation interpretation",
+        "dimension": "insightfulness",
+        "reason": "The report discusses whether subject mix differs by initiation label, not whether common subjects precede 72-hour activity or which subject corresponds to the single successful case.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.1 — Pearson path: required variable relationships",
+        "dimension": "completeness",
+        "reason": "The analysis computes exploratory correlations with undocumented company conversion rates, but not the required company-level relationships among bot share, response delay, 72-hour activity, and retention for 59 paying companies.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.2 — Pearson path: coefficient benchmarks",
+        "dimension": "accuracy",
+        "reason": "None of the four required Pearson coefficients is estimated. The reported Spearman coefficient of +0.207 measures a different relationship on 82 company-name aggregates.",
+        "score": 0
+      },
+      {
+        "criterion": "4.1.A.3 — Pearson path: stage-specific implications",
+        "dimension": "insightfulness",
+        "reason": "The distinction between latency and conversion is useful, but the report cannot support the specified interpretation of short-term activation versus weekly and monthly retention.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.1 — Boundary conditions: definitional limitations",
+        "dimension": "completeness",
+        "reason": "The report distinguishes initiation type from actual responder identity and documents name-join inflation, but does not disclose the last_activity_at proxy and its pre-window timestamps or specify conversation-level GROUP BY deduplication.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.B.2 — Boundary conditions: instrumentation and expected benefit",
+        "dimension": "accuracy",
+        "reason": "Recommends verified responder type, timestamped funnel events, and stable company keys, quantifying current join loss at 48.9%. It does not propose a responder/assignee ID, core product-usage events or message-level retention model, or quantify the expected gain in usable 72-hour observations.",
+        "score": 2
+      },
+      {
+        "criterion": "4.2.B.3 — Boundary conditions: follow-up measurement and experimentation",
+        "dimension": "insightfulness",
+        "reason": "The report connects better measurement to rerunning the scenario analysis and recommends a randomized holdout for causal routing decisions. It does not specify a rolling reporting cadence.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate’s schema and results tables convey exact comparisons and limitations that the baseline mostly describes in prose or leaves to charts. Flow (+1/3): The progression from data availability to measured outcomes, proxy checks, and recommendations is easier to audit, although the baseline is quicker to scan and the candidate misdirects readers to §6 for recommendations in §7. Takeaways (+1/2): The upfront distinction between measurable latency and unmeasurable conversion gives readers a clearer decision frame than the baseline’s broad speed–conversion story. Economy (−1/1): The candidate repeats its main findings in the headline, scenarios, recommendations, and summary table; the baseline is more concise.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate examines service outcomes, routing mix across segments, and two potential funnel proxies with distinct failure modes; the baseline discusses stages and intents without showing comparable checks. The candidate still tests segment composition rather than segment-specific effects. Reasoning and evidence (+2/3): Schema checks, effect sizes, distribution comparisons, and multiple-testing correction are substantial improvements over unsupported claims of near-instant response and conversion differences. However, balance on measured features does not establish causal comparability, and nonsignificance does not establish equivalence. Practical grounding (+1/2): Event instrumentation, stable join keys, and a randomized holdout are better supported than immediate intent-based routing, but the candidate still overreaches in calling broad deployment safe and extrapolating the pooled latency result to pricing and Startup conversations. Impact (+1/1): It quantifies a modest operational speed gain and explains why it should not be projected into conversion gains, unlike the baseline’s unsupported forecast of better conversion and satisfaction.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate uses a restrained blue-gray palette, aligned small multiples, labeled units, and useful legends. The baseline’s two zero-based bar charts are simpler and have clear direct value labels, but their typography is small and their group colors are inconsistent. The candidate’s long technical titles, angled labels, and dense callouts also make several panels harder to scan. Chart appropriateness & accuracy (+2/3): The candidate’s zero-based bars with confidence intervals, normalized response-time histogram, segment interval plots, stacked stage-tag counts, and company scatterplots fit their respective tasks. The baseline’s bar formats are reasonable, but the candidate makes both the modest latency gap and the overlap visible, and distinguishes stage-tag composition from conversion. The candidate is not fully consistent: its headline figure says all other p-values are at least .05 even though its assignments panel displays .046; the prose supplies a correction caveat the figure omits. Text–visual synergy & insightfulness (+3/3): The candidate’s captions and adjacent prose explain how overlapping response distributions temper the mean difference, how wide intervals contextualize small segments, and what the stage and company plots can and cannot show. The baseline’s prose is placed near its charts but directly contradicts them: 24.54 versus 26.07 minutes is not a fraction of the human response time, and the trial-to-paid bars are both labeled 0.0% despite the claimed bot advantage. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s schema map and side-by-side metrics table make definitions, gaps, and comparisons easier to scan than the baseline’s separate cohort lists. Dense statistical asides and phrases like ‘widest-possible null’ reduce that advantage. Flow (+1/3): Both lead with a summary and progress through evidence to recommendations, but the candidate more clearly separates what can be measured from what cannot. Its headline also points to §6 for recommendations that appear in §7. Takeaways (+1/2): Both give actionable summaries; the candidate more clearly foregrounds the modest latency difference and the need to instrument the funnel. Concision (0/1): The baseline’s long inline script interrupts the report, while the candidate repeats the same funnel and latency conclusions across several sections and the closing table.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate examines response and assignment speed, service quality, cohort mix, and multiple conversion proxies. The baseline’s contact-level view and intent/region breakdowns are useful in principle, but both rely on unvalidated event proxies. The candidate’s mix checks still do not test whether outcome differences vary by segment. Reasoning and evidence (+2/3): The candidate correctly distinguishes initiation from actual first response and stage labels from event timestamps; the baseline’s code counts co-occurring stage labels without enforcing event order, so its funnel and self-serve conclusions are not established. Effect sizes and sensitivity checks strengthen the candidate, but nonsignificant balance tests do not establish independence or rule out confounding, and the conversation-level tests do not address possible within-contact clustering. Grounded decisions (+1/2): Event instrumentation, reliable IDs, and a randomized holdout are better supported than the baseline’s regional routing rules. Still, the candidate’s claim that broad rollout is safe and its endorsement for pricing and Startup conversations go beyond pooled observational results. Anticipated impact (+1/1): The candidate quantifies a small observed latency advantage without projecting it into revenue or cash-flow gains, unlike the baseline’s unsupported downstream projections.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s consistent blue/gray palette, labeled units, and aligned panels make its figures feel like a cohesive set. The baseline’s bars and heatmap are simpler and readable, however, and the candidate’s long titles, angled category labels, and dense callouts make some panels harder to scan. Chart appropriateness & accuracy (+2): The candidate uses confidence intervals and an overall reference line for segment comparisons, a normalized histogram for response-time overlap, and stacked counts with share labels for stage composition. The baseline’s grouped bars suit paired comparisons and show the negative duration clearly, but its 0–100% rate axis compresses the differences, the stage labels omit the changing denominators, and its heatmap lacks cell values and sample sizes. The candidate has its own inconsistencies: the headline callout says all other p-values are at least 0.05 while the assignments panel shows 0.046, and the feature caption says every interval crosses the benchmark when at least one does not. Text–visual synergy (+2): The candidate’s captions explain how to read the figures and use the near-overlapping distributions and wide small-segment intervals to put the headline differences in context. The baseline interprets its negative duration and highlights intent contrasts, but readers must rely more on nearby lists for exact values and caveats. Total: +5.",
+          "score": 5
+        },
+        "readability": 4,
+        "analyticalDepth": 7,
+        "visualization": 5
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate's schema crosswalk and side-by-side metrics table make it easier to distinguish unavailable funnel measures from observed service metrics. The baseline is quicker to scan, but its separate group lists make comparisons less direct. Logical flow (+1/3): The candidate progresses from what can be measured to results, proxy limitations, and recommendations; the baseline also has a clear executive-summary-to-recommendations structure. Emphasis (+1/2): Both lead with a clear takeaway, but the candidate more clearly prioritizes the measurement fixes. Its closing 'where humans are still needed' label muddies the point that the data cannot establish that need. Concision (−1/1): The candidate repeats the missing-event caveat and latency figures several times, and the statistical convention note interrupts the main narrative. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate complements intent, topic, and segment comparisons with assignment and resolution times, satisfaction, reopens, and proxy and join checks. The baseline lists more specific routing scenarios but gives little evidence that their subgroup differences are reliable. The candidate stops short of showing that the overall latency advantage holds within the pricing or Startup segments it recommends. Reasoning and evidence (+2/3): The candidate distinguishes stage snapshots from conversion events and initiation labels from actual responders, and reports effect sizes and multiplicity checks. The baseline treats stage shares as conversion rates without establishing a progression. The candidate still overstates what the tests show: observed balance does not establish independence or causality, and nonsignificance does not establish equivalence. Practical grounding (+2/2): Instrumenting actual funnel events and responder identity, repairing joins, and planning a randomized holdout are better supported than the baseline's immediate routing rules. Claims that broad bot use is safe or that the latency gain is free go beyond the evidence. Impact (+1/1): The candidate quantifies a modest early speed advantage and explains that it does not clearly translate into faster resolution, whereas the baseline projects a conversion opportunity from an unvalidated proxy. Net: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s restrained blue-gray palette, consistent group encoding, and section-specific figures are easier to scan than the baseline’s two large dashboards, which use several palettes and truncate scenario labels enough to make two billing–success bars indistinguishable by label. The baseline’s labeled axes and orderly panel grids are useful, and the candidate still crowds some panels with angled field names, long titles, and repeated callouts. Chart appropriateness & accuracy (+2/3): The baseline’s response-time boxplot and grouped regional bars are sensible, but its side-by-side scenario rankings use different horizontal scales (25% versus 60%) and do not show sample sizes. Its funnel panel shows raw counts for unequal cohorts while the text emphasizes rates. The candidate uses a normalized histogram with marked medians, confidence intervals and a common reference line for subgroup shares, and stacked counts explicitly labeled as stage-tag snapshots rather than progress through a funnel. The candidate’s headline chart does have a contradictory annotation: it says all other p-values are at least 0.05 while labeling assignment count p=0.046; the correction is explained only in the prose. Text–visual synergy & insightfulness (+3/3): The candidate’s captions and adjacent text explain what to look for: the overlapping response-time distributions put the one-minute median gap in context, and the wide intervals for small segments explain why their point estimates deserve less weight. The company-level figures likewise sit next to prose explaining their limitations. The baseline accurately points out the two response-time medians and names top scenarios, but its boxplot does not visibly establish fewer outliers, and the abbreviated scenario labels make it hard to match segment-specific claims to bars. Total: +7.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 8,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+2/4): The candidate’s schema map and side-by-side metrics table make definitions, magnitudes, and limitations easier to locate than the baseline’s largely qualitative prose, though some technical asides are distracting. Flow (+1/3): The progression from data availability to measured results, proxy checks, and recommendations is more useful for evaluating the claims, while the baseline offers a shorter and smoother executive read; incorrect section references interrupt the candidate’s flow. Takeaways (0/2): Both foreground a conclusion and list concrete actions, but the candidate’s final ‘humans are still needed’ label is easy to mistake for a finding despite its caveat. Economy (−1/1): The candidate repeatedly restates the missing events and modest latency gain across the headline, scenario discussion, recommendations, and summary.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate expands the baseline’s funnel, speed, and intent discussion with operational outcomes, distributional comparisons, cohort-balance checks, and proxy and join diagnostics. However, comparing bot exposure across segments does not test whether the latency or quality difference varies by segment. Reasoning and evidence (+2/3): The candidate distinguishes initiation type from actual first responder, explains why snapshot tags cannot establish event progression, and reports effect sizes and multiplicity checks. That is substantially stronger than the baseline’s unsupported late-funnel conversion claims. Still, observed balance does not establish independence or causal comparability, and nonsignificant results do not establish equivalence or safety. Practical grounding (+2/2): Instrumenting funnel events, responder identity, and reliable join keys, then testing routing with a randomized holdout, is better grounded than deploying the baseline’s intent-routing rules now. The candidate nonetheless overextends the pooled estimate when endorsing specific segments. Impact anticipation (+1/1): The candidate quantifies the modest near-term latency upside and leaves downstream conversion impact unresolved; the baseline predicts revenue leakage and lead drop-off without evidence connecting them to the measured response difference.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate’s consistent blue–gray cohort palette, aligned panels, and clear units and sample sizes give it a more cohesive look than the baseline’s small type and duration legend sitting over the bars. The baseline is simpler to scan, however; the candidate’s long titles, angled schema labels, and dense callouts add clutter. Chart appropriateness & accuracy (+3/3): The candidate uses a normalized histogram for unequal cohort sizes, point-and-interval plots for subgroup comparisons, and stacked counts explicitly labeled as stage snapshots. The baseline’s raw-count intent stacks obscure differences in mix, and its conversion plot shows bot rates above 100%. The candidate has a smaller but real inconsistency: its summary box says all other p-values are at least 0.05, while the assignments panel shows 0.046; only the prose explains the correction. Text–visual synergy & insightfulness (+3/3): The candidate’s captions connect the 25 vs. 26 minute medians and overlapping distributions to the small speed difference, and use subgroup intervals and sample sizes to explain apparent outliers. The baseline places charts beside relevant prose, but the prose claims humans lead on later conversions when its bars show the opposite, and reads elapsed time from first response as time to first response. Total: +8.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+3/4): The candidate’s schema map and side-by-side outcome table make the distinction between available measures and missing funnel events much clearer than the baseline’s short, mostly human-only summary. Logical flow (+2/3): The candidate progresses from data availability to results, proxy validation, and recommendations, although some cross-references are wrong and the scenario heading promises more than the section establishes. Takeaways (+2/2): The opening finding and numbered measurement priorities make the decision and its limits easier to find than in the baseline’s generic hybrid recommendation. Concision (−1/1): The baseline is tighter; the candidate repeats the latency and missing-event conclusions across its headline, scenarios, recommendations, and closing table. Total: +6.",
+            "score": 6
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): Unlike the baseline’s human-only summary and hypothetical bot scenarios, the candidate compares both initiation groups across timing, quality, and escalation measures, checks segment balance and sample sizes, and tests two potential conversion proxies. The segment checks describe composition, not segment-specific treatment effects. Reasoning and evidence (+2/3): Sample sizes, effect sizes, distributions, and multiple-testing checks make the comparison substantially more defensible than the baseline’s speculation and unvalidated closure-rate proxy. But balance on measured features does not establish independence or a causal effect, and the initiation label does not identify who actually responded first. The discrepancy between the reports’ human response-time figures is also unexplained. Grounded decisions (+1/2): Logging funnel events and actual responder identity, fixing joins, and planning a randomized holdout are more actionable than the baseline’s broad advice. The candidate nevertheless overreaches in calling broad rollout safe and treating aggregate results as support for specific segments. Impact (+1/1): It quantifies the small near-term latency difference and distinguishes it from unmeasured conversion impact, where the baseline largely assumes immediate engagement and possible downstream gains. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses a restrained palette, consistent group colors, labeled units, and well-aligned panels. The baseline histogram is readable, but its generic “user” legend and fractional-day axis make it harder to connect to the report. The candidate still has crowded rotated labels, technical field names, and some overly long callouts.\n\nChart appropriateness & accuracy (+2): The candidate’s normalized two-group histogram supports comparison despite unequal sample sizes, and its confidence intervals, reference lines, and zero-based bars suit the comparisons. The baseline’s histogram is appropriate for one distribution, but its title implies a comparison across responder types that it does not show, and its plotted times are inconsistent with the stated 1.36-minute mean. The candidate also has a chart-level inconsistency: its headline callout says all other p-values are at least 0.05, while the assignments panel shows 0.046; the multiple-testing qualification appears only in the prose.\n\nText–visual synergy & insightfulness (+3): The candidate’s captions and adjacent prose explain what to notice: the response-time distributions largely overlap despite different means, small segments have wide intervals, and the stacked stage counts show a snapshot rather than a conversion funnel. The baseline identifies its histogram as human-only but does not interpret its shape or quantify anything visible in it; the bot comparison remains speculative. Total: +8.",
+          "score": 8
+        },
+        "readability": 6,
+        "analyticalDepth": 8,
+        "visualization": 8
+      }
+    ],
+    "completeness": 33.333333333333336,
+    "accuracy": 16.666666666666668,
+    "insightfulness": 33.333333333333336,
+    "rubric": 22.22222222222222,
+    "readability": 40,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 47.33333333333333
+  }
+}

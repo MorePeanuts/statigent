@@ -1,0 +1,388 @@
+{
+  "taskId": "dacomp-082",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 79,
+    "toolCalls": 82,
+    "tokens": {
+      "input": 68171,
+      "output": 46199,
+      "cacheRead": 3219968,
+      "cacheWrite": 0,
+      "total": 3334338
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 167651,
+    "tokens": {
+      "input": 247444,
+      "output": 6269,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 253713
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 12,
+      "toolCalls": 18,
+      "tokens": {
+        "input": 17611,
+        "output": 10699,
+        "cacheRead": 210304,
+        "cacheWrite": 0,
+        "total": 238614
+      }
+    },
+    "investigator": {
+      "modelCalls": 67,
+      "toolCalls": 64,
+      "tokens": {
+        "input": 50560,
+        "output": 35500,
+        "cacheRead": 3009664,
+        "cacheWrite": 0,
+        "total": 3095724
+      }
+    }
+  },
+  "investigations": 3,
+  "answer": "The 2.6× and 16× claims are correct. The report is complete and verified.\n\n**Delivered:** `/workspace/final_result.md` with 9 charts in `charts/` and model tables in `data_processed/`.\n\n**What the re-evaluation found:**\n\nThe premise was right — `completion_rate` and `efficiency_score` alone were misleading, but not for the reason one might expect. The `qualtrics__channel_performance` table containing those two metrics **cannot be reconciled to the response-level data at all** (3,580 responses vs 124,740 after de-duplication; two of its five channels don't exist in the survey schema; `market_share` sums to 1.08), and it ranks SMS ahead of email on completion — the opposite of the response-level evidence. So I demoted it to a comparison artifact rather than the model's foundation.\n\nBuilding the model on the de-duplicated survey channel counts plus the contact lifecycle ladder inverted the ranking:\n\n- **Email is the cheapest completion** — index cost 1.6015 vs 4.0038 for SMS and 14.6729 for social media — and it wins in **all three** project categories (0.5802–0.6397), so the advantage is not a pooling artifact.\n- **Social media's headline 10.2% is a mix illusion**: at the survey-wide category mix it drops to 5.7%, and to 3.9% on a high-rate mix. The evaluation-heavy mix it sits on flatters it.\n- **Value is extremely concentrated**: top 10% of contacts = 49.46% of completions, bottom 40% = zero. This is where the real lever is.\n\n**Recommendation: 53/42/5 → 85/15/0 (email/SMS/social), +16.3% forecast at unchanged budget** (range +9.7% to +41.8% depending on the saturation assumption).\n\nTwo things I deliberately did *not* paper over. First, the honest forecast is a **range, not a point estimate** — the data show a *positive* rate-vs-exposure slope, so the α=0.7 saturation penalty is my assumption, not a fit; that's why the report quotes +16.3% to +18.5% as central and flags that the true response may be closer to linear. Second, the email-first conclusion rests **solely** on the survey channel counts, while two independent signals (the `channel_performance` table and the contact ladder's sent→complete rate, 0.2596 vs 0.2157) favour SMS. I resolved that in favour of the evidence that reconciles exactly, but flagged it as the plan's single largest decision risk, with the cost of the hedge quantified (~1,000–2,000 completions) — because the three tables cannot be joined, so this cannot be settled from the data alone.\n\nI also ranked a larger lever above the reallocation itself: **58,859 responses (47.2% of volume) are `uncategorized` at 0.3845** — fixing that attribution alone is worth ~14,120 completions, more than the entire channel swap.",
+  "startedAt": "2026-12-30T23:13:26.241Z",
+  "finishedAt": "2026-12-31T01:30:28.444Z",
+  "durationMs": 1369616,
+  "runDurationMs": 297429,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Full mapping: table roles and fields",
+        "dimension": "completeness",
+        "reason": "The inventory covers the three table grains, performance and lifecycle fields, all survey count sources, and the provenance and availability of duration and timestamp fields.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Full mapping: channel mapping and recalculation",
+        "dimension": "accuracy",
+        "reason": "The trajectory correctly sums email, SMS, and social media fields and inspects each residual source, but never implements the required four-source web mapping or uses snapshot metrics or analogous averages for mobile.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.3 — Full mapping: attribution implications",
+        "dimension": "insightfulness",
+        "reason": "The report explains how missing mobile attribution and an unidentified residual bucket limit the model to three channels. It does not assess the ambiguity of the required web mapping because it does not adopt it.",
+        "score": 0.5
+      },
+      {
+        "criterion": "1.2.A.1 — Anchor reconciliation: metric coverage",
+        "dimension": "completeness",
+        "reason": "The verification covers snapshot completions, rates, efficiency and market share; category-by-channel response and completion counts; and contact email/SMS totals.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — Anchor reconciliation: verified values",
+        "dimension": "accuracy",
+        "reason": "The trajectory correctly produces all five snapshot rows and the raw survey category and completion anchors, with uncategorized numerically matching the web proxy because the other components are zero. The final report nevertheless misstates snapshot completions as 1,770 rather than the verified 1,653.",
+        "score": 1.5
+      },
+      {
+        "criterion": "1.2.A.3 — Anchor reconciliation: baseline decision",
+        "dimension": "insightfulness",
+        "reason": "The report investigates the differences, identifies version duplication and mismatched source scopes, and explicitly states which baseline it uses. The verified snapshot metrics do not inform ROI or its budget constraints.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.1.A.1 — Direct aggregation: category-by-channel coverage",
+        "dimension": "completeness",
+        "reason": "The notebook and accompanying cross-tab aggregate responses and completions and calculate rates for every category and each available survey source.",
+        "score": 1
+      },
+      {
+        "criterion": "2.1.A.2 — Direct aggregation: reproducibility and anchors",
+        "dimension": "accuracy",
+        "reason": "The trajectory includes Pandas code and reproduces all raw anchor cells, with uncategorized equal to the numerical web proxy here. The final analysis intentionally uses the separately verified deduplicated counts instead.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.3 — Direct aggregation: category and budget implications",
+        "dimension": "insightfulness",
+        "reason": "It links email to research strength and retained SMS spend to evaluation. It identifies the large feedback residual but omits the web budget implications and calls feedback email-led without clearly qualifying that this is only among named sources.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2 fallback, closest to 2.2.A.1 — Inverse calculation: category fit method",
+        "dimension": "completeness",
+        "reason": "The alternative method explicitly standardizes channel rates over common category mixes, but uses channel-specific shares of responses rather than the required Bayes inversion of completion shares.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2 fallback, closest to 2.2.A.2 — Inverse calculation: numerical fit",
+        "dimension": "accuracy",
+        "reason": "The standardized completion rates are reproducible, but the requested completion-based category probabilities and web fit are not calculated; the response-based mix cannot verify those anchors.",
+        "score": 0.5
+      },
+      {
+        "criterion": "2.2 fallback, closest to 2.2.A.3 — Inverse calculation: fit implications",
+        "dimension": "insightfulness",
+        "reason": "The scenarios support email for research, SMS for evaluations, and limiting social to experiments. Web's feedback role is not assessed and the category-adjusted rates do not drive the allocation objective.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.A.1 — Completion-count proxy: methodology",
+        "dimension": "completeness",
+        "reason": "Lifetime completions serve as the value proxy and email/SMS counts measure channel contributions, but the email/SMS/tie/none primary-channel rule is not implemented.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.1.A.2 — Completion-count proxy: numerical verification",
+        "dimension": "accuracy",
+        "reason": "The 4,000 contacts, 14,076 lifetime completions, 8,138 email completions and 5,938 SMS completions are correct. Primary-channel LTV totals and shares are missing.",
+        "score": 1
+      },
+      {
+        "criterion": "3.1.A.3 — Completion-count proxy: decision implications",
+        "dimension": "insightfulness",
+        "reason": "The report identifies email's higher absolute contribution and more concentrated value among recipients, but does not translate this into a lifecycle value weight; the optimization assigns every completion equal value.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2 fallback, closest to 3.2.A.1 — Count binning: cohort coverage",
+        "dimension": "completeness",
+        "reason": "The alternative cohort analysis uses send-count quartiles and completion-count quantiles and reports channel contributions and cohort means, but it does not use the four specified completion bins.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2 fallback, closest to 3.2.A.2 — Count binning: cohort values",
+        "dimension": "accuracy",
+        "reason": "The notebook reproducibly calculates quartile and decile summaries and channel concentration, but provides neither the required bin-level email shares and averages nor the SQL results for those bins. The report also confuses the bottom-quartile mean contact rate with the pooled rate.",
+        "score": 0.5
+      },
+      {
+        "criterion": "3.2 fallback, closest to 3.2.A.3 — Count binning: cohort strategy",
+        "dimension": "insightfulness",
+        "reason": "It recommends prioritizing highly engaged contacts and quantifies concentration, but does not verify stronger email preference in the specified high-value cohort or test incremental targeting gains.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1 fallback, closest to 4.1.B.1 — ROI design: model definition",
+        "dimension": "completeness",
+        "reason": "The report defines a transparent alternative index of completions per assumed cost unit and a separate mix-adjusted variant. Neither integrates the performance snapshot, quality, and cohort value as model inputs, nor implements the specified linear index.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.1 fallback, closest to 4.1.B.2 — ROI design: calculated scores",
+        "dimension": "accuracy",
+        "reason": "The three-channel cost-index calculations are reproducible and internally consistent given their assumptions, but no five-channel normalized ROI or quality scores are computed. Survey responses are assumed to be send equivalents rather than measured sends.",
+        "score": 1
+      },
+      {
+        "criterion": "4.1 fallback, closest to 4.1.B.3 — ROI design: model sensitivity",
+        "dimension": "insightfulness",
+        "reason": "The analysis tests mix and elasticity assumptions, but no ROI weight sensitivity is tested. Scaling all channel costs together cannot test whether the ranking survives changes in relative costs.",
+        "score": 0.5
+      },
+      {
+        "criterion": "4.2.A.1 — Multi-model comparison: ranking coverage",
+        "dimension": "completeness",
+        "reason": "The report compares allocations under linear and saturating forecasts, but does not compare rankings from the rubric's linear and multiplicative ROI models.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.2 — Multi-model comparison: ranking differences",
+        "dimension": "accuracy",
+        "reason": "No expected five-channel rank differences, smoothing effects, or quality-weight adjustments are reproduced. Forecast elasticity is not a substitute for those ROI model parameters.",
+        "score": 0
+      },
+      {
+        "criterion": "4.2.A.3 — Multi-model comparison: final business ranking",
+        "dimension": "insightfulness",
+        "reason": "It supports email first, SMS for evaluation reach, and social for experiments, but leaves web and mobile out of the ranking and does not combine reach with a quantitative LTV measure.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.1.B.1 — Constrained optimization: objective and guardrails",
+        "dimension": "completeness",
+        "reason": "It holds total modeled budget constant and maximizes expected completions with an email cap and an SMS minimum. It does not maximize the specified ROI indices or impose the required mobile, social, and SMS floors.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.1.B.2 — Constrained optimization: solver and shares",
+        "dimension": "accuracy",
+        "reason": "The grid search produces a feasible 85/15/0 result under the alternative three-channel constraints, but not the required five-channel allocation. The report's 0.01 grid step also conflicts with the implemented 0.05 step.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.1.B.3 — Constrained optimization: business role of constraints",
+        "dimension": "insightfulness",
+        "reason": "The report explains how the email cap limits concentration and preserves SMS for evaluations and diversification. It does not address coverage or experimental funding via the specified mobile and social floors.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.2.A.1 — Volume/quality forecast: response formula",
+        "dimension": "completeness",
+        "reason": "The methods give a comparable baseline-scaled power law, but use survey counts and elasticities 1.0, 0.7 and 0.5 rather than the specified snapshot base and 0.8 elasticity.",
+        "score": 0.5
+      },
+      {
+        "criterion": "5.2.A.2 — Volume/quality forecast: results",
+        "dimension": "accuracy",
+        "reason": "The alternative three-channel forecast reproduces 37,527 baseline completions and projects 43,632 under the capped plan. It does not produce the required five-channel aggressive forecast or efficiency-weighted returns.",
+        "score": 1
+      },
+      {
+        "criterion": "5.2.A.3 — Volume/quality forecast: trade-offs and monitoring",
+        "dimension": "insightfulness",
+        "reason": "It explains projected volume gains through shifting spend to email and flags the concentration trade-off, but does not quantify a volume-versus-quality trade-off or specify monitoring for both.",
+        "score": 0.5
+      },
+      {
+        "criterion": "6.1.A.1 — Comprehensive report: coverage",
+        "dimension": "completeness",
+        "reason": "The structured report covers definitions, channel and category profiles, cohorts, modeling, allocation, forecasts, and limitations. Execution coverage is limited and a monitoring plan is absent.",
+        "score": 0.5
+      },
+      {
+        "criterion": "6.1.A.2 — Comprehensive report: consistency and reproducibility",
+        "dimension": "accuracy",
+        "reason": "The evidence includes transparent assumptions, reproducible notebook calculations and CSVs. The report nevertheless misstates snapshot completions, the optimization grid step, and the spend proxy, and suggests that relabeling unattributed responses would itself improve conversion.",
+        "score": 1
+      },
+      {
+        "criterion": "6.1.A.3 — Comprehensive report: execution roadmap",
+        "dimension": "insightfulness",
+        "reason": "The report sets business priorities and recommends an SMS hedge, but gives no phased migration, controlled pilot thresholds, or monitoring cadence.",
+        "score": 0.5
+      },
+      {
+        "criterion": "6.2.A.1 — Risk and sensitivity: assumptions identified",
+        "dimension": "completeness",
+        "reason": "It identifies missing attribution and join keys, inconsistent source scope, assumed costs and value, assumed elasticity, and data quality problems.",
+        "score": 1
+      },
+      {
+        "criterion": "6.2.A.2 — Risk and sensitivity: mitigations and examples",
+        "dimension": "accuracy",
+        "reason": "It proposes checking snapshot provenance, improving attribution, collecting category values and retaining SMS coverage, and compares elasticity scenarios. It does not systematically mitigate each risk, and the uniform cost sensitivity does not test relative-cost uncertainty.",
+        "score": 1
+      },
+      {
+        "criterion": "6.2.A.3 — Risk and sensitivity: iteration plan",
+        "dimension": "insightfulness",
+        "reason": "It explains why source choice could alter the SMS allocation and when new category-value data should trigger a rerun. It does not establish recurring recalibration, monitoring thresholds, or a validation schedule.",
+        "score": 1
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+1/4): The candidate’s tables and bold figures make the numerical comparisons easier to verify than the baseline’s mostly qualitative lists, though dense decimal precision and the mislabeled budget-share proxy make some figures harder to interpret. Flow (+1/3): The executive summary and progression from data checks to scenarios help readers follow the decision; the baseline is shorter and also well organized. Takeaways (+1/2): Both state a recommendation clearly, but the candidate makes the proposed shift and the rationale for retaining SMS easier to find. Concision (−1/1): The candidate repeats the allocation, forecast, and channel rationale across the summary, model, and action plan.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds category standardization, contact funnels and engagement cohorts, and fixed-budget saturation scenarios; the baseline names similar lenses but reports mostly qualitative rankings. Reasoning and evidence (+2/3): Deduplication, reconciliation checks, explicit denominators, and stated assumptions make the candidate much more auditable than the baseline’s unspecified ROI proxy. However, the candidate labels costs as per send while applying them to survey responses, and lifecycle value informs the narrative rather than entering the uniform-value objective. Practical grounding (0/2): The candidate gives a clearer allocation and a rationale for keeping SMS, but the 85/15/0 split is a planning scenario, not a validated spend recommendation. Its claimed robustness needs qualification: if email and SMS costs vary independently by ±50%, email at 1.5 and SMS at 1.0 reverse the pooled linear efficiency ranking. Fixing attribution also does not itself generate the claimed extra completions. Impact (+1/1): Unlike the baseline’s vague forecasts, the candidate quantifies how assumed saturation changes the direction and size of the benefit; these are conditional scenarios, not measured effects.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate uses larger, more readable labels, direct value annotations, and consistent channel colors where applicable. The baseline’s visible efficiency chart is clean and sorted, but its small angled labels make it slower to scan. The candidate’s dense heatmap labels and repeated chart-and-table pairs limit the improvement. Chart appropriateness & accuracy (+1): The candidate’s heatmap, 100% stacked bars, Lorenz curve, and zero-based forecast bars fit their respective tasks, while the baseline’s visible zero-based bar chart is also appropriate for ranking. The candidate loses ground for connecting unordered channels with a line, using dual-axis bars that invite comparisons across unlike scales, and plotting a 32.4% top-quartile completion rate against 30.27% in the accompanying table. Text–visual synergy & insightfulness (+3): The candidate’s captions explain concrete patterns, including how category mix affects pooled rates and how forecast gains vary by scenario. Its allocation and forecast visuals also make the recommendation easy to locate. The baseline provides clear takeaway sentences, but the visible efficiency chart shows SMS third and Social last, while the prose puts Social second and SMS among the least efficient. The other two baseline charts are referenced but not visible in the supplied material. Total: +7.",
+          "score": 7
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 7
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2): the candidate’s compact comparison tables and labeled assumptions are easier to scan than the baseline’s successive percentage lists. Flow (+1): the candidate leads with the decision and builds from data checks through modeling to caveats; the baseline’s long code block interrupts the path to next steps. Emphasis (+1): the candidate makes the proposed shift and its conditional upside immediately visible, although the baseline closes with a clearer implementation checklist. Concision (−1): the candidate repeats the allocation and forecast across the summary, model, and budget plan. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3): the candidate adds within-category rates, mix standardization, contact funnel and concentration analysis, and saturation scenarios. The baseline does provide explicit category allocations, which the candidate does not. Professional reasoning (+2): deduplicating survey versions, flagging incompatible source scopes, and refusing to assign residual traffic to web/mobile are material improvements over the baseline’s arbitrary composite and imputation. However, the candidate calls its unit costs per-send while applying them to response counts, equates cost-weighted completions with cost-weighted responses, and does not show enough of the saturation calibration to check the optima from the report alone; the baseline supplies executable code. Practical grounding (0): the SMS hedge reflects observed funnel differences, but the exact 85/15 split is not validated, uniform completion value means lifecycle value does not enter the objective, and fixing attribution alone cannot generate the claimed 14,120 completions. The baseline’s matched-control test is a stronger implementation safeguard. Impact (+1): the candidate shows how the direction and magnitude of modeled uplift vary with diminishing returns, versus the baseline’s single headline estimate, though these are conditional scenarios rather than validated forecasts. Total: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+1): The candidate’s direct labels, consistent channel colors across several figures, and clear forecast annotations make key values easier to scan. The baseline is clean and compact, but its main chart lacks direct values and its heatmap labels are hard to read on dark blue. The candidate also has low-contrast heatmap labels and some clutter from gridlines and repeated tables. Chart appropriateness & accuracy (+1): The candidate’s 100% stacked mix chart, Lorenz curve, and zero-based allocation and forecast bars fit their tasks better than the baseline’s redundant dual-axis overlay of ROI and proportional allocation. Both use effective heatmaps, but the candidate still uses several dual axes, and its quartile chart reports a 32.4% Q4 completion rate versus 30.27% in the adjacent table and text. Text–visual synergy & insightfulness (+2): The baseline’s commentary explains the rankings and category differences, but the candidate’s adjacent captions do more to guide interpretation: they connect channel mix to pooled rates, highlight concentration in the Lorenz curve, and explain the forecast range and capped recommendation. Some captions repeat the tables, and the lifecycle caption relies on the table for the start-to-complete comparison rather than showing it directly in the chart.",
+          "score": 4
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 4
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Concise presentation (+1/4): the candidate’s headline table, labeled denominators, and assumption table make a complex analysis easier to scan, although the baseline is much shorter and the candidate sometimes blurs proxy and observed budget. Organization (+1/3): the candidate progresses from data checks through segmentation and modeling to a decision, while the baseline has a clean but simpler findings-to-plan structure. Takeaways (+1/2): the candidate puts the exact proposed shift and its modeled upside up front; the baseline’s recommendation is clear but appears later. Economy (−1/1): the candidate repeats the allocation, forecast, and rationale across the summary, captions, model, and action plan.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate adds category stratification and standardization, contact funnels and cohorts, and allocation scenarios; the baseline largely compares pooled metrics. Evidence and reasoning (+2/3): deduplication, source reconciliation, and separation of contact-send from survey-response rates are substantial gains over the baseline’s unexplained efficiency measures. However, the candidate applies assumed per-send costs to response counts, leaving the forecast without a validated exposure denominator, and the uniform completion value leaves lifecycle findings outside the objective. Grounded decision support (+1/2): explicit cost assumptions and a diversification constraint improve on the baseline’s unsupported allocations, but the modeled shares are not observed spend, and fixing attribution alone cannot deliver the claimed 14,120 extra completions. Impact anticipation (+1/1): diminishing-return scenarios and an SMS hedge explain how outcomes might change, unlike the baseline’s unexplained 10–15% forecast; the candidate’s estimates are still conditional scenarios, not validated causal forecasts.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s readable titles, direct labels, and consistent channel colors across several figures make it easier to scan than the baseline’s single chart, whose small text, duplicate legend entries, and Chinese title in an English report weaken readability. The candidate still has low-contrast heatmap labels and some crowded legends. Chart appropriateness & accuracy (+2): The candidate uses a heatmap for segment comparisons, 100% stacked bars for channel mix, a Lorenz curve for concentration, and zero-based bars with a current-spend reference line for forecasts. The baseline’s shared axis nearly flattens response-efficiency differences, and its score line ranks email above SMS, opposite the accompanying table. The candidate is not flawless: several dual-axis charts invite comparisons between unlike bar heights, the volume chart connects unordered channels, and the engagement chart shows a 32.4% Q4 completion rate versus 30.27% in the text and table. Text–visual synergy & insightfulness (+3): The candidate places figures next to interpretations that call out category differences, concentration among the top 10% of contacts, and the range of forecast uplifts. The baseline mentions its chart but leaves it at the end and presents allocation and forecast findings only in text and tables.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): The candidate’s headline table, labeled denominators, and side-by-side scenarios make the evidence easier to inspect than the baseline’s largely qualitative narrative. However, calling the same split both a share of completions and a spend proxy obscures a key distinction. Logical flow (+1/3): The candidate builds from data reconciliation through segmentation and modeling to recommendations; the baseline is shorter and easy to navigate, while the candidate separates important caveats from the headline decision. Takeaways and actions (+1/2): Both give a clear allocation up front, but the candidate’s channel-by-channel action table better explains what to change and what to retain. Concision (−1/1): The candidate repeats the same allocation, forecast, and rationale across the summary, model section, captions, and action plan; the baseline is more economical. Total: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds category-stratified and standardized comparisons, contact funnel and paired-contact views, engagement cohorts, and saturation scenarios. The baseline mostly compares category volumes and one composite score. Reasoning and evidence (+2/3): Deduplicating survey versions, flagging incompatible source scopes, and separating missing LTV from poor performance improve substantially on the baseline’s unexplained score-to-budget conversion and zero ROI for untracked channels. But the candidate’s model values all completions equally, so lifecycle evidence informs the narrative and SMS floor rather than the optimization itself; its assertion that the allocation is invariant to costs is also stronger than showing email remains dominant. Practical grounding (−1/2): Despite explicitly labeling the cost indices as assumptions, the candidate applies putative per-send costs to observed responses, which are not sends, and presents the resulting shares as current spend. That makes its precise budget prescription and uplift less decision-ready than advertised. It also conflates fixing attribution with improving conversion: relabeling uncategorized responses would not itself add completions. The baseline’s survey-count investment proxy is also weak, but it does not make equally specific spend and uplift claims. Impact anticipation (+0/1): The candidate gives more informative conditional scenarios and explains why SMS may merit a hedge, but the range spans different optimized plans rather than uncertainty around the recommended plan, and a positive observational exposure slope does not establish that scaling will be close to linear. The baseline offers only directional benefits; neither establishes the likely realized impact. Total: +5.",
+            "score": 5
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s larger typography, direct labels, and descriptive titles make the figures easier to scan than the baseline’s small, rotated labels and pie chart with overlapping zero-share labels. Some heatmap annotations have weak contrast, and repeated tables add bulk. Chart appropriateness & accuracy (+1): The candidate’s heatmap, 100% stacked mix chart, Lorenz curve, and grouped allocation bars suit their tasks; the baseline’s zero-based ROI bars are also appropriate. The candidate loses ground for repeated dual axes, a line connecting unordered channels, and a concrete chart–table mismatch: the top-quartile completion rate is 32.4% in the chart but 30.27% in the accompanying table. Text–visual synergy & insightfulness (+2): The baseline ties its figures to the channel ranking and proposed split, but the candidate’s captions and annotations do more to explain segment differences, completion concentration, and forecast sensitivity. The forecast’s reference line and uplift labels make the scenario comparisons especially easy to read. Total: +6.",
+          "score": 6
+        },
+        "readability": 3,
+        "analyticalDepth": 5,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Conveying complexity (+2/4): The candidate’s labeled tables and explicit denominators make the evidence easier to interpret than the baseline’s largely qualitative findings, though it conflates modeled spend share with completion share in key passages. Organization (+2/3): The candidate moves clearly from source reconciliation through segmentation to modeling and caveats; the baseline is easier to skim but does less to connect findings to its recommendation. Takeaway emphasis (+1/2): The executive summary gives the proposed shift, expected outcome, and scenario range upfront, while the baseline gives allocation percentages without a quantified outcome. Concision (−1/1): Repeated allocation tables, forecasts, and captions make the candidate unnecessarily long relative to the baseline. Total: +4.",
+            "score": 4
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate adds survey de-duplication, category standardization, contact funnels, engagement cohorts, and saturation scenarios; the baseline names categories and channels without showing comparable evidence. Reasoning and evidence (+2/3): The candidate reconciles counts, flags incompatible source denominators, and discloses assumptions, improving substantially on the baseline’s division-by-contact-count metric and interpretation of infinite ROI. But its model applies assumed per-send costs to observed responses rather than sends, and lifecycle evidence informs the SMS floor rather than entering the uniformly weighted objective. Grounded decision support (+1/2): The indexed allocation and SMS hedge are better motivated than the baseline’s unsupported splits, but neither actual spend nor exact optimal weights are established. The claimed cost robustness is overstated: if the stated ±50% cost bounds vary independently, email at 1.5 and SMS at 1.0 reverse the reported per-cost efficiency ordering. Relabeling unattributed responses would not itself generate completions. Impact anticipation (+1/1): The candidate quantifies how assumed diminishing returns change projected gains, whereas the baseline gives only a directional forecast. Those gains are illustrative scenarios, not validated causal effects. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The candidate’s readable titles, direct labels, consistent colors across related figures, and placement beside the relevant text make it easier to scan than the baseline’s single, compact grouped bar chart. The baseline does have clear axis titles and a legend. Dark heatmap cells make some labels hard to read, and the candidate sometimes duplicates charts with tables. Chart appropriateness & accuracy (+2): The annotated heatmap, 100% stacked mix chart, Lorenz curve, and zero-based forecast bars suit their respective comparisons. The baseline’s grouped bars are reasonable in principle, but they show SMS towering over email despite the text ranking email first, and leave reportedly infinite values indistinguishable from zero or missing. The candidate still uses several dual axes that invite misleading height comparisons, connects unordered channels with a line, and plots a 32.4% top-quartile completion rate where its table and caption report 30.27%. Text–visual synergy & insightfulness (+3): The candidate’s captions explain what readers should notice, from the category-specific weakness of social media to the concentration of completions and the range of forecast gains. The baseline relegates its chart to the end and does not explain its most prominent pattern or reconcile it with the narrative. Total: +8.",
+          "score": 8
+        },
+        "readability": 4,
+        "analyticalDepth": 8,
+        "visualization": 8
+      }
+    ],
+    "completeness": 75,
+    "accuracy": 55,
+    "insightfulness": 54.166666666666664,
+    "rubric": 59.523809523809526,
+    "readability": 20,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 67.71428571428571
+  }
+}

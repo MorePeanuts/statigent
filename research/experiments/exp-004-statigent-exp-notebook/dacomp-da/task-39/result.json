@@ -1,0 +1,256 @@
+{
+  "taskId": "dacomp-039",
+  "model": "deepseek/deepseek-flash",
+  "usage": {
+    "modelCalls": 55,
+    "toolCalls": 54,
+    "tokens": {
+      "input": 48731,
+      "output": 35510,
+      "cacheRead": 1425280,
+      "cacheWrite": 0,
+      "total": 1509521
+    }
+  },
+  "judgeUsage": {
+    "modelCalls": 11,
+    "durationMs": 149456,
+    "tokens": {
+      "input": 208189,
+      "output": 4712,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 212901
+    }
+  },
+  "roleUsage": {
+    "analyst": {
+      "modelCalls": 9,
+      "toolCalls": 10,
+      "tokens": {
+        "input": 15398,
+        "output": 6690,
+        "cacheRead": 123008,
+        "cacheWrite": 0,
+        "total": 145096
+      }
+    },
+    "investigator": {
+      "modelCalls": 46,
+      "toolCalls": 44,
+      "tokens": {
+        "input": 33333,
+        "output": 28820,
+        "cacheRead": 1302272,
+        "cacheWrite": 0,
+        "total": 1364425
+      }
+    }
+  },
+  "investigations": 2,
+  "answer": "Report written to `/workspace/final_result.md` with five charts in `report/`.\n\n**Key findings (3,142 levels launched in 2024):**\n\n- **Difficulty Level dominates; Level Type barely matters.** Difficulty explains 85.6% of Churn Rate variance and 85.5% of Level Rating variance; adding Type adds 0.1–0.2%. The Difficulty × Type interaction is non-significant for churn (F(8,3126)=1.44, p=0.18) and statistically detectable but negligible for rating (ΔR²=0.002).\n- **Four clean horizontal bands:** Easy 0.039 churn / 4.46 rating → Normal 0.123 / 3.82 → Hard 0.284 / 3.01 → Hell 0.591 / 1.87. Within-easy/normal/hard type spans are 0.020–0.034 churn versus 0.378 average spread across difficulty (≈9×).\n- **Confounding explained:** 95% of BOSS levels ship in Hard/Hell, so the BOSS marginal (0.580 churn) is a difficulty effect in disguise. Within-difficulty ANOVAs show Type does not significantly change churn in Hard (p=0.106) or Hell (p=0.057).\n- **Biggest lever:** Hell–BOSS (n=660, churn 0.595, rating 1.854) is the worst cell and 21% of 2024 output; Hell–Battle is materially better (0.512 / 2.368). Easy and Normal have **zero BOSS levels**, and Exploration (lowest churn 0.066, highest rating 4.381) has only 16 levels in a 10-day window.\n- **Rating and churn are near-redundant** (r=−0.934; churn ≈ 1 − completion rate, r=−0.985); retry count is the strongest mechanic-level correlate (ρ=0.963) and the practical early-warning metric.\n- Checks: launch month adds only 2.3% variance after difficulty; the player-count gradient is largely the difficulty mix (within-difficulty r(churn, players) = −0.09 to −0.30).",
+  "startedAt": "2026-12-30T19:27:34.340Z",
+  "finishedAt": "2026-12-30T19:33:43.285Z",
+  "durationMs": 367904,
+  "runDurationMs": 214801,
+  "status": "graded",
+  "grade": {
+    "completed": true,
+    "items": [
+      {
+        "criterion": "1.1.A.1 — Filter by year field",
+        "dimension": "completeness",
+        "reason": "The notebook filters on the year of Launch Time, and the report identifies the resulting 3,142-level cohort.",
+        "score": 1
+      },
+      {
+        "criterion": "1.1.A.2 — Correct year filter",
+        "dimension": "accuracy",
+        "reason": "The filter uses parsed Launch Time with `lt.dt.year == 2024`. Both SQL checks independently return the same count.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.1 — Group by Difficulty Level × Level Type",
+        "dimension": "completeness",
+        "reason": "The analysis groups by both fields and computes unweighted per-level statistics for each observed combination.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.2 — List all 16 non-empty combinations",
+        "dimension": "completeness",
+        "reason": "The report lists all 16 observed combinations with both mean churn and mean rating, and separately identifies the four empty cells.",
+        "score": 2
+      },
+      {
+        "criterion": "1.2.A.3 — Compute change magnitudes",
+        "dimension": "completeness",
+        "reason": "The analysis computes max–min spreads for both metrics across types within difficulty and across difficulties within type, and the report summarizes both comparisons.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.4 — Match reference group values",
+        "dimension": "accuracy",
+        "reason": "All 16 reported churn and rating means match the unweighted references within ±0.005.",
+        "score": 4
+      },
+      {
+        "criterion": "1.2.A.5 — Identify the within-type churn pattern",
+        "dimension": "insightfulness",
+        "reason": "The report identifies four non-overlapping churn bands ordered by difficulty. The bands and combination table establish that churn rises within each type as difficulty increases wherever that type is observed.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.6 — Quantify within-type churn changes",
+        "dimension": "insightfulness",
+        "reason": "The analysis quantifies the churn spread separately for each type, including 0.530 for Parkour, 0.512 for Puzzle, and 0.466 for Battle, rather than relying solely on difficulty marginals.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.7 — Identify the within-difficulty rating pattern",
+        "dimension": "insightfulness",
+        "reason": "The report describes the generally weaker Battle ratings at lower difficulties and explicitly identifies the Hell reversal, where Battle rates highest and BOSS lowest. Its broad Parkour/Puzzle claim overlooks that Exploration leads Easy and Normal, but the within-tier pattern is still covered.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.8 — Quantify within-difficulty rating differences",
+        "dimension": "insightfulness",
+        "reason": "The analysis computes rating spreads for each difficulty, and the report conveys their magnitude with the 0.120-point Hard spread and the roughly 0.51-point Hell Battle–BOSS gap.",
+        "score": 1
+      },
+      {
+        "criterion": "1.2.A.9 — Highlight mean–median churn deviations",
+        "dimension": "insightfulness",
+        "reason": "The supporting analysis calculates the medians, including 0.643 versus a mean of 0.568 for Hell Parkour, but does not highlight or interpret that deviation as a finding.",
+        "score": 0
+      },
+      {
+        "criterion": "1.2.A.10 — Identify Hard → Hell as the largest churn jump",
+        "dimension": "insightfulness",
+        "reason": "The figures make the largest jump inferable, but the response does not explicitly identify Hard → Hell as the largest adjacent difficulty increase.",
+        "score": 0
+      },
+      {
+        "criterion": "2.1.A.1 — Propose differentiated optimization plans",
+        "dimension": "completeness",
+        "reason": "The report proposes multiple distinct actions: prioritize Hell bosses, tune the Hard transition using playtest metrics, and pilot Exploration in lower-risk tiers.",
+        "score": 2
+      },
+      {
+        "criterion": "2.1.A.2 — Align recommendations with validated patterns",
+        "dimension": "accuracy",
+        "reason": "Prioritizing Hell bosses, calibrating difficulty, and testing Exploration cautiously are consistent with the observed patterns. However, the report presents the Hell Battle–BOSS gap as an expected gain from a type swap even though the churn contrast did not survive correction, and it implies a retention benefit for Easy/Normal bosses despite having no observations in those cells. It suggests playtest gates but does not specify numerical acceptance thresholds.",
+        "score": 4
+      }
+    ],
+    "comparisons": [
+      {
+        "reference": "gsb_ref_0",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+1/4): The candidate’s cell table, sample-size flags, and consistent metric labels make individual comparisons easier to look up than in the baseline, though the headline section is dense with statistical detail. Logical flow (0/3): The candidate moves coherently from findings to evidence to decisions; the baseline’s shorter progression from summary to a phased action plan is equally easy to navigate. Takeaway emphasis (−1/2): Both use bolding effectively, but six headline findings and eight recommendations dilute priorities compared with the baseline’s three business insights and explicit action horizons. Concision (−1/1): The candidate repeatedly restates the difficulty-versus-type conclusion across headlines, captions, and recommendations. Total: −1.",
+            "score": -1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes substantially beyond the baseline’s ranges and examples with cell counts, uncertainty intervals, within-tier comparisons, interaction tests, and checks by participation and launch month. It correctly limits Exploration comparisons to the tiers where it exists. Reasoning and evidence (+2/3): Separating marginal from within-tier patterns and distinguishing statistical significance from practical importance are major improvements over the baseline’s causal claims. However, the candidate also uses causal language, treats a strong correlation as proof that rating and churn are interchangeable, and reports an inconsistent BOSS count: the table places all 696 BOSS levels in Hard/Hell, with 660 in Hell alone. The reports also give different cohort totals (3,142 versus 2,982); the candidate documents its scope but does not reconcile the difference. Grounded decisions (+1/2): A controlled Exploration pilot is better supported than the baseline’s expansion quota and arbitrary rebalancing targets, but the proposed Hell–Battle substitution relies on a small comparison group, and Easy/Normal BOSS performance remains unobserved. Anticipated impact (+1/1): The candidate gives a better basis for judging direction and scale through observed contrasts and portfolio exposure, rather than promising a 15–25% overall churn reduction; its within-Hell gaps are benchmarks, not intervention forecasts. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3): The baseline’s side-by-side heatmaps make the two metrics easy to compare, but rotated difficulty labels and unlabeled blank cells slow reading, and the same figure appears twice. The candidate uses horizontal labels, clear cell boundaries, explicit no-data labels, and sample counts with small-sample flags. Dark text on dark green and the long confidence-interval subtitle are minor readability issues. Chart appropriateness & accuracy (+2): Both reports use suitable heatmaps, but the candidate orders difficulty from Easy to Hell and adds shared-scale dot plots for uncertainty, a scatterplot for the churn–rating relationship, and separate zero-based quartile bar charts. The confidence-interval subtitle inconsistently lists Hell–Battle (n=22) under n<15. Text–visual synergy & insightfulness (+3): The candidate’s captions tell readers what to look for: row-wise bands, wide intervals for sparse groups, and the opposing quartile gradients, with context about the difficulty mix. The baseline summarizes tier ranges effectively, but its across-difficulty claims about Exploration go beyond what its heatmaps show, since two Exploration cells are blank. Total: +8.",
+          "score": 8
+        },
+        "readability": -1,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_1",
+        "text": {
+          "readability": {
+            "reason": "Conveying complex information (+2/4): the candidate’s labeled matrix, sample sizes, and sparse-cell markers make comparisons easier to check than the baseline’s selective examples. Logical flow (0/3): the candidate progresses from findings to evidence to decisions, but the baseline’s shorter findings–visualization–recommendations structure is easier to scan. Takeaway emphasis (+1/2): the candidate foregrounds the distinction between difficulty and type and flags where evidence is thin, although its eight recommendations dilute the priorities. Concision (−1/1): the core difficulty finding is repeated in the headlines, captions, supporting analysis, and recommendations. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): the candidate adds the full difficulty-by-type matrix, within-tier comparisons, interaction tests, and player-count and launch-month checks, going well beyond the baseline’s selected examples. Reasoning and evidence (+2/3): sample sizes, intervals, and effect sizes make the case more auditable and correct the baseline’s portrayal of Hard Parkour as especially punishing. However, observational associations do not show that changing difficulty will cause the predicted improvement, and strong KPI correlation does not establish interchangeability. Practical grounding (+1/2): a controlled Exploration pilot is better supported than the baseline’s broad rollout, given just 16 levels; conversely, the proposed Hell–Battle shift treats a sparse contrast that did not survive multiplicity correction as a dependable gain. Anticipated impact (0/1): both offer plausible directional hypotheses, but the candidate’s numerical gains are observed gaps, not validated intervention forecasts. Total: +7.",
+            "score": 7
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The baseline’s compact two-panel layout is clean and legible, but changing the type palette between panels makes it harder to track the same category. The candidate’s aligned heatmaps, direct value and sample-size labels, and explicit ‘no data’ cells make the matrix easier to scan. Dark text on some dark rating cells, a long confidence-interval subtitle, and duplication across the heatmaps and table temper the improvement.\n\nChart appropriateness & accuracy (+2/3): The baseline’s zero-based grouped bars are suitable for comparing means, but the Easy–Hard–Hell–Normal order obscures the difficulty progression, and gaps do not distinguish missing combinations from zero values. The candidate orders difficulty naturally, marks missing cells explicitly, and uses interval plots for uncertainty, a scatterplot for the churn–rating relationship, and separate zero-based bar panels for quartiles. The interval plot’s subtitle does, however, list Hell–Battle (n=22) under an n<15 cutoff.\n\nText–visual synergy & insightfulness (+2/3): Both reports explain their figures, but the candidate more specifically directs readers to the heatmaps’ row-wise bands, the Hell Battle–BOSS rating contrast, and the uncertainty around small cells. The baseline identifies the opposing metric patterns but calls the churn increase ‘exponential’ even though the grouped bars establish no such shape. The candidate also overstates some visual evidence: the scatter shows overlap between difficulty groups, not fully separate bands, and the small-cell intervals do not ‘overlap everything.’ Total: +6/10.",
+          "score": 6
+        },
+        "readability": 2,
+        "analyticalDepth": 7,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_2",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1/4): The full cell table makes counts, means, and confidence intervals easier to compare than the baseline’s nested lists, though the baseline’s percentage formatting makes churn easier to interpret. Flow (+1/3): The candidate moves clearly from findings to evidence, tests, and recommendations; the baseline is easier to skim but separates its methods from the claims they qualify. Takeaway emphasis (0/2): Both foreground the difficulty gradient and Hell–BOSS, but the candidate’s eight recommendations lack the baseline’s compact priority list. Concision (−1/1): The candidate repeats the difficulty-versus-type finding across the headlines, captions, tests, and recommendations. Total: +1.",
+            "score": 1
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+3/4): The candidate goes well beyond grouped means and a cell-level correlation, adding uncertainty intervals, within-tier comparisons, a common-type sensitivity check, and player-count and launch-month checks. Evidence and reasoning (+1/3): It distinguishes level-level from cell-level correlation, identifies missing combinations, and separates statistical significance from practical magnitude. But it overstates what observational associations establish: strong correlation does not make churn and rating interchangeable, failure to detect a difference does not establish parity, and restriction to common types does not make the sample balanced. Grounded decisions (0/2): The candidate avoids the baseline’s unsupported root-cause stories and KPI targets, but turns the uncertain Hell–Battle contrast into an expected gain and treats unobserved Easy/Normal BOSS outcomes as established rather than hypotheses for a pilot. Impact anticipation (0/1): The candidate quantifies the observed trade-off and identifies where many levels are affected; the baseline offers a clearer measurement plan. Neither establishes the likely impact of the proposed changes. Total: +4.",
+            "score": 4
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+2/4): The candidate improves on the baseline’s heatmaps with horizontal category labels, explicit “no data” cells, small-sample flags, and white labels on dark churn cells. The baseline’s side-by-side layout and percentage annotations are easier to scan, however, and the candidate still uses dark text on dark green rating cells and a crowded confidence-interval subtitle. Chart appropriateness & accuracy (+2/3): Both reports use heatmaps effectively for the difficulty-by-type matrix. The candidate adds common-scale dot-and-whisker panels for group comparisons, a scatterplot that shows the level-level relationship directly, and separate zero-based bar panels for the quartile comparisons. The interval plot’s subtitle incorrectly includes Hell–Battle (n=22) in its list of cells with n<15. Text–visual synergy & insightfulness (+2/3): The baseline already walks readers through the Battle row values across difficulty. The candidate’s captions do more to explain what to look for: horizontal difficulty bands, the Hell–Battle versus Hell–BOSS contrast, and the uncertainty around sparse groups. The quartile caption also explains why the visible gradient should be read in light of the changing difficulty mix, though the confidence-interval caption overstates how broadly the intervals overlap.",
+          "score": 6
+        },
+        "readability": 1,
+        "analyticalDepth": 4,
+        "visualization": 6
+      },
+      {
+        "reference": "gsb_ref_3",
+        "text": {
+          "readability": {
+            "reason": "Information presentation (+1): The candidate's labeled matrix makes counts, means, and uncertainty easy to look up, although its statistical shorthand is denser than the baseline's evidence snapshot. Organization (+2): The candidate progresses from findings to evidence, checks, and recommendations; the baseline is easy to scan but jumps from a few cells to business consequences without an evidentiary bridge. Takeaway emphasis (0): Both surface the main message and actions, but the baseline's shorter action list is easier to prioritize than the candidate's six headlines and eight recommendations. Concision (−1): The candidate repeats the difficulty-versus-type conclusion across sections, whereas the baseline delivers its narrative with less repetition. Total: +2.",
+            "score": 2
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4): The candidate examines the full difficulty-by-type matrix, sparse and empty cells, within-difficulty comparisons, and player-count and launch-month patterns; the baseline highlights only a few combinations. Reasoning and evidence (+2): Sample sizes, intervals, and nested-model effect sizes make the candidate's main comparison much more auditable, and it distinguishes statistical detectability from practical magnitude. But the common-type subset is not balanced merely because every cell is populated, and the claim of eight rank-deficient interaction columns conflicts with the reported eight estimable interaction degrees of freedom. Grounded decisions (+1): The candidate is better anchored than the baseline's unsupported cadence caps and business assumptions, particularly when it proposes an Exploration pilot. Still, it treats the small, inconclusive Hell–Battle comparison as an expected benefit and extrapolates to unobserved Easy/Normal BOSS cells. Impact anticipation (+1): The candidate generally gives directions and rationales tied to observed contrasts rather than projecting unsupported retention and purchase lifts as the baseline does; its proposed changes still need prospective validation. Total: +8.",
+            "score": 8
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s aligned heatmaps, direct value and sample-size labels, and labeled color scales are easier to scan than the baseline’s wide chart with long, rotated combination labels. The baseline’s color-matched axes help distinguish its two metrics. Some dark heatmap cells have low-contrast text, and the candidate’s confidence-interval figure has an overly long subtitle. Chart appropriateness & accuracy (+3/3): The matrices expose missing combinations and order difficulty naturally; interval plots show uncertainty, the scatterplot shows the churn–rating relationship directly, and separate zero-based bar panels suit the quartile comparisons. The baseline connects unordered categories with a line on a secondary axis, and its Hell–BOSS bar is near 60%, not the 74.6% cited in the text. The candidate has a smaller annotation error: its interval-plot subtitle lists n=22 under n<15. Text–visual synergy & insightfulness (+2/3): The candidate’s captions guide readers to the row-to-row shifts, the Hell rating gap, the wide intervals for sparsely populated cells, and the opposing quartile gradients. The baseline’s evidence snapshot is concise but harder to reconcile with its chart. The candidate’s scatter caption also overstates how distinctly the difficulty groups separate. Total: +8.",
+          "score": 8
+        },
+        "readability": 2,
+        "analyticalDepth": 8,
+        "visualization": 8
+      },
+      {
+        "reference": "gsb_ref_4",
+        "text": {
+          "readability": {
+            "reason": "Presentation (+2/4): The candidate makes the comparison easier to verify with a single cell table, explicit scope, and clearly marked sample sizes; the baseline is easier to skim and uses more intuitive percentage notation for churn. Organization (+1/3): The candidate moves logically from findings to evidence, robustness checks, and decisions, while the baseline's separate churn and rating sections make readers piece together the joint pattern. Takeaway emphasis (+1/2): The candidate puts the difficulty-versus-type distinction up front and links it to planning; the baseline highlights individual cells but does not synthesize them as clearly. Concision (−1/1): Six headlines and eight recommendations repeat the same difficulty, BOSS, and KPI points. Net: +3.",
+            "score": 3
+          },
+          "analyticalDepth": {
+            "reason": "Multi-angle analysis (+4/4): The candidate goes well beyond the baseline's selected cell means, comparing all observed cells, marginal and within-difficulty patterns, interactions, player exposure, and launch timing. Evidentiary reasoning (+2/3): Sample sizes, intervals, effect sizes, and multiplicity checks are a substantial improvement over the baseline's unsupported significance language and incorrect Hard-rating ranking. The candidate still needs to reconcile its interaction-rank description with the reported model degrees of freedom, and a strong pooled correlation does not establish that rating and churn measure the same construct. Grounded decisions (0/2): The Exploration pilot is better supported than the baseline's recommendation to generalize from Exploration, but the proposed Hell–BOSS-to-Battle swap rests on just 22 Hell–Battle levels and a churn contrast that fails the report's multiplicity check. Impact anticipation (0/1): The candidate gives more specific directions and magnitudes, but the swap's stated churn and rating gains are observed differences, not validated intervention effects, and Easy/Normal BOSS outcomes are unobserved. Net: +6.",
+            "score": 6
+          }
+        },
+        "visual": {
+          "reason": "Visual clarity & professionalism (+3/4): The candidate’s matching heatmaps use readable horizontal labels, direct value and sample-size annotations, labeled color scales, and explicit ‘no data’ cells. The baseline has clear titles and consistent type colors, but its smaller typography, angled labels, and in-panel rating legend make it less polished. The candidate still has weak text contrast on dark green cells and an overly long confidence-interval subtitle.\n\nChart appropriateness & accuracy (+2/3): The baseline’s zero-based grouped bars are valid, but the Easy–Hard–Hell–Normal ordering obscures the difficulty gradient and blank slots are unexplained. The candidate orders difficulty naturally, uses heatmaps for the matrix, shows uncertainty with point intervals, and uses a scatterplot for the relationship between metrics. The interval subtitle incorrectly lists Hell–Battle (n=22) under n<15, and some short intervals are nearly hidden by the markers.\n\nText–visual synergy & insightfulness (+2/3): The baseline’s prose is organized around the two charts, but it mainly walks through selected values and calls Hard–BOSS the lowest-rated Hard type even though its chart shows Battle lower. The candidate’s captions explicitly direct readers to the horizontal difficulty bands, the Hell–Battle versus Hell–BOSS rating gap, and uncertainty in thin cells. The scatter caption slightly overstates how separate the difficulty groups look. Total: +7/10.",
+          "score": 7
+        },
+        "readability": 3,
+        "analyticalDepth": 6,
+        "visualization": 7
+      }
+    ],
+    "completeness": 100,
+    "accuracy": 81.81818181818181,
+    "insightfulness": 66.66666666666667,
+    "rubric": 83.33333333333333,
+    "readability": 0,
+    "analyticalDepth": 100,
+    "visualization": 100,
+    "score": 80
+  }
+}
