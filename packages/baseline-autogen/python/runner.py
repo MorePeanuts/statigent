@@ -1,6 +1,7 @@
 """AutoGen AgentChat 的轮询团队。模型和 Notebook 都由评测进程提供。"""
 
 import asyncio
+import re
 
 from autogen_agentchat.agents import AssistantAgent, CodeExecutorAgent
 from autogen_agentchat.conditions import FunctionalTermination
@@ -18,16 +19,65 @@ from autogen_core.models import (
 )
 from bridge import finish, request, task
 
-SYSTEM_MESSAGE = """You are a data analysis assistant. Solve the user's task using Python.
-A code executor runs your fenced Python code blocks in order in one persistent
-Jupyter kernel. Use ```python blocks, print the results you need, and wait for
-execution feedback before continuing. Use the given paths relative to the
-current working directory. Save any requested files there. A message containing
-code is an execution request only. Never include a final answer in that message.
-When finished, provide the answer in the requested format without executable
-code, followed by TERMINATE alone on the last line."""
+SYSTEM_MESSAGE = """You write messages for a Python code executor in a two-agent chat.
+This is a text protocol. The executor reads Python fenced blocks directly from
+your reply and runs them in a persistent offline Jupyter kernel. No API tool
+call is needed. All listed files are already mounted at the given paths.
+When input files are supplied, your FIRST reply must be executable Python
+inside a fenced block. Start with ```python on its own line. For example:
+```python
+from pathlib import Path
+print(list(Path("data").iterdir()))
+```
+Adapt the code to the task. Wait for the next message with the result.
+Use the real files to compute the answer. Print results, inspect feedback and
+fix errors in the same kernel. A message with code is only an execution request.
+When done, send one message with the actual final answer in the requested
+format, followed by TERMINATE. Do not send TERMINATE by itself."""
 
 MAX_MODEL_CALLS = 10
+
+
+def instructions(benchmark):
+    if benchmark == "infiagent-dabench":
+        return "Compute from the CSV. In the final message use @field[value] for each requested field, with computed values."
+    if benchmark == "dsbench-analysis":
+        return "Answer only the current question. Start your final message with FINAL ANSWER: and give all requested parts, including units."
+    if benchmark == "dacomp-da":
+        return "Use Python to write final_result.md and its linked PNGs before finishing. Check the files in the notebook, then confirm delivery."
+    return ""
+
+
+def initial_message(prompt, benchmark):
+    # 将交付格式与本轮动作分开，避免把题面的答案模板当作首轮回复格式。
+    if benchmark in ("infiagent-dabench", "dacomp-da") or (
+        benchmark == "dsbench-analysis" and "\nInput files:\n" in prompt
+    ):
+        return prompt + (
+            "\n\nYour next message goes to the notebook executor. Write the Python "
+            "code to read the supplied data and compute or inspect what you need. "
+            "Reply now with one Python block only, starting with ```python and "
+            "ending with ``` on a separate line. Wait for the output before answering."
+        )
+    return prompt
+
+
+def final_answer(text, benchmark):
+    # 只接受助手明确提交的内容。代码块由执行器处理，不能从源码中取值。
+    text = text.strip()
+    if "```" in text:
+        return None
+    answer = re.sub(r"(?<!\w)TERMINATE$", "", text).strip()
+    marked = answer != text
+    if match := re.search(r"(?im)^FINAL ANSWER:\s*", answer):
+        answer = answer[match.end() :].strip()
+        marked = True
+    if benchmark == "infiagent-dabench":
+        if "[TERMINATE]" in answer:
+            return None
+        if re.fullmatch(r"(?:@\w+\[[^\]\n]+\][\s,;]*)+", answer):
+            return answer
+    return answer if marked and answer else None
 
 
 class PiClient(ChatCompletionClient):
@@ -109,11 +159,24 @@ class NotebookExecutor(CodeExecutor):
         return CodeResult(exit_code=0, output="\n".join(outputs))
 
 
+class NotebookAgent(CodeExecutorAgent):
+    NO_CODE_BLOCKS_FOUND_MESSAGE = """No executable block or final answer was received.
+To run Python, use three backticks on both fence lines, for example:
+```python
+from pathlib import Path
+print(list(Path("data").iterdir()))
+```
+If finished, send your answer and TERMINATE in the same message. A bare TERMINATE is empty."""
+
+
 async def main():
+    benchmark = task.get("benchmark")
     assistant = AssistantAgent(
-        "assistant", model_client=PiClient(), system_message=SYSTEM_MESSAGE
+        "assistant",
+        model_client=PiClient(),
+        system_message=SYSTEM_MESSAGE + "\n" + instructions(benchmark),
     )
-    executor = CodeExecutorAgent(
+    executor = NotebookAgent(
         "executor",
         code_executor=NotebookExecutor(),
         sources=[assistant.name],
@@ -126,8 +189,8 @@ async def main():
         return (
             isinstance(last, TextMessage)
             and last.source == assistant.name
-            and last.content.rstrip().splitlines()[-1:] == ["TERMINATE"]
             and not await executor.extract_code_blocks_from_messages([last])
+            and final_answer(last.content, benchmark) is not None
         )
 
     team = RoundRobinGroupChat(
@@ -135,10 +198,15 @@ async def main():
         termination_condition=FunctionalTermination(completed),
         max_turns=2 * MAX_MODEL_CALLS,
     )
-    result = await team.run(task=task["prompt"])
-    if not await completed(result.messages):
+    result = await team.run(task=initial_message(task["prompt"], benchmark))
+    if await completed(result.messages):
+        answer = final_answer(result.messages[-1].content, benchmark)
+    elif benchmark == "dacomp-da":
+        # 即使最后一轮用于执行代码，仍将工作区交给文件评分器核验。
+        print("AutoGen stopped before confirmation:", result.stop_reason)
+        answer = ""
+    else:
         raise RuntimeError(f"AutoGen did not finish: {result.stop_reason}")
-    answer = result.messages[-1].content.rstrip().removesuffix("TERMINATE").strip()
     finish(answer, [message.model_dump(mode="json") for message in result.messages])
 
 

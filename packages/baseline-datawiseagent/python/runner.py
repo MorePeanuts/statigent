@@ -4,6 +4,7 @@ import asyncio
 import json
 import math
 import os
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -26,7 +27,9 @@ from datawiseagent.memory import session as memory
 class PiChat(dw.OpenAIChat):
     last_text: str = ""
 
-    async def agenerate_response(self, prepend_prompt, history, append_prompt, **kwargs):
+    async def agenerate_response(
+        self, prepend_prompt, history, append_prompt, **kwargs
+    ):
         def prompts(value):
             return [value] if isinstance(value, str) else value
 
@@ -90,9 +93,61 @@ class Workspace:
         request("workspace", action="reset")
 
 
+class History(dw.CellHistoryMemory):
+    # 规划回复缺少有效动作时，上游默认回退。如果没有替换单元格，
+    # 历史可能只剩用户指令，此时上游会读取指令之后不存在的单元格。
+    def find_last_step(self):
+        if not self.cells or isinstance(self.cells[-1], dw.UserCell):
+            return None
+        return super().find_last_step()
+
+    def clear_last_step(self, action_signal=dw.ITERATE_ON_LAST_STEP):
+        if self.find_last_step() is not None:
+            super().clear_last_step(action_signal)
+
+
 class Session(memory.Session):
     def workspace_root_dir(self):
         return self.workspace.root_dir
+
+
+def requirement(prompt, benchmark):
+    delivery = {
+        "infiagent-dabench": (
+            "Compute the answer from the CSV in the notebook. In your completion "
+            "Markdown cell give only the requested @field[value] pairs with actual "
+            "computed values. Preserve all field names and rounding instructions."
+        ),
+        "dsbench-analysis": (
+            "Answer only the current question. In your completion Markdown cell "
+            "give a clear final answer including all requested parts, options and units."
+        ),
+        "dacomp-da": (
+            "Before declaring completion, execute Python to write final_result.md "
+            "and its linked PNG files outside working/. Verify the files on disk. "
+            "A Markdown cell alone does not create the report."
+        ),
+    }.get(benchmark)
+    return prompt + "\n\nDelivery requirements:\n" + delivery if delivery else prompt
+
+
+def submission(node, last_text, benchmark):
+    # fetch_response() 会包含上次用户输入后的所有单元格，不能作为最终答案。
+    if node.action_signal != dw.FULFILL_INSTRUCTION:
+        if benchmark in ("dacomp-da", "dsbench-modeling"):
+            # 文件任务仍由评分器检查已落盘的文件。
+            return ""
+        raise RuntimeError("DatawiseAgent did not finish its plan")
+    # 上游会重新推断围栏语言，单独的选项字母可能被识别为 Python。
+    # 仅在官方状态机已确认完成时读取本轮的交付文本。
+    blocks = re.findall(r"```([^\n]*)\n(.*?)```", last_text, re.DOTALL)
+    if blocks:
+        return "\n".join(
+            body.strip() for lang, body in blocks if lang.strip().lower() == "markdown"
+        ).strip()
+    # 与上游动作识别保持一致，允许完成标记省略尖括号。
+    _, _, answer = last_text.partition(dw.FULFILL_INSTRUCTION.strip("<>"))
+    return answer.lstrip(">]").strip() if "```" not in answer else ""
 
 
 async def main():
@@ -107,8 +162,13 @@ Current files and directories:
 ${workspace_status}
 """
     dw.HYBRID_WORKFLOW = dw.HYBRID_WORKFLOW.replace("./input/", "./artifacts/")
+    dw.PLANNING_APPEND_PROMPT += (
+        "\nYou are now planning. The execution signal <end_step> is invalid here. "
+        "When finished, start with <Fulfill USER INSTRUCTION> and put the requested "
+        "answer in a fenced markdown cell. Otherwise provide the new step goal."
+    )
     agent = dw.DatawiseAgent(uuid.uuid4())
-    session = Session(dw.CellHistoryMemory(), agent.user_root_dir, agent.user_id)
+    session = Session(History(), agent.user_root_dir, agent.user_id)
     session.code_executor = Executor()
     agent.sessions[session.session_id] = session
 
@@ -126,22 +186,16 @@ for package in ['pandas', 'numpy', 'matplotlib', 'scikit-learn']:
     output = await agent._execute_cells(session, [cell])
     session.chat_history.initialize([cell, *output])
 
-    _, response = await agent.chat(
+    await agent.chat(
         session.session_id,
-        task["prompt"],
+        requirement(task["prompt"], task.get("benchmark")),
         work_mode="jupyter+script" if modeling else "jupyter",
     )
-    node = session.chat_history.current_node
-    if node.action_signal == dw.FULFILL_INSTRUCTION:
-        summary = "\n".join(
-            cell.content
-            for cell in node.cells_generated
-            if isinstance(cell, dw.MarkdownCell)
-        )
-        # 上游只解析围栏中的单元格。完成标记后直接给出纯文本时保留原回答。
-        final = summary or agent.llm.last_text
-        response = final.strip().removeprefix(dw.FULFILL_INSTRUCTION).strip() or response
+    response = submission(
+        session.chat_history.current_node, agent.llm.last_text, task.get("benchmark")
+    )
     finish(response, json.loads(session.session_json_path.read_text()))
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
